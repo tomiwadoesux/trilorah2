@@ -30,7 +30,8 @@ export type StepAction =
    * `at`: which part of the control to click when it must be clicked (no
    * accessibility action). EasyWorship draws its previous/next arrows as the
    * two halves of one panel, so "the left of it" and "the right of it" are
-   * two different buttons to a church and one element to Windows.
+   * two different buttons to a church and one element to Windows. `top` is the
+   * first row of a list (ZionWorx's song list after a search).
    * `via: 'click'`: a real click even though the control offers an
    * accessibility action — MediaShout's toolbar says "pressed" to Invoke and
    * opens nothing; only a click opens its Bibles panel.
@@ -44,7 +45,7 @@ export type StepAction =
    * before the press is refused; 5 s unless said. A next arrow that is grey
    * because there is no next slide should say so at once, not after 5 s.
    */
-  | { do: 'press'; at?: 'left' | 'right'; via?: 'click' | 'message'; patience?: number }
+  | { do: 'press'; at?: 'left' | 'right' | 'top'; via?: 'click' | 'message'; patience?: number }
   | { do: 'type'; text: '$query' | '$reference' | string; submit?: boolean; via?: 'message' }
   | { do: 'menu'; path: string }
   | { do: 'key'; keys: string }
@@ -124,7 +125,7 @@ function parseAction(raw: unknown): StepAction | null {
   switch (a.do) {
     case 'press': return {
       do: 'press',
-      ...(a.at === 'left' || a.at === 'right' ? { at: a.at } : {}),
+      ...(a.at === 'left' || a.at === 'right' || a.at === 'top' ? { at: a.at } : {}),
       ...(a.via === 'click' || a.via === 'message' ? { via: a.via } : {}),
       ...(typeof a.patience === 'number' && a.patience >= 0 && a.patience <= 10_000 ? { patience: a.patience } : {}),
     }

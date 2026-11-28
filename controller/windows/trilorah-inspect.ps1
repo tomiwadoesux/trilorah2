@@ -14,7 +14,7 @@
    apps                                     top-level windows: name, exe, pid
    see <app> [--all] [--pretty] [--depth N]
    find <app> <selector…>
-   press <app> <selector…> [--first] [--at left|right] [--action toggle|select|expand|click|message]
+   press <app> <selector…> [--first] [--at left|right|top] [--action toggle|select|expand|click|message]
    type <app> <selector…> --text "…" [--submit] [--keys] [--message]
    menu <app> "File>Open"
    focus <app>
@@ -574,8 +574,10 @@ function MessagePress($el, $at = $null) {
   Wire
   $rc = New-Object 'W.X+RECT'
   if (-not [W.X]::GetClientRect($h, [ref]$rc) -or $rc.R -le 0 -or $rc.B -le 0) { return $null }
-  $frac = switch ($at) { 'left' { 0.25 } 'right' { 0.75 } default { 0.5 } }
-  $x = [int][Math]::Floor($rc.R * $frac); $y = [int][Math]::Floor($rc.B / 2)
+  # --at top: the first row of a list (ZionWorx's song list after a search), a little way in.
+  $fx = switch ($at) { 'left' { 0.25 } 'right' { 0.75 } default { 0.5 } }
+  $fy = if ($at -eq 'top') { 0.04 } else { 0.5 }
+  $x = [int][Math]::Floor($rc.R * $fx); $y = [int][Math]::Max(6, [Math]::Floor($rc.B * $fy))
   $pt = [IntPtr][long](($y -shl 16) -bor ($x -band 0xFFFF))
   [void][W.X]::PostMessage($h, 0x0200, [IntPtr]::Zero, $pt)
   [void][W.X]::PostMessage($h, 0x0201, [IntPtr]1, $pt)
@@ -648,8 +650,9 @@ function ClickCentre($el, $at = $null) {
   if ($r.IsEmpty) { return $null }
   # --at left|right: a quarter of the way in from that side — EasyWorship's previous/next arrows
   # are the two halves of one drawn panel, one element to UI Automation.
-  $frac = switch ($at) { 'left' { 0.25 } 'right' { 0.75 } default { 0.5 } }
-  $x = [int]($r.X + $r.Width * $frac); $y = [int]($r.Y + $r.Height / 2)
+  $fx = switch ($at) { 'left' { 0.25 } 'right' { 0.75 } default { 0.5 } }
+  $fy = if ($at -eq 'top') { 0.04 } else { 0.5 }
+  $x = [int]($r.X + $r.Width * $fx); $y = [int]($r.Y + [Math]::Max(6, $r.Height * $fy))
   if (-not ('W.M' -as [type])) {
     Add-Type -MemberDefinition '[DllImport("user32.dll")] public static extern void mouse_event(uint f, uint x, uint y, uint d, UIntPtr i);' -Name M -Namespace W
   }
@@ -724,7 +727,7 @@ switch ($command) {
     if ($positional.Count -lt 3) { Fail 'press <app> <selector…>' @{} 2 }
     $app = FindApp $positional[1]
     $target = Aim $app.pid $positional[2..($positional.Count - 1)] $switches.ContainsKey('first') $switches.ContainsKey('all')
-    $at = if ($flags.ContainsKey('at') -and @('left', 'right') -contains $flags['at']) { $flags['at'] } else { $null }
+    $at = if ($flags.ContainsKey('at') -and @('left', 'right', 'top') -contains $flags['at']) { $flags['at'] } else { $null }
     # Bring the app forward first: a click that also has to wake a background window is
     # spent on the waking in some drawn controls (EasyWorship's live arrows), and does nothing else.
     if ($flags['action'] -ne 'message') { Activate $app.pid; Start-Sleep -Milliseconds 150 }
