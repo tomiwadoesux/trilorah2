@@ -422,11 +422,20 @@
       "preview": null
     },
     {
+      "id": "source:ad2c7e3bbf19",
+      "title": "GuideContextMenu",
+      "group": "Content & feedback",
+      "file": "src/components/GuideContextMenu.tsx",
+      "line": 6,
+      "scope": "Exported component",
+      "preview": null
+    },
+    {
       "id": "source:781256271299",
       "title": "MicPicker",
       "group": "Connections",
       "file": "src/components/MicPicker.tsx",
-      "line": 34,
+      "line": 36,
       "scope": "Exported component",
       "preview": null
     },
@@ -489,7 +498,7 @@
       "title": "NotificationCenter",
       "group": "Content & feedback",
       "file": "src/components/NotificationCenter.tsx",
-      "line": 22,
+      "line": 23,
       "scope": "Exported component",
       "preview": null
     },
@@ -498,7 +507,7 @@
       "title": "NotificationEmptyState",
       "group": "Content & feedback",
       "file": "src/components/NotificationCenter.tsx",
-      "line": 126,
+      "line": 127,
       "scope": "Exported component",
       "preview": null
     },
@@ -507,7 +516,7 @@
       "title": "NotificationCards",
       "group": "Content & feedback",
       "file": "src/components/NotificationCenter.tsx",
-      "line": 137,
+      "line": 139,
       "scope": "Exported component",
       "preview": null
     },
@@ -597,7 +606,7 @@
       "title": "Triangle",
       "group": "Content & feedback",
       "file": "src/components/ProductGuide.tsx",
-      "line": 15,
+      "line": 27,
       "scope": "Internal component",
       "preview": null
     },
@@ -606,7 +615,7 @@
       "title": "ProductGuide",
       "group": "Content & feedback",
       "file": "src/components/ProductGuide.tsx",
-      "line": 17,
+      "line": 32,
       "scope": "Exported component",
       "preview": null
     },
@@ -624,7 +633,7 @@
       "title": "Button",
       "group": "Legacy UI",
       "file": "src/components/ui.tsx",
-      "line": 25,
+      "line": 27,
       "scope": "Exported component",
       "preview": null
     },
@@ -633,7 +642,7 @@
       "title": "TextButton",
       "group": "Legacy UI",
       "file": "src/components/ui.tsx",
-      "line": 55,
+      "line": 60,
       "scope": "Exported component",
       "preview": null
     },
@@ -642,7 +651,7 @@
       "title": "Panel",
       "group": "Legacy UI",
       "file": "src/components/ui.tsx",
-      "line": 75,
+      "line": 81,
       "scope": "Exported component",
       "preview": null
     },
@@ -651,7 +660,7 @@
       "title": "PanelHeader",
       "group": "Legacy UI",
       "file": "src/components/ui.tsx",
-      "line": 97,
+      "line": 103,
       "scope": "Exported component",
       "preview": null
     },
@@ -660,7 +669,7 @@
       "title": "SectionLabel",
       "group": "Legacy UI",
       "file": "src/components/ui.tsx",
-      "line": 106,
+      "line": 112,
       "scope": "Exported component",
       "preview": null
     },
@@ -669,7 +678,7 @@
       "title": "Pill",
       "group": "Legacy UI",
       "file": "src/components/ui.tsx",
-      "line": 116,
+      "line": 122,
       "scope": "Exported component",
       "preview": null
     },
@@ -678,7 +687,7 @@
       "title": "LevelMeter",
       "group": "Legacy UI",
       "file": "src/components/ui.tsx",
-      "line": 138,
+      "line": 144,
       "scope": "Exported component",
       "preview": null
     },
@@ -687,7 +696,7 @@
       "title": "Waveform",
       "group": "Legacy UI",
       "file": "src/components/ui.tsx",
-      "line": 162,
+      "line": 168,
       "scope": "Exported component",
       "preview": null
     },
@@ -696,7 +705,7 @@
       "title": "TrustBar",
       "group": "Legacy UI",
       "file": "src/components/ui.tsx",
-      "line": 193,
+      "line": 199,
       "scope": "Exported component",
       "preview": null
     },
@@ -705,7 +714,7 @@
       "title": "Toggle",
       "group": "Legacy UI",
       "file": "src/components/ui.tsx",
-      "line": 209,
+      "line": 215,
       "scope": "Exported component",
       "preview": null
     },
@@ -714,7 +723,7 @@
       "title": "Field",
       "group": "Legacy UI",
       "file": "src/components/ui.tsx",
-      "line": 241,
+      "line": 247,
       "scope": "Exported component",
       "preview": null
     },
@@ -723,7 +732,7 @@
       "title": "EmptyState",
       "group": "Legacy UI",
       "file": "src/components/ui.tsx",
-      "line": 251,
+      "line": 257,
       "scope": "Exported component",
       "preview": null
     },
@@ -732,7 +741,7 @@
       "title": "EngineNote",
       "group": "Legacy UI",
       "file": "src/components/ui.tsx",
-      "line": 256,
+      "line": 262,
       "scope": "Exported component",
       "preview": null
     },
@@ -854,11 +863,20 @@
       "preview": null
     },
     {
+      "id": "source:9ab0e043cb92",
+      "title": "CatchSignals",
+      "group": "Screens",
+      "file": "src/design/screens/CatchSignals.tsx",
+      "line": 23,
+      "scope": "Exported component",
+      "preview": null
+    },
+    {
       "id": "source:10edc226b83e",
       "title": "KindPill",
       "group": "Service & scripture",
       "file": "src/design/screens/CatchesPane.tsx",
-      "line": 38,
+      "line": 41,
       "scope": "Internal component",
       "preview": null
     },
@@ -867,7 +885,7 @@
       "title": "CatchCredit",
       "group": "Service & scripture",
       "file": "src/design/screens/CatchesPane.tsx",
-      "line": 53,
+      "line": 56,
       "scope": "Internal component",
       "preview": null
     },
@@ -876,7 +894,7 @@
       "title": "CatchCountdown",
       "group": "Service & scripture",
       "file": "src/design/screens/CatchesPane.tsx",
-      "line": 82,
+      "line": 85,
       "scope": "Exported component",
       "preview": null
     },
@@ -885,7 +903,16 @@
       "title": "SongResults",
       "group": "Service & scripture",
       "file": "src/design/screens/CatchesPane.tsx",
-      "line": 177,
+      "line": 142,
+      "scope": "Internal component",
+      "preview": null
+    },
+    {
+      "id": "source:7ddc6a1e3059",
+      "title": "HeardSongs",
+      "group": "Service & scripture",
+      "file": "src/design/screens/CatchesPane.tsx",
+      "line": 194,
       "scope": "Internal component",
       "preview": null
     },
@@ -894,16 +921,7 @@
       "title": "Spotlight",
       "group": "Service & scripture",
       "file": "src/design/screens/CatchesPane.tsx",
-      "line": 237,
-      "scope": "Internal component",
-      "preview": null
-    },
-    {
-      "id": "source:7cd38eac29b6",
-      "title": "CatchRow",
-      "group": "Service & scripture",
-      "file": "src/design/screens/CatchesPane.tsx",
-      "line": 313,
+      "line": 239,
       "scope": "Internal component",
       "preview": null
     },
@@ -912,7 +930,7 @@
       "title": "CatchesPane",
       "group": "Service & scripture",
       "file": "src/design/screens/CatchesPane.tsx",
-      "line": 417,
+      "line": 371,
       "scope": "Exported component",
       "preview": null
     },
@@ -921,7 +939,7 @@
       "title": "CatchPeek",
       "group": "Service & scripture",
       "file": "src/design/screens/CatchesPane.tsx",
-      "line": 470,
+      "line": 478,
       "scope": "Exported component",
       "preview": null
     },
@@ -930,7 +948,7 @@
       "title": "PeekCard",
       "group": "Service & scripture",
       "file": "src/design/screens/CatchesPane.tsx",
-      "line": 490,
+      "line": 498,
       "scope": "Internal component",
       "preview": null
     },
@@ -940,6 +958,33 @@
       "group": "Illustrations",
       "file": "src/design/screens/CompanionBoxesArt.tsx",
       "line": 5,
+      "scope": "Exported component",
+      "preview": null
+    },
+    {
+      "id": "source:4ff67c0764d5",
+      "title": "TeachPanel",
+      "group": "Screens",
+      "file": "src/design/screens/Console.tsx",
+      "line": 132,
+      "scope": "Internal component",
+      "preview": null
+    },
+    {
+      "id": "source:17bc9b8806ac",
+      "title": "ScreenPicker",
+      "group": "Screens",
+      "file": "src/design/screens/Console.tsx",
+      "line": 411,
+      "scope": "Internal component",
+      "preview": null
+    },
+    {
+      "id": "source:c5d2cc8ec01c",
+      "title": "ConsoleView",
+      "group": "Screens",
+      "file": "src/design/screens/Console.tsx",
+      "line": 446,
       "scope": "Exported component",
       "preview": null
     },
@@ -1061,6 +1106,15 @@
       "preview": null
     },
     {
+      "id": "source:ff7708caff23",
+      "title": "DitheredPatches",
+      "group": "Screens",
+      "file": "src/design/screens/DitheredPatches.tsx",
+      "line": 8,
+      "scope": "Exported component",
+      "preview": null
+    },
+    {
       "id": "source:2c3837c13235",
       "title": "GlobeEmptyArt",
       "group": "Illustrations",
@@ -1101,7 +1155,7 @@
       "title": "LibraryToolbar",
       "group": "Screens",
       "file": "src/design/screens/LibraryToolbar.tsx",
-      "line": 18,
+      "line": 19,
       "scope": "Exported component",
       "preview": null
     },
@@ -1110,7 +1164,7 @@
       "title": "LibraryAction",
       "group": "Screens",
       "file": "src/design/screens/LibraryToolbar.tsx",
-      "line": 69,
+      "line": 76,
       "scope": "Exported component",
       "preview": null
     },
@@ -1119,7 +1173,7 @@
       "title": "LibraryControlSizer",
       "group": "Screens",
       "file": "src/design/screens/Live.tsx",
-      "line": 243,
+      "line": 246,
       "scope": "Internal component",
       "preview": null
     },
@@ -1128,7 +1182,7 @@
       "title": "LibraryTabs",
       "group": "Screens",
       "file": "src/design/screens/Live.tsx",
-      "line": 255,
+      "line": 258,
       "scope": "Internal component",
       "preview": null
     },
@@ -1137,7 +1191,7 @@
       "title": "ThemesEditor",
       "group": "Screens",
       "file": "src/design/screens/Live.tsx",
-      "line": 595,
+      "line": 609,
       "scope": "Internal component",
       "preview": null
     },
@@ -1146,7 +1200,7 @@
       "title": "FadeScroller",
       "group": "Screens",
       "file": "src/design/screens/Live.tsx",
-      "line": 756,
+      "line": 773,
       "scope": "Internal component",
       "preview": null
     },
@@ -1155,7 +1209,7 @@
       "title": "ThemeControls",
       "group": "Screens",
       "file": "src/design/screens/Live.tsx",
-      "line": 860,
+      "line": 877,
       "scope": "Internal component",
       "preview": null
     },
@@ -1164,7 +1218,7 @@
       "title": "MediaBrowser",
       "group": "Screens",
       "file": "src/design/screens/Live.tsx",
-      "line": 914,
+      "line": 931,
       "scope": "Internal component",
       "preview": null
     },
@@ -1173,7 +1227,7 @@
       "title": "MediaGrid",
       "group": "Screens",
       "file": "src/design/screens/Live.tsx",
-      "line": 1130,
+      "line": 1176,
       "scope": "Internal component",
       "preview": null
     },
@@ -1182,7 +1236,7 @@
       "title": "MediaCard",
       "group": "Screens",
       "file": "src/design/screens/Live.tsx",
-      "line": 1148,
+      "line": 1194,
       "scope": "Internal component",
       "preview": null
     },
@@ -1191,7 +1245,7 @@
       "title": "ReferenceParts",
       "group": "Screens",
       "file": "src/design/screens/Live.tsx",
-      "line": 1398,
+      "line": 1445,
       "scope": "Internal component",
       "preview": null
     },
@@ -1200,7 +1254,7 @@
       "title": "ScripturesBrowser",
       "group": "Screens",
       "file": "src/design/screens/Live.tsx",
-      "line": 1408,
+      "line": 1455,
       "scope": "Internal component",
       "preview": null
     },
@@ -1209,7 +1263,7 @@
       "title": "SongsBrowser",
       "group": "Screens",
       "file": "src/design/screens/Live.tsx",
-      "line": 2156,
+      "line": 2194,
       "scope": "Internal component",
       "preview": null
     },
@@ -1218,7 +1272,7 @@
       "title": "SongGrid",
       "group": "Screens",
       "file": "src/design/screens/Live.tsx",
-      "line": 2392,
+      "line": 2417,
       "scope": "Internal component",
       "preview": null
     },
@@ -1227,7 +1281,16 @@
       "title": "SongSheet",
       "group": "Screens",
       "file": "src/design/screens/Live.tsx",
-      "line": 2724,
+      "line": 2548,
+      "scope": "Internal component",
+      "preview": null
+    },
+    {
+      "id": "source:f4b1c616f578",
+      "title": "SongLibraryRail",
+      "group": "Screens",
+      "file": "src/design/screens/Live.tsx",
+      "line": 2663,
       "scope": "Internal component",
       "preview": null
     },
@@ -1236,7 +1299,7 @@
       "title": "SongSearchTile",
       "group": "Screens",
       "file": "src/design/screens/Live.tsx",
-      "line": 2837,
+      "line": 2713,
       "scope": "Internal component",
       "preview": null
     },
@@ -1245,7 +1308,7 @@
       "title": "CatchActions",
       "group": "Screens",
       "file": "src/design/screens/Live.tsx",
-      "line": 2849,
+      "line": 2725,
       "scope": "Internal component",
       "preview": null
     },
@@ -1254,7 +1317,7 @@
       "title": "CatchesTranscript",
       "group": "Screens",
       "file": "src/design/screens/Live.tsx",
-      "line": 2864,
+      "line": 2740,
       "scope": "Internal component",
       "preview": null
     },
@@ -1263,7 +1326,7 @@
       "title": "OrbPortrait",
       "group": "Screens",
       "file": "src/design/screens/Live.tsx",
-      "line": 2907,
+      "line": 2783,
       "scope": "Internal component",
       "preview": null
     },
@@ -1272,7 +1335,7 @@
       "title": "StatusOrb",
       "group": "Screens",
       "file": "src/design/screens/Live.tsx",
-      "line": 2915,
+      "line": 2791,
       "scope": "Internal component",
       "preview": null
     },
@@ -1281,7 +1344,7 @@
       "title": "ViewTabs",
       "group": "Screens",
       "file": "src/design/screens/Live.tsx",
-      "line": 3300,
+      "line": 3176,
       "scope": "Internal component",
       "preview": null
     },
@@ -1290,7 +1353,7 @@
       "title": "DigitalClockBento",
       "group": "Screens",
       "file": "src/design/screens/Live.tsx",
-      "line": 3512,
+      "line": 3389,
       "scope": "Internal component",
       "preview": null
     },
@@ -1299,7 +1362,7 @@
       "title": "ServiceLogKeyframes",
       "group": "Screens",
       "file": "src/design/screens/Live.tsx",
-      "line": 3635,
+      "line": 3513,
       "scope": "Internal component",
       "preview": null
     },
@@ -1308,7 +1371,7 @@
       "title": "ListeningSign",
       "group": "Screens",
       "file": "src/design/screens/Live.tsx",
-      "line": 3669,
+      "line": 3547,
       "scope": "Internal component",
       "preview": null
     },
@@ -1317,7 +1380,7 @@
       "title": "SlidePager",
       "group": "Screens",
       "file": "src/design/screens/Live.tsx",
-      "line": 3816,
+      "line": 3694,
       "scope": "Internal component",
       "preview": null
     },
@@ -1326,7 +1389,16 @@
       "title": "PreviewScreenPicker",
       "group": "Screens",
       "file": "src/design/screens/Live.tsx",
-      "line": 3889,
+      "line": 3768,
+      "scope": "Internal component",
+      "preview": null
+    },
+    {
+      "id": "source:7fe11849392e",
+      "title": "StageBackdrop",
+      "group": "Screens",
+      "file": "src/design/screens/Live.tsx",
+      "line": 3827,
       "scope": "Internal component",
       "preview": null
     },
@@ -1335,7 +1407,7 @@
       "title": "StageBox",
       "group": "Screens",
       "file": "src/design/screens/Live.tsx",
-      "line": 3936,
+      "line": 3838,
       "scope": "Internal component",
       "preview": null
     },
@@ -1344,7 +1416,7 @@
       "title": "Stage",
       "group": "Screens",
       "file": "src/design/screens/Live.tsx",
-      "line": 4058,
+      "line": 4110,
       "scope": "Internal component",
       "preview": null
     },
@@ -1353,7 +1425,7 @@
       "title": "StageSizer",
       "group": "Screens",
       "file": "src/design/screens/Live.tsx",
-      "line": 4651,
+      "line": 4678,
       "scope": "Internal component",
       "preview": null
     },
@@ -1362,7 +1434,7 @@
       "title": "LiveScreen",
       "group": "Screens",
       "file": "src/design/screens/Live.tsx",
-      "line": 4672,
+      "line": 4699,
       "scope": "Exported component",
       "preview": null
     },
@@ -1371,7 +1443,7 @@
       "title": "RunDragBridge",
       "group": "Screens",
       "file": "src/design/screens/Live.tsx",
-      "line": 4695,
+      "line": 4722,
       "scope": "Internal component",
       "preview": null
     },
@@ -1380,7 +1452,7 @@
       "title": "LiveBody",
       "group": "Screens",
       "file": "src/design/screens/Live.tsx",
-      "line": 4719,
+      "line": 4746,
       "scope": "Internal component",
       "preview": null
     },
@@ -1399,6 +1471,24 @@
       "group": "Illustrations",
       "file": "src/design/screens/MediaFilmArt.tsx",
       "line": 28,
+      "scope": "Exported component",
+      "preview": null
+    },
+    {
+      "id": "source:ead8a1f5765c",
+      "title": "MediaLibraryGrid",
+      "group": "Screens",
+      "file": "src/design/screens/MediaLibraryCards.tsx",
+      "line": 5,
+      "scope": "Exported component",
+      "preview": null
+    },
+    {
+      "id": "source:8bf38c985a8e",
+      "title": "MediaLibraryCard",
+      "group": "Screens",
+      "file": "src/design/screens/MediaLibraryCards.tsx",
+      "line": 14,
       "scope": "Exported component",
       "preview": null
     },
@@ -1425,7 +1515,7 @@
       "title": "OperatorRail",
       "group": "Service & scripture",
       "file": "src/design/screens/OperatorRail.tsx",
-      "line": 4,
+      "line": 18,
       "scope": "Exported component",
       "preview": null
     },
@@ -1533,7 +1623,7 @@
       "title": "ScriptureCatches",
       "group": "Service & scripture",
       "file": "src/design/screens/ScriptureCatches.tsx",
-      "line": 19,
+      "line": 20,
       "scope": "Exported component",
       "preview": null
     },
@@ -1542,7 +1632,7 @@
       "title": "ScriptureSearch",
       "group": "Service & scripture",
       "file": "src/design/screens/ScriptureCatches.tsx",
-      "line": 65,
+      "line": 66,
       "scope": "Exported component",
       "preview": null
     },
@@ -1551,7 +1641,7 @@
       "title": "ScriptureFindOverlay",
       "group": "Service & scripture",
       "file": "src/design/screens/ScriptureCatches.tsx",
-      "line": 140,
+      "line": 142,
       "scope": "Exported component",
       "preview": null
     },
@@ -1570,6 +1660,33 @@
       "group": "Illustrations",
       "file": "src/design/screens/ScriptureQuoteArt.tsx",
       "line": 4,
+      "scope": "Exported component",
+      "preview": null
+    },
+    {
+      "id": "source:20a5ff5f485b",
+      "title": "SaveScriptureButton",
+      "group": "Service & scripture",
+      "file": "src/design/screens/ScriptureTools.tsx",
+      "line": 12,
+      "scope": "Exported component",
+      "preview": null
+    },
+    {
+      "id": "source:0c8e65d517d7",
+      "title": "ScriptureTools",
+      "group": "Service & scripture",
+      "file": "src/design/screens/ScriptureTools.tsx",
+      "line": 30,
+      "scope": "Exported component",
+      "preview": null
+    },
+    {
+      "id": "source:873e93190edf",
+      "title": "BookClarification",
+      "group": "Service & scripture",
+      "file": "src/design/screens/ScriptureTools.tsx",
+      "line": 96,
       "scope": "Exported component",
       "preview": null
     },
@@ -1605,7 +1722,7 @@
       "title": "PageBody",
       "group": "Settings",
       "file": "src/design/screens/Settings.tsx",
-      "line": 242,
+      "line": 255,
       "scope": "Internal component",
       "preview": null
     },
@@ -1614,7 +1731,7 @@
       "title": "SettingsSurface",
       "group": "Settings",
       "file": "src/design/screens/Settings.tsx",
-      "line": 461,
+      "line": 481,
       "scope": "Exported component",
       "preview": null
     },
@@ -1623,7 +1740,16 @@
       "title": "SettingsScreen",
       "group": "Settings",
       "file": "src/design/screens/Settings.tsx",
-      "line": 528,
+      "line": 549,
+      "scope": "Exported component",
+      "preview": null
+    },
+    {
+      "id": "source:b5063922f64d",
+      "title": "SlidesPreview",
+      "group": "Screens",
+      "file": "src/design/screens/SlidesPreview.tsx",
+      "line": 12,
       "scope": "Exported component",
       "preview": null
     },
@@ -1633,6 +1759,24 @@
       "group": "Illustrations",
       "file": "src/design/screens/SongRackArt.tsx",
       "line": 6,
+      "scope": "Exported component",
+      "preview": null
+    },
+    {
+      "id": "source:4c5f57b177b1",
+      "title": "StageGradient",
+      "group": "Screens",
+      "file": "src/design/screens/StageGradient.tsx",
+      "line": 37,
+      "scope": "Exported component",
+      "preview": null
+    },
+    {
+      "id": "source:eea00ee17f89",
+      "title": "StageVideo",
+      "group": "Screens",
+      "file": "src/design/screens/StageVideo.tsx",
+      "line": 39,
       "scope": "Exported component",
       "preview": null
     },
@@ -1664,6 +1808,33 @@
       "preview": null
     },
     {
+      "id": "source:5839d091c9d9",
+      "title": "BibleShelf",
+      "group": "Dashboard",
+      "file": "src/design/screens/dashboard/BibleShelf.tsx",
+      "line": 137,
+      "scope": "Exported component",
+      "preview": null
+    },
+    {
+      "id": "source:1430b6da5e6d",
+      "title": "Spine",
+      "group": "Dashboard",
+      "file": "src/design/screens/dashboard/BibleShelf.tsx",
+      "line": 517,
+      "scope": "Internal component",
+      "preview": null
+    },
+    {
+      "id": "source:17dd7b395fa6",
+      "title": "BookDetails",
+      "group": "Dashboard",
+      "file": "src/design/screens/dashboard/BibleShelf.tsx",
+      "line": 565,
+      "scope": "Internal component",
+      "preview": null
+    },
+    {
       "id": "source:e625dd0b421e",
       "title": "ArtLayer",
       "group": "Illustrations",
@@ -1682,11 +1853,65 @@
       "preview": null
     },
     {
+      "id": "source:31828be10d15",
+      "title": "Kbd",
+      "group": "Dashboard",
+      "file": "src/design/screens/dashboard/CatchReview.tsx",
+      "line": 68,
+      "scope": "Internal component",
+      "preview": null
+    },
+    {
+      "id": "source:78f0a5632dde",
+      "title": "CatchReview",
+      "group": "Dashboard",
+      "file": "src/design/screens/dashboard/CatchReview.tsx",
+      "line": 70,
+      "scope": "Exported component",
+      "preview": null
+    },
+    {
+      "id": "source:c091561e28f0",
+      "title": "Progress",
+      "group": "Dashboard",
+      "file": "src/design/screens/dashboard/CatchReview.tsx",
+      "line": 432,
+      "scope": "Internal component",
+      "preview": null
+    },
+    {
+      "id": "source:6e00a1357152",
+      "title": "Pair",
+      "group": "Dashboard",
+      "file": "src/design/screens/dashboard/CatchReview.tsx",
+      "line": 447,
+      "scope": "Internal component",
+      "preview": null
+    },
+    {
+      "id": "source:e5b8c80b705f",
+      "title": "FixRow",
+      "group": "Dashboard",
+      "file": "src/design/screens/dashboard/CatchReview.tsx",
+      "line": 503,
+      "scope": "Internal component",
+      "preview": null
+    },
+    {
+      "id": "source:b23f5daa64ff",
+      "title": "MissedVerse",
+      "group": "Dashboard",
+      "file": "src/design/screens/dashboard/CatchReview.tsx",
+      "line": 559,
+      "scope": "Internal component",
+      "preview": null
+    },
+    {
       "id": "source:c0b5999ccfdc",
       "title": "Confirm",
       "group": "Dashboard",
       "file": "src/design/screens/dashboard/CompanionTile.tsx",
-      "line": 38,
+      "line": 36,
       "scope": "Internal component",
       "preview": null
     },
@@ -1695,7 +1920,7 @@
       "title": "CompanionTile",
       "group": "Dashboard",
       "file": "src/design/screens/dashboard/CompanionTile.tsx",
-      "line": 58,
+      "line": 56,
       "scope": "Exported component",
       "preview": null
     },
@@ -1722,7 +1947,7 @@
       "title": "MethodMark",
       "group": "Dashboard",
       "file": "src/design/screens/dashboard/GivingTile.tsx",
-      "line": 59,
+      "line": 60,
       "scope": "Internal component",
       "preview": null
     },
@@ -1731,25 +1956,7 @@
       "title": "GivingTile",
       "group": "Dashboard",
       "file": "src/design/screens/dashboard/GivingTile.tsx",
-      "line": 102,
-      "scope": "Exported component",
-      "preview": null
-    },
-    {
-      "id": "source:4a435e2b02e3",
-      "title": "ReviewCard",
-      "group": "Dashboard",
-      "file": "src/design/screens/dashboard/LearningActions.tsx",
-      "line": 11,
-      "scope": "Internal component",
-      "preview": null
-    },
-    {
-      "id": "source:170a0ee6889d",
-      "title": "LearningActions",
-      "group": "Dashboard",
-      "file": "src/design/screens/dashboard/LearningActions.tsx",
-      "line": 46,
+      "line": 103,
       "scope": "Exported component",
       "preview": null
     },
@@ -1830,7 +2037,7 @@
       "title": "PreacherList",
       "group": "Dashboard",
       "file": "src/design/screens/dashboard/PreachersTile.tsx",
-      "line": 390,
+      "line": 391,
       "scope": "Exported component",
       "preview": null
     },
@@ -1839,7 +2046,7 @@
       "title": "AddRow",
       "group": "Dashboard",
       "file": "src/design/screens/dashboard/PreachersTile.tsx",
-      "line": 481,
+      "line": 484,
       "scope": "Exported component",
       "preview": null
     },
@@ -1848,7 +2055,7 @@
       "title": "PreacherRow",
       "group": "Dashboard",
       "file": "src/design/screens/dashboard/PreachersTile.tsx",
-      "line": 552,
+      "line": 557,
       "scope": "Internal component",
       "preview": null
     },
@@ -1857,7 +2064,7 @@
       "title": "ProfileHeader",
       "group": "Dashboard",
       "file": "src/design/screens/dashboard/PreachersTile.tsx",
-      "line": 629,
+      "line": 635,
       "scope": "Exported component",
       "preview": null
     },
@@ -1866,7 +2073,7 @@
       "title": "Stepper",
       "group": "Dashboard",
       "file": "src/design/screens/dashboard/PreachersTile.tsx",
-      "line": 657,
+      "line": 663,
       "scope": "Internal component",
       "preview": null
     },
@@ -1875,7 +2082,7 @@
       "title": "Gates",
       "group": "Dashboard",
       "file": "src/design/screens/dashboard/PreachersTile.tsx",
-      "line": 686,
+      "line": 692,
       "scope": "Internal component",
       "preview": null
     },
@@ -1884,8 +2091,8 @@
       "title": "TrustChart",
       "group": "Dashboard",
       "file": "src/design/screens/dashboard/PreachersTile.tsx",
-      "line": 724,
-      "scope": "Internal component",
+      "line": 730,
+      "scope": "Exported component",
       "preview": null
     },
     {
@@ -1893,7 +2100,7 @@
       "title": "ProfileBody",
       "group": "Dashboard",
       "file": "src/design/screens/dashboard/PreachersTile.tsx",
-      "line": 778,
+      "line": 784,
       "scope": "Exported component",
       "preview": null
     },
@@ -1902,7 +2109,7 @@
       "title": "ReferencePhrase",
       "group": "Dashboard",
       "file": "src/design/screens/dashboard/PreachingTile.tsx",
-      "line": 41,
+      "line": 43,
       "scope": "Internal component",
       "preview": null
     },
@@ -1911,7 +2118,7 @@
       "title": "Marked",
       "group": "Dashboard",
       "file": "src/design/screens/dashboard/PreachingTile.tsx",
-      "line": 71,
+      "line": 73,
       "scope": "Exported component",
       "preview": null
     },
@@ -1920,7 +2127,7 @@
       "title": "PreachingTile",
       "group": "Dashboard",
       "file": "src/design/screens/dashboard/PreachingTile.tsx",
-      "line": 101,
+      "line": 103,
       "scope": "Exported component",
       "preview": null
     },
@@ -1929,7 +2136,7 @@
       "title": "TranscriptFace",
       "group": "Dashboard",
       "file": "src/design/screens/dashboard/PreachingTile.tsx",
-      "line": 116,
+      "line": 118,
       "scope": "Exported component",
       "preview": null
     },
@@ -1938,7 +2145,7 @@
       "title": "FullTranscript",
       "group": "Dashboard",
       "file": "src/design/screens/dashboard/PreachingTile.tsx",
-      "line": 234,
+      "line": 259,
       "scope": "Internal component",
       "preview": null
     },
@@ -1947,16 +2154,34 @@
       "title": "FullTranscriptView",
       "group": "Dashboard",
       "file": "src/design/screens/dashboard/PreachingTile.tsx",
-      "line": 239,
+      "line": 264,
       "scope": "Exported component",
       "preview": null
     },
     {
-      "id": "source:f232879be868",
-      "title": "CompactRow",
+      "id": "source:7c23f49d64c0",
+      "title": "RailRow",
       "group": "Dashboard",
       "file": "src/design/screens/dashboard/ProfileView.tsx",
-      "line": 19,
+      "line": 68,
+      "scope": "Internal component",
+      "preview": null
+    },
+    {
+      "id": "source:70154273ef3e",
+      "title": "Journey",
+      "group": "Dashboard",
+      "file": "src/design/screens/dashboard/ProfileView.tsx",
+      "line": 87,
+      "scope": "Internal component",
+      "preview": null
+    },
+    {
+      "id": "source:435267cfe4af",
+      "title": "Checks",
+      "group": "Dashboard",
+      "file": "src/design/screens/dashboard/ProfileView.tsx",
+      "line": 104,
       "scope": "Internal component",
       "preview": null
     },
@@ -1965,7 +2190,7 @@
       "title": "ProfileView",
       "group": "Dashboard",
       "file": "src/design/screens/dashboard/ProfileView.tsx",
-      "line": 38,
+      "line": 190,
       "scope": "Exported component",
       "preview": null
     },
@@ -1983,7 +2208,7 @@
       "title": "ReadinessTileFull",
       "group": "Dashboard",
       "file": "src/design/screens/dashboard/ReadinessTile.tsx",
-      "line": 126,
+      "line": 127,
       "scope": "Exported component",
       "preview": null
     },
@@ -2010,7 +2235,7 @@
       "title": "NotesOpen",
       "group": "Dashboard",
       "file": "src/design/screens/dashboard/SermonNotesTile.tsx",
-      "line": 117,
+      "line": 118,
       "scope": "Internal component",
       "preview": null
     },
@@ -2019,7 +2244,7 @@
       "title": "Outline",
       "group": "Dashboard",
       "file": "src/design/screens/dashboard/SermonNotesTile.tsx",
-      "line": 158,
+      "line": 159,
       "scope": "Internal component",
       "preview": null
     },
@@ -2028,7 +2253,7 @@
       "title": "Section",
       "group": "Dashboard",
       "file": "src/design/screens/dashboard/SermonNotesTile.tsx",
-      "line": 231,
+      "line": 232,
       "scope": "Internal component",
       "preview": null
     },
@@ -2037,7 +2262,7 @@
       "title": "Actions",
       "group": "Dashboard",
       "file": "src/design/screens/dashboard/SermonNotesTile.tsx",
-      "line": 267,
+      "line": 268,
       "scope": "Internal component",
       "preview": null
     },
@@ -2046,7 +2271,7 @@
       "title": "NotesFace",
       "group": "Dashboard",
       "file": "src/design/screens/dashboard/SermonNotesTile.tsx",
-      "line": 321,
+      "line": 325,
       "scope": "Internal component",
       "preview": null
     },
@@ -2055,43 +2280,52 @@
       "title": "NotesEmpty",
       "group": "Dashboard",
       "file": "src/design/screens/dashboard/SermonNotesTile.tsx",
-      "line": 412,
+      "line": 416,
       "scope": "Internal component",
       "preview": null
     },
     {
-      "id": "source:2943b12586e9",
-      "title": "Panel",
+      "id": "source:b3912db6c60b",
+      "title": "TeachingSaveStatus",
       "group": "Dashboard",
       "file": "src/design/screens/dashboard/Teaching.tsx",
-      "line": 37,
-      "scope": "Internal component",
+      "line": 120,
+      "scope": "Exported component",
       "preview": null
     },
     {
-      "id": "source:3e129381ac74",
-      "title": "AddLine",
-      "group": "Dashboard",
-      "file": "src/design/screens/dashboard/Teaching.tsx",
-      "line": 72,
-      "scope": "Internal component",
-      "preview": null
-    },
-    {
-      "id": "source:cd1ddff195d6",
-      "title": "Chip",
-      "group": "Dashboard",
-      "file": "src/design/screens/dashboard/Teaching.tsx",
-      "line": 107,
-      "scope": "Internal component",
-      "preview": null
-    },
-    {
-      "id": "source:dc6ae46608c5",
-      "title": "SoundsLikeRow",
+      "id": "source:99493904eb20",
+      "title": "TeachingNotices",
       "group": "Dashboard",
       "file": "src/design/screens/dashboard/Teaching.tsx",
       "line": 141,
+      "scope": "Exported component",
+      "preview": null
+    },
+    {
+      "id": "source:7202a825321b",
+      "title": "Section",
+      "group": "Dashboard",
+      "file": "src/design/screens/dashboard/Teaching.tsx",
+      "line": 153,
+      "scope": "Internal component",
+      "preview": null
+    },
+    {
+      "id": "source:e9f48f00811e",
+      "title": "BookNames",
+      "group": "Dashboard",
+      "file": "src/design/screens/dashboard/Teaching.tsx",
+      "line": 189,
+      "scope": "Internal component",
+      "preview": null
+    },
+    {
+      "id": "source:dfc2773da110",
+      "title": "ChipGroup",
+      "group": "Dashboard",
+      "file": "src/design/screens/dashboard/Teaching.tsx",
+      "line": 438,
       "scope": "Internal component",
       "preview": null
     },
@@ -2100,7 +2334,7 @@
       "title": "TeachingPanels",
       "group": "Dashboard",
       "file": "src/design/screens/dashboard/Teaching.tsx",
-      "line": 186,
+      "line": 592,
       "scope": "Exported component",
       "preview": null
     },
@@ -2109,7 +2343,7 @@
       "title": "ScreenFace",
       "group": "Dashboard",
       "file": "src/design/screens/dashboard/TimersTile.tsx",
-      "line": 147,
+      "line": 154,
       "scope": "Internal component",
       "preview": null
     },
@@ -2118,7 +2352,7 @@
       "title": "TimersTile",
       "group": "Dashboard",
       "file": "src/design/screens/dashboard/TimersTile.tsx",
-      "line": 400,
+      "line": 418,
       "scope": "Exported component",
       "preview": null
     },
@@ -2177,11 +2411,101 @@
       "preview": null
     },
     {
+      "id": "source:33b71b2febe7",
+      "title": "VoiceTraining",
+      "group": "Dashboard",
+      "file": "src/design/screens/dashboard/VoiceTraining.tsx",
+      "line": 114,
+      "scope": "Exported component",
+      "preview": null
+    },
+    {
+      "id": "source:5014383119de",
+      "title": "RoundStrip",
+      "group": "Dashboard",
+      "file": "src/design/screens/dashboard/VoiceTraining.tsx",
+      "line": 247,
+      "scope": "Internal component",
+      "preview": null
+    },
+    {
+      "id": "source:7099e4030435",
+      "title": "Swatch",
+      "group": "Dashboard",
+      "file": "src/design/screens/dashboard/VoiceTraining.tsx",
+      "line": 339,
+      "scope": "Internal component",
+      "preview": null
+    },
+    {
+      "id": "source:21aa864452f3",
+      "title": "Kbd",
+      "group": "Dashboard",
+      "file": "src/design/screens/dashboard/VoiceTraining.tsx",
+      "line": 340,
+      "scope": "Internal component",
+      "preview": null
+    },
+    {
+      "id": "source:cb6617d695ad",
+      "title": "Intro",
+      "group": "Dashboard",
+      "file": "src/design/screens/dashboard/VoiceTraining.tsx",
+      "line": 346,
+      "scope": "Internal component",
+      "preview": null
+    },
+    {
+      "id": "source:5cd8633f1363",
+      "title": "EngineChoice",
+      "group": "Dashboard",
+      "file": "src/design/screens/dashboard/VoiceTraining.tsx",
+      "line": 469,
+      "scope": "Internal component",
+      "preview": null
+    },
+    {
+      "id": "source:c16a03bd28e5",
+      "title": "FixToken",
+      "group": "Dashboard",
+      "file": "src/design/screens/dashboard/VoiceTraining.tsx",
+      "line": 539,
+      "scope": "Internal component",
+      "preview": null
+    },
+    {
+      "id": "source:46a7797b033e",
+      "title": "Session",
+      "group": "Dashboard",
+      "file": "src/design/screens/dashboard/VoiceTraining.tsx",
+      "line": 574,
+      "scope": "Internal component",
+      "preview": null
+    },
+    {
+      "id": "source:ce6e0fd8e390",
+      "title": "OutcomeRing",
+      "group": "Dashboard",
+      "file": "src/design/screens/dashboard/VoiceTraining.tsx",
+      "line": 742,
+      "scope": "Internal component",
+      "preview": null
+    },
+    {
+      "id": "source:3bbf4776cc54",
+      "title": "Summary",
+      "group": "Dashboard",
+      "file": "src/design/screens/dashboard/VoiceTraining.tsx",
+      "line": 769,
+      "scope": "Internal component",
+      "preview": null
+    },
+    {
       "id": "source:96f3eb43a526",
       "title": "Expandable",
       "group": "Dashboard",
       "file": "src/design/screens/dashboard/expand.tsx",
-      "line": 126,
+      "line": 128,
       "scope": "Exported component",
       "preview": null
     },
@@ -2226,7 +2550,7 @@
       "title": "FloorPlanOutputs",
       "group": "Dashboard",
       "file": "src/design/screens/dashboard/outputs/FloorPlan.tsx",
-      "line": 80,
+      "line": 81,
       "scope": "Exported component",
       "preview": null
     },
@@ -2244,7 +2568,7 @@
       "title": "PatchBayOutputs",
       "group": "Dashboard",
       "file": "src/design/screens/dashboard/outputs/PatchBay.tsx",
-      "line": 66,
+      "line": 67,
       "scope": "Exported component",
       "preview": null
     },
@@ -2514,7 +2838,7 @@
       "title": "EngineProvider",
       "group": "Screens",
       "file": "src/design/screens/engine.tsx",
-      "line": 241,
+      "line": 252,
       "scope": "Exported component",
       "preview": null
     },
@@ -2532,7 +2856,7 @@
       "title": "LibraryPane",
       "group": "Songs & media",
       "file": "src/design/screens/library.tsx",
-      "line": 73,
+      "line": 75,
       "scope": "Exported component",
       "preview": null
     },
@@ -2541,7 +2865,7 @@
       "title": "LibraryBrowser",
       "group": "Songs & media",
       "file": "src/design/screens/library.tsx",
-      "line": 128,
+      "line": 133,
       "scope": "Exported component",
       "preview": null
     },
@@ -2559,7 +2883,7 @@
       "title": "BlurbLink",
       "group": "Content & feedback",
       "file": "src/design/screens/parts.tsx",
-      "line": 219,
+      "line": 223,
       "scope": "Internal component",
       "preview": null
     },
@@ -2568,7 +2892,7 @@
       "title": "Pill",
       "group": "Content & feedback",
       "file": "src/design/screens/parts.tsx",
-      "line": 242,
+      "line": 246,
       "scope": "Exported component",
       "preview": null
     },
@@ -2577,7 +2901,7 @@
       "title": "Dot",
       "group": "Content & feedback",
       "file": "src/design/screens/parts.tsx",
-      "line": 270,
+      "line": 274,
       "scope": "Exported component",
       "preview": null
     },
@@ -2586,7 +2910,7 @@
       "title": "Meter",
       "group": "Content & feedback",
       "file": "src/design/screens/parts.tsx",
-      "line": 286,
+      "line": 290,
       "scope": "Exported component",
       "preview": null
     },
@@ -2595,7 +2919,7 @@
       "title": "Scripture",
       "group": "Content & feedback",
       "file": "src/design/screens/parts.tsx",
-      "line": 315,
+      "line": 319,
       "scope": "Exported component",
       "preview": null
     },
@@ -2604,7 +2928,7 @@
       "title": "Empty",
       "group": "Content & feedback",
       "file": "src/design/screens/parts.tsx",
-      "line": 341,
+      "line": 345,
       "scope": "Exported component",
       "preview": null
     },
@@ -2613,7 +2937,7 @@
       "title": "NotAvailable",
       "group": "Content & feedback",
       "file": "src/design/screens/parts.tsx",
-      "line": 363,
+      "line": 367,
       "scope": "Exported component",
       "preview": null
     },
@@ -2622,7 +2946,7 @@
       "title": "QuickSlideModal",
       "group": "Songs & media",
       "file": "src/design/screens/presentations.tsx",
-      "line": 233,
+      "line": 234,
       "scope": "Internal component",
       "preview": null
     },
@@ -2631,7 +2955,7 @@
       "title": "SlidesBrowser",
       "group": "Songs & media",
       "file": "src/design/screens/presentations.tsx",
-      "line": 349,
+      "line": 353,
       "scope": "Exported component",
       "preview": null
     },
@@ -2640,7 +2964,7 @@
       "title": "ProjectorProvider",
       "group": "Screens",
       "file": "src/design/screens/projector.tsx",
-      "line": 141,
+      "line": 150,
       "scope": "Exported component",
       "preview": null
     },
@@ -2649,7 +2973,7 @@
       "title": "RunProvider",
       "group": "Screens",
       "file": "src/design/screens/run.tsx",
-      "line": 73,
+      "line": 75,
       "scope": "Exported component",
       "preview": null
     },
@@ -2658,7 +2982,7 @@
       "title": "ContextMenu",
       "group": "Service & scripture",
       "file": "src/design/screens/run/ContextMenu.tsx",
-      "line": 84,
+      "line": 88,
       "scope": "Exported component",
       "preview": null
     },
@@ -2703,7 +3027,7 @@
       "title": "RunContentPicker",
       "group": "Service & scripture",
       "file": "src/design/screens/run/RunContentPicker.tsx",
-      "line": 31,
+      "line": 32,
       "scope": "Exported component",
       "preview": null
     },
@@ -2739,7 +3063,7 @@
       "title": "CardEdge",
       "group": "Service & scripture",
       "file": "src/design/screens/run/RunRail.tsx",
-      "line": 29,
+      "line": 31,
       "scope": "Internal component",
       "preview": null
     },
@@ -2748,7 +3072,7 @@
       "title": "ComponentPicker",
       "group": "Service & scripture",
       "file": "src/design/screens/run/RunRail.tsx",
-      "line": 33,
+      "line": 35,
       "scope": "Internal component",
       "preview": null
     },
@@ -2757,7 +3081,7 @@
       "title": "SegmentCard",
       "group": "Service & scripture",
       "file": "src/design/screens/run/RunRail.tsx",
-      "line": 49,
+      "line": 51,
       "scope": "Internal component",
       "preview": null
     },
@@ -2766,7 +3090,7 @@
       "title": "QueuedItemCard",
       "group": "Service & scripture",
       "file": "src/design/screens/run/RunRail.tsx",
-      "line": 103,
+      "line": 148,
       "scope": "Internal component",
       "preview": null
     },
@@ -2775,7 +3099,7 @@
       "title": "ScheduleRow",
       "group": "Service & scripture",
       "file": "src/design/screens/run/RunRail.tsx",
-      "line": 157,
+      "line": 202,
       "scope": "Internal component",
       "preview": null
     },
@@ -2784,7 +3108,7 @@
       "title": "SectionDialog",
       "group": "Service & scripture",
       "file": "src/design/screens/run/RunRail.tsx",
-      "line": 204,
+      "line": 249,
       "scope": "Internal component",
       "preview": null
     },
@@ -2793,7 +3117,7 @@
       "title": "RunOfService",
       "group": "Service & scripture",
       "file": "src/design/screens/run/RunRail.tsx",
-      "line": 309,
+      "line": 355,
       "scope": "Exported component",
       "preview": null
     },
@@ -2865,7 +3189,7 @@
       "title": "DisplayMap",
       "group": "Settings",
       "file": "src/design/screens/settingsRows.tsx",
-      "line": 205,
+      "line": 207,
       "scope": "Internal component",
       "preview": null
     },
@@ -2874,7 +3198,7 @@
       "title": "FontChooser",
       "group": "Settings",
       "file": "src/design/screens/settingsRows.tsx",
-      "line": 247,
+      "line": 249,
       "scope": "Internal component",
       "preview": null
     },
@@ -2883,7 +3207,7 @@
       "title": "SettingRow",
       "group": "Settings",
       "file": "src/design/screens/settingsRows.tsx",
-      "line": 312,
+      "line": 316,
       "scope": "Exported component",
       "preview": null
     },
@@ -2892,7 +3216,7 @@
       "title": "RowList",
       "group": "Settings",
       "file": "src/design/screens/settingsRows.tsx",
-      "line": 467,
+      "line": 471,
       "scope": "Exported component",
       "preview": null
     },
@@ -2901,7 +3225,7 @@
       "title": "SlideCanvas",
       "group": "Content & feedback",
       "file": "src/design/screens/slide.tsx",
-      "line": 213,
+      "line": 222,
       "scope": "Exported component",
       "preview": null
     },
@@ -2919,7 +3243,7 @@
       "title": "DiscoveryCard",
       "group": "Songs & media",
       "file": "src/design/screens/songs/AddSongDialog.tsx",
-      "line": 446,
+      "line": 448,
       "scope": "Internal component",
       "preview": null
     },
@@ -2928,7 +3252,7 @@
       "title": "Hint",
       "group": "Songs & media",
       "file": "src/design/screens/songs/AddSongDialog.tsx",
-      "line": 535,
+      "line": 537,
       "scope": "Internal component",
       "preview": null
     },
@@ -2937,7 +3261,7 @@
       "title": "SongArtwork",
       "group": "Songs & media",
       "file": "src/design/screens/songs/AddSongDialog.tsx",
-      "line": 543,
+      "line": 545,
       "scope": "Internal component",
       "preview": null
     },
@@ -2946,7 +3270,7 @@
       "title": "FlightPopup",
       "group": "Songs & media",
       "file": "src/design/screens/songs/FlightPopup.tsx",
-      "line": 58,
+      "line": 60,
       "scope": "Exported component",
       "preview": null
     },
@@ -2964,7 +3288,7 @@
       "title": "CardAction",
       "group": "Songs & media",
       "file": "src/design/screens/songs/SongEditor.tsx",
-      "line": 571,
+      "line": 577,
       "scope": "Internal component",
       "preview": null
     },
@@ -2973,7 +3297,7 @@
       "title": "SongClosePrompt",
       "group": "Songs & media",
       "file": "src/design/screens/songs/SongEditor.tsx",
-      "line": 601,
+      "line": 610,
       "scope": "Internal component",
       "preview": null
     },
@@ -3018,7 +3342,7 @@
       "title": "OnlineEmpty",
       "group": "Songs & media",
       "file": "src/design/screens/stockSearch.tsx",
-      "line": 258,
+      "line": 261,
       "scope": "Internal component",
       "preview": null
     },
@@ -3027,7 +3351,7 @@
       "title": "StockCard",
       "group": "Songs & media",
       "file": "src/design/screens/stockSearch.tsx",
-      "line": 263,
+      "line": 266,
       "scope": "Internal component",
       "preview": null
     },
@@ -3126,7 +3450,7 @@
       "title": "VerseWords",
       "group": "Screens",
       "file": "src/output.tsx",
-      "line": 220,
+      "line": 230,
       "scope": "Internal component",
       "preview": null
     },
@@ -3135,7 +3459,7 @@
       "title": "OutputSurface",
       "group": "Screens",
       "file": "src/output.tsx",
-      "line": 232,
+      "line": 242,
       "scope": "Internal component",
       "preview": null
     },
@@ -3315,7 +3639,7 @@
       "title": "LiveOutline",
       "group": "Screens",
       "file": "src/screens/Notes.tsx",
-      "line": 29,
+      "line": 30,
       "scope": "Internal component",
       "preview": null
     },
@@ -3324,7 +3648,7 @@
       "title": "NotesDocument",
       "group": "Screens",
       "file": "src/screens/Notes.tsx",
-      "line": 78,
+      "line": 80,
       "scope": "Internal component",
       "preview": null
     },
@@ -3333,7 +3657,7 @@
       "title": "Notes",
       "group": "Screens",
       "file": "src/screens/Notes.tsx",
-      "line": 130,
+      "line": 133,
       "scope": "Exported component",
       "preview": null
     },
@@ -3428,11 +3752,20 @@
       "preview": null
     },
     {
+      "id": "source:268c040e82f4",
+      "title": "BoolSetting",
+      "group": "Settings",
+      "file": "src/screens/Settings.tsx",
+      "line": 173,
+      "scope": "Internal component",
+      "preview": null
+    },
+    {
       "id": "source:7a9970a2d928",
       "title": "NumberSetting",
       "group": "Settings",
       "file": "src/screens/Settings.tsx",
-      "line": 172,
+      "line": 190,
       "scope": "Internal component",
       "preview": null
     },
@@ -3441,7 +3774,7 @@
       "title": "SelectSetting",
       "group": "Settings",
       "file": "src/screens/Settings.tsx",
-      "line": 195,
+      "line": 213,
       "scope": "Internal component",
       "preview": null
     },
@@ -3450,7 +3783,7 @@
       "title": "PercentSetting",
       "group": "Settings",
       "file": "src/screens/Settings.tsx",
-      "line": 224,
+      "line": 242,
       "scope": "Internal component",
       "preview": null
     },
@@ -3459,7 +3792,7 @@
       "title": "LanguageSettings",
       "group": "Settings",
       "file": "src/screens/Settings.tsx",
-      "line": 259,
+      "line": 277,
       "scope": "Internal component",
       "preview": null
     },
@@ -3468,7 +3801,7 @@
       "title": "Section",
       "group": "Settings",
       "file": "src/screens/Settings.tsx",
-      "line": 304,
+      "line": 322,
       "scope": "Internal component",
       "preview": null
     },
@@ -3477,7 +3810,7 @@
       "title": "Settings",
       "group": "Settings",
       "file": "src/screens/Settings.tsx",
-      "line": 319,
+      "line": 337,
       "scope": "Exported component",
       "preview": null
     },
@@ -3486,7 +3819,7 @@
       "title": "SettingsBody",
       "group": "Settings",
       "file": "src/screens/Settings.tsx",
-      "line": 327,
+      "line": 345,
       "scope": "Internal component",
       "preview": null
     },
@@ -3603,7 +3936,7 @@
       "title": "ActionMenu",
       "group": "Controls",
       "file": "src/ui/primitives/ActionMenu.tsx",
-      "line": 77,
+      "line": 79,
       "scope": "Exported component",
       "preview": "extra:action-menu"
     },
@@ -3612,7 +3945,7 @@
       "title": "AddCard",
       "group": "Controls",
       "file": "src/ui/primitives/AddCard.tsx",
-      "line": 26,
+      "line": 28,
       "scope": "Exported component",
       "preview": "extra:add-card"
     },
@@ -3639,7 +3972,7 @@
       "title": "DashboardButton",
       "group": "Controls",
       "file": "src/ui/primitives/DashboardButton.tsx",
-      "line": 30,
+      "line": 32,
       "scope": "Exported component",
       "preview": "sheet:D-111"
     },
@@ -3675,7 +4008,7 @@
       "title": "ScriptureReferenceInput",
       "group": "Controls",
       "file": "src/ui/primitives/ScriptureReferenceInput.tsx",
-      "line": 161,
+      "line": 163,
       "scope": "Exported component",
       "preview": "sheet:C-08"
     },
@@ -3684,7 +4017,7 @@
       "title": "SearchField",
       "group": "Controls",
       "file": "src/ui/primitives/SearchField.tsx",
-      "line": 24,
+      "line": 28,
       "scope": "Exported component",
       "preview": "extra:search"
     },
@@ -3693,7 +4026,7 @@
       "title": "SegmentedControl",
       "group": "Controls",
       "file": "src/ui/primitives/SegmentedControl.tsx",
-      "line": 37,
+      "line": 39,
       "scope": "Exported component",
       "preview": "sheet:C-04"
     },
@@ -3702,7 +4035,7 @@
       "title": "Select",
       "group": "Controls",
       "file": "src/ui/primitives/Select.tsx",
-      "line": 40,
+      "line": 42,
       "scope": "Exported component",
       "preview": "sheet:C-07"
     },
@@ -3711,7 +4044,7 @@
       "title": "SlideThumb",
       "group": "Controls",
       "file": "src/ui/primitives/SlideThumb.tsx",
-      "line": 84,
+      "line": 87,
       "scope": "Exported component",
       "preview": "extra:slide-thumb"
     },
@@ -3720,7 +4053,7 @@
       "title": "Slider",
       "group": "Controls",
       "file": "src/ui/primitives/Slider.tsx",
-      "line": 104,
+      "line": 106,
       "scope": "Exported component",
       "preview": "sheet:C-20"
     },
@@ -3738,7 +4071,7 @@
       "title": "PositionCardItem",
       "group": "Controls",
       "file": "src/ui/primitives/TextPositionPicker.tsx",
-      "line": 107,
+      "line": 108,
       "scope": "Internal component",
       "preview": null
     },
@@ -3747,7 +4080,7 @@
       "title": "PositionGraphic",
       "group": "Controls",
       "file": "src/ui/primitives/TextPositionPicker.tsx",
-      "line": 138,
+      "line": 140,
       "scope": "Internal component",
       "preview": null
     },
@@ -3819,7 +4152,7 @@
       "title": "ServiceDetailPage",
       "group": "Companion & web",
       "file": "web/src/app/app/services/[id]/page.tsx",
-      "line": 32,
+      "line": 33,
       "scope": "Exported component",
       "preview": null
     },
@@ -3846,7 +4179,16 @@
       "title": "CompanionClient",
       "group": "Companion & web",
       "file": "web/src/app/live/[slug]/CompanionClient.tsx",
-      "line": 42,
+      "line": 48,
+      "scope": "Exported component",
+      "preview": null
+    },
+    {
+      "id": "source:b4a1401f4ce7",
+      "title": "CompanionView",
+      "group": "Companion & web",
+      "file": "web/src/app/live/[slug]/CompanionClient.tsx",
+      "line": 151,
       "scope": "Exported component",
       "preview": null
     },
@@ -3855,7 +4197,7 @@
       "title": "TabButton",
       "group": "Companion & web",
       "file": "web/src/app/live/[slug]/CompanionClient.tsx",
-      "line": 222,
+      "line": 238,
       "scope": "Internal component",
       "preview": null
     },
@@ -3865,6 +4207,15 @@
       "group": "Companion & web",
       "file": "web/src/app/live/[slug]/components/BrandMark.tsx",
       "line": 2,
+      "scope": "Exported component",
+      "preview": null
+    },
+    {
+      "id": "source:106dd5fc43bf",
+      "title": "CompanionEmpty",
+      "group": "Companion & web",
+      "file": "web/src/app/live/[slug]/components/CompanionEmpty.tsx",
+      "line": 4,
       "scope": "Exported component",
       "preview": null
     },
@@ -3882,7 +4233,7 @@
       "title": "GiveTab",
       "group": "Companion & web",
       "file": "web/src/app/live/[slug]/components/GiveTab.tsx",
-      "line": 14,
+      "line": 16,
       "scope": "Exported component",
       "preview": null
     },
@@ -3891,7 +4242,7 @@
       "title": "GivingCard",
       "group": "Companion & web",
       "file": "web/src/app/live/[slug]/components/GiveTab.tsx",
-      "line": 85,
+      "line": 92,
       "scope": "Internal component",
       "preview": null
     },
@@ -3900,7 +4251,7 @@
       "title": "NotesTab",
       "group": "Companion & web",
       "file": "web/src/app/live/[slug]/components/NotesTab.tsx",
-      "line": 8,
+      "line": 10,
       "scope": "Exported component",
       "preview": "web:notes"
     },
@@ -3909,7 +4260,7 @@
       "title": "ReadingOptions",
       "group": "Companion & web",
       "file": "web/src/app/live/[slug]/components/ReadingOptions.tsx",
-      "line": 8,
+      "line": 9,
       "scope": "Exported component",
       "preview": "web:reading"
     },
@@ -3921,6 +4272,15 @@
       "line": 5,
       "scope": "Exported component",
       "preview": "web:badges"
+    },
+    {
+      "id": "source:55967ece90bc",
+      "title": "ShareActions",
+      "group": "Companion & web",
+      "file": "web/src/app/live/[slug]/components/ShareActions.tsx",
+      "line": 10,
+      "scope": "Exported component",
+      "preview": null
     },
     {
       "id": "source:2a2e96f3f115",
@@ -3945,8 +4305,17 @@
       "title": "FacebookFrame",
       "group": "Companion & web",
       "file": "web/src/app/live/[slug]/components/StreamPlayer.tsx",
-      "line": 180,
+      "line": 184,
       "scope": "Internal component",
+      "preview": null
+    },
+    {
+      "id": "source:401f2b98b6f2",
+      "title": "TranscriptArchive",
+      "group": "Companion & web",
+      "file": "web/src/app/live/[slug]/components/TranscriptArchive.tsx",
+      "line": 9,
+      "scope": "Exported component",
       "preview": null
     },
     {
@@ -3954,35 +4323,8 @@
       "title": "TranscriptStream",
       "group": "Companion & web",
       "file": "web/src/app/live/[slug]/components/TranscriptStream.tsx",
-      "line": 84,
+      "line": 15,
       "scope": "Exported component",
-      "preview": null
-    },
-    {
-      "id": "source:c82300fde920",
-      "title": "TranscriptBody",
-      "group": "Companion & web",
-      "file": "web/src/app/live/[slug]/components/TranscriptStream.tsx",
-      "line": 292,
-      "scope": "Internal component",
-      "preview": null
-    },
-    {
-      "id": "source:9be73565283a",
-      "title": "TranscriptLine",
-      "group": "Companion & web",
-      "file": "web/src/app/live/[slug]/components/TranscriptStream.tsx",
-      "line": 442,
-      "scope": "Internal component",
-      "preview": null
-    },
-    {
-      "id": "source:f8e7018fc5c4",
-      "title": "VersePill",
-      "group": "Companion & web",
-      "file": "web/src/app/live/[slug]/components/TranscriptStream.tsx",
-      "line": 505,
-      "scope": "Internal component",
       "preview": null
     },
     {
@@ -3990,7 +4332,7 @@
       "title": "SyncSheet",
       "group": "Companion & web",
       "file": "web/src/app/live/[slug]/components/TranscriptStream.tsx",
-      "line": 512,
+      "line": 145,
       "scope": "Internal component",
       "preview": null
     },
@@ -3999,16 +4341,7 @@
       "title": "SheetButton",
       "group": "Companion & web",
       "file": "web/src/app/live/[slug]/components/TranscriptStream.tsx",
-      "line": 579,
-      "scope": "Internal component",
-      "preview": null
-    },
-    {
-      "id": "source:dc6a3b51ee30",
-      "title": "Placeholder",
-      "group": "Companion & web",
-      "file": "web/src/app/live/[slug]/components/TranscriptStream.tsx",
-      "line": 599,
+      "line": 224,
       "scope": "Internal component",
       "preview": null
     },
@@ -4035,7 +4368,25 @@
       "title": "LivePage",
       "group": "Companion & web",
       "file": "web/src/app/live/[slug]/page.tsx",
-      "line": 7,
+      "line": 8,
+      "scope": "Exported component",
+      "preview": null
+    },
+    {
+      "id": "source:c9549ac98a07",
+      "title": "CompanionPreview",
+      "group": "Companion & web",
+      "file": "web/src/app/live/preview/CompanionPreview.tsx",
+      "line": 44,
+      "scope": "Exported component",
+      "preview": null
+    },
+    {
+      "id": "source:4a147f42ffa8",
+      "title": "PreviewPage",
+      "group": "Companion & web",
+      "file": "web/src/app/live/preview/page.tsx",
+      "line": 2,
       "scope": "Exported component",
       "preview": null
     },
@@ -4071,7 +4422,16 @@
       "title": "SermonNotesSections",
       "group": "Companion & web",
       "file": "web/src/components/SermonNotesSections.tsx",
-      "line": 32,
+      "line": 34,
+      "scope": "Exported component",
+      "preview": null
+    },
+    {
+      "id": "source:0bed28c37627",
+      "title": "SiteNav",
+      "group": "Companion & web",
+      "file": "web/src/components/SiteNav.tsx",
+      "line": 12,
       "scope": "Exported component",
       "preview": null
     },

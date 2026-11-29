@@ -1,11 +1,235 @@
 {
-  "revision": "8f28254a22",
-  "sourceFiles": 328,
+  "revision": "c0b98ac835",
+  "sourceFiles": 378,
+  "areas": [
+    "appearance",
+    "audio",
+    "catches",
+    "cloud",
+    "find",
+    "learning",
+    "library",
+    "media",
+    "mobile",
+    "notifications",
+    "online",
+    "operator",
+    "orb",
+    "outputs",
+    "phone",
+    "profile-status",
+    "remote",
+    "run",
+    "scripture",
+    "settings",
+    "shelf-info",
+    "songs",
+    "themes"
+  ],
   "anchors": [
+    {
+      "name": "${anchor}",
+      "sources": [
+        "src/lib/guideWalkthroughs.ts"
+      ]
+    },
+    {
+      "name": "${guide}",
+      "sources": [
+        "src/design/screens/dashboard/CatchReview.tsx",
+        "src/design/screens/dashboard/VoiceTraining.tsx"
+      ]
+    },
     {
       "name": "${name}",
       "sources": [
         "src/lib/guideWalkthroughs.ts"
+      ]
+    },
+    {
+      "name": "addsong-fetch",
+      "sources": [
+        "src/design/screens/songs/AddSongDialog.tsx"
+      ]
+    },
+    {
+      "name": "addsong-lines-next",
+      "sources": [
+        "src/design/screens/songs/AddSongDialog.tsx"
+      ]
+    },
+    {
+      "name": "addsong-lines-previous",
+      "sources": [
+        "src/design/screens/songs/AddSongDialog.tsx"
+      ]
+    },
+    {
+      "name": "addsong-more",
+      "sources": [
+        "src/design/screens/songs/AddSongDialog.tsx"
+      ]
+    },
+    {
+      "name": "addsong-pick",
+      "sources": [
+        "src/design/screens/songs/AddSongDialog.tsx"
+      ]
+    },
+    {
+      "name": "addsong-route",
+      "sources": [
+        "src/design/screens/songs/AddSongDialog.tsx"
+      ]
+    },
+    {
+      "name": "addsong-search",
+      "sources": [
+        "src/design/screens/songs/AddSongDialog.tsx"
+      ]
+    },
+    {
+      "name": "addsong-search-go",
+      "sources": [
+        "src/design/screens/songs/AddSongDialog.tsx"
+      ]
+    },
+    {
+      "name": "addsong-shuffle",
+      "sources": [
+        "src/design/screens/songs/AddSongDialog.tsx"
+      ]
+    },
+    {
+      "name": "addsong-switch",
+      "sources": [
+        "src/design/screens/songs/AddSongDialog.tsx"
+      ]
+    },
+    {
+      "name": "addsong-url",
+      "sources": [
+        "src/design/screens/songs/AddSongDialog.tsx"
+      ]
+    },
+    {
+      "name": "addsong-video",
+      "sources": [
+        "src/design/screens/songs/AddSongDialog.tsx"
+      ]
+    },
+    {
+      "name": "addsong-video-go",
+      "sources": [
+        "src/design/screens/songs/AddSongDialog.tsx"
+      ]
+    },
+    {
+      "name": "addsong-video-search",
+      "sources": [
+        "src/design/screens/songs/AddSongDialog.tsx"
+      ]
+    },
+    {
+      "name": "appearance-colour",
+      "sources": [
+        "src/screens/Themes.tsx"
+      ]
+    },
+    {
+      "name": "appearance-font",
+      "sources": [
+        "src/screens/Themes.tsx"
+      ]
+    },
+    {
+      "name": "appearance-image",
+      "sources": [
+        "src/screens/Themes.tsx"
+      ]
+    },
+    {
+      "name": "appearance-image-fit",
+      "sources": [
+        "src/screens/Themes.tsx"
+      ]
+    },
+    {
+      "name": "appearance-image-position",
+      "sources": [
+        "src/screens/Themes.tsx"
+      ]
+    },
+    {
+      "name": "appearance-image-remove",
+      "sources": [
+        "src/screens/Themes.tsx"
+      ]
+    },
+    {
+      "name": "appearance-image-url",
+      "sources": [
+        "src/screens/Themes.tsx"
+      ]
+    },
+    {
+      "name": "appearance-overlay",
+      "sources": [
+        "src/screens/Themes.tsx"
+      ]
+    },
+    {
+      "name": "appearance-reference",
+      "sources": [
+        "src/screens/Themes.tsx"
+      ]
+    },
+    {
+      "name": "appearance-second-translation",
+      "sources": [
+        "src/screens/Themes.tsx"
+      ]
+    },
+    {
+      "name": "appearance-size",
+      "sources": [
+        "src/screens/Themes.tsx"
+      ]
+    },
+    {
+      "name": "appearance-slides",
+      "sources": [
+        "src/screens/Themes.tsx"
+      ]
+    },
+    {
+      "name": "appearance-split",
+      "sources": [
+        "src/screens/Themes.tsx"
+      ]
+    },
+    {
+      "name": "appearance-translation",
+      "sources": [
+        "src/screens/Themes.tsx"
+      ]
+    },
+    {
+      "name": "appearance-verse-numbers",
+      "sources": [
+        "src/screens/Themes.tsx"
+      ]
+    },
+    {
+      "name": "appearance-weight",
+      "sources": [
+        "src/screens/Themes.tsx"
+      ]
+    },
+    {
+      "name": "arrange-commit",
+      "sources": [
+        "src/ui/primitives/ArrangeList.tsx"
       ]
     },
     {
@@ -23,9 +247,201 @@
       ]
     },
     {
+      "name": "catches-alternate",
+      "sources": [
+        "src/design/screens/CatchesPane.tsx"
+      ]
+    },
+    {
+      "name": "catches-dismiss",
+      "sources": [
+        "src/design/screens/CatchesPane.tsx"
+      ]
+    },
+    {
+      "name": "catches-find",
+      "sources": [
+        "src/design/screens/ScriptureCatches.tsx"
+      ]
+    },
+    {
+      "name": "catches-live",
+      "sources": [
+        "src/design/screens/CatchesPane.tsx"
+      ]
+    },
+    {
+      "name": "catches-song-clear",
+      "sources": [
+        "src/design/screens/CatchesPane.tsx"
+      ]
+    },
+    {
+      "name": "catches-song-live",
+      "sources": [
+        "src/design/screens/CatchesPane.tsx"
+      ]
+    },
+    {
+      "name": "catches-song-row",
+      "sources": [
+        "src/design/screens/CatchesPane.tsx"
+      ]
+    },
+    {
+      "name": "catches-song-search",
+      "sources": [
+        "src/design/screens/Live.tsx"
+      ]
+    },
+    {
+      "name": "cloud-account-name",
+      "sources": [
+        "src/screens/Cloud.tsx"
+      ]
+    },
+    {
+      "name": "cloud-church-name",
+      "sources": [
+        "src/screens/Cloud.tsx"
+      ]
+    },
+    {
+      "name": "cloud-email",
+      "sources": [
+        "src/screens/Cloud.tsx"
+      ]
+    },
+    {
+      "name": "cloud-end",
+      "sources": [
+        "src/screens/Cloud.tsx"
+      ]
+    },
+    {
+      "name": "cloud-link-code",
+      "sources": [
+        "src/screens/Cloud.tsx"
+      ]
+    },
+    {
+      "name": "cloud-redeem",
+      "sources": [
+        "src/screens/Cloud.tsx"
+      ]
+    },
+    {
+      "name": "cloud-redeem-code",
+      "sources": [
+        "src/screens/Cloud.tsx"
+      ]
+    },
+    {
+      "name": "cloud-setup",
+      "sources": [
+        "src/screens/Cloud.tsx"
+      ]
+    },
+    {
+      "name": "cloud-sign-in",
+      "sources": [
+        "src/screens/Cloud.tsx"
+      ]
+    },
+    {
+      "name": "cloud-slug",
+      "sources": [
+        "src/screens/Cloud.tsx"
+      ]
+    },
+    {
+      "name": "cloud-start",
+      "sources": [
+        "src/screens/Cloud.tsx"
+      ]
+    },
+    {
+      "name": "cloud-switch-mode",
+      "sources": [
+        "src/screens/Cloud.tsx"
+      ]
+    },
+    {
+      "name": "companion-dont-ask",
+      "sources": [
+        "src/design/screens/dashboard/CompanionTile.tsx"
+      ]
+    },
+    {
+      "name": "companion-gradient",
+      "sources": [
+        "src/design/screens/dashboard/CompanionTile.tsx"
+      ]
+    },
+    {
+      "name": "companion-image",
+      "sources": [
+        "src/design/screens/dashboard/CompanionTile.tsx"
+      ]
+    },
+    {
+      "name": "companion-open",
+      "sources": [
+        "src/design/screens/dashboard/CompanionTile.tsx"
+      ]
+    },
+    {
+      "name": "companion-qr",
+      "sources": [
+        "src/design/screens/dashboard/CompanionTile.tsx"
+      ]
+    },
+    {
+      "name": "companion-qr-no",
+      "sources": [
+        "src/design/screens/dashboard/CompanionTile.tsx"
+      ]
+    },
+    {
+      "name": "companion-qr-yes",
+      "sources": [
+        "src/design/screens/dashboard/CompanionTile.tsx"
+      ]
+    },
+    {
+      "name": "companion-setup",
+      "sources": [
+        "src/design/screens/dashboard/CompanionTile.tsx"
+      ]
+    },
+    {
+      "name": "companion-setup-empty",
+      "sources": [
+        "src/design/screens/dashboard/CompanionTile.tsx"
+      ]
+    },
+    {
+      "name": "connected-add",
+      "sources": [
+        "src/design/screens/dashboard/ConnectionsTile.tsx"
+      ]
+    },
+    {
       "name": "dashboard-${destination}",
       "sources": [
         "src/design/screens/Live.tsx"
+      ]
+    },
+    {
+      "name": "dashboard-appearance-open",
+      "sources": [
+        "src/design/screens/dashboard/index.tsx"
+      ]
+    },
+    {
+      "name": "dashboard-language-open",
+      "sources": [
+        "src/design/screens/dashboard/index.tsx"
       ]
     },
     {
@@ -59,6 +475,150 @@
       ]
     },
     {
+      "name": "find-card",
+      "sources": [
+        "src/design/screens/ScriptureCatches.tsx"
+      ]
+    },
+    {
+      "name": "find-close",
+      "sources": [
+        "src/design/screens/ScriptureCatches.tsx"
+      ]
+    },
+    {
+      "name": "find-edit",
+      "sources": [
+        "src/design/screens/ScriptureCatches.tsx"
+      ]
+    },
+    {
+      "name": "find-next",
+      "sources": [
+        "src/design/screens/ScriptureCatches.tsx"
+      ]
+    },
+    {
+      "name": "find-previous",
+      "sources": [
+        "src/design/screens/ScriptureCatches.tsx"
+      ]
+    },
+    {
+      "name": "find-retry",
+      "sources": [
+        "src/design/screens/ScriptureCatches.tsx"
+      ]
+    },
+    {
+      "name": "find-search",
+      "sources": [
+        "src/design/screens/ScriptureCatches.tsx"
+      ]
+    },
+    {
+      "name": "find-words",
+      "sources": [
+        "src/design/screens/ScriptureCatches.tsx"
+      ]
+    },
+    {
+      "name": "giving-open",
+      "sources": [
+        "src/design/screens/dashboard/GivingTile.tsx"
+      ]
+    },
+    {
+      "name": "go-live",
+      "sources": [
+        "src/design/screens/Live.tsx"
+      ]
+    },
+    {
+      "name": "gradient-controls",
+      "sources": [
+        "src/design/screens/GradientLab.tsx"
+      ]
+    },
+    {
+      "name": "header-clock",
+      "sources": [
+        "src/design/screens/Live.tsx"
+      ]
+    },
+    {
+      "name": "learning-correct",
+      "sources": [
+        "src/design/screens/dashboard/CatchReview.tsx"
+      ]
+    },
+    {
+      "name": "learning-finish",
+      "sources": [
+        "src/design/screens/dashboard/CatchReview.tsx"
+      ]
+    },
+    {
+      "name": "learning-fix-cancel",
+      "sources": [
+        "src/design/screens/dashboard/CatchReview.tsx"
+      ]
+    },
+    {
+      "name": "learning-miss",
+      "sources": [
+        "src/design/screens/dashboard/CatchReview.tsx"
+      ]
+    },
+    {
+      "name": "learning-miss-add",
+      "sources": [
+        "src/design/screens/dashboard/CatchReview.tsx"
+      ]
+    },
+    {
+      "name": "learning-reference",
+      "sources": [
+        "src/design/screens/dashboard/CatchReview.tsx"
+      ]
+    },
+    {
+      "name": "learning-reject",
+      "sources": [
+        "src/design/screens/dashboard/CatchReview.tsx"
+      ]
+    },
+    {
+      "name": "learning-save",
+      "sources": [
+        "src/design/screens/dashboard/CatchReview.tsx"
+      ]
+    },
+    {
+      "name": "learning-show-all",
+      "sources": [
+        "src/design/screens/dashboard/CatchReview.tsx"
+      ]
+    },
+    {
+      "name": "learning-skip",
+      "sources": [
+        "src/design/screens/dashboard/CatchReview.tsx"
+      ]
+    },
+    {
+      "name": "learning-undo",
+      "sources": [
+        "src/design/screens/dashboard/CatchReview.tsx"
+      ]
+    },
+    {
+      "name": "learning-wrong",
+      "sources": [
+        "src/design/screens/dashboard/CatchReview.tsx"
+      ]
+    },
+    {
       "name": "library-${id}",
       "sources": [
         "src/design/screens/Live.tsx"
@@ -71,7 +631,130 @@
       ]
     },
     {
+      "name": "live-clear",
+      "sources": [
+        "src/design/screens/Live.tsx"
+      ]
+    },
+    {
+      "name": "live-projector",
+      "sources": [
+        "src/design/screens/Live.tsx"
+      ]
+    },
+    {
+      "name": "live-qr",
+      "sources": [
+        "src/design/screens/Live.tsx"
+      ]
+    },
+    {
+      "name": "live-restore",
+      "sources": [
+        "src/design/screens/Live.tsx"
+      ]
+    },
+    {
+      "name": "live-video-restart",
+      "sources": [
+        "src/design/screens/StageVideo.tsx"
+      ]
+    },
+    {
+      "name": "log-action",
+      "sources": [
+        "src/design/screens/LogHistory.tsx"
+      ]
+    },
+    {
+      "name": "media-add-empty",
+      "sources": [
+        "src/design/screens/Live.tsx"
+      ]
+    },
+    {
+      "name": "media-card",
+      "sources": [
+        "src/design/screens/Live.tsx",
+        "src/design/screens/MediaLibraryCards.tsx"
+      ]
+    },
+    {
+      "name": "media-delete",
+      "sources": [
+        "src/design/screens/Live.tsx",
+        "src/design/screens/MediaLibraryCards.tsx"
+      ]
+    },
+    {
+      "name": "media-explore",
+      "sources": [
+        "src/design/screens/Live.tsx"
+      ]
+    },
+    {
       "name": "media-import",
+      "sources": [
+        "src/design/screens/Live.tsx",
+        "src/design/screens/libraryToolbar.css"
+      ]
+    },
+    {
+      "name": "media-kind-photo",
+      "sources": [
+        "src/design/screens/stockSearch.tsx"
+      ]
+    },
+    {
+      "name": "media-kind-video",
+      "sources": [
+        "src/design/screens/stockSearch.tsx"
+      ]
+    },
+    {
+      "name": "media-local",
+      "sources": [
+        "src/design/screens/Live.tsx"
+      ]
+    },
+    {
+      "name": "media-next",
+      "sources": [
+        "src/design/screens/Live.tsx"
+      ]
+    },
+    {
+      "name": "media-online",
+      "sources": [
+        "src/design/screens/Live.tsx"
+      ]
+    },
+    {
+      "name": "media-previous",
+      "sources": [
+        "src/design/screens/Live.tsx"
+      ]
+    },
+    {
+      "name": "media-search",
+      "sources": [
+        "src/design/screens/Live.tsx"
+      ]
+    },
+    {
+      "name": "media-to-media",
+      "sources": [
+        "src/design/screens/Live.tsx"
+      ]
+    },
+    {
+      "name": "media-to-themes",
+      "sources": [
+        "src/design/screens/MediaLibraryCards.tsx"
+      ]
+    },
+    {
+      "name": "media-wall",
       "sources": [
         "src/design/screens/Live.tsx"
       ]
@@ -85,10 +768,94 @@
       ]
     },
     {
+      "name": "notes-export-md",
+      "sources": [
+        "src/design/screens/dashboard/SermonNotesTile.tsx"
+      ]
+    },
+    {
+      "name": "notes-export-pdf",
+      "sources": [
+        "src/design/screens/dashboard/SermonNotesTile.tsx"
+      ]
+    },
+    {
+      "name": "notes-generate",
+      "sources": [
+        "src/design/screens/dashboard/SermonNotesTile.tsx"
+      ]
+    },
+    {
+      "name": "notes-open",
+      "sources": [
+        "src/design/screens/dashboard/SermonNotesTile.tsx"
+      ]
+    },
+    {
+      "name": "notification-action",
+      "sources": [
+        "src/components/NotificationCenter.tsx"
+      ]
+    },
+    {
+      "name": "notification-dismiss",
+      "sources": [
+        "src/components/NotificationCenter.tsx"
+      ]
+    },
+    {
+      "name": "notification-open",
+      "sources": [
+        "src/components/NotificationCenter.tsx"
+      ]
+    },
+    {
       "name": "notifications",
       "sources": [
         "src/components/NotificationCenter.tsx",
         "src/design/screens/Live.tsx"
+      ]
+    },
+    {
+      "name": "notifications-active",
+      "sources": [
+        "src/components/NotificationCenter.tsx"
+      ]
+    },
+    {
+      "name": "notifications-close",
+      "sources": [
+        "src/components/NotificationCenter.tsx"
+      ]
+    },
+    {
+      "name": "notifications-history",
+      "sources": [
+        "src/components/NotificationCenter.tsx"
+      ]
+    },
+    {
+      "name": "notifications-tab-active",
+      "sources": [
+        "src/design/screens/dashboard/NotificationsTile.tsx"
+      ]
+    },
+    {
+      "name": "notifications-tab-log",
+      "sources": [
+        "src/design/screens/dashboard/NotificationsTile.tsx"
+      ]
+    },
+    {
+      "name": "orb-action",
+      "sources": [
+        "src/components/OrbActions.tsx"
+      ]
+    },
+    {
+      "name": "outputs-select",
+      "sources": [
+        "src/design/screens/dashboard/OutputsTile.tsx"
       ]
     },
     {
@@ -100,9 +867,343 @@
       ]
     },
     {
+      "name": "phone-allow",
+      "sources": [
+        "src/components/PhoneMicPanel.tsx"
+      ]
+    },
+    {
+      "name": "phone-cancel",
+      "sources": [
+        "src/components/PhoneMicPanel.tsx"
+      ]
+    },
+    {
+      "name": "phone-close",
+      "sources": [
+        "src/components/PhoneMicPanel.tsx"
+      ]
+    },
+    {
+      "name": "phone-connect",
+      "sources": [
+        "src/components/PhoneMicPanel.tsx"
+      ]
+    },
+    {
+      "name": "phone-decline",
+      "sources": [
+        "src/components/PhoneMicPanel.tsx"
+      ]
+    },
+    {
+      "name": "phone-disconnect",
+      "sources": [
+        "src/components/PhoneMicPanel.tsx"
+      ]
+    },
+    {
+      "name": "phone-panel",
+      "sources": [
+        "src/components/PhoneMicPanel.tsx"
+      ]
+    },
+    {
+      "name": "phone-use",
+      "sources": [
+        "src/components/PhoneMicPanel.tsx"
+      ]
+    },
+    {
+      "name": "popup-close",
+      "sources": [
+        "src/design/screens/songs/FlightPopup.tsx"
+      ]
+    },
+    {
+      "name": "preachers-add",
+      "sources": [
+        "src/design/screens/dashboard/PreachersTile.tsx"
+      ]
+    },
+    {
+      "name": "preachers-add-empty",
+      "sources": [
+        "src/design/screens/dashboard/PreachersTile.tsx"
+      ]
+    },
+    {
+      "name": "preachers-add-first",
+      "sources": [
+        "src/design/screens/dashboard/PreachersTile.tsx"
+      ]
+    },
+    {
+      "name": "preachers-add-toggle",
+      "sources": [
+        "src/design/screens/dashboard/PreachersTile.tsx"
+      ]
+    },
+    {
+      "name": "preachers-name",
+      "sources": [
+        "src/design/screens/dashboard/PreachersTile.tsx"
+      ]
+    },
+    {
+      "name": "preachers-role",
+      "sources": [
+        "src/design/screens/dashboard/PreachersTile.tsx"
+      ]
+    },
+    {
+      "name": "preachers-save",
+      "sources": [
+        "src/design/screens/dashboard/PreachersTile.tsx"
+      ]
+    },
+    {
+      "name": "preachers-search",
+      "sources": [
+        "src/design/screens/dashboard/PreachersTile.tsx"
+      ]
+    },
+    {
+      "name": "preachers-set-today",
+      "sources": [
+        "src/design/screens/dashboard/PreachersTile.tsx"
+      ]
+    },
+    {
+      "name": "preview-screen",
+      "sources": [
+        "src/design/screens/Live.tsx"
+      ]
+    },
+    {
+      "name": "preview-screens",
+      "sources": [
+        "src/design/screens/Live.tsx"
+      ]
+    },
+    {
+      "name": "preview-step-next",
+      "sources": [
+        "src/design/screens/Live.tsx"
+      ]
+    },
+    {
+      "name": "preview-step-previous",
+      "sources": [
+        "src/design/screens/Live.tsx"
+      ]
+    },
+    {
+      "name": "preview-together",
+      "sources": [
+        "src/design/screens/Live.tsx"
+      ]
+    },
+    {
+      "name": "preview-unstage",
+      "sources": [
+        "src/design/screens/Live.tsx"
+      ]
+    },
+    {
+      "name": "profile-add-first",
+      "sources": [
+        "src/design/screens/dashboard/ProfileView.tsx"
+      ]
+    },
+    {
+      "name": "profile-add-toggle",
+      "sources": [
+        "src/design/screens/dashboard/ProfileView.tsx"
+      ]
+    },
+    {
+      "name": "profile-ignored-tail",
+      "sources": [
+        "src/design/screens/dashboard/Teaching.tsx"
+      ]
+    },
+    {
+      "name": "profile-remove",
+      "sources": [
+        "src/design/screens/dashboard/PreachersTile.tsx",
+        "src/design/screens/dashboard/ProfileView.tsx"
+      ]
+    },
+    {
+      "name": "profile-remove-confirm",
+      "sources": [
+        "src/design/screens/dashboard/PreachersTile.tsx",
+        "src/design/screens/dashboard/ProfileView.tsx"
+      ]
+    },
+    {
+      "name": "profile-remove-keep",
+      "sources": [
+        "src/design/screens/dashboard/PreachersTile.tsx",
+        "src/design/screens/dashboard/ProfileView.tsx"
+      ]
+    },
+    {
+      "name": "profile-search",
+      "sources": [
+        "src/design/screens/dashboard/ProfileView.tsx"
+      ]
+    },
+    {
+      "name": "profile-set-today",
+      "sources": [
+        "src/design/screens/dashboard/PreachersTile.tsx",
+        "src/design/screens/dashboard/ProfileView.tsx"
+      ]
+    },
+    {
+      "name": "profile-vocabulary",
+      "sources": [
+        "src/design/screens/dashboard/Teaching.tsx"
+      ]
+    },
+    {
+      "name": "qr-confirm",
+      "sources": [
+        "src/design/screens/QrProjectionConfirm.tsx"
+      ]
+    },
+    {
+      "name": "qr-discard",
+      "sources": [
+        "src/design/screens/QrProjectionConfirm.tsx"
+      ]
+    },
+    {
+      "name": "qr-dont-ask",
+      "sources": [
+        "src/design/screens/QrProjectionConfirm.tsx"
+      ]
+    },
+    {
+      "name": "rail-resizer",
+      "sources": [
+        "src/design/screens/OperatorRail.tsx"
+      ]
+    },
+    {
+      "name": "remote-address",
+      "sources": [
+        "src/components/MobileRemotePanel.tsx"
+      ]
+    },
+    {
+      "name": "remote-approve",
+      "sources": [
+        "src/components/MobileRemotePanel.tsx"
+      ]
+    },
+    {
+      "name": "remote-close",
+      "sources": [
+        "src/components/MobileRemotePanel.tsx"
+      ]
+    },
+    {
+      "name": "remote-code",
+      "sources": [
+        "src/components/MobileRemotePanel.tsx"
+      ]
+    },
+    {
+      "name": "remote-copy",
+      "sources": [
+        "src/components/MobileConnectionLink.tsx"
+      ]
+    },
+    {
+      "name": "remote-decline",
+      "sources": [
+        "src/components/MobileRemotePanel.tsx"
+      ]
+    },
+    {
+      "name": "remote-disable",
+      "sources": [
+        "src/components/MobileRemotePanel.tsx"
+      ]
+    },
+    {
+      "name": "remote-enable",
+      "sources": [
+        "src/components/MobileRemotePanel.tsx"
+      ]
+    },
+    {
+      "name": "remote-link",
+      "sources": [
+        "src/components/MobileConnectionLink.tsx"
+      ]
+    },
+    {
+      "name": "remote-panel",
+      "sources": [
+        "src/components/MobileRemotePanel.tsx"
+      ]
+    },
+    {
+      "name": "remote-qr",
+      "sources": [
+        "src/components/MobileRemotePanel.tsx"
+      ]
+    },
+    {
+      "name": "remote-revoke",
+      "sources": [
+        "src/components/MobileRemotePanel.tsx"
+      ]
+    },
+    {
       "name": "run",
       "sources": [
         "src/design/screens/Live.tsx"
+      ]
+    },
+    {
+      "name": "run-add-items",
+      "sources": [
+        "src/design/screens/run/RunRail.tsx"
+      ]
+    },
+    {
+      "name": "run-add-items-empty",
+      "sources": [
+        "src/design/screens/run/RunRail.tsx"
+      ]
+    },
+    {
+      "name": "run-add-more",
+      "sources": [
+        "src/design/screens/run/RunRail.tsx"
+      ]
+    },
+    {
+      "name": "run-add-note",
+      "sources": [
+        "src/design/screens/run/RunContentPicker.tsx"
+      ]
+    },
+    {
+      "name": "run-add-section",
+      "sources": [
+        "src/design/screens/run/RunRail.tsx"
+      ]
+    },
+    {
+      "name": "run-add-verse",
+      "sources": [
+        "src/design/screens/run/RunContentPicker.tsx"
       ]
     },
     {
@@ -112,7 +1213,163 @@
       ]
     },
     {
+      "name": "run-back-to-list",
+      "sources": [
+        "src/design/screens/run/ScanReview.tsx"
+      ]
+    },
+    {
+      "name": "run-clear-search",
+      "sources": [
+        "src/design/screens/run/RunRail.tsx"
+      ]
+    },
+    {
+      "name": "run-content-search",
+      "sources": [
+        "src/design/screens/run/RunRail.tsx"
+      ]
+    },
+    {
+      "name": "run-content-search-clear",
+      "sources": [
+        "src/design/screens/run/RunRail.tsx"
+      ]
+    },
+    {
+      "name": "run-default",
+      "sources": [
+        "src/design/screens/run/RunHeaderActions.tsx"
+      ]
+    },
+    {
+      "name": "run-dialog-add-section",
+      "sources": [
+        "src/design/screens/run/RunRail.tsx"
+      ]
+    },
+    {
+      "name": "run-dialog-back",
+      "sources": [
+        "src/design/screens/run/RunRail.tsx"
+      ]
+    },
+    {
+      "name": "run-dialog-close",
+      "sources": [
+        "src/design/screens/run/RunRail.tsx"
+      ]
+    },
+    {
+      "name": "run-dialog-picker-close",
+      "sources": [
+        "src/design/screens/run/RunRail.tsx"
+      ]
+    },
+    {
+      "name": "run-from-device",
+      "sources": [
+        "src/design/screens/run/RunContentPicker.tsx"
+      ]
+    },
+    {
+      "name": "run-import",
+      "sources": [
+        "src/design/screens/run/RunRail.tsx"
+      ]
+    },
+    {
+      "name": "run-inline-add",
+      "sources": [
+        "src/design/screens/run/RunRail.tsx"
+      ]
+    },
+    {
+      "name": "run-inline-open",
+      "sources": [
+        "src/design/screens/run/RunRail.tsx"
+      ]
+    },
+    {
+      "name": "run-item-edit",
+      "sources": [
+        "src/design/screens/run/RunRail.tsx"
+      ]
+    },
+    {
+      "name": "run-item-live",
+      "sources": [
+        "src/design/screens/run/RunRail.tsx"
+      ]
+    },
+    {
+      "name": "run-item-open",
+      "sources": [
+        "src/design/screens/run/RunRail.tsx"
+      ]
+    },
+    {
+      "name": "run-item-remove",
+      "sources": [
+        "src/design/screens/run/RunRail.tsx"
+      ]
+    },
+    {
+      "name": "run-layout",
+      "sources": [
+        "src/design/screens/run/RunRail.tsx"
+      ]
+    },
+    {
+      "name": "run-library-item",
+      "sources": [
+        "src/design/screens/run/RunContentPicker.tsx"
+      ]
+    },
+    {
+      "name": "run-library-retry",
+      "sources": [
+        "src/design/screens/run/RunContentPicker.tsx"
+      ]
+    },
+    {
+      "name": "run-library-search",
+      "sources": [
+        "src/design/screens/run/RunContentPicker.tsx"
+      ]
+    },
+    {
+      "name": "run-menu-back",
+      "sources": [
+        "src/design/screens/run/ContextMenu.tsx"
+      ]
+    },
+    {
+      "name": "run-new-note",
+      "sources": [
+        "src/design/screens/run/RunContentPicker.tsx"
+      ]
+    },
+    {
+      "name": "run-note-text",
+      "sources": [
+        "src/design/screens/run/RunRail.tsx"
+      ]
+    },
+    {
       "name": "run-paste",
+      "sources": [
+        "src/design/screens/run/RunRail.tsx"
+      ]
+    },
+    {
+      "name": "run-paste-mode",
+      "sources": [
+        "src/design/screens/run/ScanReview.tsx"
+      ]
+    },
+    {
+      "name": "run-picker-close",
       "sources": [
         "src/design/screens/run/RunRail.tsx"
       ]
@@ -131,15 +1388,189 @@
       ]
     },
     {
+      "name": "run-replace-confirm",
+      "sources": [
+        "src/design/screens/run/RunHeaderActions.tsx"
+      ]
+    },
+    {
+      "name": "run-replace-keep",
+      "sources": [
+        "src/design/screens/run/RunHeaderActions.tsx"
+      ]
+    },
+    {
+      "name": "run-row-person",
+      "sources": [
+        "src/design/screens/run/ScanReview.tsx"
+      ]
+    },
+    {
+      "name": "run-row-remove",
+      "sources": [
+        "src/design/screens/run/ScanReview.tsx"
+      ]
+    },
+    {
+      "name": "run-row-title",
+      "sources": [
+        "src/design/screens/run/ScanReview.tsx"
+      ]
+    },
+    {
+      "name": "run-row-type",
+      "sources": [
+        "src/design/screens/run/ScanReview.tsx"
+      ]
+    },
+    {
+      "name": "run-scan",
+      "sources": [
+        "src/design/screens/run/RunRail.tsx"
+      ]
+    },
+    {
+      "name": "run-scan-again",
+      "sources": [
+        "src/design/screens/run/ScanReview.tsx"
+      ]
+    },
+    {
+      "name": "run-scan-instead",
+      "sources": [
+        "src/design/screens/run/ScanReview.tsx"
+      ]
+    },
+    {
+      "name": "run-section-name",
+      "sources": [
+        "src/design/screens/run/RunRail.tsx"
+      ]
+    },
+    {
+      "name": "run-section-remove",
+      "sources": [
+        "src/design/screens/run/RunRail.tsx"
+      ]
+    },
+    {
+      "name": "run-section-select",
+      "sources": [
+        "src/design/screens/run/RunRail.tsx"
+      ]
+    },
+    {
+      "name": "run-selected-earlier",
+      "sources": [
+        "src/design/screens/run/RunRail.tsx"
+      ]
+    },
+    {
+      "name": "run-selected-later",
+      "sources": [
+        "src/design/screens/run/RunRail.tsx"
+      ]
+    },
+    {
+      "name": "run-selected-remove",
+      "sources": [
+        "src/design/screens/run/RunRail.tsx"
+      ]
+    },
+    {
+      "name": "run-selection-clear",
+      "sources": [
+        "src/design/screens/run/RunRail.tsx"
+      ]
+    },
+    {
       "name": "run-text",
       "sources": [
         "src/design/screens/run/ScanReview.tsx"
       ]
     },
     {
+      "name": "scripture-auto-advance",
+      "sources": [
+        "src/design/screens/ScriptureTools.tsx"
+      ]
+    },
+    {
+      "name": "scripture-default-bible",
+      "sources": [
+        "src/design/screens/ScriptureLibraryEmpty.tsx"
+      ]
+    },
+    {
+      "name": "scripture-reference",
+      "sources": [
+        "src/design/screens/Live.tsx"
+      ]
+    },
+    {
+      "name": "scripture-reset",
+      "sources": [
+        "src/design/screens/ScriptureLibraryEmpty.tsx"
+      ]
+    },
+    {
+      "name": "scripture-retry",
+      "sources": [
+        "src/design/screens/ScriptureLibraryEmpty.tsx"
+      ]
+    },
+    {
+      "name": "scripture-search",
+      "sources": [
+        "src/design/screens/ScriptureCatches.tsx"
+      ]
+    },
+    {
+      "name": "scripture-search-original",
+      "sources": [
+        "src/design/screens/ScriptureCatches.tsx"
+      ]
+    },
+    {
+      "name": "scripture-verse",
+      "sources": [
+        "src/design/screens/Live.tsx"
+      ]
+    },
+    {
+      "name": "scripture-version",
+      "sources": [
+        "src/design/screens/Live.tsx"
+      ]
+    },
+    {
+      "name": "sender-exit",
+      "sources": [
+        "src/sender/SenderBar.tsx"
+      ]
+    },
+    {
+      "name": "sender-side",
+      "sources": [
+        "src/sender/SenderBar.tsx"
+      ]
+    },
+    {
+      "name": "sender-sound",
+      "sources": [
+        "src/sender/SenderBar.tsx"
+      ]
+    },
+    {
       "name": "setting-pixabayApiKey",
       "sources": [
         "src/components/ProductGuide.tsx"
+      ]
+    },
+    {
+      "name": "settings-advanced",
+      "sources": [
+        "src/design/screens/Settings.tsx"
       ]
     },
     {
@@ -151,10 +1582,286 @@
       ]
     },
     {
+      "name": "settings-font-kind",
+      "sources": [
+        "src/design/screens/settingsRows.tsx"
+      ]
+    },
+    {
+      "name": "settings-key-add",
+      "sources": [
+        "src/design/screens/settingsRows.tsx"
+      ]
+    },
+    {
+      "name": "settings-key-reveal",
+      "sources": [
+        "src/design/screens/settingsRows.tsx"
+      ]
+    },
+    {
+      "name": "settings-reset",
+      "sources": [
+        "src/design/screens/Settings.tsx"
+      ]
+    },
+    {
+      "name": "settings-search",
+      "sources": [
+        "src/design/screens/Settings.tsx"
+      ]
+    },
+    {
+      "name": "settings-secret",
+      "sources": [
+        "src/design/screens/settingsRows.tsx"
+      ]
+    },
+    {
+      "name": "shelf-practise",
+      "sources": [
+        "src/design/screens/dashboard/BibleShelf.tsx"
+      ]
+    },
+    {
+      "name": "shelf-unpin",
+      "sources": [
+        "src/design/screens/dashboard/BibleShelf.tsx"
+      ]
+    },
+    {
+      "name": "slides-align",
+      "sources": [
+        "src/design/screens/presentations.tsx"
+      ]
+    },
+    {
+      "name": "slides-clear-search",
+      "sources": [
+        "src/design/screens/presentations.tsx"
+      ]
+    },
+    {
+      "name": "slides-import-empty",
+      "sources": [
+        "src/design/screens/presentations.tsx"
+      ]
+    },
+    {
+      "name": "slides-points",
+      "sources": [
+        "src/design/screens/presentations.tsx"
+      ]
+    },
+    {
+      "name": "slides-preview",
+      "sources": [
+        "src/design/screens/SlidesPreview.tsx"
+      ]
+    },
+    {
+      "name": "slides-preview-next",
+      "sources": [
+        "src/design/screens/SlidesPreview.tsx"
+      ]
+    },
+    {
+      "name": "slides-preview-page",
+      "sources": [
+        "src/design/screens/SlidesPreview.tsx"
+      ]
+    },
+    {
+      "name": "slides-preview-previous",
+      "sources": [
+        "src/design/screens/SlidesPreview.tsx"
+      ]
+    },
+    {
+      "name": "slides-quick-empty",
+      "sources": [
+        "src/design/screens/presentations.tsx"
+      ]
+    },
+    {
+      "name": "slides-save",
+      "sources": [
+        "src/design/screens/presentations.tsx"
+      ]
+    },
+    {
+      "name": "slides-search",
+      "sources": [
+        "src/design/screens/presentations.tsx"
+      ]
+    },
+    {
+      "name": "slides-subtitle",
+      "sources": [
+        "src/design/screens/presentations.tsx"
+      ]
+    },
+    {
+      "name": "slides-title",
+      "sources": [
+        "src/design/screens/presentations.tsx"
+      ]
+    },
+    {
+      "name": "song-add-slide",
+      "sources": [
+        "src/design/screens/songs/SongEditor.tsx"
+      ]
+    },
+    {
+      "name": "song-arrange",
+      "sources": [
+        "src/design/screens/songs/SongEditor.tsx"
+      ]
+    },
+    {
+      "name": "song-ask-confirm",
+      "sources": [
+        "src/design/screens/songs/SongEditor.tsx"
+      ]
+    },
+    {
+      "name": "song-author",
+      "sources": [
+        "src/design/screens/songs/SongLyricsEntry.tsx"
+      ]
+    },
+    {
+      "name": "song-back",
+      "sources": [
+        "src/design/screens/Live.tsx"
+      ]
+    },
+    {
+      "name": "song-card-delete",
+      "sources": [
+        "src/design/screens/songs/SongEditor.tsx"
+      ]
+    },
+    {
+      "name": "song-card-duplicate",
+      "sources": [
+        "src/design/screens/songs/SongEditor.tsx"
+      ]
+    },
+    {
+      "name": "song-card-earlier",
+      "sources": [
+        "src/design/screens/songs/SongEditor.tsx"
+      ]
+    },
+    {
+      "name": "song-card-label",
+      "sources": [
+        "src/design/screens/songs/SongEditor.tsx"
+      ]
+    },
+    {
+      "name": "song-card-later",
+      "sources": [
+        "src/design/screens/songs/SongEditor.tsx"
+      ]
+    },
+    {
+      "name": "song-card-merge",
+      "sources": [
+        "src/design/screens/songs/SongEditor.tsx"
+      ]
+    },
+    {
+      "name": "song-card-next",
+      "sources": [
+        "src/design/screens/Live.tsx"
+      ]
+    },
+    {
+      "name": "song-card-previous",
+      "sources": [
+        "src/design/screens/Live.tsx"
+      ]
+    },
+    {
+      "name": "song-card-split",
+      "sources": [
+        "src/design/screens/songs/SongEditor.tsx"
+      ]
+    },
+    {
+      "name": "song-card-text",
+      "sources": [
+        "src/design/screens/songs/SongEditor.tsx"
+      ]
+    },
+    {
+      "name": "song-clear-lyrics-search",
+      "sources": [
+        "src/design/screens/Live.tsx"
+      ]
+    },
+    {
+      "name": "song-close-discard",
+      "sources": [
+        "src/design/screens/songs/SongEditor.tsx"
+      ]
+    },
+    {
+      "name": "song-close-keep",
+      "sources": [
+        "src/design/screens/songs/SongEditor.tsx"
+      ]
+    },
+    {
+      "name": "song-close-stay",
+      "sources": [
+        "src/design/screens/songs/SongEditor.tsx"
+      ]
+    },
+    {
+      "name": "song-editor-author",
+      "sources": [
+        "src/design/screens/songs/SongEditor.tsx"
+      ]
+    },
+    {
+      "name": "song-editor-title",
+      "sources": [
+        "src/design/screens/songs/SongEditor.tsx"
+      ]
+    },
+    {
       "name": "song-entry",
       "sources": [
         "src/components/ProductGuide.tsx",
         "src/design/screens/songs/SongLyricsEntry.tsx"
+      ]
+    },
+    {
+      "name": "song-keep-editing",
+      "sources": [
+        "src/design/screens/songs/SongEditor.tsx"
+      ]
+    },
+    {
+      "name": "song-list-open",
+      "sources": [
+        "src/design/screens/Live.tsx"
+      ]
+    },
+    {
+      "name": "song-list-search",
+      "sources": [
+        "src/design/screens/Live.tsx"
+      ]
+    },
+    {
+      "name": "song-list-source",
+      "sources": [
+        "src/design/screens/Live.tsx"
       ]
     },
     {
@@ -164,9 +1871,183 @@
       ]
     },
     {
+      "name": "song-lyrics-search",
+      "sources": [
+        "src/design/screens/Live.tsx"
+      ]
+    },
+    {
+      "name": "song-next",
+      "sources": [
+        "src/design/screens/Live.tsx"
+      ]
+    },
+    {
+      "name": "song-rearrange",
+      "sources": [
+        "src/design/screens/Live.tsx"
+      ]
+    },
+    {
+      "name": "song-reset",
+      "sources": [
+        "src/design/screens/songs/SongEditor.tsx"
+      ]
+    },
+    {
+      "name": "song-reset-confirm",
+      "sources": [
+        "src/design/screens/songs/SongEditor.tsx"
+      ]
+    },
+    {
+      "name": "song-resplit",
+      "sources": [
+        "src/design/screens/songs/SongEditor.tsx"
+      ]
+    },
+    {
+      "name": "song-restore",
+      "sources": [
+        "src/design/screens/Live.tsx"
+      ]
+    },
+    {
+      "name": "song-save",
+      "sources": [
+        "src/design/screens/songs/SongEditor.tsx"
+      ]
+    },
+    {
+      "name": "song-slide",
+      "sources": [
+        "src/design/screens/Live.tsx"
+      ]
+    },
+    {
+      "name": "song-slide-cancel",
+      "sources": [
+        "src/design/screens/Live.tsx"
+      ]
+    },
+    {
+      "name": "song-slide-delete",
+      "sources": [
+        "src/design/screens/Live.tsx"
+      ]
+    },
+    {
+      "name": "song-slide-edit",
+      "sources": [
+        "src/design/screens/Live.tsx"
+      ]
+    },
+    {
+      "name": "song-slide-live",
+      "sources": [
+        "src/design/screens/Live.tsx"
+      ]
+    },
+    {
+      "name": "song-slide-save",
+      "sources": [
+        "src/design/screens/Live.tsx"
+      ]
+    },
+    {
+      "name": "song-slide-text",
+      "sources": [
+        "src/design/screens/Live.tsx"
+      ]
+    },
+    {
       "name": "song-title",
       "sources": [
         "src/design/screens/songs/SongLyricsEntry.tsx"
+      ]
+    },
+    {
+      "name": "songs-add-empty",
+      "sources": [
+        "src/design/screens/Live.tsx"
+      ]
+    },
+    {
+      "name": "songs-clear-matches",
+      "sources": [
+        "src/design/screens/Live.tsx"
+      ]
+    },
+    {
+      "name": "songs-clear-search",
+      "sources": [
+        "src/design/screens/Live.tsx"
+      ]
+    },
+    {
+      "name": "songs-drafts",
+      "sources": [
+        "src/design/screens/Live.tsx"
+      ]
+    },
+    {
+      "name": "songs-retry",
+      "sources": [
+        "src/design/screens/Live.tsx"
+      ]
+    },
+    {
+      "name": "songs-search",
+      "sources": [
+        "src/design/screens/Live.tsx"
+      ]
+    },
+    {
+      "name": "songs-search-lyrics",
+      "sources": [
+        "src/design/screens/Live.tsx"
+      ]
+    },
+    {
+      "name": "songs-search-titles",
+      "sources": [
+        "src/design/screens/Live.tsx"
+      ]
+    },
+    {
+      "name": "stage-resizer",
+      "sources": [
+        "src/design/screens/Live.tsx"
+      ]
+    },
+    {
+      "name": "stock-group",
+      "sources": [
+        "src/design/screens/stockSearch.tsx"
+      ]
+    },
+    {
+      "name": "stock-key-replace",
+      "sources": [
+        "src/design/screens/StockCredential.tsx"
+      ]
+    },
+    {
+      "name": "stock-key-save",
+      "sources": [
+        "src/design/screens/StockCredential.tsx"
+      ]
+    },
+    {
+      "name": "stock-more",
+      "sources": [
+        "src/design/screens/stockSearch.tsx"
+      ]
+    },
+    {
+      "name": "stock-query",
+      "sources": [
+        "src/design/screens/stockSearch.tsx"
       ]
     },
     {
@@ -174,6 +2055,12 @@
       "sources": [
         "src/design/screens/stockSearch.tsx",
         "src/lib/guideWalkthroughs.ts"
+      ]
+    },
+    {
+      "name": "stock-retry",
+      "sources": [
+        "src/design/screens/stockSearch.tsx"
       ]
     },
     {
@@ -188,6 +2075,499 @@
       "name": "stock-setup",
       "sources": [
         "src/design/screens/stockSearch.tsx"
+      ]
+    },
+    {
+      "name": "stream-close",
+      "sources": [
+        "src/components/MobileStreamPanel.tsx"
+      ]
+    },
+    {
+      "name": "stream-code",
+      "sources": [
+        "src/components/MobileStreamPanel.tsx"
+      ]
+    },
+    {
+      "name": "teaching-forget",
+      "sources": [
+        "src/design/screens/dashboard/Teaching.tsx"
+      ]
+    },
+    {
+      "name": "teaching-heard",
+      "sources": [
+        "src/design/screens/dashboard/Teaching.tsx"
+      ]
+    },
+    {
+      "name": "teaching-means",
+      "sources": [
+        "src/design/screens/dashboard/Teaching.tsx"
+      ]
+    },
+    {
+      "name": "teaching-remove",
+      "sources": [
+        "src/design/screens/dashboard/Teaching.tsx"
+      ]
+    },
+    {
+      "name": "teaching-show-all",
+      "sources": [
+        "src/design/screens/dashboard/Teaching.tsx"
+      ]
+    },
+    {
+      "name": "teaching-sounds-like-add",
+      "sources": [
+        "src/design/screens/dashboard/Teaching.tsx"
+      ]
+    },
+    {
+      "name": "teaching-tail-suggestion",
+      "sources": [
+        "src/design/screens/dashboard/Teaching.tsx"
+      ]
+    },
+    {
+      "name": "teaching-undo",
+      "sources": [
+        "src/design/screens/dashboard/Teaching.tsx"
+      ]
+    },
+    {
+      "name": "teaching-voice-commands",
+      "sources": [
+        "src/design/screens/dashboard/Teaching.tsx"
+      ]
+    },
+    {
+      "name": "themes-blur",
+      "sources": [
+        "src/design/screens/Live.tsx"
+      ]
+    },
+    {
+      "name": "themes-dimness",
+      "sources": [
+        "src/design/screens/Live.tsx"
+      ]
+    },
+    {
+      "name": "themes-position-more",
+      "sources": [
+        "src/ui/primitives/TextPositionPicker.tsx"
+      ]
+    },
+    {
+      "name": "themes-ref-gap",
+      "sources": [
+        "src/design/screens/Live.tsx"
+      ]
+    },
+    {
+      "name": "themes-reference-size",
+      "sources": [
+        "src/design/screens/Live.tsx"
+      ]
+    },
+    {
+      "name": "themes-reset",
+      "sources": [
+        "src/design/screens/Live.tsx"
+      ]
+    },
+    {
+      "name": "themes-safe-margin",
+      "sources": [
+        "src/design/screens/Live.tsx"
+      ]
+    },
+    {
+      "name": "themes-search",
+      "sources": [
+        "src/design/screens/Live.tsx"
+      ]
+    },
+    {
+      "name": "themes-search-clear",
+      "sources": [
+        "src/design/screens/Live.tsx"
+      ]
+    },
+    {
+      "name": "themes-search-reset",
+      "sources": [
+        "src/design/screens/Live.tsx"
+      ]
+    },
+    {
+      "name": "themes-shadow",
+      "sources": [
+        "src/design/screens/Live.tsx"
+      ]
+    },
+    {
+      "name": "themes-text-size",
+      "sources": [
+        "src/design/screens/Live.tsx"
+      ]
+    },
+    {
+      "name": "themes-text-width",
+      "sources": [
+        "src/design/screens/Live.tsx"
+      ]
+    },
+    {
+      "name": "themes-transition-speed",
+      "sources": [
+        "src/design/screens/Live.tsx"
+      ]
+    },
+    {
+      "name": "themes-video-bass",
+      "sources": [
+        "src/design/screens/Live.tsx"
+      ]
+    },
+    {
+      "name": "themes-video-sound",
+      "sources": [
+        "src/design/screens/Live.tsx"
+      ]
+    },
+    {
+      "name": "themes-video-speed",
+      "sources": [
+        "src/design/screens/Live.tsx"
+      ]
+    },
+    {
+      "name": "themes-weight",
+      "sources": [
+        "src/design/screens/Live.tsx"
+      ]
+    },
+    {
+      "name": "tile-close",
+      "sources": [
+        "src/design/screens/dashboard/expand.tsx"
+      ]
+    },
+    {
+      "name": "timer-delete",
+      "sources": [
+        "src/design/screens/dashboard/TimersTile.tsx"
+      ]
+    },
+    {
+      "name": "timer-name",
+      "sources": [
+        "src/design/screens/dashboard/TimersTile.tsx"
+      ]
+    },
+    {
+      "name": "timer-pause",
+      "sources": [
+        "src/design/screens/dashboard/TimersTile.tsx"
+      ]
+    },
+    {
+      "name": "timer-reset",
+      "sources": [
+        "src/design/screens/dashboard/TimersTile.tsx"
+      ]
+    },
+    {
+      "name": "timer-screen",
+      "sources": [
+        "src/design/screens/dashboard/TimersTile.tsx"
+      ]
+    },
+    {
+      "name": "timer-start",
+      "sources": [
+        "src/design/screens/dashboard/TimersTile.tsx"
+      ]
+    },
+    {
+      "name": "timer-start-face",
+      "sources": [
+        "src/design/screens/dashboard/TimersTile.tsx"
+      ]
+    },
+    {
+      "name": "training-again",
+      "sources": [
+        "src/design/screens/dashboard/VoiceTraining.tsx"
+      ]
+    },
+    {
+      "name": "training-done",
+      "sources": [
+        "src/design/screens/dashboard/VoiceTraining.tsx"
+      ]
+    },
+    {
+      "name": "training-engine",
+      "sources": [
+        "src/design/screens/dashboard/VoiceTraining.tsx"
+      ]
+    },
+    {
+      "name": "training-fix-remove",
+      "sources": [
+        "src/design/screens/dashboard/VoiceTraining.tsx"
+      ]
+    },
+    {
+      "name": "training-fix-restore",
+      "sources": [
+        "src/design/screens/dashboard/VoiceTraining.tsx"
+      ]
+    },
+    {
+      "name": "training-heard",
+      "sources": [
+        "src/design/screens/dashboard/VoiceTraining.tsx"
+      ]
+    },
+    {
+      "name": "training-keys",
+      "sources": [
+        "src/design/screens/dashboard/VoiceTraining.tsx"
+      ]
+    },
+    {
+      "name": "training-next-round",
+      "sources": [
+        "src/design/screens/dashboard/VoiceTraining.tsx"
+      ]
+    },
+    {
+      "name": "training-progress",
+      "sources": [
+        "src/design/screens/dashboard/VoiceTraining.tsx"
+      ]
+    },
+    {
+      "name": "training-retry-missed",
+      "sources": [
+        "src/design/screens/dashboard/VoiceTraining.tsx"
+      ]
+    },
+    {
+      "name": "training-skip",
+      "sources": [
+        "src/design/screens/dashboard/VoiceTraining.tsx"
+      ]
+    },
+    {
+      "name": "training-start",
+      "sources": [
+        "src/design/screens/dashboard/VoiceTraining.tsx"
+      ]
+    },
+    {
+      "name": "training-stop",
+      "sources": [
+        "src/design/screens/dashboard/VoiceTraining.tsx"
+      ]
+    },
+    {
+      "name": "training-try-again",
+      "sources": [
+        "src/design/screens/dashboard/VoiceTraining.tsx"
+      ]
+    },
+    {
+      "name": "training-undo",
+      "sources": [
+        "src/design/screens/dashboard/VoiceTraining.tsx"
+      ]
+    },
+    {
+      "name": "training-use-next-round",
+      "sources": [
+        "src/design/screens/dashboard/VoiceTraining.tsx"
+      ]
+    },
+    {
+      "name": "transcript-latest",
+      "sources": [
+        "src/design/screens/dashboard/PreachingTile.tsx"
+      ]
+    },
+    {
+      "name": "transcript-open",
+      "sources": [
+        "src/design/screens/transcript/Ladder.tsx",
+        "src/design/screens/transcript/StripShell.tsx"
+      ]
+    },
+    {
+      "name": "transcript-open-footer",
+      "sources": [
+        "src/design/screens/dashboard/PreachingTile.tsx"
+      ]
+    },
+    {
+      "name": "transcript-open-header",
+      "sources": [
+        "src/design/screens/dashboard/PreachingTile.tsx"
+      ]
+    },
+    {
+      "name": "transcript-search",
+      "sources": [
+        "src/design/screens/dashboard/PreachingTile.tsx"
+      ]
+    },
+    {
+      "name": "tri-back",
+      "sources": [
+        "src/design/screens/run/TriPackageActions.tsx"
+      ]
+    },
+    {
+      "name": "tri-change-content",
+      "sources": [
+        "src/design/screens/run/TriPackageActions.tsx"
+      ]
+    },
+    {
+      "name": "tri-choose-files",
+      "sources": [
+        "src/design/screens/run/TriPackageActions.tsx"
+      ]
+    },
+    {
+      "name": "tri-clear-selection",
+      "sources": [
+        "src/design/screens/run/TriPackageActions.tsx"
+      ]
+    },
+    {
+      "name": "tri-confirm",
+      "sources": [
+        "src/design/screens/run/TriPackageActions.tsx"
+      ]
+    },
+    {
+      "name": "tri-export",
+      "sources": [
+        "src/design/screens/run/TriPackageActions.tsx"
+      ]
+    },
+    {
+      "name": "tri-export-learning",
+      "sources": [
+        "src/design/screens/run/TriPackageActions.tsx"
+      ]
+    },
+    {
+      "name": "tri-import",
+      "sources": [
+        "src/design/screens/run/TriPackageActions.tsx"
+      ]
+    },
+    {
+      "name": "tri-learning-only",
+      "sources": [
+        "src/design/screens/run/TriPackageActions.tsx"
+      ]
+    },
+    {
+      "name": "tri-name",
+      "sources": [
+        "src/design/screens/run/TriPackageActions.tsx"
+      ]
+    },
+    {
+      "name": "tri-new",
+      "sources": [
+        "src/design/screens/run/TriPackageActions.tsx"
+      ]
+    },
+    {
+      "name": "tri-new-confirm",
+      "sources": [
+        "src/design/screens/run/TriPackageActions.tsx"
+      ]
+    },
+    {
+      "name": "tri-new-keep",
+      "sources": [
+        "src/design/screens/run/TriPackageActions.tsx"
+      ]
+    },
+    {
+      "name": "tri-open",
+      "sources": [
+        "src/design/screens/run/TriPackageActions.tsx"
+      ]
+    },
+    {
+      "name": "tri-open-after-import",
+      "sources": [
+        "src/design/screens/run/TriPackageActions.tsx"
+      ]
+    },
+    {
+      "name": "tri-package",
+      "sources": [
+        "src/design/screens/run/TriPackageActions.tsx"
+      ]
+    },
+    {
+      "name": "tri-recent",
+      "sources": [
+        "src/design/screens/run/TriPackageActions.tsx"
+      ]
+    },
+    {
+      "name": "tri-replace-consent",
+      "sources": [
+        "src/design/screens/run/TriPackageActions.tsx"
+      ]
+    },
+    {
+      "name": "tri-save",
+      "sources": [
+        "src/design/screens/run/TriPackageActions.tsx"
+      ]
+    },
+    {
+      "name": "tri-save-as",
+      "sources": [
+        "src/design/screens/run/TriPackageActions.tsx"
+      ]
+    },
+    {
+      "name": "tri-select-all",
+      "sources": [
+        "src/design/screens/run/TriPackageActions.tsx"
+      ]
+    },
+    {
+      "name": "tri-skip-rest",
+      "sources": [
+        "src/design/screens/run/ForeignQuestions.tsx"
+      ]
+    },
+    {
+      "name": "tri-skip-table",
+      "sources": [
+        "src/design/screens/run/ForeignQuestions.tsx"
+      ]
+    },
+    {
+      "name": "tri-use-columns",
+      "sources": [
+        "src/design/screens/run/ForeignQuestions.tsx"
       ]
     },
     {
