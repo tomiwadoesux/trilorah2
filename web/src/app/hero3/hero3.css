@@ -18,8 +18,6 @@
   --hero3-secondary: #f1f0ea;
   --hero3-secondary-hover: #e7e6df;
   --hero-nav-height: 72px;
-  /* A touch wider than the shared 1200px grid, on this page only. */
-  --hero-content-width: 1260px;
   background: var(--home-bg);
   color: var(--home-ink);
 }
@@ -57,43 +55,6 @@ html:has(.hero3-page[data-theme='light']), body:has(.hero3-page[data-theme='ligh
   flex-direction: column;
   align-items: center;
   text-align: center;
-}
-
-.hero3-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  padding: 6px 8px 6px 6px;
-  border: 1px solid var(--hero3-line);
-  border-radius: 999px;
-  color: var(--home-ink);
-  font-size: 15px;
-  line-height: 20px;
-  background: var(--home-bg);
-  transition: border-color 150ms ease, background-color 150ms ease;
-}
-.hero3-pill-tag {
-  padding: 2px 9px;
-  border-radius: 999px;
-  background: var(--hero3-primary);
-  color: var(--hero3-primary-ink);
-  font-size: 12px;
-  font-weight: 500;
-  letter-spacing: .02em;
-  text-transform: uppercase;
-}
-.hero3-pill-arrow {
-  display: inline-grid;
-  place-items: center;
-  width: 24px;
-  height: 24px;
-  border: 1px solid var(--hero3-line);
-  border-radius: 50%;
-  transition: transform 150ms ease;
-}
-@media (hover: hover) and (pointer: fine) {
-  .hero3-pill:hover { border-color: var(--home-muted); }
-  .hero3-pill:hover .hero3-pill-arrow { transform: translateX(2px); }
 }
 
 .hero3-title {
@@ -272,7 +233,6 @@ html:has(.hero3-page[data-theme='light']), body:has(.hero3-page[data-theme='ligh
 }
 @media (max-width: 760px) {
   .hero3-stage { padding-top: 20px; }
-  .hero3-pill { font-size: 14px; }
   .hero3-title { font-size: clamp(28px, 7.8vw, 40px); letter-spacing: -.04em; }
   .hero3-actions { width: 100%; flex-direction: column; gap: 10px; }
   .hero3-split, .hero3-secondary { width: 100%; justify-content: center; }

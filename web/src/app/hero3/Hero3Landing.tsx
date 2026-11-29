@@ -3,8 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
-import { HomeNavigation } from '../home/HomeNavigation';
-import { HeroThemeToggle } from '../hero/HeroThemeToggle';
+import { SiteNav } from '@/components/SiteNav';
 import { useHeroTheme } from '../hero/useHeroTheme';
 import { heroHeadline } from '../hero/heroCopy';
 import { release } from '../download/release';
@@ -72,22 +71,10 @@ export function Hero3Landing() {
   return (
     <div className="home-page hero-page hero-landing-page hero3-page" data-theme={theme}>
       <a className="home-skip" href="#main">Skip to content</a>
-      <HomeNavigation
-        sectionBase="/home"
-        brandLogo={theme === 'light' ? '/brand/logo/trilorah-hero-light-green.svg' : '/brand/logo/trilorah-hero.svg'}
-        showMenuIndicators={false}
-        showSupport
-        downloadHref={downloadHref}
-        themeControl={<HeroThemeToggle theme={theme} onToggle={toggleTheme} />}
-      />
+      <SiteNav theme={theme} onToggleTheme={toggleTheme} downloadHref={downloadHref} />
       <main id="main" className="hero3-main" aria-label="Trilorah">
         <section className="hero3-stage">
           <div className="hero3-container">
-            <a className="hero3-pill" href={release.notes} target="_blank" rel="noreferrer">
-              <span className="hero3-pill-tag">New</span>
-              <span className="hero3-pill-text">Trilorah {release.version} is out</span>
-              <span className="hero3-pill-arrow" aria-hidden="true"><ArrowRight size={14} /></span>
-            </a>
             <h1 className="hero3-title">{heroHeadline}</h1>
             <div className="hero3-actions">
               <DownloadSplit windows={windows} />

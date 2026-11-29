@@ -5,6 +5,7 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { scrollToSiteSection } from '@/components/SiteScroll';
 import { ArrowRight, ChevronDown, X } from '@/components/icons';
+import { NavGift } from '@/components/gift/NavGift';
 import BrandMark from '../live/[slug]/components/BrandMark';
 import { NavigationDropdown, about, type Destination, type Menu } from './navigation-preview/NavigationMenu';
 import './home-navigation.css';
@@ -18,7 +19,7 @@ const menus: { id: Menu; label: string }[] = [{ id: 'product', label: 'Product' 
 const mobileLinks = [['How it works', '#workflow'], ['Product', '#workspace'], ['Resources', '#notes']];
 
 function SupportLabel() {
-  return <span className="home-nav-support-label"><svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M11 8H4a1 1 0 0 0-1 1v3h8V8Zm2 0h7a1 1 0 0 1 1 1v3h-8V8ZM5 13h6v8H6a1 1 0 0 1-1-1v-7Zm8 0h6v7a1 1 0 0 1-1 1h-5v-8Z" /><path fillRule="evenodd" d="M7.5 2a3.5 3.5 0 0 0 0 7H12V7.5l-2.3-4A3.5 3.5 0 0 0 7.5 2Zm0 2a1.5 1.5 0 0 0 0 3h2.3L8.1 4.1a1.5 1.5 0 0 0-.6-.1ZM16.5 2a3.5 3.5 0 0 1 0 7H12V7.5l2.3-4A3.5 3.5 0 0 1 16.5 2Zm0 2a1.5 1.5 0 0 1 0 3h-2.3l1.7-2.9a1.5 1.5 0 0 1 .6-.1Z" /></svg><span>Support</span></span>;
+  return <span className="home-nav-support-label"><NavGift box={20} canvas={34} /><span>Support</span></span>;
 }
 
 export function HomeNavigation({ sectionBase = '', brandLogo, showMenuIndicators = true, showSupport = false, downloadHref, themeControl }: { sectionBase?: string; brandLogo?: string; showMenuIndicators?: boolean; showSupport?: boolean; downloadHref?: string; themeControl?: ReactNode } = {}) {

@@ -2,11 +2,10 @@
 
 import { useState, type ReactNode } from 'react';
 import Link from 'next/link';
-import { HomeNavigation } from '../home/HomeNavigation';
+import { SiteNav } from '@/components/SiteNav';
 import { AppPreview, type HeroTheme } from './AppPreview';
 import { HeroIntro } from './HeroIntro';
 import { InterfaceReveal } from './InterfaceReveal';
-import { HeroThemeToggle } from './HeroThemeToggle';
 import { useHeroTheme } from './useHeroTheme';
 import { defaultHeroLook, findHeroLook, heroLookStyle } from './heroLooks';
 
@@ -25,13 +24,7 @@ export function HeroLanding({ lookId, initialTheme = 'dark', features, children,
   return (
     <div className="home-page hero-page hero-landing-page" data-theme={theme} data-look={look.id} style={heroLookStyle(look, theme)}>
       <a className="home-skip" href="#main">Skip to content</a>
-      <HomeNavigation
-        brandLogo={theme === 'light' ? '/brand/logo/trilorah-hero-light-green.svg' : '/brand/logo/trilorah-hero.svg'}
-        showMenuIndicators={false}
-        showSupport
-        downloadHref={downloadHref}
-        themeControl={<HeroThemeToggle theme={theme} onToggle={toggleTheme} />}
-      />
+      <SiteNav theme={theme} onToggleTheme={toggleTheme} sectionBase="" downloadHref={downloadHref} />
       <main id="main" className="hero-main" aria-label="Trilorah">
         <div className="hero-container">
           <div className="hero-intro-row">

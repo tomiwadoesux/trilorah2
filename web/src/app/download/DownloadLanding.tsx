@@ -1,8 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { HomeNavigation } from '../home/HomeNavigation';
-import { HeroThemeToggle } from '../hero/HeroThemeToggle';
+import { SiteNav } from '@/components/SiteNav';
 import { useHeroTheme } from '../hero/useHeroTheme';
 import { release } from './release';
 
@@ -25,14 +24,7 @@ export function DownloadLanding() {
   return (
     <div className="home-page hero-page hero-landing-page download-page" data-theme={theme}>
       <a className="home-skip" href="#main">Skip to content</a>
-      <HomeNavigation
-        sectionBase="/home"
-        brandLogo={theme === 'light' ? '/brand/logo/trilorah-hero-light.svg' : '/brand/logo/trilorah-hero.svg'}
-        showMenuIndicators={false}
-        showSupport
-        downloadHref="/download#downloads"
-        themeControl={<HeroThemeToggle theme={theme} onToggle={toggleTheme} />}
-      />
+      <SiteNav theme={theme} onToggleTheme={toggleTheme} downloadHref="/download#downloads" />
       <main id="main" className="download-main">
         <section id="downloads" className="download-hero" aria-labelledby="download-title">
           <h1 id="download-title">Download Trilorah</h1>

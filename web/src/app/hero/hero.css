@@ -9,7 +9,7 @@
 .hero-page .home-nav-inner { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: 24px; }
 .hero-page .home-brand { justify-self: start; }
 .hero-page .home-nav-links { margin-left: 0; justify-content: center; gap: 28px; }
-.hero-page .home-nav-links > :is(a, button) { font-size: 14px !important; white-space: nowrap; }
+.hero-page .home-nav-links > :is(a, button) { font-size: 15px !important; white-space: nowrap; }
 .hero-page .home-nav-actions { justify-self: end; }
 .hero-page .home-menu-backdrop { top: var(--hero-nav-height); }
 .hero-page .ns-dropdown { max-height: calc(100dvh - var(--hero-nav-height) - 24px); }
