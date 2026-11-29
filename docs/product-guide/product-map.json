@@ -852,7 +852,7 @@
       "area": "dashboard",
       "entry": "Dashboard > service timer; notification target timers",
       "controls": [
-        "Click clock and type duration",
+        "Click clock and type duration (clears to 0:00; Enter keeps it, Esc restores the old time; a committed time shows on every face at once)",
         "Timer name",
         "Start / pause / reset",
         "Extra time 3 / 5 / 7 minutes",

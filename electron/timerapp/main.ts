@@ -189,7 +189,7 @@ const timeScale = Number(process.env.TRI_TIME_SCALE) || 1
 const startedAt = Date.now()
 const clock = timeScale === 1 ? Date.now : () => startedAt + (Date.now() - startedAt) * timeScale
 
-const timers = new TimerStore((snapshots) => broadcast('on-timers', snapshots), clock)
+const timers = new TimerStore((snapshots) => broadcast('on-timers', snapshots), clock, { timeScale })
 
 /* ------------------------------------------------------------------ */
 /* The link to Trilorah on this network (shared/stageLink.ts).          */

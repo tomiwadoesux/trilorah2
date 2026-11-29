@@ -4,6 +4,7 @@ import { Expandable } from './expand';
 import { formatTimerDisplay } from '../../../../shared/timerDisplay';
 import { getTimerColor } from '../../../../shared/timerColor';
 import { OVERRUN_CAP_MS } from '../../../../shared/timerBounds';
+import { extrapolateFaceMs } from '../../../../shared/timerFace';
 import { OVERRUN_HEADLINE, overrunSubline } from '../../../../shared/overrunMessage';
 import { PauseIcon, PlayIcon, ResetIcon, TrashIcon } from '../../../ui';
 
@@ -38,27 +39,12 @@ const DEFAULT_DURATION_SEC = 45 * 60;
 const EXTRA_MINUTES_OPTIONS = [3, 5, 7];
 
 /**
- * What the face should read right now, extrapolated between engine ticks.
- *
- * The store only emits on mutation, so between broadcasts the tile carries
- * the number forward itself. The subtlety is the extension boundary: a plain
- * `remainingMs - drift` keeps diving past zero, but the engine will hand back
- * the extension's full value the instant it recomputes, so the face would
- * dip negative and then snap up to 5:00. Extrapolation stops at the boundary
- * and lets the next broadcast do the handover.
+ * What the face should read right now, extrapolated between engine ticks —
+ * the one shared copy of that arithmetic (shared/timerFace.ts), so the tile,
+ * the HDMI timer and the Stage Timer app can never disagree by a tick.
  */
 function faceMs(t: Snapshot, takenAt: number): number {
-  if (t.state !== 'running') return t.remainingMs;
-  const drift = Date.now() - takenAt;
-  if (t.kind === 'elapsed') return t.remainingMs + drift;
-
-  const next = t.remainingMs - drift;
-  const grace = Math.max(0, t.extraSec ?? 0) * 1000;
-  if (!t.inExtension && grace > 0 && next < 0) return 0;
-  /* And it stops where the store stops (shared/timerBounds): the booth's
-     tile and the preacher's wall must not disagree about how far over he is. */
-  if (next < -OVERRUN_CAP_MS) return -OVERRUN_CAP_MS;
-  return next;
+  return extrapolateFaceMs(t, takenAt);
 }
 
 /* ---------------------------------------------------------------------------
@@ -446,10 +432,20 @@ export function TimersTile({ className }: { className?: string }) {
     };
 
     void api.listTimers?.().then((list) => take((list ?? []) as Snapshot[])).catch(() => undefined);
-    return api.onTimers((list) => {
+    const off = api.onTimers((list) => {
       take((list ?? []) as Snapshot[]);
       return undefined;
     });
+    /* Reconciliation: a broadcast can miss a window, and a stale snapshot is
+       a frozen clock. A slow re-read heals any miss within seconds. */
+    const poll = window.setInterval(() => {
+      void api.listTimers?.().then((list) => take((list ?? []) as Snapshot[])).catch(() => undefined);
+    }, 5000);
+    return () => {
+      alive = false;
+      off?.();
+      window.clearInterval(poll);
+    };
   }, []);
 
   const live = timers.some((t) => t.state === 'running');
@@ -570,9 +566,28 @@ export function TimersTile({ className }: { className?: string }) {
   const beginEdit = () => {
     if (running) return;
     beforeEdit.current = draft;
+    /* The click means "new time": the face clears to 0:00 and the digits
+       are typed from scratch, microwave-style — not appended to last week's
+       number (owner, 2026-11-29). Esc still puts the old value back. */
+    setDraft(secondsToDigits(0));
     setEditing(true);
   };
-  const commitEdit = () => setEditing(false);
+  const commitEdit = () => {
+    setEditing(false);
+    const sec = digitsToSeconds(draft);
+    if (sec <= 0) {
+      // Clicked in and typed nothing: a change of mind, not a zero-length
+      // sermon. The old number comes back.
+      setDraft(beforeEdit.current);
+      return;
+    }
+    /* The committed number must land on every face at once. The stopped
+       countdown IS what the timer screen is showing, so leaving it on its
+       old duration kept 45:00 on the wall until START — the new time goes
+       into the store, not just the draft. */
+    const existing = timers.find((t) => t.kind === 'countdown' && t.state === 'stopped');
+    if (existing && window.api?.updateTimer) void window.api.updateTimer(existing.id, { durationSec: sec });
+  };
   const cancelEdit = () => {
     setDraft(beforeEdit.current);
     setEditing(false);

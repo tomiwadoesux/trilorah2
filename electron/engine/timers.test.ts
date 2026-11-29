@@ -18,7 +18,34 @@ function localTime(h: number, m: number, dayOffset = 0): number {
 }
 
 function store() {
-  return new TimerStore((t) => emissions.push(t), () => now)
+  // No scheduler: these tests drive the clock by hand, and a real timeout
+  // firing after a test ends would push a stray emission into the next one.
+  return new TimerStore((t) => emissions.push(t), () => now, { schedule: () => 0, cancel: () => undefined })
+}
+
+/** A store whose boundary wake-ups are collected instead of scheduled. */
+function storeWithWakes() {
+  const wakes: Array<{ fn: () => void; ms: number }> = []
+  const s = new TimerStore((t) => emissions.push(t), () => now, {
+    schedule: (fn, ms) => {
+      // Firing consumes the wake, as a real timeout does.
+      const wake = {
+        ms,
+        fn: () => {
+          const i = wakes.indexOf(wake)
+          if (i >= 0) wakes.splice(i, 1)
+          fn()
+        }
+      }
+      wakes.push(wake)
+      return wake
+    },
+    cancel: (handle) => {
+      const i = wakes.indexOf(handle as { fn: () => void; ms: number })
+      if (i >= 0) wakes.splice(i, 1)
+    }
+  })
+  return { s, wakes }
 }
 
 beforeEach(() => {
@@ -711,5 +738,110 @@ describe('preacher extension (extraSec)', () => {
     s.start(t.id)
     now += 60_000
     expect(s.valueOf(t.id)!.display).toBe('3:00')
+  })
+})
+
+describe('boundary wake-ups', () => {
+  /*
+   * The store emits on mutation — but a countdown has moments where the
+   * number's meaning changes with no mutation at all, and every face parks
+   * its extrapolation there "until the next broadcast". These tests pin the
+   * store to actually sending that broadcast.
+   */
+
+  it('arms one wake for the zero boundary when a countdown starts', () => {
+    const { s, wakes } = storeWithWakes()
+    const t = s.create({ kind: 'countdown', durationSec: 45 * 60, overrun: true })!
+    expect(wakes).toHaveLength(0) // nothing running yet
+    s.start(t.id)
+    expect(wakes).toHaveLength(1)
+    expect(wakes[0].ms).toBe(45 * 60_000 + 25)
+  })
+
+  it('emits the extension handover at zero, then re-arms for the extension end', () => {
+    const { s, wakes } = storeWithWakes()
+    const t = s.create({ kind: 'countdown', durationSec: 45 * 60, overrun: true })!
+    s.start(t.id)
+    s.update(t.id, { extraSec: 5 * 60 })
+
+    now += 45 * 60_000 + 25
+    const before = emissions.length
+    const wake = wakes[0]
+    wake.fn()
+
+    // The handover broadcast: the face that parked at 0:00 gets 5:00.
+    expect(emissions.length).toBe(before + 1)
+    const v = emissions[emissions.length - 1][0]
+    expect(v.inExtension).toBe(true)
+    expect(v.remainingMs).toBe(5 * 60_000 - 25)
+
+    // And the next boundary (the extension's own zero) is armed.
+    expect(wakes).toHaveLength(1)
+    expect(wakes[0]).not.toBe(wake)
+    expect(wakes[0].ms).toBe(5 * 60_000 - 25 + 25)
+  })
+
+  it('arms the overrun cap last, and nothing after it', () => {
+    const { s, wakes } = storeWithWakes()
+    const t = s.create({ kind: 'countdown', durationSec: 60, overrun: true })!
+    s.start(t.id)
+
+    now += 60_000 + 25
+    wakes[0].fn() // zero
+    expect(wakes).toHaveLength(1) // the cap
+
+    now += OVERRUN_CAP_MS
+    wakes[0].fn() // the cap itself
+    const v = emissions[emissions.length - 1][0]
+    expect(v.pastCap).toBe(true)
+    expect(wakes).toHaveLength(0) // held at the cap; nothing left to announce
+  })
+
+  it('pausing disarms the wake; resuming re-arms it for the time still left', () => {
+    const { s, wakes } = storeWithWakes()
+    const t = s.create({ kind: 'countdown', durationSec: 45 * 60, overrun: true })!
+    s.start(t.id)
+    now += 40 * 60_000
+    s.pause(t.id)
+    expect(wakes).toHaveLength(0) // a paused clock has no boundaries coming
+
+    s.start(t.id)
+    expect(wakes).toHaveLength(1)
+    expect(wakes[0].ms).toBe(5 * 60_000 + 25)
+  })
+
+  it('a scaled dev clock shrinks the real-time delay to match', () => {
+    const wakes: Array<{ ms: number }> = []
+    const s = new TimerStore((t) => emissions.push(t), () => now, {
+      timeScale: 10,
+      schedule: (_fn, ms) => {
+        const wake = { ms }
+        wakes.push(wake)
+        return wake
+      },
+      cancel: () => undefined
+    })
+    const t = s.create({ kind: 'countdown', durationSec: 600, overrun: true })!
+    s.start(t.id)
+    expect(wakes[wakes.length - 1].ms).toBe(600_000 / 10 + 25)
+  })
+
+  it('dispose cancels a pending wake', () => {
+    const { s, wakes } = storeWithWakes()
+    const t = s.create({ kind: 'countdown', durationSec: 60, overrun: true })!
+    s.start(t.id)
+    expect(wakes).toHaveLength(1)
+    s.dispose()
+    expect(wakes).toHaveLength(0)
+  })
+
+  it('a stopped to-time timer schedules nothing; a started one aims at its target', () => {
+    const { s, wakes } = storeWithWakes()
+    now = localTime(9, 0)
+    const t = s.create({ kind: 'to-time', targetTime: '10:30', overrun: true })!
+    expect(wakes).toHaveLength(0)
+    s.start(t.id)
+    expect(wakes).toHaveLength(1)
+    expect(wakes[0].ms).toBe(90 * 60_000 + 25)
   })
 })

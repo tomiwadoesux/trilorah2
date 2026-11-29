@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { STAGE_REFERENCE_HOLD_MS } from '../../shared/stageLink'
 import { OVERRUN_CAP_MS } from '../../shared/timerBounds'
 import { formatTimerDisplay } from '../../shared/timerDisplay'
+import { extrapolateFaceMs } from '../../shared/timerFace'
 import { getTimerColor } from '../../shared/timerColor'
 import type { TimerSnapshot } from './types'
 
@@ -28,9 +29,18 @@ export function useTimers() {
     }
     void api.listTimers().then(take).catch(() => undefined)
     const off = api.onTimers(take)
+    /* Reconciliation. Broadcasts are the fast path, but a window can miss
+       one — sent mid-load, a hiccuped renderer — and a stale snapshot is a
+       face frozen on the wall while the control window counts on (owner,
+       2026-11-29). A slow re-read heals any miss within seconds, and
+       re-basing takenAt also sheds whatever drift extrapolation picked up. */
+    const poll = window.setInterval(() => {
+      void api.listTimers().then(take).catch(() => undefined)
+    }, 5000)
     return () => {
       alive = false
       off()
+      window.clearInterval(poll)
     }
   }, [])
 
@@ -47,18 +57,9 @@ export function useTimers() {
 
 /** What the face should read right now, extrapolated between engine ticks. */
 export function faceMs(t: TimerSnapshot, takenAt: number): number {
-  if (t.state !== 'running') return t.remainingMs
-  const drift = Date.now() - takenAt
-  if (t.kind === 'elapsed') return t.remainingMs + drift
-  const next = t.remainingMs - drift
-  const grace = Math.max(0, t.extraSec ?? 0) * 1000
-  // Extrapolation stops at the extension boundary and lets the next
-  // broadcast do the handover, so the face never dips below zero and snaps up.
-  if (!t.inExtension && grace > 0 && next < 0) return 0
-  // And it stops where the store stops: without this the face would run on
-  // past ten minutes over for a tick and then snap back to the cap.
-  if (next < -OVERRUN_CAP_MS) return -OVERRUN_CAP_MS
-  return next
+  // The one shared copy of this arithmetic (shared/timerFace.ts): every
+  // surface drawing a timer extrapolates identically or screens disagree.
+  return extrapolateFaceMs(t, takenAt)
 }
 
 /** Everything the Face component needs, from a timer (or the idle default). */

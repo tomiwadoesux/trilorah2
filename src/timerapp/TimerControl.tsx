@@ -77,12 +77,28 @@ export function TimerControl() {
   const beginEdit = () => {
     if (running) return
     beforeEdit.current = draft
+    /* The click means "new time": the face clears to 0:00 and the digits are
+       typed from scratch, microwave-style — not appended to last week's
+       number (owner, 2026-11-29). Esc still puts the old value back. */
+    setDraft(secondsToDigits(0))
     setEditing(true)
   }
   const commitEdit = () => {
     setEditing(false)
     const sec = digitsToSeconds(draft)
-    if (sec > 0) void api?.setSetting('durationSec', sec)
+    if (sec <= 0) {
+      // Clicked in and typed nothing: that is a change of mind, not a wish
+      // for a zero-length sermon. The old number comes back.
+      setDraft(beforeEdit.current)
+      return
+    }
+    void api?.setSetting('durationSec', sec)
+    /* The committed number must land on every face at once. The stopped
+       countdown IS what the screen on the wall is showing, so leaving it on
+       its old duration kept 45:00 up until START — the new time has to go
+       into the store, not just into the draft. */
+    const existing = timers.find((t) => t.kind === 'countdown' && t.state === 'stopped')
+    if (existing) void api?.updateTimer(existing.id, { durationSec: sec })
   }
   const cancelEdit = () => {
     setDraft(beforeEdit.current)

@@ -165,14 +165,35 @@ function startOfDay(at: number): number {
   return d.getTime()
 }
 
+export interface TimerStoreOptions {
+  /**
+   * Dev-only clock multiplier (TRI_TIME_SCALE). The boundary wake-ups below
+   * are scheduled in real milliseconds, so a store whose `now()` runs fast
+   * must shrink the delay by the same factor or every handover arrives late.
+   */
+  timeScale?: number
+  /** Injectable for tests; real timers otherwise. */
+  schedule?: (fn: () => void, ms: number) => unknown
+  cancel?: (handle: unknown) => void
+}
+
 export class TimerStore {
   private timers: Timer[] = []
   private seq = 0
+  private pendingWake: unknown = null
+  private readonly timeScale: number
+  private readonly schedule: (fn: () => void, ms: number) => unknown
+  private readonly cancel: (handle: unknown) => void
 
   constructor(
     private readonly onChange: (timers: TimerSnapshot[]) => void,
-    private readonly now: () => number = Date.now
-  ) {}
+    private readonly now: () => number = Date.now,
+    opts: TimerStoreOptions = {}
+  ) {
+    this.timeScale = opts.timeScale && opts.timeScale > 0 ? opts.timeScale : 1
+    this.schedule = opts.schedule ?? ((fn, ms) => setTimeout(fn, ms))
+    this.cancel = opts.cancel ?? ((handle) => clearTimeout(handle as ReturnType<typeof setTimeout>))
+  }
 
   /**
    * Add a timer. Returns null when the input cannot make a working clock:
@@ -319,6 +340,10 @@ export class TimerStore {
 
   dispose(): void {
     this.timers = []
+    if (this.pendingWake !== null) {
+      this.cancel(this.pendingWake)
+      this.pendingWake = null
+    }
   }
 
   private find(id: string): Timer | undefined {
@@ -327,7 +352,69 @@ export class TimerStore {
 
   private emit(): void {
     this.onChange(this.snapshot())
+    this.armBoundaryWake()
   }
+
+  /**
+   * One wake-up for the nearest phase boundary of any running timer.
+   *
+   * The store emits on mutation — but a countdown has moments where the
+   * number's MEANING changes with no mutation at all: zero (the handover
+   * into a granted extension, the floor of a no-overrun clock, the flip to
+   * red), the extension's own zero, and the overrun cap. Every face
+   * extrapolates between broadcasts and deliberately parks at these
+   * boundaries "until the next broadcast does the handover" — so the store
+   * owes them that broadcast. Without it a clock granted five extra minutes
+   * froze at 0:00 on every screen, forever, because nothing mutated at the
+   * moment the extension began.
+   *
+   * Still nothing like a ticker: a 45-minute sermon schedules a handful of
+   * wake-ups across the whole morning, not sixty a second.
+   */
+  private armBoundaryWake(): void {
+    if (this.pendingWake !== null) {
+      this.cancel(this.pendingWake)
+      this.pendingWake = null
+    }
+    const at = this.now()
+    let soonest = Infinity
+    for (const t of this.timers) {
+      if (t.state !== 'running' || t.startedAt === null) continue
+      for (const boundary of boundariesOf(t)) {
+        const wait = boundary - runMs(t, at)
+        if (wait > 0 && wait < soonest) soonest = wait
+      }
+    }
+    if (!Number.isFinite(soonest)) return
+    // A hair past the boundary, so the emitted snapshot is unambiguously on
+    // the far side of it (inExtension flipped, pastCap set) for every face.
+    this.pendingWake = this.schedule(() => {
+      this.pendingWake = null
+      this.emit()
+    }, soonest / this.timeScale + 25)
+  }
+}
+
+/**
+ * The run-ms marks where `t`'s snapshot changes meaning without a mutation.
+ * In run-time (time actually counted), so a pause pushes them out with the
+ * clock, as it should.
+ */
+function boundariesOf(t: Timer): number[] {
+  if (t.kind === 'elapsed') return []
+  const extraMs = Math.max(0, t.extraSec ?? 0) * SECOND_MS
+  let zeroAt: number
+  if (t.kind === 'countdown') {
+    zeroAt = (t.durationSec ?? 0) * SECOND_MS
+  } else {
+    // to-time: the gap was fixed at the first start (see snapshotOf).
+    if (t.anchoredAt === undefined) return []
+    zeroAt = nextOccurrence(t.targetTime ?? '00:00', t.anchoredAt) - t.anchoredAt
+  }
+  const marks = [zeroAt]
+  if (extraMs > 0) marks.push(zeroAt + extraMs)
+  if (t.overrun) marks.push(zeroAt + extraMs + OVERRUN_CAP_MS)
+  return marks
 }
 
 function isPositiveDuration(v: unknown): v is number {

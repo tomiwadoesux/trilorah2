@@ -8,6 +8,7 @@ import { buildVerseSlides, PAGE_VERSES, PAGE_WORDS, splitVerseNumbers, type Vers
 import { useFitText } from './lib/useFitText';
 import { useBackgroundCrossfade } from './lib/useBackgroundCrossfade';
 import { formatTimerDisplay } from '../shared/timerDisplay';
+import { extrapolateFaceMs } from '../shared/timerFace';
 import { getTimerColor } from '../shared/timerColor';
 import { OVERRUN_CAP_MS } from '../shared/timerBounds';
 import { OVERRUN_HEADLINE, overrunSubline } from '../shared/overrunMessage';
@@ -292,6 +293,13 @@ function OutputSurface() {
       setTimers(t ?? []);
     };
     void api.listTimers?.().then((t) => takeTimers(t ?? [])).catch(() => undefined);
+    /* Reconciliation. Broadcasts are the fast path, but a window can miss
+       one — sent mid-load, a hiccuped renderer — and a stale snapshot is a
+       clock frozen on the wall while the booth counts on (owner,
+       2026-11-29). A slow re-read heals any miss within seconds. */
+    const timerPoll = window.setInterval(() => {
+      void api.listTimers?.().then((t) => takeTimers(t ?? [])).catch(() => undefined);
+    }, 5000);
 
     const display = (detection: VerseDetection, isPreview: boolean) => {
       setDelivery(n => n + 1);
@@ -478,6 +486,7 @@ function OutputSurface() {
       themeRevision++;
       contentRevision++;
       restore.dispose();
+      window.clearInterval(timerPoll);
       for (const unsub of subs) unsub?.();
     };
   }, []);
@@ -486,11 +495,16 @@ function OutputSurface() {
   const isStream = role === 'stream';
   const isTimer = role === 'timer';
 
+  /* The stage output's corner clock counts too: without its own tick it only
+     repainted on engine broadcasts, which is a number frozen at whatever the
+     last mutation said. */
+  const stageCornerTicking = isStage && Boolean(theme.stageShowTimer) && timers.some((t) => t.state === 'running');
+
   useEffect(() => {
-    if (!isTimer) return;
+    if (!isTimer && !stageCornerTicking) return;
     const interval = window.setInterval(() => setTimerTick((n) => n + 1), 1000);
     return () => window.clearInterval(interval);
-  }, [isTimer]);
+  }, [isTimer, stageCornerTicking]);
 
   const clock = useClock((isStage && theme.stageShowClock) || isTimer);
   const showAlert = alert && (alert.target === 'all' || alert.target === role || (isTimer && alert.target === 'stage'));
@@ -564,18 +578,11 @@ function OutputSurface() {
 
   if (isTimer) {
     const activeTimer = timers.find((t) => t.state === 'running') ?? timers[0] ?? null;
-    const drift = activeTimer && activeTimer.state === 'running' ? Date.now() - takenAt.current : 0;
-    const rawMs = activeTimer
-      ? activeTimer.state !== 'running'
-        ? activeTimer.remainingMs
-        : activeTimer.kind === 'elapsed'
-          ? activeTimer.remainingMs + drift
-          : activeTimer.remainingMs - drift
-      : 0;
-    /* Stop where the store stops (electron/engine/timers.ts OVERRUN_CAP_MS):
-       between snapshots this interpolation is the only thing counting, and
-       it must not run past ten minutes over and then snap back. */
-    const ms = activeTimer && activeTimer.kind !== 'elapsed' && rawMs < -OVERRUN_CAP_MS ? -OVERRUN_CAP_MS : rawMs;
+    /* The one shared extrapolation (shared/timerFace.ts): it stops where the
+       store stops (the overrun cap) and parks at the extension boundary for
+       the engine's handover broadcast, so this wall and the booth's tile can
+       never disagree about the same clock. */
+    const ms = activeTimer ? extrapolateFaceMs(activeTimer, takenAt.current) : 0;
     // Colour by the phase the store says we are in, not by durationSec. Once
     // the agreed time is spent and grace was granted, remainingMs belongs to
     // the EXTENSION, so dividing it by the sermon's full length would read
@@ -860,7 +867,7 @@ function OutputSurface() {
               className={`output-stage-timer ${stageTimer.overrunning ? 'overrunning' : ''}`}
               title={stageTimer.name}
             >
-              {formatTimerDisplay(stageTimer.remainingMs)}
+              {formatTimerDisplay(extrapolateFaceMs(stageTimer, takenAt.current))}
             </span>
           )}
           {theme.stageShowNext && (
