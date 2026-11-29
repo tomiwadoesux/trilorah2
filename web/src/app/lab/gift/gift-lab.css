@@ -1,0 +1,45 @@
+/* Gift lab — practice bench for the gift illustration. */
+
+.gift-lab {
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 28px;
+  padding: 48px 16px;
+  background: #0d0e10;
+  color: #e8e8e4;
+  font-family: var(--font-geist-sans, ui-sans-serif, system-ui, sans-serif);
+}
+
+.gift-lab-head { max-width: 460px; text-align: center; }
+.gift-lab-head h1 { font-size: 22px; font-weight: 600; letter-spacing: -0.01em; margin: 0 0 8px; }
+.gift-lab-head p { font-size: 14px; line-height: 1.55; color: #9b9b96; margin: 0; }
+.gift-lab-note { max-width: 460px; text-align: center; font-size: 12.5px; line-height: 1.55; color: #6d6d68; margin: 0; }
+
+.gift-stage {
+  color: #e8e8e4;
+  --gift-bg: #0d0e10; /* the carve colour must match the page ground */
+  display: flex;
+  align-items: flex-end;
+  gap: 48px;
+}
+.gift-flat-ref { opacity: 0.45; }
+.gift-stage-refs { opacity: 0.6; }
+
+/* The cartoon gift is ink on paper, so it sits on its own paper card. */
+.gift-stage-3d {
+  background: #f1ede4;
+  border-radius: 10px;
+  max-width: 100%;
+}
+
+/* Nav-icon bench: real size on the site's two nav grounds, plus a 6× pixel view. */
+.gift-icon-bench { display: flex; align-items: center; gap: 20px; flex-wrap: wrap; justify-content: center; }
+.gift-icon-chip { display: inline-flex; align-items: center; gap: 3px; padding: 10px 14px; border-radius: 6px; font-size: 12px; }
+.gift-icon-chip-dark { background: #141414; color: #fff; border: 1px solid #2c2d31; }
+.gift-icon-chip-light { background: #f7f7f4; color: #1b1d1c; }
+.gift-icon-zoom { width: 192px; height: 192px; display: grid; place-items: center; background: #141414; border-radius: 6px; }
+.gift-icon-zoom > div { transform: scale(6); image-rendering: pixelated; }
+.gift-icon-zoom canvas { image-rendering: pixelated; }

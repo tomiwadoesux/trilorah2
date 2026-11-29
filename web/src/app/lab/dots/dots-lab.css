@@ -1,0 +1,45 @@
+/* Dots lab — the app's dot patches on the app's own ground and surface colours. */
+
+.dots-lab {
+  /* The tokens the dot component and its surface read, copied from src/ui/tokens.css. */
+  --tri-teal-1: 7 21 26;
+  --tri-teal-3: 18 34 37;
+  --tri-go-2: 143 211 192;
+  --tri-caution-2: 228 216 122;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 40px;
+  padding: 48px 16px 64px;
+  background: #0e0f0f;
+  color: #e5f3f2;
+  font-family: var(--font-geist-sans, ui-sans-serif, system-ui, sans-serif);
+}
+
+/* The panel sits in its own column on wide screens so it never covers the dots. */
+.dots-panel { position: fixed; top: 12px; right: 12px; z-index: 10; max-height: calc(100dvh - 24px); overflow-y: auto; }
+.dots-panel .lil-gui { --width: 300px; }
+@media (min-width: 1100px) { .dots-lab { padding-right: 336px; } }
+
+.dots-lab-head { max-width: 560px; text-align: center; }
+.dots-lab-head h1 { font-size: 22px; font-weight: 600; letter-spacing: -0.01em; margin: 0 0 8px; }
+.dots-lab-head p { font-size: 14px; line-height: 1.55; color: #9aa3a2; margin: 0; }
+.dots-lab-note { max-width: 560px; text-align: center; font-size: 12.5px; line-height: 1.55; color: #6b7372; margin: 0; }
+
+.dots-stage {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid rgb(229 243 242 / 0.08);
+  border-radius: 10px;
+  cursor: pointer;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.dots-stage { width: min(100%, 1200px); aspect-ratio: 16 / 8; }
+
+@media (max-width: 760px) {
+  .dots-panel { display: none; }
+  .dots-stage { aspect-ratio: 4 / 5; }
+}
