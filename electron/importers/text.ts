@@ -80,7 +80,10 @@ export function rtfText(value: string | Buffer): string {
       else if (word === 'rdblquote') emit('”')
     }
   }
-  if (stack.length) throw new Error('The rich text is incomplete.')
+  // EasyWorship 7 writes lyric RTF one closing brace short and reads it back
+  // without complaint; a group still open at the end of the text is closed here.
+  // Text that stops with nothing readable in it is still refused.
+  if (stack.length && !output.trim()) throw new Error('The rich text is incomplete.')
   return output.replace(/\r\n?/g, '\n').trim()
 }
 

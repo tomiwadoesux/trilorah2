@@ -181,6 +181,35 @@ export interface SongSection {
 export type SongOrigin = 'imported' | 'seed' | 'manual'
 
 /**
+ * What the other presentation apps keep about a song beyond its words, and
+ * what Trilorah had no place for until the import work of November 2026.
+ * Every field is optional: a song typed in by hand has none of them, and an
+ * import carries only what its source actually held.
+ */
+export interface SongDetails {
+  /**
+   * The order the sections are sung in, as indexes into `sections`, so a
+   * chorus written once can be played four times without four copies. Absent
+   * means `sections` is already the order. Only kept while every index is
+   * valid; an edit that changes the sections' shape drops it (see store).
+   */
+  arrangement?: number[]
+  /** "Communion", "Christmas", "Fast" — the library's own categories. */
+  tags?: string[]
+  /** The hymnal, and the hymn's number in it; hymnal churches find songs by these. */
+  songbook?: string
+  number?: string
+  /** For the operator or band: a key change, who leads it, when to cut the bridge. */
+  notes?: string
+  /** "The one that goes…" — other titles or the first line, for searching. */
+  alternateTitles?: string[]
+  /** Who administers the copyright, for the CCLI footer. */
+  administrator?: string
+  /** A named look (theme) the song remembers, overriding the default. */
+  lookId?: string
+}
+
+/**
  * A song as the library stores it.
  *
  * This is the one canonical shape, and it has to reconcile three that grew
@@ -191,7 +220,7 @@ export type SongOrigin = 'imported' | 'seed' | 'manual'
  * renderer flattens to whatever it needs to draw; nothing flattens on the
  * way in, because the section labels are what make a slide a slide.
  */
-export interface Song {
+export interface Song extends SongDetails {
   id: string
   title: string
   /** Every credited author, in file order. The UI that wants one joins them. */
@@ -214,7 +243,7 @@ export interface Song {
 }
 
 /** The fields a caller may change on an existing song. */
-export type SongPatch = Partial<Pick<Song, 'title' | 'authors' | 'ccliNumber' | 'copyright' | 'sections'>>
+export type SongPatch = Partial<Pick<Song, 'title' | 'authors' | 'ccliNumber' | 'copyright' | 'sections'> & SongDetails>
 
 /**
  * One title that arrived more than once in an import.

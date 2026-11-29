@@ -13,6 +13,17 @@ it('gives an empty section an editable card', () => {
   expect(songCards({id:'hymn',sections:[{label:'Verse',lines:[]}]})).toHaveLength(1);
 });
 
+it('plays an arrangement, repeating a section without copying it, and ignores one that points past the sections', () => {
+  const sections=[{label:'Verse 1',lines:['a']},{label:'Chorus',lines:['c']},{label:'Verse 2',lines:['b']}];
+  const cards=songCards({id:'hymn',sections,arrangement:[0,1,2,1]});
+  expect(cards.map(c=>c.label)).toEqual(['Verse 1','Chorus','Verse 2','Chorus']);
+  expect(cards.map(c=>c.sectionIndex)).toEqual([0,1,2,1]);
+  expect(new Set(cards.map(c=>c.id)).size).toBe(4);
+  expect(songCards({id:'hymn',sections,arrangement:[0,7]}).map(c=>c.label)).toEqual(['Verse 1','Chorus','Verse 2']);
+  // Rearranging flattens the played order, so the result stands on its own.
+  expect(arrangeSongCards(sections,3,0,[0,1,2,1]).map(s=>s.label)).toEqual(['Chorus','Verse 1','Chorus','Verse 2']);
+});
+
 it('edits one card without dropping its remaining lyrics or other sections', () => {
   const sections=[{label:'Verse 1',lines:['a','b','c','d','e','f']},{label:'Chorus',lines:['chorus']}];
   expect(editSongCard(sections,0,0,4,['new line'])).toEqual([{label:'Verse 1',lines:['new line','e','f']},sections[1]]);

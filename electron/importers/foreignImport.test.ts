@@ -23,7 +23,9 @@ describe('foreign file readers', () => {
   it('reads RTF groups, escaped braces, cp1252, UTF-16 escapes, and line breaks without leaking font tables', () => {
     expect(rtfText(String.raw`{\rtf1\ansi{\fonttbl{\f0 Arial;}}Caf\'e9 \u945?\line \{Grace\} {\*\unknown hidden}shown}`)).toBe('Café α\n{Grace} shown')
     expect(rtfText(String.raw`{\rtf1\uc0 \u55357\u56832}`)).toBe('😀')
-    expect(() => rtfText('{\\rtf1 unfinished')).toThrow('incomplete')
+    // EasyWorship 7 writes real lyric RTF one closing brace short; the words are kept.
+    expect(rtfText('{\\rtf1 unfinished')).toBe('unfinished')
+    expect(() => rtfText('{\\rtf1{\\fonttbl{\\f0 Arial;}}')).toThrow('incomplete')
   })
   it('rejects truncated wire messages and XML external entities', () => {
     expect(() => new Proto(Buffer.from([26, 9, 65]))).toThrow('Truncated')
@@ -34,9 +36,11 @@ describe('foreign file readers', () => {
   it('preserves ProPresenter repeated arrangement groups, slide lines, credits, and media references', () => {
     const presentation = parsePro(proFixture(), 'Sunday.pro')
     expect(presentation.title).toBe('Sunday song')
-    expect(presentation.slides.map(slide => slide.label)).toEqual(['Chorus', 'Verse 1', 'Chorus'])
-    expect(presentation.slides[1].text).toBe('First verse\nAnother line')
-    expect(presentation.slides[0].media).toEqual(['file:///old-laptop/sky.png'])
+    // Each slide once, in document order; the arrangement brings the chorus back.
+    expect(presentation.slides.map(slide => slide.label)).toEqual(['Verse 1', 'Chorus'])
+    expect(presentation.arrangement).toEqual([1, 0, 1])
+    expect(presentation.slides[0].text).toBe('First verse\nAnother line')
+    expect(presentation.slides[1].media).toEqual(['file:///old-laptop/sky.png'])
     expect(presentation).toMatchObject({ authors: ['Test writer'], ccliNumber: '123', copyright: '2026 Test publisher' })
   })
   it('reads Pro6 base64 text and modern playlist order', () => {
@@ -58,7 +62,11 @@ describe('conversion and portable media', () => {
       { name: 'media/sky.png', data: Buffer.from('original picture bytes') }, { name: 'audio.mp3', data: Buffer.from('audio') },
     ]))
     const result = await convertForeign([archive]); converted.push(result.directory)
-    expect(result.manifest.categories.songs?.[0].data.sections.map((section: any) => section.label)).toEqual(['Chorus', 'Verse 1', 'Chorus'])
+    expect(result.manifest.categories.songs?.[0].data.sections.map((section: any) => section.label)).toEqual(['Verse 1', 'Chorus'])
+    expect(result.manifest.categories.songs?.[0].data.arrangement).toEqual([1, 0, 1])
+    // The run of service plays the arrangement, chorus first and again at the end.
+    const played = result.manifest.categories.service![0].data.segments.flatMap((segment: any) => segment.items).filter((row: any) => row.source === 'song')
+    expect(played.slice(0, 3).map((row: any) => row.section)).toEqual(['Chorus', 'Verse 1', 'Chorus'])
     expect(result.manifest.assets).toHaveLength(1)
     expect(result.manifest.categories.songs).toHaveLength(1)
     expect(foreignDependencies(result.manifest, { service: result.manifest.categories.service!.map(item => item.id) }).songs).toEqual(result.manifest.categories.songs!.map(item => item.id))

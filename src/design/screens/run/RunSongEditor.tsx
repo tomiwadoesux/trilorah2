@@ -33,6 +33,8 @@ export interface LibrarySong {
   title: string;
   author: string;
   verses: { label: string; lines: string[] }[];
+  /** The sung order as indexes into verses, when the library keeps one apart. */
+  arrangement?: number[];
 }
 
 export function RunSongEditor({

@@ -13,8 +13,9 @@ nonempty run requires the existing review checkbox.
 
 | Source | Inputs | Conversion |
 | --- | --- | --- |
-| EasyWorship 6/7 | Packed `.ewsx`, a ZIP containing the export/databases, or `Songs.db` and `SongWords.db` selected together | Editable song text, ordered song slides, authors, copyright, CCLI song number; recognized packaged images/videos |
-| ProPresenter 7-style files | `.pro`, `.proBundle`, `.proPlaylist`, or ZIP containing presentations and media | Editable text slides in Songs; section labels and selected arrangements including repeated groups; available CCLI metadata; packaged images/videos; modern playlist headers and presentation order |
+| EasyWorship 6/7 | Packed `.ewsx`, a ZIP containing the export/databases, or `Songs.db` and `SongWords.db` selected together | Editable song text, ordered song slides with EasyWorship's own headings, authors, copyright, CCLI song number (`reference_number`), tags, administrator, description as song notes; recognized packaged images/videos |
+| ProPresenter 7-style files | `.pro`, `.proBundle`, `.proPlaylist`, or ZIP containing presentations and media | Editable text slides in Songs, each slide once, with the selected arrangement kept apart as the song's `arrangement` (the run of service plays it, repeats included); available CCLI metadata; packaged images/videos; modern playlist headers and presentation order |
+| OpenLP | `songs.sqlite` (OpenLP 2/3 layouts) | Title, alternate title, verses with OpenLP's labels, verse order as the arrangement, authors, topics as tags, hymnal and number, comments as notes, copyright, CCLI number; one language per verse; the song's theme name is reported, not converted |
 | ProPresenter 6 | `.pro6` or `.pro6x` bundle | Editable text and original slide order, group labels, available credits and packaged images/videos |
 | PewBeam | Markdown/text/Word transcript and sermon-note exports | Text becomes editable notes in the run of service, separated by paragraph/line |
 | PewBeam themes | Single theme JSON, a `theme` wrapper, a theme array, or a `themes` array | Recognized font family/size/weight, text color, and image/solid-color background; choose one theme per import, staged for preview |
@@ -61,6 +62,16 @@ churches have given it) are designed below and not yet built.
 - EasyWorship service order, non-song presentations, theme layouts, and media
   relationships are not reconstructed. Song slide order is retained. Legacy
   `.ews`/Paradox databases and `.ewprofile` are unsupported.
+- EasyWorship 7 writes real lyric RTF one closing brace short (1 of 223 songs in
+  the owner's library) and reads it back without complaint; the RTF reader now
+  closes an open group at the end of the text instead of discarding the song.
+  Text with nothing readable in it is still refused. `vendor_id` is never read
+  as the CCLI number: it names the store a song came from and is 1 on every
+  song of a real library.
+- Song details that Trilorah's library did not hold before 2026-11-29
+  (arrangement, tags, songbook and number, notes, alternate titles,
+  administrator, a look per song) are carried when the source has them; see
+  `SongDetails` in `shared/types.ts`. Looks are not converted yet.
 - ProPresenter text is displayed with Trilorah's styling. This is content
   migration, not pixel-identical rendering. Timelines, effects, macros, timers,
   device actions, and automatic background changes are not recreated. Pro6 saved
@@ -111,6 +122,24 @@ Abandoned previews are removed on dismissal, eviction, or normal app exit. A cra
 can leave an OS temporary directory; it is not part of the user's library.
 
 ## Verification and format evidence
+
+On 2026-11-29 the importer was run, in Electron's own Node, on the real
+libraries installed on the owner's PC rather than on fixtures:
+
+- EasyWorship 7 (`C:\Users\Public\Documents\Softouch\EasyWorship\Default\v6.1\Databases\Data`,
+  223 bundled hymns): before the fixes one song was lost to the RTF reader and
+  every song carried CCLI number "1". After: 223 of 223 songs, none empty, 118
+  keeping EasyWorship's own headings, no CCLI numbers (the bundled hymns have
+  none). The `song` columns carry `COLLATE UTF8_U_CI`, which better-sqlite3
+  cannot supply: a query that compares such a column fails unless it says
+  `COLLATE BINARY`; ordering by rowid is unaffected.
+- OpenLP 3 (`%AppData%\openlp\data\songs\songs.sqlite`, 175 hymns): the generic
+  harvest had answered the column question with the raw OpenLyrics XML as every
+  song's lyrics. The dedicated reader gives 175 songs with authors, verse labels
+  and no markup.
+- MediaShout 7 keeps its templates as `scriptModel.json` under
+  `%AppData%\MediaShout\MediaShout 7`; those hold no songs, and the importer
+  says so. A MediaShout song library was not available on the PC to test.
 
 Regression fixtures are original synthetic songs, independent ZIP/protobuf
 encoders, and SQLite databases matching documented interoperability tables.
@@ -253,6 +282,6 @@ Inside the existing review view, above the category checklist:
 
 Status: steps 1–4 are built and covered by `foreignImport.test.ts`,
 `triIpc.test.ts` and the desktop smoke script. Step 5 needs the Supabase project
-to exist again. The dedicated OpenLP SQLite reader was not needed: OpenLP's
-`songs` table (title + lyrics as OpenLyrics XML) is read by the OpenLyrics parser
-when exported as XML, and by the generic harvest when the database is picked.
+to exist again. The dedicated OpenLP SQLite reader (`electron/importers/openlp.ts`)
+turned out to be needed after all: the generic harvest handed the OpenLyrics XML
+over as lyrics when a real `songs.sqlite` was picked (see *Verification*).

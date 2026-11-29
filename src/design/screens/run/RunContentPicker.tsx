@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { RUN_COMPONENTS, componentForItem } from '../../../../shared/runCards';
 import { isLocalAssetUrl } from '../../../../shared/mediaUrl';
+import { playedOrder } from '../../../../shared/songCards';
 import { BOOKS, CHAPTER_COUNTS } from '../../../lib/books';
 import { importAndSavePresentation, presentationImageSrc, type ImportedPresentation } from '../../../lib/presentationImport';
 import { readTriLocal, TRI_DECKS_KEY, TRI_DECKS_EVENT } from '../../../lib/triClient';
@@ -54,7 +55,7 @@ export function RunContentPicker({ seg, fallbackSongs }: { seg: RunSegment; fall
         setLoading(true);
         try {
           const list = await window.api.songs.list();
-          if (current) setSongs(list.map(s => ({ id: s.id, title: s.title, author: (s.authors ?? []).join(', '), verses: s.sections.map(v => ({ label: v.label, lines: v.lines })) })));
+          if (current) setSongs(list.map(s => ({ id: s.id, title: s.title, author: (s.authors ?? []).join(', '), verses: s.sections.map(v => ({ label: v.label, lines: v.lines })), ...(s.arrangement ? { arrangement: s.arrangement } : {}) })));
         } catch { if (current) setLoadError('Your saved songs could not load.'); }
         finally { if (current) setLoading(false); }
       }
@@ -111,7 +112,8 @@ export function RunContentPicker({ seg, fallbackSongs }: { seg: RunSegment; fall
     setVerse(''); setReference(null);
   };
   const options: Content[] = kind === 'music'
-    ? songs.flatMap(song => song.verses.map(section => ({ source: 'song' as const, label: `${song.title} — ${section.label}`, title: song.title, section: section.label, lines: section.lines, songId: song.id })))
+    // One row per sung section: a song's arrangement brings its chorus back where it is sung.
+    ? songs.flatMap(song => playedOrder({ sections: song.verses, arrangement: song.arrangement }).map(index => song.verses[index]).map(section => ({ source: 'song' as const, label: `${song.title} — ${section.label}`, title: song.title, section: section.label, lines: section.lines, songId: song.id })))
     : kind === 'slides' ? decks.flatMap(slideItems)
       : kind === 'image' || kind === 'video' ? media.filter(m => localAsset(m.url) && (m.kind ?? 'photo') === (kind === 'video' ? 'video' : 'photo')).map(mediaItem) : [];
   const shown = options.filter(i => [i.label, ...(i.lines ?? [])].join(' ').toLocaleLowerCase().includes(query.toLocaleLowerCase().trim()));

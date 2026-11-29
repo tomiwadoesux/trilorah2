@@ -6,8 +6,18 @@ export interface ForeignPresentation {
   authors?: string[]
   copyright?: string
   ccliNumber?: string
+  /** Each slide once. The sung order, when the source keeps one apart, is `arrangement`. */
   slides: ForeignSlide[]
+  /** Indexes into `slides`, in the order they are sung; absent when `slides` is that order. */
+  arrangement?: number[]
   notes?: string
+  tags?: string[]
+  songbook?: string
+  number?: string
+  alternateTitles?: string[]
+  administrator?: string
+  /** The source app's name for the song's theme or layout, when it has one. */
+  look?: string
   warnings: string[]
 }
 export interface ForeignPlaylistItem { label: string; path?: string; arrangement?: string; header?: boolean; media?: string[] }
@@ -65,21 +75,26 @@ export function parsePro(buffer: Buffer, filename: string, arrangementId?: strin
     if (!group) throw new Error(`${filename}: the arrangement refers to a missing group.`)
     return group
   }) : undefined
-  const ordered = groupOrder?.length ? groupOrder.flatMap(group => group.cues.map(id => {
-    const cue = cueById.get(id)
-    if (!cue) throw new Error(`${filename}: the arrangement refers to a missing slide.`)
-    return { cue, label: group.name }
-  })) : cues.map(cue => ({ cue, label: groups.find(group => group.cues.includes(uuid(cue.message(1))))?.name || cue.text(2) }))
-  const slides = ordered.filter(({ cue }) => cue.number(12) && (!cue.messages(10).length || enabledActions(cue).length))
-    .map(({ cue, label }, i) => proSlide(cue, label || `Slide ${i + 1}`))
+  // Each slide once, in document order; the arrangement says which come up again.
+  const enabled = cues.filter(cue => cue.number(12) && (!cue.messages(10).length || enabledActions(cue).length))
+  const slides = enabled.map((cue, i) => proSlide(cue, groups.find(group => group.cues.includes(uuid(cue.message(1))))?.name || cue.text(2) || `Slide ${i + 1}`))
   if (!slides.length) throw new Error(`${filename}: no enabled slides were found.`)
+  const indexOf = new Map(enabled.map((cue, i) => [uuid(cue.message(1)), i]))
+  let arrangementOrder: number[] | undefined
+  if (groupOrder?.length) {
+    arrangementOrder = groupOrder.flatMap(group => group.cues.map(id => {
+      if (!cueById.has(id)) throw new Error(`${filename}: the arrangement refers to a missing slide.`)
+      return indexOf.get(id)
+    }).filter((i): i is number => i !== undefined))
+    if (!arrangementOrder.length) arrangementOrder = undefined
+  }
   const ccli = pro.message(14)
   return {
     title: ccli.text(3) || pro.text(3),
     authors: [...new Set([ccli.text(1), ccli.text(2)].filter(Boolean))],
     copyright: [ccli.number(5) || '', ccli.text(4)].filter(Boolean).join(' '),
     ccliNumber: ccli.number(6) ? String(ccli.number(6)) : undefined,
-    notes: pro.text(7), slides, warnings,
+    notes: pro.text(7), slides, arrangement: arrangementOrder, warnings,
   }
 }
 

@@ -11,6 +11,8 @@ import { MEDIA_TYPES } from '../media/mediaImport'
 import { IMPORT_LIMITS, isZip, readSmall, unpack, type SourceFile } from './archive'
 import { parsePro, parsePro6, parseProPlaylist, type ForeignPresentation } from './propresenter'
 import { parseEasyWorshipLibrary, parseEwsxDatabase } from './easyworship'
+import { parseOpenLpLibrary } from './openlp'
+import { playedOrder } from '../../shared/songCards'
 import { descendants, readXml, rtfText, type XmlNode } from './text'
 import { allRows, assess, detect, jsonTables, lyricShaped, openDatabase, parseSongXml, safeJson, sqliteTables, tableSongs, textSong, xmlTables, xmlWithBreaks, type Kind } from './generic'
 import type { Recipes } from './recipes'
@@ -66,32 +68,62 @@ class Content {
   presentation(presentation: ForeignPresentation): QueueItem[] {
     presentation.warnings.forEach(warning => this.warn(warning))
     const hasText = presentation.slides.some(slide => slide.text.trim())
+    const sections = presentation.slides.map(slide => ({ label: slide.label, lines: slide.text ? slide.text.split('\n') : [''] }))
+    // The sung order: the source's arrangement when it kept one, else the slides as they come.
+    const order = playedOrder({ sections, arrangement: presentation.arrangement })
+    const details = songDetails(presentation, order)
     let id: string | undefined
     if (hasText) {
-      const signature = JSON.stringify([presentation.title, presentation.authors, presentation.ccliNumber, presentation.copyright, presentation.slides.map(slide => [slide.label, slide.text])])
+      const signature = JSON.stringify([presentation.title, presentation.authors, presentation.ccliNumber, presentation.copyright, sections.map(section => [section.label, section.lines]), details])
       id = this.songs.get(signature)
       if (!id) {
         id = key()
         this.songs.set(signature, id)
         const now = Date.now()
-        const data = { id, title: presentation.title, authors: presentation.authors ?? [], copyright: presentation.copyright ?? '', ccliNumber: presentation.ccliNumber ?? '', origin: 'imported', createdAt: now, updatedAt: now,
-          sections: presentation.slides.map(slide => ({ label: slide.label, lines: slide.text ? slide.text.split('\n') : [''] })) }
+        const data = { id, title: presentation.title, authors: presentation.authors ?? [], copyright: presentation.copyright ?? '', ccliNumber: presentation.ccliNumber ?? '', origin: 'imported', createdAt: now, updatedAt: now, sections, ...details }
         ;(this.snapshot.categories.songs ??= []).push({ id, label: data.title, data })
       }
     }
     const rows: QueueItem[] = []
     if (presentation.notes) rows.push({ key: key(), source: 'note', label: presentation.notes })
-    presentation.slides.forEach(slide => {
+    for (const index of order) {
+      const slide = presentation.slides[index]
       for (const reference of slide.media) { const row = this.mediaRow(reference); if (row) rows.push(row) }
       if (id) rows.push({ key: key(), source: 'song', label: `${presentation.title} · ${slide.label}`, songId: id, title: presentation.title, section: slide.label, lines: slide.text ? slide.text.split('\n') : [''] })
       if (slide.notes) rows.push({ key: key(), source: 'note', label: slide.notes })
-    })
+    }
     if (!rows.length) this.warn(`${presentation.title}: no readable text or supported media was found.`)
     return rows
   }
   service(title: string, segments: RunSegment[]) {
     if (!segments.length) return
     ;(this.snapshot.categories.service ??= []).push({ id: key(), label: title, data: { segments } })
+  }
+}
+
+/** The details a source kept beside the words, as the song library stores them (shared/types SongDetails). */
+function songDetails(presentation: ForeignPresentation, order: number[]) {
+  const details: Record<string, unknown> = {}
+  const arranged = presentation.arrangement && (order.length !== presentation.slides.length || order.some((index, i) => index !== i))
+  if (arranged) details.arrangement = order
+  if (presentation.tags?.length) details.tags = presentation.tags
+  if (presentation.songbook) details.songbook = presentation.songbook
+  if (presentation.number) details.number = presentation.number
+  if (presentation.notes) details.notes = presentation.notes
+  if (presentation.alternateTitles?.length) details.alternateTitles = presentation.alternateTitles
+  if (presentation.administrator) details.administrator = presentation.administrator
+  return details
+}
+
+async function openLp(content: Content, files: Detected[]) {
+  for (const source of files) {
+    try {
+      const songs = parseOpenLpLibrary(source.file)
+      songs.forEach(song => content.presentation(song))
+      const looks = songs.filter(song => song.look).length
+      content.warn(`${base(source.name)}: ${songs.length} OpenLP song(s) read with authors, verse order, topics, hymnal numbers, and comments.`)
+      if (looks) content.warn(`${looks} OpenLP song(s) name their own theme. Looks are not converted yet; those songs use Trilorah’s look.`)
+    } catch (error) { content.warn(`${base(source.name)}: ${message(error)}`) }
   }
 }
 
@@ -350,6 +382,7 @@ export async function convertForeign(paths: string[], options: ConvertOptions = 
     const of = (...kinds: Kind[]) => detected.filter(entry => kinds.includes(entry.kind))
     if (of('pro', 'pro6', 'proplaylist').length) await proPresenter(content, of('pro', 'pro6', 'proplaylist'))
     if (of('ew-main', 'ew-songs', 'ew-words').length) await easyWorship(content, of('ew-main', 'ew-songs', 'ew-words'))
+    if (of('openlp').length) await openLp(content, of('openlp'))
     if (of('theme').length) await themeFiles(content, of('theme'), directory)
     if (of('text', 'docx').length) await textFiles(content, of('text', 'docx'), directory)
     if (of('songxml', 'sqlite', 'json', 'xml').length) await tableFiles(content, of('songxml', 'sqlite', 'json', 'xml'))

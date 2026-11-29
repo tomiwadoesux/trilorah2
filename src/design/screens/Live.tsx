@@ -34,7 +34,7 @@ import { TEXT_ALIGNMENTS, resolveTextAlign, type TextAlignOption } from '../../.
 import { resolveTextCase, type TextCase } from '../../../shared/textCase';
 import { resolveTextSpacing, type TextSpacing } from '../../../shared/textSpacing';
 import { forgetTriMedia, normalizeTriTheme, readTriLocal, stageTriDisplay, updateStagedTriDisplay, TRI_DISPLAY_EVENT, TRI_DISPLAY_KEY, TRI_THEME_EVENT, TRI_THEME_KEY } from '../../lib/triClient';
-import { arrangeSongCards, editSongCard, songCards } from '../../../shared/songCards';
+import { arrangeSongCards, editSongCard, playedOrder, songCards } from '../../../shared/songCards';
 import { scheduledSongs } from '../../../shared/scheduledSongs';
 import { SegmentedControl } from '../../ui';
 import { createVerseHintSession, visitVerseHint } from '../../lib/verseHints';
@@ -2047,6 +2047,8 @@ interface Song {
   title: string;
   author: string;
   verses: SongVerse[];
+  /** The sung order as indexes into verses, when the library keeps one apart (shared/types SongDetails). */
+  arrangement?: number[];
   originalSections?: SongBase["sections"];
 }
 type SongLibrarySource = 'device' | 'scheduled';
@@ -2230,6 +2232,7 @@ function SongsBrowser({ addRequest = 0 }: { addRequest?: number }) {
             author: (song.authors ?? []).join(', '),
             originalSections: song.originalSections ?? song.sections,
             verses: song.sections.map((sec, i) => ({ id: `${song.id}:${i}`, label: sec.label, lines: sec.lines })),
+            ...(song.arrangement ? { arrangement: song.arrangement } : {}),
           })),
         ),
       )
@@ -2268,7 +2271,7 @@ function SongsBrowser({ addRequest = 0 }: { addRequest?: number }) {
     const found=songs.find(song=>song.id===item.songId) ?? songs.find(song=>song.title===(item.title ?? item.label.split(' — ')[0]));
     if (found) {
       setOpenId(found.id);
-      const cards=songCards({id:found.id,sections:found.verses});
+      const cards=songCards({id:found.id,sections:found.verses,arrangement:found.arrangement});
       const card=cards.find(card=>item.lines ? JSON.stringify(card.lines)===JSON.stringify(item.lines) : card.label===item.section) ?? cards[0];
       if(card) projector.stage({source:'song',id:card.id,label:`${found.title} — ${card.label}`,title:found.title,section:card.label,lines:card.lines,origin:'operator'});
       useLibraryNavigation.getState().consume();
@@ -2321,7 +2324,7 @@ function SongsBrowser({ addRequest = 0 }: { addRequest?: number }) {
     if (!song) return;
     if (isNewId(id)) { edit(song, null); return; }
     setOpenId(id);
-    const cards = songCards({ id: song.id, sections: song.verses });
+    const cards = songCards({ id: song.id, sections: song.verses, arrangement: song.arrangement });
     const card = cards.find(card => card.id === (cardId ?? projector.live?.id)) ?? cards[0];
     if (card) projector.stage({ source: 'song', id: card.id, label: `${song.title} — ${card.label}`, title: song.title, section: card.label, lines: card.lines, origin: 'operator' });
   };
@@ -2502,7 +2505,7 @@ function SongGrid({
               : query.trim() ? <div className="mt-4"><Button guideId="songs-clear-search" label="clear search" onClick={() => onQuery('')} /></div> : null)} />
         ) : <div className="song-library-grid" data-has-live={liveId !== null}>
           {matches.map(song => {
-            const cards = songCards({ id: song.id, sections: song.verses });
+            const cards = songCards({ id: song.id, sections: song.verses, arrangement: song.arrangement });
             const hash = [...song.id].reduce((sum, letter) => (sum * 31 + letter.charCodeAt(0)) >>> 0, 0);
             const heardNow = !hearingSongs && !needle ? heardByItself.find(heard => heard.match.song.id === song.id)?.match : undefined;
             const heard = hearingSongs ? heardMatches.find(match => match.song.id === song.id) : heardNow;
@@ -2567,7 +2570,7 @@ function SongSheet({ song, songs, libraryQuery, onLibraryQuery, librarySource, o
   const original = song.originalSections ?? sections;
   const changed = JSON.stringify(original) !== JSON.stringify(sections);
   const matches = (content: LiveItem | null, card: ReturnType<typeof songCards>[number]) => content?.source === 'song' && (content.title === song.title || content.id.startsWith(`${song.id}/`)) && JSON.stringify(content.lines) === JSON.stringify(card.lines);
-  const cards = songCards({id:song.id,sections:song.verses});
+  const cards = songCards({id:song.id,sections:song.verses,arrangement:song.arrangement});
   const item = (card: typeof cards[number]): LiveItem => ({ source: 'song', id: card.id,
     label: `${song.title} — ${card.label}`, title: song.title, section: card.label, lines: card.lines, origin: 'operator' });
   const send = async (card: typeof cards[number]) => {
@@ -2589,7 +2592,8 @@ function SongSheet({ song, songs, libraryQuery, onLibraryQuery, librarySource, o
   const rearrange = async () => {
     setSaving(true); setProblem(null);
     try {
-      const sections = rearrangeLyrics(song.verses);
+      // An arranged song is rearranged from its sung order, which then stands on its own.
+      const sections = rearrangeLyrics(song.arrangement?.length ? playedOrder({ sections: song.verses, arrangement: song.arrangement }).map(i => song.verses[i]) : song.verses);
       if (!await onSave({ title: song.title, author: song.author, sections })) throw new Error('The rearranged lyrics could not be saved. Try again.');
       setEditing(null);
     } catch (error) { setProblem(error instanceof Error ? error.message : 'Could not rearrange the lyrics.'); }
@@ -2637,9 +2641,9 @@ function SongSheet({ song, songs, libraryQuery, onLibraryQuery, librarySource, o
               const edit = editing === card.id;
               return <article ref={live ? liveCard : undefined} key={card.id} className="song-section-card" data-live={live} data-preview={selected} data-dragging={dragFrom === index} data-over={dragOver === index && dragFrom !== index}
                 onDragOver={event => { if (dragFrom !== null && !saving) { event.preventDefault(); setDragOver(index); } }}
-                onDrop={event => { event.preventDefault(); if (dragFrom !== null && dragFrom !== index) void changeSlides(arrangeSongCards(sections,dragFrom,index)); setDragFrom(null); setDragOver(null); }}>
+                onDrop={event => { event.preventDefault(); if (dragFrom !== null && dragFrom !== index) void changeSlides(arrangeSongCards(sections,dragFrom,index,song.arrangement)); setDragFrom(null); setDragOver(null); }}>
                 <div className="song-section-heading"><button type="button" className="song-slide-grip" aria-label={`Move slide ${index + 1}. Use left and right arrows to reorder.`} title="Drag to reorder · arrow keys move this slide" draggable={!saving && !editing}
-                  onKeyDown={event => { const next = index + (event.key === 'ArrowLeft' ? -1 : event.key === 'ArrowRight' ? 1 : 0); if (next !== index) { event.preventDefault(); if (!saving && next >= 0 && next < cards.length) void changeSlides(arrangeSongCards(sections,index,next)); } }}
+                  onKeyDown={event => { const next = index + (event.key === 'ArrowLeft' ? -1 : event.key === 'ArrowRight' ? 1 : 0); if (next !== index) { event.preventDefault(); if (!saving && next >= 0 && next < cards.length) void changeSlides(arrangeSongCards(sections,index,next,song.arrangement)); } }}
                   onDragStart={event => { setDragFrom(index); event.dataTransfer.effectAllowed='move'; event.dataTransfer.setData('text/plain',card.id); }}
                   onDragEnd={() => { setDragFrom(null); setDragOver(null); }}>⠿</button><span>{card.label}</span><span>{live ? 'live' : selected ? 'preview' : String(index + 1).padStart(2, '0')}</span></div>
                 {edit ? <textarea data-guide="song-slide-text" aria-label={`Edit ${card.label} lyrics`} className="song-section-editor" autoFocus value={words} onChange={event => setWords(event.target.value)} disabled={saving}/> :
@@ -2649,7 +2653,7 @@ function SongSheet({ song, songs, libraryQuery, onLibraryQuery, librarySource, o
                   </button>}
                 <div className="song-section-actions">
                   {edit ? <><Button guideId="song-slide-cancel" label="cancel" tone="ash" disabled={saving} onClick={() => setEditing(null)}/><Button guideId="song-slide-save" label={saving ? 'saving…' : 'save lyrics'} disabled={saving} icon={<CheckIcon size={12}/>} onClick={() => void save(card)}/></> :
-                    <><button type="button" data-guide="song-slide-delete" className="song-slide-delete" aria-label={`Delete slide ${index+1}`} title="Delete this slide" disabled={saving || cards.length <= 1} onClick={() => void changeSlides(arrangeSongCards(sections,index,null))}><TrashIcon size={14}/></button><Button guideId="song-slide-edit" label="edit" tone="ash" icon={<PencilIcon size={12}/>} onClick={() => { setEditing(card.id); setWords(card.lines.join('\n')); setProblem(null); }}/><Button guideId="song-slide-live" label="go live" tone="go" icon={<PlayIcon size={12}/>} onClick={() => void send(card)}/></>}
+                    <><button type="button" data-guide="song-slide-delete" className="song-slide-delete" aria-label={`Delete slide ${index+1}`} title="Delete this slide" disabled={saving || cards.length <= 1} onClick={() => void changeSlides(arrangeSongCards(sections,index,null,song.arrangement))}><TrashIcon size={14}/></button><Button guideId="song-slide-edit" label="edit" tone="ash" icon={<PencilIcon size={12}/>} onClick={() => { setEditing(card.id); setWords(card.lines.join('\n')); setProblem(null); }}/><Button guideId="song-slide-live" label="go live" tone="go" icon={<PlayIcon size={12}/>} onClick={() => void send(card)}/></>}
                 </div>
               </article>;
             })}
@@ -4259,7 +4263,7 @@ function Stage({
       const songId = preview.id.split('/')[0];
       const song = songId && window.api?.songs?.get ? await window.api.songs.get(songId).catch(() => null) : null;
       if (!song?.sections) return;
-      const cards = songCards({ id: songId, sections: song.sections });
+      const cards = songCards({ id: songId, sections: song.sections, arrangement: song.arrangement });
       const at = cards.findIndex((card) => card.id === preview.id || card.id.startsWith(`${preview.id}/`));
       const card = cards[at + dir];
       if (at < 0 || !card) return;

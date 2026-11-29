@@ -20,9 +20,23 @@ function table(db: Database.Database, name: string) {
   if (!db.prepare("SELECT name FROM sqlite_master WHERE type = 'table' AND name = ?").get(name)) throw new Error(`This EasyWorship version is not supported: ${name} is missing.`)
 }
 const text = (value: unknown) => Buffer.isBuffer(value) ? value.toString('utf8') : typeof value === 'string' ? value : value === null || value === undefined ? '' : String(value)
+/* Beyond title/author/copyright, the columns differ by EasyWorship version;
+   read the ones a database actually has. `vendor_id` is never the CCLI number:
+   it says which store the song came from (1 on every song of a real library). */
+const OPTIONAL = ['reference_number', 'administrator', 'tags', 'description']
+function columns(db: Database.Database, table: string): string[] {
+  return (db.prepare(`PRAGMA table_info("${table}")`).all() as Array<{ name: string }>).map(column => column.name)
+}
 function metadata(row: Record<string, unknown>) {
   const authors = text(row.author)
-  return { title: text(row.title).trim() || 'Untitled song', authors: authors.split(/[;/]/.test(authors) ? /[;/]/ : /,/).map(author => author.trim()).filter(Boolean), copyright: text(row.copyright), ccliNumber: text(row.reference_number ?? row.vendor_id) }
+  const tags = text(row.tags).split(/[;,\n|]/).map(tag => tag.trim()).filter(Boolean)
+  const administrator = text(row.administrator).trim(), notes = text(row.description).trim()
+  return {
+    title: text(row.title).trim() || 'Untitled song',
+    authors: authors.split(/[;/]/.test(authors) ? /[;/]/ : /,/).map(author => author.trim()).filter(Boolean),
+    copyright: text(row.copyright), ccliNumber: text(row.reference_number).trim(),
+    ...(tags.length ? { tags } : {}), ...(administrator ? { administrator } : {}), ...(notes ? { notes } : {}),
+  }
 }
 
 function lyrics(value: unknown): string {
@@ -51,7 +65,8 @@ export function parseEwsxDatabase(file: string): ForeignPresentation[] {
   const db = database(file)
   try {
     for (const name of ['presentation', 'slide', 'element', 'resource_text']) table(db, name)
-    const songs = db.prepare('SELECT rowid, title, author, copyright, reference_number FROM presentation WHERE presentation_type=6 ORDER BY rowid LIMIT 10001').all() as Record<string, unknown>[]
+    const extra = OPTIONAL.filter(column => columns(db, 'presentation').includes(column)).map(column => `, ${column}`).join('')
+    const songs = db.prepare(`SELECT rowid, title, author, copyright${extra} FROM presentation WHERE presentation_type=6 ORDER BY rowid LIMIT 10001`).all() as Record<string, unknown>[]
     if (songs.length > MAX_SONGS) throw new Error('The schedule contains too many songs.')
     const read = db.prepare('SELECT rt.rtf FROM element AS e JOIN slide AS s ON e.slide_id=s.rowid JOIN resource_text AS rt ON rt.resource_id=e.foreground_resource_id WHERE e.element_type=6 AND e.element_style_type=4 AND s.presentation_id=? ORDER BY s.order_index,e.rowid LIMIT 10001')
     return songs.map(row => readSong(row, () => {
@@ -71,7 +86,8 @@ export function parseEasyWorshipLibrary(songsFile: string, wordsFile: string): F
   try {
     words = database(wordsFile)
     table(songs, 'song'); table(words, 'word')
-    const rows = songs.prepare('SELECT rowid,title,author,copyright,vendor_id FROM song ORDER BY rowid LIMIT 10001').all() as Record<string, unknown>[]
+    const extra = OPTIONAL.filter(column => columns(songs, 'song').includes(column)).map(column => `, ${column}`).join('')
+    const rows = songs.prepare(`SELECT rowid, title, author, copyright${extra} FROM song ORDER BY rowid LIMIT 10001`).all() as Record<string, unknown>[]
     if (rows.length > MAX_SONGS) throw new Error('The library contains too many songs for one import.')
     const read = words.prepare('SELECT words FROM word WHERE song_id=? ORDER BY rowid LIMIT 10001')
     return rows.map(row => readSong(row, () => {

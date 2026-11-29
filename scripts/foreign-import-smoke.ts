@@ -76,7 +76,8 @@ async function main() {
     const editSongs = new Database(songsFile), corruptWords = new Database(wordsFile)
     editSongs.prepare('INSERT INTO song VALUES (?, ?, ?, ?)').run('Damaged song', '', '', '')
     editSongs.prepare('INSERT INTO song VALUES (?, ?, ?, ?)').run('Healthy song', 'Writer One, Writer Two', '', '')
-    corruptWords.prepare('INSERT INTO word VALUES (?, ?)').run(2, String.raw`{\rtf1 Unclosed`)
+    // Nothing readable at all: a real EasyWorship file is merely one brace short, and keeps its words.
+    corruptWords.prepare('INSERT INTO word VALUES (?, ?)').run(2, String.raw`{\rtf1{\fonttbl{\f0 Arial;}}`)
     corruptWords.prepare('INSERT INTO word VALUES (?, ?)').run(3, String.raw`{\rtf1 Verse 1\par Still here}`)
     editSongs.close(); corruptWords.close()
     const recovered = parseEasyWorshipLibrary(songsFile, wordsFile)
@@ -106,7 +107,7 @@ async function main() {
     badSchedule.prepare('INSERT INTO presentation VALUES (?, ?, ?, ?, ?)').run('Damaged schedule song', '', '', '', 6)
     badSchedule.prepare('INSERT INTO slide VALUES (?, ?)').run(2, 1)
     badSchedule.prepare('INSERT INTO element VALUES (?, ?, ?, ?)').run(3, 12, 6, 4)
-    badSchedule.prepare('INSERT INTO resource_text VALUES (?, ?)').run(12, String.raw`{\rtf1 Unclosed`)
+    badSchedule.prepare('INSERT INTO resource_text VALUES (?, ?)').run(12, String.raw`{\rtf1{\fonttbl{\f0 Arial;}}`)
     badSchedule.close()
     const recoveredSchedule = parseEwsxDatabase(mainFile)
     assert.equal(recoveredSchedule[0].slides[0].text, 'Chorus of angels singing\nStart here')

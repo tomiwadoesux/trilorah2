@@ -29,7 +29,7 @@ import { capitalizeScriptureNames } from '../../shared/scriptureNames'
  */
 import fs from 'node:fs'
 import path from 'node:path'
-import type { Song, SongDuplicate, SongImportResult, SongPatch, SongSection } from '../../shared/types'
+import type { Song, SongDetails, SongDuplicate, SongImportResult, SongPatch, SongSection } from '../../shared/types'
 import type { ImportedSong } from './import'
 import { SEED_HYMNS } from './seed'
 
@@ -245,8 +245,14 @@ export class SongStore {
     }
     if (patch.sections !== undefined) {
       song.originalSections ??= cleanSections(song.sections);
-      song.sections = cleanSections(patch.sections);
+      const next = cleanSections(patch.sections);
+      // A lyric edit keeps the arrangement; a change of shape — a section
+      // added, removed, renamed or reordered — means the sections are now
+      // the played order themselves, and an old arrangement would scramble it.
+      if (song.arrangement && patch.arrangement === undefined && !sameShape(song.sections, next)) delete song.arrangement
+      song.sections = next;
     }
+    applyDetails(song, patch, song.sections.length)
     if (patch.authors !== undefined) {
       const authors = patch.authors.map((a) => a.trim()).filter(Boolean)
       if (authors.length) song.authors = authors
@@ -380,8 +386,57 @@ export class SongStore {
     if (imported.ccliNumber) song.ccliNumber = imported.ccliNumber
     if (imported.copyright) song.copyright = imported.copyright
     if (seedKey) song.seedKey = seedKey
+    applyDetails(song, imported, song.sections.length)
     return song
   }
+}
+
+/* ------------------------------------------------------------------ */
+/* The details the other apps keep (SongDetails)                       */
+/* ------------------------------------------------------------------ */
+
+const DETAIL_TEXT = ['songbook', 'number', 'notes', 'administrator', 'lookId'] as const
+const DETAIL_LISTS = ['tags', 'alternateTitles'] as const
+
+/**
+ * Copies the SongDetails fields of `from` onto `song`, one rule for every
+ * caller: undefined leaves the field alone, an empty value removes it, and
+ * anything kept is trimmed and well-formed. The arrangement is checked
+ * against the song's sections, because an index past the end is a slide
+ * that would never come up.
+ */
+function applyDetails(song: Song, from: Partial<SongDetails>, sectionCount: number): void {
+  for (const key of DETAIL_TEXT) {
+    const value = from[key]
+    if (value === undefined) continue
+    const text = typeof value === 'string' ? value.trim() : ''
+    if (text) song[key] = text
+    else delete song[key]
+  }
+  for (const key of DETAIL_LISTS) {
+    const value = from[key]
+    if (value === undefined) continue
+    const list = Array.isArray(value) ? [...new Set(value.filter((v): v is string => typeof v === 'string').map((v) => v.trim()).filter(Boolean))] : []
+    if (list.length) song[key] = list
+    else delete song[key]
+  }
+  if (from.arrangement !== undefined) {
+    const order = validArrangement(from.arrangement, sectionCount)
+    if (order) song.arrangement = order
+    else delete song.arrangement
+  }
+}
+
+/** An arrangement is a non-empty list of indexes that all point at a section. */
+export function validArrangement(value: unknown, sectionCount: number): number[] | null {
+  if (!Array.isArray(value) || !value.length || value.length > 500) return null
+  const order = value.filter((i): i is number => Number.isSafeInteger(i) && i >= 0 && i < sectionCount)
+  return order.length === value.length ? order : null
+}
+
+/** Same count and labels in the same order: the words changed, not the structure. */
+function sameShape(before: readonly SongSection[], after: readonly SongSection[]): boolean {
+  return before.length === after.length && before.every((s, i) => s.label === after[i].label)
 }
 
 /**
@@ -438,6 +493,9 @@ function cloneSong(s: Song): Song {
   }
   if (s.originalSections) copy.originalSections = cleanSections(s.originalSections)
   if (s.authors) copy.authors = [...s.authors]
+  if (s.arrangement) copy.arrangement = [...s.arrangement]
+  if (s.tags) copy.tags = [...s.tags]
+  if (s.alternateTitles) copy.alternateTitles = [...s.alternateTitles]
   return copy
 }
 
@@ -470,6 +528,7 @@ function reviveSong(x: unknown): Song | null {
   if (typeof s.ccliNumber === 'string' && s.ccliNumber) song.ccliNumber = s.ccliNumber
   if (typeof s.copyright === 'string' && s.copyright) song.copyright = s.copyright
   if (song.origin === 'seed' && typeof s.seedKey === 'string' && s.seedKey) song.seedKey = s.seedKey
+  applyDetails(song, s, song.sections.length)
   return song
 }
 

@@ -15,7 +15,7 @@ import { IMPORT_LIMITS, readSmall, type SourceFile } from './archive'
 import type { ForeignPresentation, ForeignSlide } from './propresenter'
 import { descendants, readXml, rtfText, type XmlNode } from './text'
 
-export type Kind = 'media' | 'other-media' | 'pro' | 'pro6' | 'proplaylist' | 'ew-main' | 'ew-songs' | 'ew-words' | 'sqlite' | 'theme' | 'json' | 'songxml' | 'xml' | 'text' | 'docx' | 'skip'
+export type Kind = 'media' | 'other-media' | 'pro' | 'pro6' | 'proplaylist' | 'ew-main' | 'ew-songs' | 'ew-words' | 'openlp' | 'sqlite' | 'theme' | 'json' | 'songxml' | 'xml' | 'text' | 'docx' | 'skip'
 export interface Detected { kind: Kind; reason?: string }
 
 const MAX_ROWS = 10_000
@@ -44,9 +44,9 @@ export function openDatabase(file: string): Database.Database {
   try { db.pragma('trusted_schema = OFF'); db.pragma('query_only = ON'); return db }
   catch (error) { db.close(); throw error }
 }
-const tableNames = (db: Database.Database) => (db.prepare("SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%' ORDER BY name").all() as Array<{ name: string }>).map(row => row.name)
-const columnsOf = (db: Database.Database, table: string) => (db.prepare(`PRAGMA table_info(${quote(table)})`).all() as Array<{ name: string; type: string }>)
-const quote = (identifier: string) => `"${identifier.replace(/"/g, '""')}"`
+export const tableNames = (db: Database.Database) => (db.prepare("SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%' ORDER BY name").all() as Array<{ name: string }>).map(row => row.name)
+export const columnsOf = (db: Database.Database, table: string) => (db.prepare(`PRAGMA table_info(${quote(table)})`).all() as Array<{ name: string; type: string }>)
+export const quote = (identifier: string) => `"${identifier.replace(/"/g, '""')}"`
 
 export function themeShaped(data: unknown): boolean {
   const one = (theme: unknown) => object(theme) && typeof theme.name === 'string' && ['text', 'verse', 'background', 'fontSize', 'fontFamily', 'textColor', 'backgroundColor', 'backgroundImage'].some(key => key in theme)
@@ -79,6 +79,8 @@ export async function detect(source: SourceFile): Promise<Detected> {
         if (['presentation', 'slide', 'element', 'resource_text'].every(name => tables.has(name))) return { kind: 'ew-main' }
         if (tables.has('song') && columnsOf(db, 'song').some(column => column.name === 'title')) return { kind: 'ew-songs' }
         if (tables.has('word') && columnsOf(db, 'word').some(column => column.name === 'song_id')) return { kind: 'ew-words' }
+        // OpenLP's songs.sqlite: lyrics are OpenLyrics XML, which the generic harvest would hand over as raw tags.
+        if (tables.has('songs') && ['title', 'lyrics', 'verse_order'].every(name => columnsOf(db, 'songs').some(column => column.name === name))) return { kind: 'openlp' }
         return { kind: 'sqlite' }
       } finally { db.close() }
     } catch (error) { return { kind: 'skip', reason: error instanceof Error ? error.message : 'the database could not be opened.' } }

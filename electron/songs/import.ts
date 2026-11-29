@@ -3,12 +3,14 @@
  * OpenLyrics XML → one common shape. Pure string logic, no dependencies.
  */
 
+import type { SongDetails } from '../../shared/types'
+
 export interface SongSection {
   label: string
   lines: string[]
 }
 
-export interface ImportedSong {
+export interface ImportedSong extends SongDetails {
   title: string
   ccliNumber?: string
   authors?: string[]

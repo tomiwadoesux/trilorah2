@@ -80,6 +80,36 @@ describe('SongStore', () => {
     expect(() => store.update('missing', { title: 'x' })).toThrow()
   })
 
+  it('keeps the details other apps hold about a song, and drops an arrangement the sections no longer fit', () => {
+    const store = make()
+    const added = store.add({
+      title: 'Great Is Thy Faithfulness',
+      sections: [{ label: 'Verse 1', lines: ['a'] }, { label: 'Chorus', lines: ['c'] }, { label: 'Verse 2', lines: ['b'] }],
+      arrangement: [0, 1, 2, 1], tags: [' Communion ', 'Communion', ''], songbook: 'Hymns of Faith', number: '42',
+      notes: 'Key of D', alternateTitles: ['Morning by morning'], administrator: 'Hope Publishing', lookId: 'look-1'
+    })
+    expect(added).toMatchObject({ arrangement: [0, 1, 2, 1], tags: ['Communion'], songbook: 'Hymns of Faith', number: '42', notes: 'Key of D', alternateTitles: ['Morning by morning'], administrator: 'Hope Publishing', lookId: 'look-1' })
+    // Survives the disk.
+    expect(make().get(added.id)).toEqual(added)
+    // A lyric edit keeps the arrangement; a wordless change of shape does not.
+    expect(store.update(added.id, { sections: [{ label: 'Verse 1', lines: ['a2'] }, { label: 'Chorus', lines: ['c'] }, { label: 'Verse 2', lines: ['b'] }] }).arrangement).toEqual([0, 1, 2, 1])
+    expect(store.update(added.id, { sections: [{ label: 'Chorus', lines: ['c'] }, { label: 'Verse 1', lines: ['a2'] }] })).not.toHaveProperty('arrangement')
+    // Empty values clear; an index past the end is refused as a whole.
+    const cleared = store.update(added.id, { tags: [], notes: '', arrangement: [0, 5], lookId: '' })
+    expect(cleared).not.toHaveProperty('tags')
+    expect(cleared).not.toHaveProperty('notes')
+    expect(cleared).not.toHaveProperty('arrangement')
+    expect(cleared).not.toHaveProperty('lookId')
+    expect(cleared.songbook).toBe('Hymns of Faith')
+    // Junk on disk is dropped, not kept.
+    fs.writeFileSync(file, JSON.stringify({ version: 1, songs: [{ id: 'k', title: 'Kept', sections: [{ label: 'V', lines: ['x'] }], arrangement: [0, 'nope'], tags: 'Communion', notes: 7, lookId: 'ok' }], deletedSeeds: [] }))
+    const revived = make().get('k')
+    expect(revived).not.toHaveProperty('arrangement')
+    expect(revived).not.toHaveProperty('tags')
+    expect(revived).not.toHaveProperty('notes')
+    expect(revived?.lookId).toBe('ok')
+  })
+
   it('keeps a wordless section that carries a label', () => {
     // Instrumental, Intro, Turnaround and Tag are slide stops the operator
     // still needs, and OpenLyrics encodes them as an empty verse. Dropping
