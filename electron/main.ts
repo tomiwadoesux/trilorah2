@@ -79,6 +79,8 @@ import { OnlineBibleLibrary, type OnlineBibleProvider } from './data/bibleOnline
 import { OnlineBibleCache } from './data/bibleOnline/onlineCache'
 import { YouVersionClient } from './data/bibleOnline/youversionClient'
 import { YOUVERSION_DEFAULTS } from './data/bibleOnline/youversionDefaults'
+import { deviceJwt, ensureDeviceSession, gateBibleBase, gateConfigured } from './cloud/serviceGate'
+import { cloudConfig } from './cloud/supabaseClient'
 import { parseReference } from '../shared/parseReference'
 import { CommandLog } from './preachers/commandLog'
 import { VocabularyStore, applyVocabulary, deepgramKeywords } from './preachers/vocabulary'
@@ -1172,6 +1174,12 @@ const PRESS_FETCH_MS = 4000
 /** The library and the projector's own reads can wait a little longer. */
 const READ_FETCH_MS = 8000
 
+/** A YouVersion key this build carries itself — a developer's env or a
+ *  hand-baked installer. Published builds carry none and use the gate. */
+function ownYouVersionKey(): string {
+  return process.env.YOUVERSION_APP_KEY?.trim() || YOUVERSION_DEFAULTS.appKey
+}
+
 /**
  * NKJV/NLT live in bible.db. Only additional translations enabled for the
  * build's YouVersion key use a chapter cache.
@@ -1197,12 +1205,18 @@ function openOnlineBibles(): void {
     openSource('online-cache.db', (cache) => new OnlineBibles({
       cache,
       // A developer's .env.local first, then the key compiled into the build.
-      appKey: () => process.env.YOUVERSION_APP_KEY?.trim() || YOUVERSION_DEFAULTS.appKey,
+      // A developer's .env.local first, then a key compiled into the build.
+      // Without either, the device's own session token stands in: it goes to
+      // the service gate, which swaps it for the real key it keeps.
+      appKey: () => ownYouVersionKey() || deviceJwt(),
       bundled: bundledVersions,
       makeClient: (appKey) => new YouVersionClient({
         appKey,
-        // Only a loopback mock may stand in for the real API (safeBaseUrl).
-        baseUrl: process.env.YOUVERSION_API_BASE,
+        // A loopback mock, or — when the build has no key of its own — the
+        // service gate; safeBaseUrl refuses every other host.
+        baseUrl: process.env.YOUVERSION_API_BASE ||
+          (ownYouVersionKey() ? undefined : gateBibleBase() ?? undefined),
+        allowOrigin: cloudConfig()?.url,
         userAgent: `Trilorah/${app.getVersion()} (+https://trilorah.com)`,
       }),
       onChange: onOnlineBiblesChanged,
@@ -1212,6 +1226,11 @@ function openOnlineBibles(): void {
     onlineBibles = new OnlineBibleLibrary(sources)
     onOnlineBiblesChanged()
     void onlineBibles.refresh()
+    // Builds without their own key lean on the device session; once it
+    // exists, ask again so the licensed Bibles light up on first run.
+    void ensureDeviceSession().then((jwt) => {
+      if (jwt && !ownYouVersionKey()) void onlineBibles?.refresh()
+    })
     // Hourly: drop chapters past their 30 days, and re-ask once the day's listing is old.
     setInterval(() => { onlineBibles?.purgeStale(); void onlineBibles?.refresh() }, 60 * 60_000).unref()
   } catch (error) {
@@ -2831,14 +2850,14 @@ ipcMain.handle('preacher-use-offline', () => {
 })
 ipcMain.handle('preacher-training-options', () => ({
   service: getSetting('asrProvider') === 'deepgram' ? 'deepgram' : 'whisper-local',
-  online: !!process.env.DEEPGRAM_API_KEY,
+  online: !!process.env.DEEPGRAM_API_KEY || gateConfigured(),
 }))
 ipcMain.handle('preacher-training-start', (event, { preacherId, engine, books, deviceLabel }) => {
   requirePreacher(preacherId)
   if (isListening) throw new Error('Stop service listening before starting voice training.')
   if (training.active) throw new Error('Voice training is already running.')
   if (engine !== 'deepgram' && engine !== 'whisper-local') throw new Error('Choose how training should listen.')
-  if (engine === 'deepgram' && !process.env.DEEPGRAM_API_KEY) throw new Error('Online speech is not set up on this computer. Use offline speech.')
+  if (engine === 'deepgram' && !process.env.DEEPGRAM_API_KEY && !gateConfigured()) throw new Error('Online speech is not set up on this computer. Use offline speech.')
   const chosen = Array.isArray(books) ? books.filter((b): b is string => typeof b === 'string' && !!shelfBook(b)).slice(0, 66) : []
   const owner = event.sender.id
   trainingOwner = owner
@@ -5038,6 +5057,8 @@ app.whenReady().then(() => {
   console.log("💡 Click 'Start' to begin voice recognition")
   if (process.env.DEEPGRAM_API_KEY) {
     console.log('✅ Deepgram API key configured (cloud ASR available)')
+  } else if (gateConfigured()) {
+    console.log('✅ No local Deepgram key — cloud ASR goes through the service gate')
   } else {
     console.log('🎤 No Deepgram key — using free local Whisper transcription')
   }

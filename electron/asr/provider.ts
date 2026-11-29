@@ -12,6 +12,7 @@
 import { startDeepgram, stopDeepgram } from './deepgram'
 import { startWhisperLocal, stopWhisperLocal, findWhisperModel } from './whisperLocal'
 import { startPracticeSermon, stopPracticeSermon } from './practiceSermon'
+import { gateConfigured } from '../cloud/serviceGate'
 
 export type ASRProviderId = 'deepgram' | 'whisper-local' | 'practice'
 
@@ -56,8 +57,11 @@ export const practiceSermonProvider: ASRProvider = {
 
 export function resolveASRProvider(requested: string | undefined): ASRProvider {
   if (requested === 'deepgram') {
-    if (process.env.DEEPGRAM_API_KEY) return deepgramProvider
-    console.log('🎤 Deepgram selected but no key — using local Whisper')
+    // A key of the build's own, or the service gate standing in for one —
+    // published installers carry no key and fetch a session token instead
+    // (electron/cloud/serviceGate.ts).
+    if (process.env.DEEPGRAM_API_KEY || gateConfigured()) return deepgramProvider
+    console.log('🎤 Deepgram selected but no key and no cloud project — using local Whisper')
     return whisperProvider
   }
   // Cloud speech is explicit opt-in, even when a key is bundled/configured.

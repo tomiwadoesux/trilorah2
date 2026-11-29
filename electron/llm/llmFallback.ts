@@ -1,4 +1,4 @@
-import { getSetting } from '../data/settings'
+import { callHfModel, generatedText, hfConfigured } from './hfModel'
 import type { ServiceContext } from '../engine/serviceContext'
 import type { ToolCall, ToolExecutionResult, ToolRegistry } from './toolRegistry'
 import type { VerseDetection } from '../../shared/types'
@@ -25,8 +25,8 @@ export class LLMFallback {
 
   isAvailable(): boolean {
     if (!this.enabled) return false
-    const hfToken = process.env.HF_API_TOKEN || getSetting('hfToken')
-    if (!hfToken) return false
+    // A developer's own token, or the service gate in a packaged build.
+    if (!hfConfigured()) return false
     return Date.now() - this.lastCallTime >= this.minInterval
   }
 
@@ -38,34 +38,17 @@ export class LLMFallback {
     if (!this.enabled) return null
     const now = Date.now()
     if (now - this.lastCallTime < this.minInterval) return null
-    const hfToken = process.env.HF_API_TOKEN || getSetting('hfToken')
-    if (!hfToken) return null
+    if (!hfConfigured()) return null
     this.lastCallTime = now
-    try {
-      const response = await fetch(
-        'https://api-inference.huggingface.co/models/meta-llama/Meta-Llama-3.1-8B-Instruct',
-        {
-          method: 'POST',
-          headers: {
-            Authorization: `Bearer ${hfToken}`,
-            'Content-Type': 'application/json'
-          },
-          body: JSON.stringify({
-            inputs: prompt,
-            parameters: {
-              max_new_tokens: options?.maxTokens ?? 500,
-              temperature: options?.temperature ?? 0.2,
-              return_full_text: false
-            }
-          })
-        }
-      )
-      if (!response.ok) return null
-      const data: any = await response.json()
-      return Array.isArray(data) && data[0]?.generated_text ? data[0].generated_text.trim() : null
-    } catch {
-      return null
-    }
+    const data = await callHfModel({
+      inputs: prompt,
+      parameters: {
+        max_new_tokens: options?.maxTokens ?? 500,
+        temperature: options?.temperature ?? 0.2,
+        return_full_text: false
+      }
+    })
+    return generatedText(data) || null
   }
 
   /**
@@ -81,9 +64,8 @@ export class LLMFallback {
     if (now - this.lastCallTime < this.minInterval) {
       return null
     }
-    const hfToken = process.env.HF_API_TOKEN || getSetting('hfToken')
-    if (!hfToken) {
-      console.error('❌ No HuggingFace token found. Set HF_API_TOKEN in .env.local or add it in Settings.')
+    if (!hfConfigured()) {
+      console.error('❌ No way to reach the model — no HF token and no cloud project in this build.')
       return null
     }
     this.lastCallTime = now
@@ -97,27 +79,15 @@ ${candidateList}
 
 Which verse is the preacher most likely referring to? Reply with ONLY the verse reference (e.g. "John 3:16"), nothing else.`
     try {
-      const response = await fetch(
-        'https://api-inference.huggingface.co/models/meta-llama/Meta-Llama-3.1-8B-Instruct',
-        {
-          method: 'POST',
-          headers: {
-            Authorization: `Bearer ${hfToken}`,
-            'Content-Type': 'application/json'
-          },
-          body: JSON.stringify({
-            inputs: prompt,
-            parameters: {
-              max_new_tokens: 50,
-              temperature: 0.1,
-              return_full_text: false
-            }
-          })
+      const data = await callHfModel({
+        inputs: prompt,
+        parameters: {
+          max_new_tokens: 50,
+          temperature: 0.1,
+          return_full_text: false
         }
-      )
-      if (!response.ok) return null
-      const data: any = await response.json()
-      const text = Array.isArray(data) && data[0]?.generated_text ? data[0].generated_text.trim() : ''
+      })
+      const text = generatedText(data)
       const match = text.match(
         /(\d?\s*[A-Za-z]+(?:\s+[A-Za-z]+)*)\s+(\d+):(\d+)/
       )
@@ -142,9 +112,8 @@ Which verse is the preacher most likely referring to? Reply with ONLY the verse 
     if (now - this.lastCallTime < this.minInterval) {
       return null
     }
-    const hfToken = process.env.HF_API_TOKEN || getSetting('hfToken')
-    if (!hfToken) {
-      console.error('❌ No HuggingFace token found. Set HF_API_TOKEN in .env.local or add it in Settings.')
+    if (!hfConfigured()) {
+      console.error('❌ No way to reach the model — no HF token and no cloud project in this build.')
       return null
     }
     this.lastCallTime = now
@@ -152,27 +121,15 @@ Which verse is the preacher most likely referring to? Reply with ONLY the verse 
 
 This seems to reference a Bible verse indirectly. What is the most likely Bible verse being referenced? Reply with ONLY the verse reference (e.g. "1 Corinthians 13:4"), nothing else.`
     try {
-      const response = await fetch(
-        'https://api-inference.huggingface.co/models/meta-llama/Meta-Llama-3.1-8B-Instruct',
-        {
-          method: 'POST',
-          headers: {
-            Authorization: `Bearer ${hfToken}`,
-            'Content-Type': 'application/json'
-          },
-          body: JSON.stringify({
-            inputs: prompt,
-            parameters: {
-              max_new_tokens: 50,
-              temperature: 0.1,
-              return_full_text: false
-            }
-          })
+      const data = await callHfModel({
+        inputs: prompt,
+        parameters: {
+          max_new_tokens: 50,
+          temperature: 0.1,
+          return_full_text: false
         }
-      )
-      if (!response.ok) return null
-      const data: any = await response.json()
-      const text = Array.isArray(data) && data[0]?.generated_text ? data[0].generated_text.trim() : ''
+      })
+      const text = generatedText(data)
       const match = text.match(
         /(\d?\s*[A-Za-z]+(?:\s+[A-Za-z]+)*)\s+(\d+):(\d+)/
       )

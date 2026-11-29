@@ -1,4 +1,5 @@
 import { createClient, LiveTranscriptionEvents } from '@deepgram/sdk'
+import { fetchSpeechGrant } from '../cloud/serviceGate'
 import { isNetworkSound, usesWindowCapture } from '../../shared/audioInput'
 import { spawn, type ChildProcess } from 'node:child_process'
 // post-recovery: ASR language is a setting (multilingual support)
@@ -67,17 +68,36 @@ export function startDeepgram(
   everOpened = false
   attempt = 0
   const apiKey = process.env.DEEPGRAM_API_KEY
-  if (!apiKey) {
-    console.error('❌ DEEPGRAM_API_KEY not set in environment')
-    onError?.(new Error('DEEPGRAM_API_KEY not configured'))
+  if (apiKey) {
+    console.log('🎤 Starting Deepgram ASR...')
+    openConnection({ apiKey })
     return
   }
-  console.log('🎤 Starting Deepgram ASR...')
-  openConnection(apiKey)
+  // No key in this build: ask the service gate for a short-lived token. The
+  // token only opens the handshake — audio still flows straight to Deepgram.
+  console.log('🎤 Starting Deepgram ASR (via the service gate)...')
+  currentOnStatus?.('Connecting...')
+  void fetchSpeechGrant().then((accessToken) => {
+    if (stopping) return
+    if (!accessToken) {
+      stopping = true
+      currentOnError?.(new Error(
+        'cloud speech could not be reached — check the internet, or switch the speech engine to whisper-local'
+      ))
+      return
+    }
+    openConnection({ accessToken })
+  })
 }
 
-function openConnection(apiKey: string): void {
-  const deepgram = createClient(apiKey)
+/** A permanent key (developer / hand-baked build), or a short-lived token
+ *  from the service gate; a reconnect with a token fetches a fresh one. */
+type DeepgramAuth = { apiKey: string } | { accessToken: string }
+
+function openConnection(auth: DeepgramAuth): void {
+  const deepgram = 'apiKey' in auth
+    ? createClient(auth.apiKey)
+    : createClient({ accessToken: auth.accessToken })
   const connection = deepgram.listen.live({
     model: 'nova-2',
     language: getSetting('asrLanguage') || 'en-US',
@@ -145,11 +165,11 @@ function openConnection(apiKey: string): void {
     console.log('🔌 Deepgram connection closed')
     stopKeepAlive()
     if (stopping || !everOpened) return
-    scheduleReconnect(apiKey)
+    scheduleReconnect(auth)
   })
 }
 
-function scheduleReconnect(apiKey: string): void {
+function scheduleReconnect(auth: DeepgramAuth): void {
   if (reconnectTimer) return
   if (attempt >= MAX_ATTEMPTS) {
     stopping = true
@@ -163,7 +183,17 @@ function scheduleReconnect(apiKey: string): void {
   reconnectTimer = setTimeout(() => {
     reconnectTimer = null
     if (stopping) return
-    openConnection(apiKey)
+    if ('apiKey' in auth) {
+      openConnection(auth)
+      return
+    }
+    // A gate token is spent after one handshake — fetch a fresh one. If the
+    // gate is unreachable this attempt is used up, same as a failed socket.
+    void fetchSpeechGrant().then((accessToken) => {
+      if (stopping) return
+      if (accessToken) openConnection({ accessToken })
+      else scheduleReconnect(auth)
+    })
   }, delay)
 }
 

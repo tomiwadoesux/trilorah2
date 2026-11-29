@@ -82,6 +82,13 @@ export function isCloudConfigured(): boolean {
   return readConfig() !== null
 }
 
+/** The cloud project this build points at. For the device session and the
+ *  service gate (deviceSession.ts, serviceGate.ts), which talk to the same
+ *  project as a different identity. */
+export function cloudConfig(): { url: string; publishableKey: string } | null {
+  return readConfig()
+}
+
 export async function signIn(
   email: string,
   password: string

@@ -70,19 +70,11 @@ jobs:
       - name: Check offline translations and attribution
         run: npm test -- electron/data/nkjvDownload.test.ts electron/data/sabdaDownload.test.ts electron/data/bibleOnline shared/bibleVersions.test.ts src/lib/versionCredits.test.ts shared/verseDisplay.test.ts
 
-      # The owner's service keys ride inside the installer so a church types
-      # nothing: cloud speech (Deepgram), allusion matching (Hugging Face) and
-      # NKJV/NIV (YouVersion) work on first run. This must happen BEFORE
-      # `npm run build`, which compiles these TypeScript files into
-      # dist-electron — baking after the build leaves the installer keyless,
-      # which is exactly what --strict is here to catch. The values live in
-      # the repository's Actions secrets (Settings → Secrets → Actions).
-      - name: Bake service keys into the build
-        env:
-          DEEPGRAM_API_KEY: ${{ secrets.DEEPGRAM_API_KEY }}
-          HF_API_TOKEN: ${{ secrets.HF_API_TOKEN }}
-          YOUVERSION_APP_KEY: ${{ secrets.YOUVERSION_APP_KEY }}
-        run: node scripts/write-service-defaults.mjs --strict
+      # No service keys are baked into a published installer. They live in
+      # the owner's Supabase project instead, behind the service-gate edge
+      # function (supabase/functions/service-gate); each install signs in
+      # anonymously and the gate uses the keys on its behalf. A hand-built
+      # installer can still carry its own via `npm run dist` + .env.local.
 
       # Offline speech. whisper-node ships source, not a binary; without this
       # the Mac build has no local recogniser. Windows has no `make`, so there

@@ -60,8 +60,11 @@ export class YouVersionError extends Error {
 
 export interface YouVersionClientOptions {
   appKey: string
-  /** Only for tests and a developer's local mock; see safeBaseUrl. */
+  /** Tests, a developer's local mock, or the build's service gate; see safeBaseUrl. */
   baseUrl?: string
+  /** The one extra https origin baseUrl may point at — the build's own
+   *  cloud project, whose service gate relays requests with the real key. */
+  allowOrigin?: string
   fetch?: typeof fetch
   /** Per request. */
   timeoutMs?: number
@@ -69,16 +72,22 @@ export interface YouVersionClientOptions {
 }
 
 /**
- * The real API, or a loopback address for a developer's mock. Anything else
- * is refused so an environment variable cannot send the build's key to
- * another host.
+ * The real API, a loopback address for a developer's mock, or the build's
+ * own service gate (allowOrigin). Anything else is refused so an environment
+ * variable cannot send the build's credential to another host.
  */
-export function safeBaseUrl(candidate: string | undefined): string {
+export function safeBaseUrl(candidate: string | undefined, allowOrigin?: string): string {
   if (!candidate) return YOUVERSION_API
   try {
     const url = new URL(candidate)
     const loopback = url.protocol === 'http:' && ['127.0.0.1', 'localhost', '[::1]'].includes(url.hostname)
-    if (loopback || candidate.replace(/\/+$/, '') === YOUVERSION_API) return candidate.replace(/\/+$/, '')
+    let gate = false
+    if (allowOrigin) {
+      try {
+        gate = url.protocol === 'https:' && url.origin === new URL(allowOrigin).origin
+      } catch { /* not a URL either */ }
+    }
+    if (loopback || gate || candidate.replace(/\/+$/, '') === YOUVERSION_API) return candidate.replace(/\/+$/, '')
   } catch { /* not a URL */ }
   return YOUVERSION_API
 }
@@ -117,7 +126,7 @@ export class YouVersionClient {
   private readonly timeoutMs: number
 
   constructor(private readonly options: YouVersionClientOptions) {
-    this.base = safeBaseUrl(options.baseUrl)
+    this.base = safeBaseUrl(options.baseUrl, options.allowOrigin)
     this.fetchImpl = options.fetch ?? globalThis.fetch.bind(globalThis)
     this.timeoutMs = options.timeoutMs ?? 10_000
   }

@@ -1,7 +1,7 @@
 import * as fs from 'node:fs'
 // @ts-ignore -- pdfkit ships no type declarations (@types/pdfkit not installed)
 import PDFDocument from 'pdfkit'
-import { getSetting } from '../data/settings'
+import { callHfModel, hfConfigured } from '../llm/hfModel'
 import { formatNoteText } from '../../shared/noteDisplay'
 
 export interface GeneratedSermonNotes {
@@ -38,11 +38,10 @@ Return ONLY valid JSON matching this structure:
 }`
 
 export async function generateSermonNotes(transcript: string): Promise<GeneratedSermonNotes> {
-  const hfToken = process.env.HF_API_TOKEN || getSetting('hfToken')
-  if (!hfToken) {
-    console.error('❌ No HuggingFace token found. Set HF_API_TOKEN in .env.local or add it in Settings.')
+  if (!hfConfigured()) {
+    console.error('❌ No way to reach the notes model — no HF token and no cloud project in this build.')
     throw new Error(
-      'HuggingFace token not configured. Set HF_API_TOKEN in .env.local or add it in Settings.'
+      'Sermon notes need a connection to the model, and this build has no way to one.'
     )
   }
   if (!transcript || transcript.trim().length < 50) {
@@ -59,29 +58,17 @@ ${truncated}
 
 JSON Notes:`
   try {
-    const response = await fetch(
-      'https://api-inference.huggingface.co/models/meta-llama/Meta-Llama-3.1-8B-Instruct',
-      {
-        method: 'POST',
-        headers: {
-          Authorization: `Bearer ${hfToken}`,
-          'Content-Type': 'application/json'
-        },
-        body: JSON.stringify({
-          inputs: prompt,
-          parameters: {
-            max_new_tokens: 1500,
-            temperature: 0.3,
-            return_full_text: false
-          }
-        })
+    const data = await callHfModel({
+      inputs: prompt,
+      parameters: {
+        max_new_tokens: 1500,
+        temperature: 0.3,
+        return_full_text: false
       }
-    )
-    if (!response.ok) {
-      const errorText = await response.text()
-      throw new Error(`HuggingFace API error (${response.status}): ${errorText}`)
+    })
+    if (data == null) {
+      throw new Error('The notes model could not be reached — check the internet and try again.')
     }
-    const data: any = await response.json()
     const generatedText = Array.isArray(data) && data[0]?.generated_text ? data[0].generated_text : typeof data === 'string' ? data : JSON.stringify(data)
     const jsonMatch = generatedText.match(/\{[\s\S]*\}/)
     if (!jsonMatch) {

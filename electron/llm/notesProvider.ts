@@ -26,12 +26,11 @@ export interface NotesProvider {
 
 export const cloudNotesProvider: NotesProvider = {
   id: 'cloud',
-  isAvailable: async () =>
-    Boolean(process.env.HF_API_TOKEN) || Boolean((await import('../data/settings')).getSetting('hfToken')),
+  isAvailable: async () => (await import('./hfModel')).hfConfigured(),
   status: async () =>
     (await cloudNotesProvider.isAvailable())
       ? 'ready (HuggingFace)'
-      : 'HF token missing — add HF_API_TOKEN to .env.local or Settings',
+      : 'no model reachable — no HF token and no cloud project in this build',
   generate: (transcript) => generateSermonNotes(transcript)
 }
 
