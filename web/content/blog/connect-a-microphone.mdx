@@ -1,0 +1,76 @@
+---
+title: "Connect a microphone and check it in Trilorah"
+description: "Walks you through picking a microphone and checking words arrive."
+date: 2026-11-14
+kind: how-to
+topics: [sound]
+draft: true
+---
+
+<Internal>From docs/content-launch/articles/03-connect-a-microphone.md (source reviewed 2026-10-11). Still owed: the microphone hardware walkthrough and visuals. Add `reviewed:` with the app version once the steps are checked against a release.</Internal>
+
+A microphone check needs two results: sound arriving and new words appearing. The audio level checks the first. The transcript checks the second.
+
+<Callout type="sunday">Test with the microphone or soundboard feed you will use during the service. A successful laptop-microphone test says little about a different input at the sound desk.</Callout>
+
+## 1. Select the input
+
+Connect the microphone or audio interface to the computer. A soundboard feed needs to reach an input device the computer can use.
+
+Open <Control>Audio</Control> beneath preview and select the device. <Control>System default</Control> follows the computer’s choice; a named input makes your selection easier to confirm with the sound team.
+
+If the device is missing, check its connection and microphone permissions. Select it once it appears. Changing the hardware input while listening restarts the listening path, so repeat the test after a change.
+
+<GuideLink task="audio.choose-input" />
+
+## 2. Check a sentence you have just spoken
+
+Choose <Control>Start listening</Control> and speak at the level expected during the service. Try: “This is our microphone check. We will read John chapter three, verse sixteen.”
+
+Watch for both results:
+
+1. The audio level moves while you speak.
+2. The transcript gains words from that sentence.
+
+<Figure src="/showcase/verse-transcript.webp" alt="The transcript panel with spoken words arriving and a reference picked out" caption="New words from the sentence you just said are the proof. Old transcript text does not confirm the current input." width="text" />
+
+Say a different sentence if you need to make the result obvious.
+
+The listening control can change before the speech engine finishes starting. Read any status message. Initial setup may need microphone permission or a local speech model to finish preparing.
+
+## 3. Check where the problem begins
+
+**No audio level:** return to the selected device, permissions, and connection. For a soundboard feed, ask the sound operator to confirm that speech reaches the computer’s input.
+
+**Audio level, but no new words:** check the speech engine’s status and configuration. A cloud provider needs its valid setup and connection; a local engine needs its model. Give it a complete sentence to process, and keep any error message when asking for help.
+
+**New words, but the wrong words:** test with the actual speaker and audio arrangement. Check what the transcript contains before judging the scripture suggestion that follows it.
+
+## A phone can supply the microphone
+
+Choose <Control>phone (over wi-fi)</Control> in Audio. Keep the phone and computer on the same suitable Wi-Fi network, with internet available to establish the connection.
+
+<Steps>
+<Step title={<>Choose <Control>connect phone</Control> and scan the code</>} />
+<Step title="Allow microphone access on the phone" />
+<Step title={<>Approve the phone on the desktop with <Control>Allow microphone</Control></>} />
+<Step title={<>Once connected, select <Control>Use phone audio</Control></>}>
+
+That final step selects phone audio and starts listening. Pairing alone does not complete the setup.
+
+</Step>
+</Steps>
+
+Run the same level-and-transcript check, and keep the phone’s microphone page open.
+
+<Callout>Phone audio supplies sound. The mobile presentation remote is a separate feature.</Callout>
+
+<GuideLink task="audio.phone-microphone" />
+
+## Finish with one spoken reference
+
+Say a complete Bible reference and inspect any resulting candidate. Check it before sending it live; recognized speech does not automatically project a verse.
+
+Use <Control>Stop listening</Control> when the test is finished. If a check still fails, work through the troubleshooting steps above with your sound team.
+
+<Internal>The draft ends with a link to the microphone troubleshooting article (13). Link /blog/when-trilorah-cannot-hear-you once it is published.</Internal>

@@ -66,6 +66,21 @@ Six pieces on Trilorah operating the presentation software a church already runs
 | 28 | [Why there's no AI in the Sunday loop](future-features/28-no-ai-in-the-sunday-loop.md) | Does operating our app need the internet or a model during the service? |
 | 29 | [EasyWorship first. Here's exactly where that stands.](future-features/29-easyworship-first-where-it-stands.md) | Can Trilorah operate EasyWorship right now, and when will we see it? |
 
+## The /blog page
+
+The route exists (`web/src/app/blog`, November 24, 2026) and is empty: nothing is published, so it shows an empty state and tells search engines not to index it until the first post goes in. Each post is sorted two ways, both defined in `web/src/app/blog/posts.ts`:
+
+- **Kind** (one per post, the pills in the filter row): Product, Stories, How-to, Behind the build, News.
+- **Topics** (any number, opened from the Topics pill): Scripture, Songs & lyrics, Slides & media, Screens & outputs, Sound & microphones, Service planning, Training & handoff, Phone & remote, Congregation, Other presentation apps.
+
+The row shows All and the two kinds with the most posts, then an outlined Topics pill that opens the rest to the right: the other kinds, then the topics. A kind or topic with no posts never shows, and with no posts at all there is no filter row. New topics go in `TOPICS`, and the row stays short as the library grows.
+
+The layout follows the founder's wireframes: “Blog” at the top left with a big B, a green bar under the word, then yellow, black and grey pieces after it, with the number of posts above the black one, which underlines it (screen readers hear “Trilorah Blog”); then the newest post (or one marked `featured`) with its picture on the left and, on the right, its kind, date, title, summary and opening lines ending in “…”, marked by a green, yellow and dark rule; then search (⌘K) and the filter row; then the rest in a grid. The opening lines are built from the post body and never include internal notes. Every card shows the title, date · reading time and a two-line summary of what the post walks the reader through. A post without a `cover` image gets a placeholder in the brand greens, tinted by its kind and shaped by its slug, so a missing picture never leaves a hole.
+
+Posts are MDX files in `web/content/blog/`; each opens at `/blog/<file name>` in a 680px reading column, with pictures allowed to reach wider. [Writing a Trilorah blog post](BLOG-AUTHORING.md) covers the front matter and every component. The drafts above that are not posts yet keep their card data (title, two-line summary, kind, topics, reading time) in `web/content/blog/drafts.json`; in development, `/blog?sample` shows them as cards and `/blog/component-reference` shows every component.
+
+Five drafts are already MDX posts, still marked `draft: true` so none reach the live site: the founder story (23), connect a microphone (03), how scripture recognition works (04), the mobile remote (17) and EasyWorship first (29). One of each kind. Each keeps its release check as an internal note.
+
 ## What happens after launch
 
 Use two substantial blog pieces a month as an initial production budget, then review it after four weeks. Release notes follow actual releases. Help follows actual need. A recurring volunteer question can justify improving an existing page instead of commissioning a duplicate article.

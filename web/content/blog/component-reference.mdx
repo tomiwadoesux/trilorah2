@@ -1,0 +1,209 @@
+---
+title: "Every block a Trilorah post can use"
+description: "A development-only tour of the writing components, with real app pictures."
+date: 2026-11-20
+updated: 2026-11-24
+kind: how-to
+topics: [screens, media, scripture]
+reviewed: "0.4.17"
+authors:
+  - name: Trilorah team
+    role: Product
+actions:
+  - label: Download Trilorah
+    href: /download
+  - label: Open the guides
+    href: /guide
+series:
+  name: Building the blog
+  part: 1
+draft: true
+listed: false
+---
+
+This post exists so the blog's building blocks can be seen and judged together. It is a draft, so it only opens in development and never appears on /blog. Every number below is an example, not a measurement.
+
+Plain paragraphs come first because most posts are mostly paragraphs. Use **bold** for the one phrase that matters, a [link to the guides](/guide), `inline code` for file names like `service.tri`, keys such as <Kbd>⌘</Kbd><Kbd>K</Kbd>, and the exact label of a control, like <Control>Go live</Control>. A footnote sits at the bottom.[^1]
+
+## Text and lists
+
+A section heading feeds the contents list on wide screens. Hover it to see its link.
+
+### A smaller heading
+
+Bullet lists for things in no particular order:
+
+- The projector shows what the congregation reads.
+- The stage display shows the preacher what is next.
+- The stream output can carry a different layout.
+
+Numbered lists for order that matters:
+
+1. Connect the display.
+2. Give it a job.
+3. Check it from the back of the room.
+
+> A plain quote from Markdown sits quietly to one side. Use it for a line you are quoting from somewhere else.
+
+---
+
+## Pictures
+
+A Markdown image sits at the text width, and its title becomes the caption:
+
+![The verses workspace with a catch staged in preview](/showcase/verse-workspace.webp "Markdown image, text width. Click any picture to enlarge it.")
+
+<Figure src="/showcase/songs-workspace.webp" alt="The songs workspace with lyrics in preview" caption="Figure, wide: 80px past the text on each side. This is the default." />
+
+<Figure src="/showcase/media-library.webp" alt="The media library" width="wider" caption="Figure, wider: 160px past the text. For pictures with small details." />
+
+<FigureRow
+  images={[
+    { src: '/showcase/verse-transcript.webp', alt: 'Transcript with a verse caught', label: 'Before' },
+    { src: '/showcase/songs-catches.webp', alt: 'Catches panel with a song offered', label: 'After' },
+  ]}
+  caption="FigureRow: two or three pictures side by side, each with a label."
+/>
+
+<TabbedFigure
+  tabs={[
+    { label: 'Workspace', src: '/showcase/verse-workspace.webp', alt: 'Verses workspace' },
+    { label: 'Outputs', src: '/showcase/outputs-tile.webp', alt: 'Outputs card' },
+    { label: 'Phone', src: '/showcase/phone-remote.webp', alt: 'Phone remote' },
+  ]}
+  caption="TabbedFigure: one picture at a time. Arrow keys move between tabs."
+/>
+
+<Gallery
+  images={[
+    { src: '/showcase/verse-workspace.webp', alt: 'Verses workspace', label: 'Verses' },
+    { src: '/showcase/songs-workspace.webp', alt: 'Songs workspace', label: 'Songs' },
+    { src: '/showcase/media-library.webp', alt: 'Media library', label: 'Media' },
+    { src: '/showcase/service-schedule.jpg', alt: 'A printed service schedule', label: 'Programme' },
+    { src: '/showcase/congregation-tablet.png', alt: 'Congregation page on a tablet', label: 'Congregation' },
+  ]}
+  caption="Gallery: edge to edge on a tinted band, scrolled sideways."
+/>
+
+## Video, audio and embeds
+
+<Video src="/blog/reference/workspace-clip.mp4" poster="/showcase/verse-workspace.webp" caption="Video with a poster and controls. Add autoPlay for a silent loop; it stays still for readers who ask for less motion." />
+
+<Audio src="/blog/reference/sample-audio.m4a" title="Sound check sample" caption="Audio: a sermon excerpt or a sound check. This one is a generated voice." />
+
+<Embed src="/guide" title="The Trilorah guide" ratio="16 / 10" caption="Embed: any page in a frame, such as a video from another site. It loads when scrolled near." />
+
+## Quotes and scripture
+
+<PullQuote by="Name Surname" role="Media lead, a church">
+A pull quote is for one sentence worth slowing down for. Only real words from a real person, with their permission.
+</PullQuote>
+
+<Quotes
+  items={[
+    { org: 'A church', quote: 'Quote cards are for several voices at once, like churches in a pilot.', by: 'Name Surname', role: 'Head of media' },
+    { org: 'Another church', quote: 'Each card names the person and where they serve, and nothing is invented.', by: 'Name Surname', role: 'Operator' },
+  ]}
+/>
+
+<Scripture reference="Psalm 46:10" version="NKJV">
+Be still, and know that I am God; I will be exalted among the nations, I will be exalted in the earth!
+</Scripture>
+
+## Callouts, steps and checklists
+
+<Callout>A note adds something useful beside the main line of the text.</Callout>
+
+<Callout type="tip">A tip is a shortcut the reader can use straight away.</Callout>
+
+<Callout type="warning">Careful is for anything that changes what the congregation sees.</Callout>
+
+<Callout type="sunday" title="Before Sunday">Check this before the service, not during it.</Callout>
+
+<Steps>
+<Step title="Open the audio picker">
+
+Choose the input your soundboard feeds, not the laptop's own microphone.
+
+</Step>
+<Step title="Start listening" image="/showcase/verse-transcript.webp" alt="Transcript showing words arriving">
+
+Speak a sentence and watch the words arrive. A step can carry its own picture.
+
+</Step>
+<Step title="Say a reference out loud">
+
+Say "Psalm forty-six, ten" and check it stages in preview.
+
+</Step>
+</Steps>
+
+<Checklist
+  title="Rehearsal"
+  items={[
+    'Welcome slide shows on the projector',
+    'One song moves section by section',
+    'A spoken reference reaches preview',
+    'Closing slide clears cleanly',
+  ]}
+/>
+
+## Tables and numbers
+
+| Output | Job | Where it goes |
+| --- | --- | --- |
+| Projector | Congregation | The main screen |
+| Stage | Preacher | The confidence monitor |
+| Stream | Online | The video mixer |
+
+<DataTable
+  columns={['Check', 'Laptop mic', 'Soundboard feed']}
+  rows={[
+    ['Words arrive', 'Sometimes', 'Yes'],
+    ['Room noise', 'High', 'Low'],
+    ['Good for Sunday', 'No', 'Yes'],
+  ]}
+  highlight={2}
+  caption="DataTable: one column can be picked out. Example values."
+/>
+
+<BarChart
+  title="Example numbers only"
+  datasets={[
+    { label: 'Clear speech', unit: '%', max: 100, bars: [{ label: 'Soundboard feed', value: 94, highlight: true }, { label: 'Lapel mic', value: 88 }, { label: 'Laptop mic', value: 61 }] },
+    { label: 'Noisy room', unit: '%', max: 100, bars: [{ label: 'Soundboard feed', value: 90, highlight: true }, { label: 'Lapel mic', value: 74 }, { label: 'Laptop mic', value: 38 }] },
+  ]}
+  caption="BarChart with two tabs. Real charts need a source here."
+/>
+
+## Code and commands
+
+```json
+{
+  "kind": "how-to",
+  "topics": ["sound"]
+}
+```
+
+<Command>npm run eval:allusions</Command>
+
+## Links out
+
+<GuideLink task="audio.choose-input" />
+
+<Download href="/blog/reference/sample-audio.m4a" name="Sound check sample" size="50 KB" note="m4a" />
+
+<Details summary="Does a FAQ answer stay closed?">
+Yes, until someone opens it. Use these for questions only some readers have.
+</Details>
+
+<Details summary="Can it hold a list?">
+- It can.
+- It can hold most Markdown.
+</Details>
+
+## Notes for us
+
+<Internal>Release check: this note shows in development and disappears from the live site. Use it for the "**Release check:**" lines in the drafts.</Internal>
+
+[^1]: Footnotes collect at the end of the post, numbered in order.

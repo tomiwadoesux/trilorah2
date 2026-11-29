@@ -1,0 +1,305 @@
+{
+  "_about": "Card data for the drafts in docs/content-launch that are not posts yet. /blog?sample shows them in development. description is the two-line summary the card shows; keep it to about 70 characters so it fits two lines on a card. When a draft becomes a post, copy its fields into the .mdx front matter and delete it from here. readMinutes is counted from the draft at 230 words a minute.",
+  "drafts": [
+    {
+      "slug": "introducing-scripture-catches",
+      "title": "The verse wasn’t on the service plan.",
+      "description": "A passage you didn’t plan for gets staged and waits for your press.",
+      "kind": "product",
+      "topics": [
+        "scripture"
+      ],
+      "readMinutes": 2,
+      "source": "docs/content-launch/future-features/18-scripture-catches.md"
+    },
+    {
+      "slug": "introducing-the-in-app-guide",
+      "title": "Why Trilorah teaches one task at a time",
+      "description": "Why the in-app guide waits until you need a task, then shows only that.",
+      "kind": "behind-the-build",
+      "topics": [
+        "team"
+      ],
+      "readMinutes": 3,
+      "source": "docs/content-launch/future-features/19-in-app-guide.md"
+    },
+    {
+      "slug": "introducing-programme-import",
+      "title": "You already typed the programme once.",
+      "description": "Paste or scan the order of service you already typed, then review it.",
+      "kind": "product",
+      "topics": [
+        "planning"
+      ],
+      "readMinutes": 1,
+      "source": "docs/content-launch/future-features/20-programme-import.md"
+    },
+    {
+      "slug": "introducing-preacher-corrections",
+      "title": "Tell Trilorah what it got wrong.",
+      "description": "Review mistakes and teach Trilorah how your preacher names books.",
+      "kind": "product",
+      "topics": [
+        "scripture",
+        "sound"
+      ],
+      "readMinutes": 2,
+      "source": "docs/content-launch/future-features/21-preacher-corrections.md"
+    },
+    {
+      "slug": "introducing-service-packages",
+      "title": "The next volunteer needs more than a file name.",
+      "description": "Package a service so the next operator opens exactly what you prepared.",
+      "kind": "product",
+      "topics": [
+        "team",
+        "planning"
+      ],
+      "readMinutes": 2,
+      "source": "docs/content-launch/future-features/22-service-handoff.md"
+    },
+    {
+      "slug": "some-churches-wont-switch",
+      "title": "Some churches won’t switch. Fair enough.",
+      "description": "Why Trilorah works with the presentation app your church already runs.",
+      "kind": "behind-the-build",
+      "topics": [
+        "other-apps"
+      ],
+      "readMinutes": 2,
+      "series": {
+        "name": "The church that wouldn’t switch",
+        "part": 1,
+        "of": 6
+      },
+      "source": "docs/content-launch/future-features/24-some-churches-wont-switch.md"
+    },
+    {
+      "slug": "three-ways-to-control-another-app",
+      "title": "Three ways software can control other software. We picked the boring one.",
+      "description": "Three ways one app can press another’s buttons, and the one we chose.",
+      "kind": "behind-the-build",
+      "topics": [
+        "other-apps"
+      ],
+      "readMinutes": 2,
+      "series": {
+        "name": "The church that wouldn’t switch",
+        "part": 2,
+        "of": 6
+      },
+      "source": "docs/content-launch/future-features/25-three-ways-to-control-another-app.md"
+    },
+    {
+      "slug": "teach-trilorah-your-app",
+      "title": "Teach Trilorah your app in five clicks",
+      "description": "Show Trilorah where your app’s buttons are, once. About two minutes.",
+      "kind": "product",
+      "topics": [
+        "other-apps"
+      ],
+      "readMinutes": 2,
+      "series": {
+        "name": "The church that wouldn’t switch",
+        "part": 3,
+        "of": 6
+      },
+      "source": "docs/content-launch/future-features/26-teach-trilorah-your-app-in-five-clicks.md"
+    },
+    {
+      "slug": "nothing-on-the-wall-without-a-press",
+      "title": "Nothing goes on the wall without a press. Even on someone else’s software.",
+      "description": "What stops Trilorah showing anything you didn’t choose, in any app.",
+      "kind": "behind-the-build",
+      "topics": [
+        "other-apps",
+        "screens"
+      ],
+      "readMinutes": 2,
+      "series": {
+        "name": "The church that wouldn’t switch",
+        "part": 4,
+        "of": 6
+      },
+      "source": "docs/content-launch/future-features/27-nothing-goes-on-the-wall-without-a-press.md"
+    },
+    {
+      "slug": "no-ai-in-the-sunday-loop",
+      "title": "Why there’s no AI in the Sunday loop",
+      "description": "Why the part that runs your presentation app uses no AI on Sunday.",
+      "kind": "behind-the-build",
+      "topics": [
+        "other-apps"
+      ],
+      "readMinutes": 2,
+      "series": {
+        "name": "The church that wouldn’t switch",
+        "part": 5,
+        "of": 6
+      },
+      "source": "docs/content-launch/future-features/28-no-ai-in-the-sunday-loop.md"
+    },
+    {
+      "slug": "meet-trilorah",
+      "title": "Meet Trilorah: ready for the next part of the service",
+      "description": "What Trilorah does at the presentation desk, and where to start.",
+      "kind": "product",
+      "topics": [
+        "planning",
+        "scripture"
+      ],
+      "readMinutes": 2,
+      "source": "docs/content-launch/articles/01-meet-trilorah.md"
+    },
+    {
+      "slug": "first-service-checklist",
+      "title": "Your first Trilorah service starts with a rehearsal",
+      "description": "Walks you through a four-item rehearsal before your first Sunday.",
+      "kind": "how-to",
+      "topics": [
+        "planning",
+        "screens",
+        "sound"
+      ],
+      "readMinutes": 2,
+      "source": "docs/content-launch/articles/02-first-service-checklist.md"
+    },
+    {
+      "slug": "connect-the-right-screens",
+      "title": "Get Trilorah onto the right screens",
+      "description": "Walks you through giving each screen a job and checking it early.",
+      "kind": "how-to",
+      "topics": [
+        "screens"
+      ],
+      "readMinutes": 2,
+      "source": "docs/content-launch/articles/05-connect-the-right-screens.md"
+    },
+    {
+      "slug": "build-an-order-of-service",
+      "title": "Build a service another volunteer can run",
+      "description": "Walks you through a run of show the next volunteer can follow.",
+      "kind": "how-to",
+      "topics": [
+        "planning",
+        "team"
+      ],
+      "readMinutes": 3,
+      "source": "docs/content-launch/articles/06-build-an-order-of-service.md"
+    },
+    {
+      "slug": "prepare-song-lyrics",
+      "title": "Get the lyrics right before the first song",
+      "description": "Walks you through adding a song and checking its slide breaks.",
+      "kind": "how-to",
+      "topics": [
+        "songs"
+      ],
+      "readMinutes": 3,
+      "source": "docs/content-launch/articles/07-prepare-song-lyrics.md"
+    },
+    {
+      "slug": "use-images-and-videos",
+      "title": "Add images and videos to Trilorah",
+      "description": "Full-screen pictures, backgrounds behind words, and how to add both.",
+      "kind": "how-to",
+      "topics": [
+        "media"
+      ],
+      "readMinutes": 2,
+      "source": "docs/content-launch/articles/08-use-images-and-videos.md"
+    },
+    {
+      "slug": "find-scripture-from-a-phrase",
+      "title": "Find a Bible passage from the words you remember",
+      "description": "Find a passage from a phrase, a person, an event, or what was just said.",
+      "kind": "how-to",
+      "topics": [
+        "scripture"
+      ],
+      "readMinutes": 2,
+      "source": "docs/content-launch/articles/09-find-scripture-from-a-phrase.md"
+    },
+    {
+      "slug": "create-announcements-and-import-slides",
+      "title": "Make an announcement slide or import a presentation",
+      "description": "When a Quick slide is enough, and how to import someone else’s deck.",
+      "kind": "how-to",
+      "topics": [
+        "media"
+      ],
+      "readMinutes": 2,
+      "source": "docs/content-launch/articles/10-create-announcements-and-import-slides.md"
+    },
+    {
+      "slug": "save-and-transfer-a-service",
+      "title": "Save your service. Open it on the church computer.",
+      "description": "Walks you through saving a .tri file and opening it at church.",
+      "kind": "how-to",
+      "topics": [
+        "planning",
+        "team"
+      ],
+      "readMinutes": 2,
+      "source": "docs/content-launch/articles/11-save-and-transfer-a-service.md"
+    },
+    {
+      "slug": "make-projected-words-readable",
+      "title": "Make your slides readable from the back row",
+      "description": "The checks and controls that keep words readable from the back row.",
+      "kind": "how-to",
+      "topics": [
+        "screens",
+        "songs"
+      ],
+      "readMinutes": 2,
+      "source": "docs/content-launch/articles/12-make-projected-words-readable.md"
+    },
+    {
+      "slug": "when-trilorah-cannot-hear-you",
+      "title": "No scripture appearing? Check sound, words, then recognition.",
+      "description": "Check the sound, then the words, then recognition. Start where it fails.",
+      "kind": "how-to",
+      "topics": [
+        "sound",
+        "scripture"
+      ],
+      "readMinutes": 2,
+      "source": "docs/content-launch/articles/13-when-trilorah-cannot-hear-you.md"
+    },
+    {
+      "slug": "train-a-new-volunteer",
+      "title": "Train a new volunteer by running a small service",
+      "description": "Walks you through training a new operator with one small service.",
+      "kind": "how-to",
+      "topics": [
+        "team"
+      ],
+      "readMinutes": 2,
+      "source": "docs/content-launch/articles/14-train-a-new-volunteer.md"
+    },
+    {
+      "slug": "preacher-sound-check-and-review",
+      "title": "Help Trilorah recognise your preacher’s references",
+      "description": "Sound checks and corrections for book names Trilorah keeps mishearing.",
+      "kind": "how-to",
+      "topics": [
+        "scripture",
+        "sound"
+      ],
+      "readMinutes": 2,
+      "source": "docs/content-launch/articles/15-preacher-sound-check-and-review.md"
+    },
+    {
+      "slug": "turn-a-programme-into-a-service",
+      "title": "Turn the programme in your group chat into a service plan",
+      "description": "Walks you through turning the group-chat programme into a plan.",
+      "kind": "how-to",
+      "topics": [
+        "planning"
+      ],
+      "readMinutes": 2,
+      "source": "docs/content-launch/articles/16-turn-a-programme-into-a-service.md"
+    }
+  ]
+}
