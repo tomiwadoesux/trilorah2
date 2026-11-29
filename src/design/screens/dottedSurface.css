@@ -12,15 +12,16 @@
   z-index: -1;
   pointer-events: none;
   border-radius: inherit;
-  /* The renderer applies --tri-dot-alpha to ambient dots only, so repeated
-     clicks can brighten a small local halo without lifting the whole card. */
+  /* The renderer applies the surface's strength (DOT_LOOK, picked by
+     --tri-dot-surface) to ambient dots only, so repeated clicks can brighten
+     a small local halo without lifting the whole card. */
   contain: strict;
 }
 
 .tri-empty-surface {
   position: relative;
   isolation: isolate;
-  --tri-dot-alpha: 0.13;
+  --tri-dot-surface: empty;
 }
 
 /* The dot grid and card content stay still as the silhouettes evolve. */

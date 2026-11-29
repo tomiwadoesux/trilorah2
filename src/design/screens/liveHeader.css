@@ -365,7 +365,7 @@
 .stage-backdrop-shade { position: absolute; inset: 0; background: rgb(0 0 0 / 0.62); }
 /* The dots and patches of dottedSurface.css, here over the picture's light
    rather than under a card's glass. */
-.stage-backdrop-dots { z-index: 0; --tri-dot-alpha: 0.2; }
+.stage-backdrop-dots { z-index: 0; --tri-dot-surface: backdrop; }
 @keyframes stage-backdrop-in { from { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) {
   .stage-backdrop-image { animation: none; }

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { createDitherInteraction, dotLightOpacity, type DotLight, type DotPalette } from '../design/screens/ditherInteraction';
+import { ORIGINAL_BURST, createDitherInteraction, dotLightOpacity, type DotLight, type DotPalette } from '../design/screens/ditherInteraction';
 
 const palette: DotPalette = { green: [143, 211, 192], yellow: [228, 216, 122] };
 
@@ -222,6 +222,84 @@ describe('dither click feedback', () => {
         expect(opacity).toBeLessThanOrEqual(flower.opacity);
       }
     }
+  });
+
+  it('lets the whole surface follow a burst, rising fast and easing out', () => {
+    const interaction = createDitherInteraction();
+    for (let i = 0; i < 6; i++) interaction.press(50, 50, i * 100, palette);
+    const start = 500;
+    expect(interaction.burstEnergy(start - 1)).toBe(0);
+    expect(interaction.burstEnergy(start + 500)).toBeCloseTo(1, 5);
+    const late = interaction.burstEnergy(start + 2_600), later = interaction.burstEnergy(start + 2_900);
+    expect(late).toBeGreaterThan(later);
+    expect(later).toBeGreaterThan(0);
+    expect(interaction.burstEnergy(start + 3_200)).toBe(0);
+  });
+
+  it('follows the burst settings it is given', () => {
+    const interaction = createDitherInteraction(() => ({ ...ORIGINAL_BURST, clicks: 3, order: 'flower', flowerRings: 2, color: '#00ff00', size: 100 }));
+    for (let i = 0; i < 3; i++) interaction.press(0, 0, i * 100, palette);
+    const shape = interaction.sample(250).find(light => light.shape === 'flower');
+    expect(shape?.color).toEqual([0, 255, 0]);
+    expect(shape?.radius).toBeCloseTo(100 * 50 / 1_100, 5);
+    for (let i = 0; i < 3; i++) interaction.press(0, 0, 2_000 + i * 100, palette);
+    expect(interaction.sample(2_250).some(light => light.shape === 'flower')).toBe(true);
+  });
+
+  it('sizes and brightens single-click ripples from the settings', () => {
+    const small = createDitherInteraction();
+    const big = createDitherInteraction(() => ({ ...ORIGINAL_BURST, rippleSize: 224, rippleBrightness: .45 }));
+    small.press(0, 0, 0, palette);
+    big.press(0, 0, 0, palette);
+    const a = small.sample(600)[0], b = big.sample(600)[0];
+    expect(b.radius).toBeCloseTo(a.radius * 2, 5);
+    expect(b.width).toBeCloseTo(a.width * 2, 5);
+    expect(b.opacity).toBeGreaterThan(a.opacity);
+  });
+
+  it('lets a longer ripple keep growing past where the original one ends', () => {
+    const interaction = createDitherInteraction(() => ({ ...ORIGINAL_BURST, rippleMs: 1_800 }));
+    interaction.press(0, 0, 0, palette);
+    expect(interaction.sample(1_300).length).toBe(1);
+    expect(interaction.sample(1_700)[0].radius).toBeGreaterThan(interaction.sample(1_300)[0].radius);
+    expect(interaction.sample(1_800).length).toBe(0);
+  });
+
+  it('clears ripples out of the way of a heart when the look asks for it', () => {
+    const clearing = createDitherInteraction(() => ({ ...ORIGINAL_BURST, rippleClearMs: 250 }));
+    const original = createDitherInteraction();
+    for (const interaction of [clearing, original]) {
+      for (let i = 0; i < 6; i++) interaction.press(50, 50, i * 100, palette);
+    }
+    const ripples = (lights: DotLight[]) => lights.filter(light => light.shape !== 'heart' && light.shape !== 'flower');
+    expect(ripples(clearing.sample(800))).toHaveLength(0);
+    expect(clearing.sample(800).some(light => light.shape === 'heart')).toBe(true);
+    expect(ripples(original.sample(800)).length).toBeGreaterThan(0);
+    clearing.press(50, 50, 900, palette);
+    expect(ripples(clearing.sample(950))).toHaveLength(0);
+  });
+
+  it('can draw a click as a clean outline, one shape at a time', () => {
+    const clean = createDitherInteraction(() => ({ ...ORIGINAL_BURST, rippleLine: .4, rippleInner: 0, rippleSolo: true, rippleClearMs: 300 }));
+    clean.press(0, 0, 0, palette);
+    const [ring] = clean.sample(600);
+    // Inside the shape, well away from the outline, nothing is lit.
+    expect(dotLightOpacity(ring, ring.radius * .3, 0)).toBe(0);
+    expect(ring.width).toBeCloseTo((18 + .5 * 6) * .4, 5);
+    clean.press(0, 0, 700, palette);
+    expect(clean.sample(1_000)).toHaveLength(1);
+  });
+
+  it('uses the look\'s own ripple colours when it has them', () => {
+    const own = createDitherInteraction(() => ({ ...ORIGINAL_BURST, rippleGreen: '#3be3a8', rippleYellow: '#ffd84d', rippleColor: 2 }));
+    own.press(0, 0, 0, palette);
+    expect(own.sample(100)[0].color).toEqual([59, 227, 168]);
+    own.press(0, 0, 2_000, palette);
+    expect(own.sample(2_100).at(-1)?.color).toEqual([255, 216, 77]);
+    expect(own.sample(2_100).at(-1)?.tint).toBe(2);
+    const plain = createDitherInteraction();
+    plain.press(0, 0, 0, palette);
+    expect(plain.sample(100)[0].color).toEqual(palette.green);
   });
 
   it('does not trigger a burst from slow clicks', () => {
