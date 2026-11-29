@@ -76,4 +76,12 @@ if (restore) {
   if (!youversion) {
     console.warn('⚠️  no YOUVERSION_APP_KEY found — NKJV and NIV will show as unavailable in this build')
   }
+  // --strict (CI): an installer the whole world downloads must not quietly
+  // ship without its keys — that is the very failure this script exists to
+  // prevent. A missing secret fails the release build here, with the warning
+  // above saying which one.
+  if (process.argv.includes('--strict') && (!deepgram || !hf || !youversion)) {
+    console.error('✋ --strict: a key is missing; refusing to let a keyless installer ship')
+    process.exit(1)
+  }
 }
