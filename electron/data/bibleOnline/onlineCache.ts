@@ -9,8 +9,9 @@
  * It is a cache, not a copy of anyone's Bible:
  * - a chapter is kept 30 days from when it was fetched, then dropped (or
  *   fetched again when it is next needed);
- * - at most 120 chapters per version — about a tenth of a Bible, far more
- *   than a month of services — the least recently used going first;
+ * - at most 300 chapters per version — about a quarter of a Bible, sized
+ *   for a service's translation now that licensed text is served from here
+ *   first — the least recently used going first;
  * - a version the key stops being licensed for loses its chapters at once.
  * The Platform's own terms set no figure; these follow the strictest common
  * rule among Bible APIs (API.Bible: refresh at least every 30 days) and the
@@ -34,7 +35,7 @@ export interface SqlDatabase {
 
 const DAY = 24 * 60 * 60 * 1000
 export const CHAPTER_TTL_MS = 30 * DAY
-export const MAX_CHAPTERS_PER_VERSION = 120
+export const MAX_CHAPTERS_PER_VERSION = 300
 
 export interface CachedVersion {
   /** The code the app knows it by: 'NIV'. */

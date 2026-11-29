@@ -1,10 +1,11 @@
 import { describe, expect, it, vi } from 'vitest'
 import { DatabaseSync } from 'node:sqlite'
 import { OnlineBibleCache } from './onlineCache'
-import { LISTING_TTL_MS, OnlineBibles, codeForBible, onlineVersionsFrom } from './onlineBibles'
+import { LISTING_TTL_MS, OnlineBibles, codeForBible, onlineVersionsFrom, servedLocally } from './onlineBibles'
 import { YouVersionError, type YouVersionBible } from './youversionClient'
 
-const BUNDLED = ['KJV', 'BSB', 'WEB', 'ASV', 'BBE', 'RVR', 'APEE', 'AA', 'CUV']
+/* What the real bible.db carries: public-domain Bibles, plus licensed NKJV/NLT copies that only stand in. */
+const BUNDLED = ['KJV', 'NKJV', 'NLT', 'BSB', 'WEB', 'ASV', 'BBE', 'RVR', 'APEE', 'AA', 'CUV']
 /* What an invented key "unlocks". Titles and copyright lines are invented too. */
 const LISTED: YouVersionBible[] = [
   { id: 1, abbreviation: 'KJV', title: 'Invented KJV', languageTag: 'en', attribution: null },
@@ -36,13 +37,24 @@ function setup(opts: { key?: string; list?: () => Promise<YouVersionBible[]>; ch
 }
 
 describe('which listed Bibles become versions', () => {
-  it('uses YouVersion ids for NIV and NKJV, a picker-sized code for the rest, and never shadows a bundled Bible', () => {
+  it('uses YouVersion ids for NIV and NKJV, a picker-sized code for the rest, and never shadows a public-domain bundled Bible', () => {
     expect(codeForBible({ id: 111, abbreviation: 'whatever' })).toBe('NIV')
     expect(codeForBible({ id: 114, abbreviation: '' })).toBe('NKJV')
     expect(codeForBible({ id: 5, abbreviation: 'amp' })).toBe('AMP')
     expect(codeForBible({ id: 5, abbreviation: 'A VERY LONG CODE' })).toBeNull()
-    expect(onlineVersionsFrom(LISTED, BUNDLED).map((v) => v.code)).toEqual(['NIV', 'AMP'])
+    // Licensed bundled copies (NKJV, NLT) ARE offered online; PD ones (KJV, WEB variants) stay local.
+    expect(onlineVersionsFrom(LISTED, BUNDLED).map((v) => v.code)).toEqual(['NIV', 'NKJV', 'NLT', 'AMP'])
     expect(onlineVersionsFrom([{ ...LISTED[2], languageTag: 'es' }], BUNDLED)).toEqual([])
+  })
+
+  it('keeps public-domain and unknown bundled codes on bible.db, and sends licensed ones online', () => {
+    expect(servedLocally('KJV', BUNDLED)).toBe(true)
+    expect(servedLocally('WEBUS', BUNDLED)).toBe(true)
+    expect(servedLocally('NKJV', BUNDLED)).toBe(false)
+    expect(servedLocally('NLT', BUNDLED)).toBe(false)
+    expect(servedLocally('NIV', BUNDLED)).toBe(false)
+    // A bundled code the catalogue cannot name stays local: nobody can vouch for an online copy.
+    expect(servedLocally('XYZ', ['XYZ'])).toBe(true)
   })
 })
 
@@ -60,7 +72,7 @@ describe('OnlineBibles', () => {
   it('lists what the key unlocks, fills a missing copyright from the version record, and asks again only after a day', async () => {
     const { online, client, advance, onChange } = setup()
     await online.refresh()
-    expect(online.codes()).toEqual(['AMP', 'NIV'])
+    expect(online.codes()).toEqual(['AMP', 'NIV', 'NKJV', 'NLT'])
     expect(online.attribution('NIV')).toBe('Invented NIV copyright')
     expect(online.attribution('AMP')).toBe('Invented record copyright 1588')
     expect(online.status()).toMatchObject({ state: 'ready', configured: true })
@@ -117,7 +129,7 @@ describe('OnlineBibles', () => {
     expect(await online.ensureChapter('NIV', 0, 2)).toEqual({ ok: false, reason: 'not-licensed' })
     expect(online.has('NIV')).toBe(false)
     expect(online.isCached('NIV', 0, 1)).toBe(false)
-    expect(online.codes()).toEqual(['AMP'])
+    expect(online.codes()).toEqual(['AMP', 'NKJV', 'NLT'])
     expect(onChange).toHaveBeenCalled()
   })
 
@@ -145,10 +157,10 @@ describe('OnlineBibles', () => {
     offline = true
     advance(LISTING_TTL_MS)
     await online.refresh(true)
-    expect(online.codes()).toEqual(['AMP', 'NIV'])
+    expect(online.codes()).toEqual(['AMP', 'NIV', 'NKJV', 'NLT'])
     expect(online.isCached('NIV', 0, 1)).toBe(true)
     expect(await online.ensureChapter('NIV', 0, 2)).toEqual({ ok: false, reason: 'offline' })
-    expect(online.status()).toMatchObject({ state: 'offline', text: 'AMP, NIV · offline — 1 chapter kept' })
+    expect(online.status()).toMatchObject({ state: 'offline', text: 'AMP, NIV, NKJV, NLT · offline — 1 chapter kept' })
   })
 
   it('a different key does not inherit what the old one unlocked', async () => {

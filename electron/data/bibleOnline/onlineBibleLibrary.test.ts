@@ -25,29 +25,29 @@ function setup() {
 }
 
 describe('online Bible library beside downloaded translations', () => {
-  it('never offers or fetches NKJV/NLT online, even when an older bible.db is missing them', async () => {
-    const { library, client } = setup()
+  it('offers and fetches NKJV/NLT online — the licensed text comes from the licensed source', async () => {
+    const { library, client, db } = setup()
     await library.refresh()
-    expect(library.codes()).toEqual(['NIV'])
+    expect(library.codes()).toEqual(['NIV', 'NKJV', 'NLT'])
     for (const code of ['NKJV', 'NLT']) {
-      expect(library.databaseFor(code)).toBeUndefined()
-      expect(library.has(code)).toBe(false)
-      expect(await library.ensureChapter(code, 0, 1)).toEqual({ ok: false, reason: 'not-online' })
+      expect(library.databaseFor(code)).toBe(db)
+      expect(library.has(code)).toBe(true)
+      expect(await library.ensureChapter(code, 0, 1)).toEqual({ ok: true })
     }
-    expect(client.chapter).not.toHaveBeenCalled()
-    expect(library.status().versions.map((v) => v.code)).toEqual(['NIV'])
+    expect(client.chapter).toHaveBeenCalledWith(114, 0, 1)
+    expect(client.chapter).toHaveBeenCalledWith(116, 0, 1)
+    expect(library.status().versions.map((v) => v.code)).toEqual(['NIV', 'NKJV', 'NLT'])
   })
 
-  it('ignores NKJV/NLT entries from an older online listing without waiting for its refresh', async () => {
+  it('still ignores public-domain bundled entries from an older online listing', async () => {
     const { library, cache } = setup()
     await library.refresh()
     const listing = cache.listing()
     cache.saveListing([...listing.versions,
-      { code: 'NKJV', bibleId: 114, title: 'Old NKJV', attribution: null },
-      { code: 'NLT', bibleId: 116, title: 'Old NLT', attribution: null },
+      { code: 'KJV', bibleId: 1, title: 'Old online KJV', attribution: null },
     ], listing.keyId!)
-    expect(library.codes()).toEqual(['NIV'])
-    expect(library.databaseFor('NLT')).toBeUndefined()
+    expect(library.codes()).toEqual(['NIV', 'NKJV', 'NLT'])
+    expect(library.databaseFor('KJV')).toBeUndefined()
   })
 
   it('keeps additional YouVersion translations on their own read path', async () => {

@@ -12,8 +12,9 @@
  * - 403: the key is fine but not licensed for that Bible ("Access denied for
  *   111") — a publisher licence not accepted in the portal, or withdrawn.
  *   Metadata is not gated like text, so only a passage 403 is trusted.
- * - 429: the account's allowance (200 requests an hour, per the Platform
- *   FAQ) is spent. The body is plain text, not JSON, and `Retry-After` says
+ * - 429: the key's allowance is spent. YouVersion publishes no figure —
+ *   the docs say to read the rate-limit headers — so the only rule here is
+ *   to obey them. The body is plain text, not JSON, and `Retry-After` says
  *   how long to wait.
  * - Chapters come as HTML because `format=text` drops the verse numbers;
  *   youversionHtml.ts splits them.

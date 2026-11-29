@@ -12,16 +12,21 @@
  * The key is the church-free part of the Platform's terms: the app is
  * registered once by the owner, its key is compiled into the build
  * (scripts/write-service-defaults.mjs) and there is no field for it. With no
- * key, NIV is still listed — greyed, with the reason. NKJV and NLT are
- * downloaded into bible.db and never fetched through this provider.
+ * key, NIV is still listed — greyed, with the reason.
+ *
+ * Licensed translations are served from here FIRST, even ones bible.db also
+ * carries (NKJV, NLT): the licensed text should come from the licensed
+ * source. The bundled copy of the same translation only stands in while a
+ * chapter is being fetched (main.ts bibleFor), so a press is never slower
+ * than a local read. Public-domain bundled Bibles (KJV, WEB…) stay local —
+ * there is nothing to license and no reason to go online for them.
  *
  * Pure apart from the cache handle and an injectable client, so the rules
  * are tested with invented text (onlineBibles.test.ts).
  */
 import { createHash } from 'node:crypto'
 import { CHAPTER_COUNTS } from '../../../shared/chapterCounts'
-import { VERSION_CODE_RE, versionName } from '../../../shared/bibleVersions'
-import { DOWNLOADED_BIBLES } from '../../../shared/downloadedBibles'
+import { VERSION_CODE_RE, versionInfo, versionName } from '../../../shared/bibleVersions'
 import { YouVersionClient, YouVersionError, type YouVersionBible } from './youversionClient'
 import type { CachedVersion, OnlineBibleCache } from './onlineCache'
 
@@ -78,9 +83,20 @@ export function codeForBible(bible: Pick<YouVersionBible, 'id' | 'abbreviation'>
 }
 
 /**
+ * Whether a code stays on bible.db: a public-domain bundled Bible, or a
+ * variant of one (WEBUS, WEBBE beside WEB) that would only list it twice. A
+ * bundled code the catalogue does not know is kept local too — nobody here
+ * can say what going online for it would mean. A licensed bundled copy
+ * (NKJV, NLT) is NOT local-first: its text comes from YouVersion, and the
+ * bundled copy only stands in while a chapter is fetched.
+ */
+export function servedLocally(code: string, bundled: readonly string[]): boolean {
+  return bundled.some((b) => code.startsWith(b) && versionInfo(b)?.licence !== 'licensed')
+}
+
+/**
  * The online versions worth offering: English, with a code a picker can
- * show, and not one the app already ships — a bundled Bible always wins,
- * and its variants (WEBUS, WEBBE beside WEB) would only list it twice.
+ * show, and not one bible.db already serves (servedLocally).
  */
 export function onlineVersionsFrom(bibles: readonly YouVersionBible[], bundled: readonly string[]): CachedVersion[] {
   const out = new Map<string, CachedVersion>()
@@ -89,7 +105,7 @@ export function onlineVersionsFrom(bibles: readonly YouVersionBible[], bundled: 
   for (const bible of ordered) {
     if (bible.languageTag && !/^en(\b|-|_)/i.test(bible.languageTag)) continue
     const code = codeForBible(bible)
-    if (!code || Object.hasOwn(DOWNLOADED_BIBLES, code) || out.has(code) || bundled.some((b) => code.startsWith(b))) continue
+    if (!code || out.has(code) || servedLocally(code, bundled)) continue
     out.set(code, { code, bibleId: bible.id, title: bible.title || versionName(code), attribution: bible.attribution })
   }
   return [...out.values()]
@@ -155,8 +171,9 @@ export class OnlineBibles {
     if (!key || this.state === 'key-rejected') return []
     const listing = this.opts.cache.listing()
     if (listing.keyId !== this.keyId(key)) return []
+    // A listing saved under the old rules may hold codes bible.db now serves.
     const bundled = this.opts.bundled()
-    return listing.versions.filter((v) => !Object.hasOwn(DOWNLOADED_BIBLES, v.code) && !bundled.includes(v.code))
+    return listing.versions.filter((v) => !servedLocally(v.code, bundled))
   }
 
   codes(): string[] {

@@ -235,7 +235,7 @@ ipcMain.handle('mobile-verse', async (_event, reference: string, version: string
   const stillCurrent = live ? startPress() : () => true
   // An online Bible's chapter not kept yet is fetched first (or the fallback is said).
   version = await versionForPress(reference, resolveVersion(version))
-  const verse = readVersePreview(bibleFor(version)!, reference, version)
+  const verse = readVersePreview(bibleFor(version, reference)!, reference, version)
   if (!verse) throw new Error('That verse or translation is unavailable.')
   // Overtaken while its chapter loaded: the newer thing stays up (the renderer drops it too).
   if (!stillCurrent() || !mayFollow()) return { ...verse, superseded: true }
@@ -991,7 +991,7 @@ function reEmitCurrentVerseInVersion(version: string, replaces?: string): void {
       })
       return
     }
-    const preview = readVersePreview(bibleFor(version)!, reference, version)
+    const preview = readVersePreview(bibleFor(version, reference)!, reference, version)
     if (!preview) return
     currentPreviewData = verseDelivery.stage({ ...currentPreviewData, ...preview })
     session.version = version
@@ -1202,9 +1202,25 @@ function bibleVersionRows(): { versions: BibleVersionRow[]; online: ReturnType<O
   return { versions: rows, online: onlineBibles?.status() ?? null }
 }
 
-/** The database a version's verses are read from: bible.db, or the online cache. */
-function bibleFor(version: string): Database.Database | null {
-  return onlineBibles?.databaseFor(version) ?? db
+/**
+ * The database a verse is read from. An online version's kept chapter comes
+ * from its cache; a chapter not kept yet reads from bible.db when it carries
+ * the same translation (NKJV, NLT) — same words, no wait — while the licensed
+ * copy is quietly fetched for next time. `at` pins the read to a chapter:
+ * a reference string, or the ids themselves.
+ */
+function bibleFor(version: string, at?: { bookId: number; chapter: number } | string | null): Database.Database | null {
+  const online = onlineBibles?.databaseFor(version)
+  if (!online) return db
+  const where = typeof at === 'string' ? chapterOf(at) : at
+  if (!where) return online
+  if (onlineBibles!.isCached(version, where.bookId, where.chapter)) return online
+  if (db && bundledVersions().includes(version)) {
+    // The bundled copy stands in; order the licensed chapter behind it.
+    void onlineBibles!.ensureChapter(version, where.bookId, where.chapter)
+    return db
+  }
+  return online
 }
 
 /** The one chapter a reference reads from (readVersePreview never crosses chapters). */
@@ -1214,9 +1230,14 @@ function chapterOf(reference: string): { bookId: number; chapter: number } | nul
   return parsed && bookId !== undefined && Number.isSafeInteger(parsed.chapter) ? { bookId, chapter: parsed.chapter! } : null
 }
 
-/** True when nothing has to be fetched before `reference` can be read in `version`. */
+/**
+ * True when nothing has to be waited for before `reference` can be read in
+ * `version`: the chapter is kept, or bible.db carries the same translation
+ * and stands in while it is fetched (bibleFor).
+ */
 function readableNow(reference: string, version: string): boolean {
   if (!onlineBibles?.has(version)) return true
+  if (db && bundledVersions().includes(version)) return true
   const at = chapterOf(reference)
   return !at || onlineBibles.isCached(version, at.bookId, at.chapter)
 }
@@ -1295,6 +1316,8 @@ function versionForCatch(reference: string, version: string, onReady?: () => voi
 /** Library, phone and projector reads: fetch the chapter first if it is online and not kept. */
 async function ensureReadable(version: string, bookId: number, chapter: number): Promise<{ ok: true } | { ok: false; error: string }> {
   if (!onlineBibles?.has(version)) return { ok: true }
+  // bible.db carries the same translation: read it now, bibleFor orders the licensed copy.
+  if (db && bundledVersions().includes(version)) return { ok: true }
   const result = await onlineBibles.ensureChapter(version, bookId, chapter, READ_FETCH_MS)
   return result.ok ? result : { ok: false, error: `${version} couldn’t load — ${onlineBibles.failureText(version, result.reason)}.` }
 }
@@ -1415,7 +1438,7 @@ const session = new ScriptureSession((display: any) => {
   })
   let preview
   try {
-    preview = readVersePreview(bibleFor(displayVersion)!, reference, displayVersion)
+    preview = readVersePreview(bibleFor(displayVersion, reference)!, reference, displayVersion)
   } catch (e) {
     console.error('❌ DB error:', e)
     return
@@ -1524,7 +1547,7 @@ function stageVerseReference(reference: string, requested?: string): boolean {
   try {
     // The passage must exist; an online chapter still on its way is checked in the fallback.
     const readable = versionForCatch(reference, version)
-    const preview = readVersePreview(bibleFor(readable)!, reference, readable)
+    const preview = readVersePreview(bibleFor(readable, reference)!, reference, readable)
     if (!preview) return false
     if (recentReview && recentReview.preacherId === activePreacherId() && Date.now() - recentReview.ts < 30_000 &&
         recentReview.ref !== `${preview.book} ${preview.chapter}:${preview.verse}`) {
@@ -1767,9 +1790,10 @@ function handleMLVerseDetection(data: any) {
 
 function lookupVerseText(book: string, chapter: number, verse: number, version = 'KJV'): string {
   const bookId = resolveBookId(book)
-  if (db && bookId !== undefined) {
+  const source = bookId === undefined ? null : bibleFor(version, { bookId, chapter })
+  if (source && bookId !== undefined) {
     try {
-      const row = db
+      const row = source
         .prepare(
           `SELECT verse as text FROM bible
            WHERE Book = ? AND Chapter = ? AND Versecount = ? AND Version = ?`
@@ -1909,7 +1933,7 @@ function stageRecognizedPassage(candidate: RecognitionCandidate, heard: string, 
      when it arrives — handing it the fallback left the catch there. */
   const version = activeVersion()
   const readable = readableNow(reference, version) ? version : bundledFallback(version)
-  if (!readVersePreview(bibleFor(readable)!, reference, readable)) return false
+  if (!readVersePreview(bibleFor(readable, reference)!, reference, readable)) return false
   if (getSetting('falsePositiveFilterEnabled') && transitionDetector && falsePositiveFilter.shouldBlock(
     { ...candidate, confidence: strength },
     [...recentTranscriptBuffer, ...heard.toLowerCase().split(/\s+/)].slice(-60),
@@ -2320,9 +2344,11 @@ ipcMain.handle('bible-keyword-search', (_event, { query, version, limit }: { que
   if (!db) return []
   try {
     /* bible.db's word index: an online Bible has none (its text is only
-       ever a few kept chapters), so its words are looked up in the fallback. */
+       ever a few kept chapters). bible.db's own copy of the translation is
+       searched when it has one (NKJV, NLT), else the fallback. */
     const wanted = version ? resolveVersion(version) : activeVersion()
-    return searchBible(db, String(query ?? ''), { version: onlineBibles?.has(wanted) ? bundledFallback(wanted) : wanted, limit })
+    const searchable = !onlineBibles?.has(wanted) || bundledVersions().includes(wanted) ? wanted : bundledFallback(wanted)
+    return searchBible(db, String(query ?? ''), { version: searchable, limit })
   } catch (error) {
     console.error('Bible keyword search failed:', error)
     return []
@@ -2797,7 +2823,7 @@ ipcMain.handle('find-heard-scripture', async (_event, payload: { text?: string; 
     const reference = `${hit.book} ${hit.chapter}:${hit.verse}${hit.endVerse > hit.verse ? `-${hit.endVerse}` : ''}`
     // Only what the selected translation can actually show (an online one is fetched first).
     const readable = db ? await versionForPress(reference, version) : version
-    const preview = db ? readVersePreview(bibleFor(readable)!, reference, readable) : null
+    const preview = db ? readVersePreview(bibleFor(readable, reference)!, reference, readable) : null
     if (preview) matches.push({ reference, title: hit.title, text: preview.text, version: readable, evidence: hit.evidence, kind: hit.kind })
   }
   if (spoken && searchEpoch !== spokenSearchEpoch) return { heard: '', corrections: [], meaning: allusionFinder.meaning, matches: [] }
@@ -3086,7 +3112,7 @@ ipcMain.handle('get-chapter', async (_event, { bookId, chapter, version }) => {
   const ready = await ensureReadable(ver, Number(bookId), Number(chapter))
   if (!ready.ok) return { success: false, error: ready.error }
   try {
-    const verses = bibleFor(ver)!
+    const verses = bibleFor(ver, { bookId: Number(bookId), chapter: Number(chapter) })!
       .prepare(
         `
       SELECT Versecount as verse, verse as text
@@ -3121,7 +3147,7 @@ ipcMain.handle('search-verse', async (_event, { book, chapter, verse, version })
   const ver = version || activeVersion(false)
   if (!(await ensureReadable(ver, bookId, Number(chapter))).ok) return { success: false, data: null }
   try {
-    const row = bibleFor(ver)!
+    const row = bibleFor(ver, { bookId, chapter: Number(chapter) })!
       .prepare(
         `
       SELECT verse as text FROM bible
@@ -3156,7 +3182,7 @@ ipcMain.handle('get-verse-range', async (_event, { book, chapter, start, end, ve
   const ver = version ? String(version) : activeVersion(false)
   if (!(await ensureReadable(ver, bookId, Number(chapter))).ok) return { success: false, verses: [] }
   try {
-    const verses = readVerseRange(bibleFor(ver)!, bookId, Number(chapter), start, end, ver).filter((row) => row.text.trim())
+    const verses = readVerseRange(bibleFor(ver, { bookId, chapter: Number(chapter) })!, bookId, Number(chapter), start, end, ver).filter((row) => row.text.trim())
     return { success: verses.length > 0, verses, version: ver }
   } catch (error) {
     console.error('SQL Error:', error)
@@ -4549,7 +4575,7 @@ app.whenReady().then(() => {
           const segment = transitionDetector?.getCurrentSegment().type
           if (segment === 'prayer' || segment === 'worship' || segment === 'announcements') return
           const readable = versionForCatch(verse.ref, activeVersion())
-          const preview = readVersePreview(bibleFor(readable)!, verse.ref, readable)
+          const preview = readVersePreview(bibleFor(readable, verse.ref)!, verse.ref, readable)
           if (!preview || !shouldEmit(`implicit:${verse.ref}`)) return
           // Reuse the same suggestion identity as local passage recognition.
           // A model's own confidence is not a measured accuracy percentage.

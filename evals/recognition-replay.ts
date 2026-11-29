@@ -102,11 +102,12 @@ function parseOptions() {
 async function main() {
   const options = parseOptions()
   const collections = fs.readdirSync(fixturesDir).filter(file => file.endsWith('.json')).sort().map(file => {
-    const collection = JSON.parse(fs.readFileSync(path.join(fixturesDir, file), 'utf8')) as { provenance: Provenance; cases: Fixture[] }
+    const collection = JSON.parse(fs.readFileSync(path.join(fixturesDir, file), 'utf8')) as { provenance: Provenance; cases?: Fixture[] }
+    if (!Array.isArray(collection.cases)) return null
     if (!['synthetic', 'published-sermon-excerpt'].includes(collection.provenance.kind)) throw new Error(`Missing provenance: ${file}`)
     if (collection.provenance.kind === 'published-sermon-excerpt' && collection.cases.some(f => !f.source?.url)) throw new Error(`Missing source attribution: ${file}`)
-    return collection
-  })
+    return collection as { provenance: Provenance; cases: Fixture[] }
+  }).filter((c): c is { provenance: Provenance; cases: Fixture[] } => c !== null)
   const cases = collections.flatMap(c => c.cases.map(f => ({ ...f, provenance: c.provenance.kind }))).filter(f => !options.quotesOnly || f.engine === 'quote')
   if (new Set(cases.map(f => f.id)).size !== cases.length) throw new Error('Fixture ids must be unique')
 
