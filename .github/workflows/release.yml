@@ -280,19 +280,34 @@ jobs:
             installers/timerapp/*
           generate_release_notes: true
           body: |
-            New: **Trilorah Stage Timer**, a separate small download for the preacher's countdown screen — and a reworked, six-question teach flow for driving the app you already use.
+            New: **Trilorah can run the presentation app you already use.** Point the screen at EasyWorship, ProPresenter, MediaShout, ZionWorx, Proclaim, Presenter, OpenLP or Pewbeam, and Trilorah's catches, Go live, Clear, next and previous happen in that app instead, as far as each app allows (Pewbeam has no next or previous yet, and Proclaim runs its own order of service rather than searching). Ready-made recipes for all eight ship with this version, so most churches never teach anything. (You still can.)
 
-            **Trilorah Stage Timer** (`Trilorah-Stage-Timer-…`): the stage clock on its own. Pick the screen it shows on, click the clock and type the time, start it, and grant +3/+5/+7 minutes at the end — the face keeps counting even when the window is covered. If Trilorah is open on the same Wi-Fi with **settings → external control → stage timer link** on, the scriptures the preacher names ("Genesis chapter one verse five") appear on the timer screen for a few seconds, the reference only, the moment they are said. It carries none of the main app's heavy parts, so it also runs on computers the main app struggles on.
+            **Driving your app**
+
+            - **EasyWorship 7 and ZionWorx 4 without the mouse.** Trilorah hands each click and keystroke straight to the app's own controls, so your pointer stays where you left it and the app stays behind whatever you have open. A verse reaches EasyWorship's preview in about 1.6 seconds, and Go live, next, previous and clear each take a fraction of a second. Next and previous work in EasyWorship for the first time.
+            - **ProPresenter and OpenLP** are driven through their own APIs, and appear under **screen** as soon as their API answers.
+            - **MediaShout, Proclaim and Presenter** are driven through Windows accessibility. MediaShout's Bibles panel still needs one real click, so the pointer moves for that step only.
+            - **Nothing is typed into your app until you say so.** With **follow** off (it starts off every time), a catch stays in Trilorah until you take it; the take puts it in your app and shows it. Turn follow on and spoken references are typed in as they are heard. Quotations never are.
+            - **Your app's dialogs are left alone.** If Edit Song or Options is open when you take a verse, Trilorah waits and says so, then puts the verse in when you close the window. After 45 seconds it drops it and tells you.
+            - **Spoken commands reach your app.** "Next verse", "previous verse" and "take that down" step and clear your app, not only Trilorah's preview.
+            - **Put back** brings back what Trilorah's verse replaced: the song or reading before it, or EasyWorship's Go Back.
+
+            **The floating console** (tray → **Open console**): a narrow window that stays on top of your presentation app, wherever you drag it. Go live, clear, put back, previous and next, a reference box, a song box, and the same catches list as the main window. Tap the spacebar twice to take the catch live, and twice again to clear it.
 
             **Also new**
 
-            - **Teach an app, rebuilt:** six rehearsals instead of five instructions — verse search and song search are separate questions, the whole click trail counts ("that's it — that was the last click"), and already-taught apps can be re-taught whole or one answer at a time.
-            - **Stage timer link:** Trilorah announces named references to stage timers on the local network. Off by default; reference strings only, never verse text.
+            - **Readings in pages of three.** A range on Trilorah's wall never shows more than three verses at once; next and previous step through the pages.
+            - **Stage Timer:** after zero the clock counts up in red for ten minutes, then stops and says **YOUR TIME IS UP**. (Nobody was reading -37:12 anyway.)
+            - **Phone microphone page:** a video or song played there is heard by the laptop straight from the file, not through the room.
+
+            The ready-made recipes are for Windows. Everything else about Trilorah is unchanged; your songs, Bibles and settings carry over.
 
             **Windows:** download the `.exe`. Windows may say "Windows protected your PC" — click **More info → Run anyway**. Add a Deepgram key in Settings to use speech.
 
             **Mac (Apple Silicon):** download the `.dmg`. The first time, **right-click the app → Open**.
 
             **Trilorah Sender** (`Trilorah-Sender-…`): the small app for the computer your sound desk is plugged into. It sends that computer's sound to Trilorah over your network; in Trilorah, open **audio** and choose **sound from** that computer. Windows asks once for permission to install it, so it can let the sound through the firewall.
+
+            **Trilorah Stage Timer** (`Trilorah-Stage-Timer-…`): the preacher's countdown screen as its own small download.
 
             Installer build: ${{ github.sha }}. Both packaged Bible databases passed the complete-translation and fingerprint checks before publication.

@@ -22,7 +22,12 @@ export interface InspectResult {
 }
 
 export interface Inspector {
-  run(args: string[]): Promise<InspectResult>
+  /**
+   * One call to the platform tool. `background` marks a look that can wait - a
+   * verification's finds - so that a press or a type for the service goes ahead
+   * of it when the tool answers one request at a time.
+   */
+  run(args: string[], opts?: { background?: boolean }): Promise<InspectResult>
 }
 
 export interface StepOutcome {
@@ -32,6 +37,10 @@ export interface StepOutcome {
   /** The operator's words for the control, when the recipe has them. */
   label?: string
   problem?: string
+  /** The app has a window open over itself (a dialog the operator is in); the step was not tried. */
+  busy?: boolean
+  /** That window's title, when the inspector could read it. */
+  window?: string
 }
 
 export interface VerifyReport {
@@ -56,9 +65,9 @@ function aims(step: RecipeStep): boolean {
   return step.action.do === 'press' || step.action.do === 'type'
 }
 
-async function lookUp(step: RecipeStep, recipe: Recipe, inspect: Inspector): Promise<string | null> {
+async function lookUp(step: RecipeStep, recipe: Recipe, inspect: Inspector, background = false): Promise<string | null> {
   if (aims(step)) {
-    const r = await inspect.run(['find', recipe.app.id, ...selectorWords(step)])
+    const r = await inspect.run(['find', recipe.app.id, ...selectorWords(step)], { background })
     if (!r.ok) return r.error ?? 'the inspector could not look'
     if (r.count === 0) return 'no control matches any more'
     if ((r.count ?? 0) > 1) return `${r.count} controls match — the recipe needs more cues`
@@ -66,7 +75,7 @@ async function lookUp(step: RecipeStep, recipe: Recipe, inspect: Inspector): Pro
   }
   if (step.action.do === 'menu') {
     const last = step.action.path.split('>').pop()?.trim() ?? ''
-    const r = await inspect.run(['find', recipe.app.id, 'role:AXMenuItem', `name:${last}`])
+    const r = await inspect.run(['find', recipe.app.id, 'role:AXMenuItem', `name:${last}`], { background })
     if (!r.ok) return r.error ?? 'the inspector could not look'
     if (r.count === 0) return `no menu item called "${last}" any more`
     return null
@@ -86,21 +95,24 @@ export async function verify(recipe: Recipe, inspect: Inspector): Promise<Verify
   const broken: StepOutcome[] = []
   let checked = 0
   for (const [ability, steps] of Object.entries(recipe.abilities) as [Ability, RecipeStep[]][]) {
+    // A put-back control exists only after a take (EasyWorship's Go Back appears once
+    // something went live from its library): nothing to look for at sound check.
+    if (ability === 'restore') continue
     const enroute = steps.filter((s) => s.enroute)
     if (enroute.length === 0) {
       for (const [index, step] of steps.entries()) {
         checked++
-        const problem = await lookUp(step, recipe, inspect)
+        const problem = await lookUp(step, recipe, inspect, true)
         if (problem) broken.push({ ability, index, ok: false, label: step.label, problem })
       }
       continue
     }
     const target = steps[steps.length - 1]
     checked++
-    const targetProblem = await lookUp(target, recipe, inspect)
+    const targetProblem = await lookUp(target, recipe, inspect, true)
     if (!targetProblem) continue
     checked++
-    const doorProblem = await lookUp(enroute[0], recipe, inspect)
+    const doorProblem = await lookUp(enroute[0], recipe, inspect, true)
     if (doorProblem) {
       broken.push({ ability, index: steps.length - 1, ok: false, label: target.label, problem: `${targetProblem}; and the way there is gone too (${enroute[0].label ?? 'its first click'}: ${doorProblem})` })
     }
@@ -108,26 +120,41 @@ export async function verify(recipe: Recipe, inspect: Inspector): Promise<Verify
   return { ok: broken.length === 0, checked, broken }
 }
 
-async function act(step: RecipeStep, recipe: Recipe, inspect: Inspector, vars: { query?: string; reference?: string }): Promise<string | null> {
+type Refusal = { problem: string; busy?: boolean; window?: string }
+
+/** A failed inspector answer as a refusal: the words, and whether a dialog is what stopped it. */
+function refused(r: { ok: boolean; error?: string; busy?: unknown; window?: unknown }, fallback: string): Refusal {
+  return {
+    problem: r.error ?? fallback,
+    ...(r.busy === true ? { busy: true, ...(typeof r.window === 'string' ? { window: r.window } : {}) } : {}),
+  }
+}
+
+async function act(step: RecipeStep, recipe: Recipe, inspect: Inspector, vars: { query?: string; reference?: string }): Promise<Refusal | null> {
   const app = recipe.app.id
   switch (step.action.do) {
     case 'press': {
-      const r = await inspect.run(['press', app, ...selectorWords(step)])
-      return r.ok ? null : (r.error ?? 'the press failed')
+      const args = ['press', app, ...selectorWords(step)]
+      if (step.action.at) args.push('--at', step.action.at)
+      if (step.action.via) args.push('--action', step.action.via)
+      if (step.action.patience !== undefined) args.push('--patience', String(step.action.patience))
+      const r = await inspect.run(args)
+      return r.ok ? null : refused(r, 'the press failed')
     }
     case 'type': {
       const args = ['type', app, ...selectorWords(step), '--text', fillText(step.action.text, vars)]
       if (step.action.submit) args.push('--submit')
+      if (step.action.via === 'message') args.push('--message')
       const r = await inspect.run(args)
-      return r.ok ? null : (r.error ?? 'typing failed')
+      return r.ok ? null : refused(r, 'typing failed')
     }
     case 'menu': {
       const r = await inspect.run(['menu', app, step.action.path])
-      return r.ok ? null : (r.error ?? 'the menu press failed')
+      return r.ok ? null : refused(r, 'the menu press failed')
     }
     case 'key': {
       const r = await inspect.run(['key', app, step.action.keys])
-      return r.ok ? null : (r.error ?? 'the key press failed')
+      return r.ok ? null : refused(r, 'the key press failed')
     }
     case 'wait': {
       const ms = step.action.ms
@@ -156,8 +183,8 @@ export async function perform(
   }
   for (const step of run) {
     const index = steps.indexOf(step)
-    const problem = await act(step, recipe, inspect, vars)
-    if (problem) return { ok: false, ability, done: run.indexOf(step), failed: { ability, index, ok: false, label: step.label, problem } }
+    const refusal = await act(step, recipe, inspect, vars)
+    if (refusal) return { ok: false, ability, done: run.indexOf(step), failed: { ability, index, ok: false, label: step.label, ...refusal } }
   }
   return { ok: true, ability, done: run.length }
 }

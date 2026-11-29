@@ -26,8 +26,27 @@ export type RecipePlatform = 'macos' | 'windows'
 
 /** What a step does to its control. */
 export type StepAction =
-  | { do: 'press' }
-  | { do: 'type'; text: '$query' | '$reference' | string; submit?: boolean }
+  /**
+   * `at`: which part of the control to click when it must be clicked (no
+   * accessibility action). EasyWorship draws its previous/next arrows as the
+   * two halves of one panel, so "the left of it" and "the right of it" are
+   * two different buttons to a church and one element to Windows. `top` is the
+   * first row of a list (ZionWorx's song list after a search).
+   * `via: 'click'`: a real click even though the control offers an
+   * accessibility action — MediaShout's toolbar says "pressed" to Invoke and
+   * opens nothing; only a click opens its Bibles panel.
+   * `via: 'message'` (Windows): the click or the keys are handed to the
+   * control's own window as messages. The pointer does not move, the app is
+   * not brought forward, and the operator keeps the mouse and the keyboard.
+   * Every control in a Delphi app (EasyWorship) is a window of its own, so
+   * this is how that app is driven - including its previous/next arrows,
+   * which ignore a synthetic pointer but answer a posted click in 0.2 s.
+   * `patience`: how long (ms) a missing or greyed control is waited for
+   * before the press is refused; 5 s unless said. A next arrow that is grey
+   * because there is no next slide should say so at once, not after 5 s.
+   */
+  | { do: 'press'; at?: 'left' | 'right' | 'top'; via?: 'click' | 'message'; patience?: number }
+  | { do: 'type'; text: '$query' | '$reference' | string; submit?: boolean; via?: 'message' }
   | { do: 'menu'; path: string }
   | { do: 'key'; keys: string }
   | { do: 'wait'; ms: number }
@@ -38,6 +57,20 @@ export interface ControlCues {
   role?: string
   name?: string
   id?: string
+  /**
+   * The window class, Windows only (TsdSpeedButton, Edit). Delphi apps such as
+   * EasyWorship name a control by the text it shows and give it a fresh id every
+   * launch, so the class is the cue that tells the Songs tab from the SONGS heading.
+   */
+  class?: string
+  /**
+   * Windows only: look only inside the pane of this window class. EasyWorship
+   * has the same two arrows under Preview and under Live; `within:
+   * TFrame_LivePreview` says which pair.
+   */
+  within?: string
+  /** Of several controls that answer to the same cues, the one that sits there (the right-hand arrow). */
+  which?: 'leftmost' | 'rightmost' | 'topmost' | 'bottommost'
   /** Shown to the person re-teaching a broken step: "the button that used to say Go Live". */
   label?: string
 }
@@ -59,7 +92,7 @@ export interface RecipeStep extends ControlCues {
  * places (EasyWorship: Scriptures vs Songs) — one taught box must never have
  * the other's words typed into it.
  */
-export type Ability = 'findVerse' | 'findSong' | 'show' | 'clear' | 'next' | 'previous'
+export type Ability = 'findVerse' | 'findSong' | 'show' | 'clear' | 'next' | 'previous' | 'restore'
 
 export interface Recipe {
   format: typeof RECIPE_FORMAT
@@ -72,6 +105,12 @@ export interface Recipe {
     version?: string
   }
   abilities: Partial<Record<Ability, RecipeStep[]>>
+  /**
+   * The app's Clear is a switch that stays on: what is sent live while it is on
+   * stays hidden (EasyWorship). After Trilorah has cleared, its next show presses
+   * Clear once more so the verse is seen.
+   */
+  clearStaysOn?: boolean
   taught: {
     by: 'trilorah' | 'operator'
     at: string
@@ -84,8 +123,13 @@ function parseAction(raw: unknown): StepAction | null {
   if (!raw || typeof raw !== 'object') return null
   const a = raw as Record<string, unknown>
   switch (a.do) {
-    case 'press': return { do: 'press' }
-    case 'type': return str(a.text, 2000) ? { do: 'type', text: a.text, ...(a.submit === true ? { submit: true } : {}) } : null
+    case 'press': return {
+      do: 'press',
+      ...(a.at === 'left' || a.at === 'right' || a.at === 'top' ? { at: a.at } : {}),
+      ...(a.via === 'click' || a.via === 'message' ? { via: a.via } : {}),
+      ...(typeof a.patience === 'number' && a.patience >= 0 && a.patience <= 10_000 ? { patience: a.patience } : {}),
+    }
+    case 'type': return str(a.text, 2000) ? { do: 'type', text: a.text, ...(a.submit === true ? { submit: true } : {}), ...(a.via === 'message' ? { via: 'message' as const } : {}) } : null
     case 'menu': return str(a.path) ? { do: 'menu', path: a.path } : null
     case 'key': return str(a.keys, 40) ? { do: 'key', keys: a.keys } : null
     case 'wait': return typeof a.ms === 'number' && a.ms >= 0 && a.ms <= 10_000 ? { do: 'wait', ms: a.ms } : null
@@ -103,10 +147,15 @@ function parseStep(raw: unknown): RecipeStep | null {
   if (str(s.role, 60)) step.role = s.role
   if (str(s.name)) step.name = s.name
   if (str(s.id)) step.id = s.id
+  if (str(s.class, 120)) step.class = s.class
+  if (str(s.within, 120)) step.within = s.within
+  if (s.which === 'leftmost' || s.which === 'rightmost' || s.which === 'topmost' || s.which === 'bottommost') step.which = s.which
   if (str(s.label)) step.label = s.label
   if (s.enroute === true) step.enroute = true
-  // A press or type needs something to aim at; menu, key and wait do not.
-  if ((action.do === 'press' || action.do === 'type') && !step.path && !step.name && !step.id) return null
+  // A press or type needs something to aim at; menu, key and wait do not. A class inside
+  // a named pane is aim enough: EasyWorship's arrows have no name, id or steady path.
+  const aimed = step.path || step.name || step.id || (step.class && step.within)
+  if ((action.do === 'press' || action.do === 'type') && !aimed) return null
   return step
 }
 
@@ -124,7 +173,7 @@ export function parseRecipe(raw: unknown): Recipe | null {
   // 'find' is the old single search, from before verses and songs were taught
   // apart; an old recipe's one box was taught on "a song or verse", so it
   // serves as both until the church re-teaches.
-  for (const key of ['findVerse', 'findSong', 'find', 'show', 'clear', 'next', 'previous'] as const) {
+  for (const key of ['findVerse', 'findSong', 'find', 'show', 'clear', 'next', 'previous', 'restore'] as const) {
     const steps = abilitiesRaw[key]
     if (steps === undefined) continue
     if (!Array.isArray(steps) || steps.length === 0) return null
@@ -144,6 +193,7 @@ export function parseRecipe(raw: unknown): Recipe | null {
     platform: r.platform,
     app: { id: app.id, name: app.name, ...(str(app.version, 60) ? { version: app.version } : {}) },
     abilities,
+    ...(r.clearStaysOn === true ? { clearStaysOn: true } : {}),
     taught: {
       by: taught?.by === 'operator' ? 'operator' : 'trilorah',
       at: str(taught?.at, 40) ? (taught!.at as string) : new Date(0).toISOString(),
@@ -159,6 +209,7 @@ export function cuesFromWatch(record: Record<string, unknown>, label?: string): 
   const name = [record.title, record.description, record.help].find((v) => str(v))
   if (name) cues.name = name as string
   if (str(record.id)) cues.id = record.id
+  if (str(record.class, 120)) cues.class = record.class
   if (label) cues.label = label
   return cues
 }
@@ -169,6 +220,9 @@ export function selectorWords(cues: ControlCues): string[] {
   if (cues.path) words.push(`path:${cues.path}`)
   if (cues.role) words.push(`role:${cues.role}`)
   if (cues.id) words.push(`id:${cues.id}`)
+  if (cues.class) words.push(`class:${cues.class}`)
+  if (cues.within) words.push(`within:${cues.within}`)
+  if (cues.which) words.push(`which:${cues.which}`)
   if (cues.name) words.push(`name:${cues.name}`)
   return words
 }
