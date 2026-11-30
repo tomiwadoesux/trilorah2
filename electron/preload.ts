@@ -449,6 +449,7 @@ contextBridge.exposeInMainWorld('api', {
   },
   controllerRecipes: () => invokeObserved('controller-recipes'),
   controllerSaveRecipe: (recipe: unknown) => invokeObserved('controller-save-recipe', recipe),
+  controllerSubmitRecipe: (recipe: unknown) => invokeObserved('controller-submit-recipe', recipe),
   onPhoneMicSignal: (callback: (message: any) => void) => {
     const subscription = (_event: IpcRendererEvent, message: any) => callback(message)
     ipcRenderer.on('on-phone-mic-signal', subscription)

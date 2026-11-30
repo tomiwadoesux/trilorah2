@@ -144,6 +144,9 @@ function TeachPanel({ onClose, onTaught, say }: { onClose: () => void; onTaught:
   const ended = useRef<'done' | 'skip' | null>(null);
   /** The trail so far, as words, while the watcher runs — from the streamed click events. */
   const [trail, setTrail] = useState<string[]>([]);
+  /** "send to Trilorah" asks once before sending: the taught app whose button is awaiting its second click, and the one being sent. */
+  const [confirmSend, setConfirmSend] = useState<string | null>(null);
+  const [sending, setSending] = useState<string | null>(null);
   const alive = useRef(true);
   // StrictMode mounts twice in dev: the flag comes back on at every mount, not just the first.
   useEffect(() => { alive.current = true; return () => { alive.current = false; api?.controllerWatchCancel?.(); }; }, [api]);
@@ -298,8 +301,19 @@ function TeachPanel({ onClose, onTaught, say }: { onClose: () => void; onTaught:
                 {s.taught.map((t, i) => (
                   <div key={t.id} style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '10px 12px', borderTop: i ? `1px solid ${LINE}` : 'none' }}>
                     <span style={{ color: INK, fontSize: 13 }}>{t.name}</span>
-                    <span style={{ color: FAINT, fontSize: 11 }}>{t.abilities.length} of {QUESTIONS.length} answers</span>
-                    <button type="button" onClick={() => revisit(t)} style={{ marginLeft: 'auto', font: 'inherit', fontSize: 11, letterSpacing: '0.06em', textTransform: 'uppercase', cursor: 'pointer', padding: '6px 10px', borderRadius: 6, color: INK, background: 'rgba(229,243,242,0.07)', border: `1px solid ${LINE}` }}>re-teach</button>
+                    <span style={{ color: FAINT, fontSize: 11 }}>{t.abilities.length} of {QUESTIONS.length} answers{t.source !== 'taught' ? ` · ${t.source === 'catalog' ? 'from Trilorah' : 'built in'}` : ''}</span>
+                    {t.source === 'taught' && api?.controllerSubmitRecipe ? (
+                      <button type="button" title="Offer what you taught for Trilorah's catalogue, so other churches on this app get it. Sends the recipe and the app's version — nothing about your church." disabled={sending === t.id}
+                        onClick={() => {
+                          if (confirmSend !== t.id) { setConfirmSend(t.id); return; }
+                          setConfirmSend(null); setSending(t.id);
+                          void api.controllerSubmitRecipe(t.recipe).then((r) => { say(r.ok ? 'ok' : 'err', r.ok ? `sent — thank you; Trilorah reviews it before other churches see it` : `not sent: ${r.error}`); }).finally(() => setSending(null));
+                        }}
+                        style={{ marginLeft: 'auto', font: 'inherit', fontSize: 11, letterSpacing: '0.06em', textTransform: 'uppercase', cursor: 'pointer', padding: '6px 10px', borderRadius: 6, color: confirmSend === t.id ? CANVAS : DIM, background: confirmSend === t.id ? ACCENT : 'transparent', border: `1px solid ${LINE}` }}>
+                        {sending === t.id ? 'sending…' : confirmSend === t.id ? 'send it? (anonymous)' : 'send to Trilorah'}
+                      </button>
+                    ) : null}
+                    <button type="button" onClick={() => revisit(t)} style={{ marginLeft: t.source === 'taught' && api?.controllerSubmitRecipe ? 0 : 'auto', font: 'inherit', fontSize: 11, letterSpacing: '0.06em', textTransform: 'uppercase', cursor: 'pointer', padding: '6px 10px', borderRadius: 6, color: INK, background: 'rgba(229,243,242,0.07)', border: `1px solid ${LINE}` }}>re-teach</button>
                   </div>
                 ))}
               </div>

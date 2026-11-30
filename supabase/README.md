@@ -61,6 +61,16 @@ with `npx supabase db push`). The anon role may insert and nothing else;
 (`SUPABASE_SECRET_KEY` in the site's environment) and shows app × version ×
 ability pass rates for the last 90 days.
 
+## Recipes churches offer
+
+"Send to Trilorah" beside a taught app in the Console posts the recipe (with
+the app's name and version; nothing about the church) to the website's
+`/api/recipes/submit`, which inserts into `recipe_submissions`
+(`migrations/…_recipe_submissions.sql`). Review from the repo root with
+`node scripts/review-recipe-submissions.mjs` (lists what is new; `--show`,
+`--take <id> --as <name>`, `--decline <id>`), which reads with the secret key
+from `web/.env.local`.
+
 ## Changing a key later
 
 `npx supabase secrets set NAME=newvalue` and redeploy the function — no new

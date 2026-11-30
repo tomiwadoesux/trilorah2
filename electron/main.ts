@@ -33,6 +33,7 @@ import { searchSongsLive, tailWords } from './songs/liveSearch'
 import { catalogDir as recipeCatalogDir, loadRecipes, taughtRecipesDir } from '../controller/recipes/store'
 import { refreshCatalog } from '../controller/recipes/catalog'
 import { buildReport, reportUrl, sendReport } from '../controller/recipes/report'
+import { buildSubmission, sendSubmission, submitUrl } from '../controller/recipes/submit'
 import { findInspectorBinary, spawnInspector, watchClicks } from '../controller/recipes/inspect'
 
 /** The session's inspector server (Windows), stopped with the app. */
@@ -4990,6 +4991,22 @@ app.whenReady().then(() => {
           abilities: Object.keys(r.recipe.abilities), taughtAt: r.recipe.taught.at, recipe: r.recipe,
         })),
       }
+    })
+    /*
+     * "Send this to Trilorah": a church offers a recipe it taught for the catalogue
+     * (controller/recipes/submit.ts). Only on the operator's click, only the recipe,
+     * the app's name and version and Trilorah's; reviewed and signed by us before any
+     * other church sees it.
+     */
+    ipcMain.handle('controller-submit-recipe', async (event, raw: unknown) => {
+      if (!fromOurWindows(event)) return { ok: false, error: 'not from a Trilorah window' }
+      const recipe = parseRecipe(raw)
+      if (!recipe) return { ok: false, error: 'that is not a complete recipe' }
+      const appVersion = targetHost.targets?.().find((t) => t.id === `app:${recipe.app.id}`)?.version
+      const submission = buildSubmission(recipe, { platform: process.platform, trilorahVersion: app.getVersion(), appVersion })
+      if (!submission) return { ok: false, error: 'this recipe carries typed words, so it stays here' }
+      const sent = await sendSubmission(submitUrl(String(getSetting('publicWebUrl') ?? '')), submission, { userAgent: `Trilorah/${app.getVersion()} (+https://trilorah.com)` })
+      return sent.ok ? { ok: true } : { ok: false, error: sent.problem }
     })
     ipcMain.handle('controller-save-recipe', async (event, raw: unknown) => {
       if (!fromOurWindows(event)) return { ok: false, error: 'not from a Trilorah window' }
