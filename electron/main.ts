@@ -350,6 +350,7 @@ import { getOBSClient, disposeOBSClient } from './integrations/obsClient'
 import { getVMixClient } from './integrations/vmixClient'
 import { announceSender, closeNetworkSound, isSending, listNetworkSounds, senderStatus, sendSound, stopSending, type SoundFrame } from './ndi/networkSound'
 import { resolveLook } from './output/songLook'
+import { describePlayback, sanitizePlayback } from '../shared/mediaPlayback'
 import { importScheduleFromImage } from './media/ocrSchedule'
 import { suggestSchedule, suggestionToEntries } from './data/scheduleLearner'
 import {
@@ -3069,16 +3070,18 @@ ipcMain.handle('get-live-content', () => currentLiveContent)
 // One read prevents a new output mixing a previous verse with a newer song.
 ipcMain.handle('get-output-content', () => ({ verse: verseDelivery.live, content: currentLiveContent }))
 
-ipcMain.handle('show-media', (_event, imagePath: string, kind?: 'photo' | 'video') => {
+ipcMain.handle('show-media', (_event, imagePath: string, kind?: 'photo' | 'video', playback?: unknown) => {
   currentLiveContent = null
   verseDelivery.clearLive()
   // Trust the extension over the caller: a row dragged in before `kind`
   // existed carries none, and a video sent down the image path shows nothing.
   const isVideo = kind === 'video' || /\.(mp4|m4v|mov|webm)$/i.test(imagePath)
-  console.log(`${isVideo ? '🎬' : '🖼️'} Showing media on output: ${path.basename(imagePath)}`)
+  // How the clip plays — repeat, trim, volume — checked here so the windows never see junk.
+  const clip = isVideo ? sanitizePlayback(playback) : undefined
+  console.log(`${isVideo ? '🎬' : '🖼️'} Showing media on output: ${path.basename(imagePath)}${clip ? ` (${describePlayback(clip)})` : ''}`)
   screen.onContentPushed()
   BrowserWindow.getAllWindows().forEach((win) => {
-    if (!win.isDestroyed()) win.webContents.send('on-show-media', imagePath, isVideo ? 'video' : 'photo')
+    if (!win.isDestroyed()) win.webContents.send('on-show-media', imagePath, isVideo ? 'video' : 'photo', clip)
   })
   return { success: true }
 })

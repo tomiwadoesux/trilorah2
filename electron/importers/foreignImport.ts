@@ -10,7 +10,7 @@ import { writeTri } from '../packages/triArchive'
 import { MEDIA_TYPES } from '../media/mediaImport'
 import { IMPORT_LIMITS, isZip, readSmall, unpack, type SourceFile } from './archive'
 import { parsePro, parsePro6, parseProPlaylist, type ForeignPresentation } from './propresenter'
-import { parseEasyWorshipLibrary, parseEwsxDatabase } from './easyworship'
+import { parseEasyWorshipLibrary, parseEasyWorshipMedia, parseEwsxDatabase } from './easyworship'
 import { parseOpenLpLibrary } from './openlp'
 import { playedOrder } from '../../shared/songCards'
 import { descendants, readXml, rtfText, type XmlNode } from './text'
@@ -200,6 +200,18 @@ async function easyWorship(content: Content, files: Detected[]) {
       catch (error) { content.warn(`EasyWorship song library: ${message(error)}`) }
     }
   }
+  // Media.db says how each clip plays; the clips themselves arrive as picked or packaged files, matched by name.
+  let dressed = 0
+  for (const source of files.filter(source => source.kind === 'ew-media')) {
+    try {
+      const playback = parseEasyWorshipMedia(source.file)
+      for (const [file, item] of content.media) {
+        const clip = playback.get(path.basename(file).toLowerCase())
+        if (clip && item.kind === 'video') { item.playback = clip; dressed++ }
+      }
+    } catch (error) { content.warn(`${base(source.name)}: ${message(error)}`) }
+  }
+  if (dressed) content.warn(`${dressed} clip(s) keep EasyWorship's repeat, trim and volume settings.`)
   content.warn('EasyWorship songs and packaged images/videos are imported. Service order, non-song presentations, media-to-slide links, and layouts are not converted; rebuild those in Trilorah.')
 }
 
@@ -392,7 +404,7 @@ export async function convertForeign(paths: string[], options: ConvertOptions = 
     }
     const of = (...kinds: Kind[]) => detected.filter(entry => kinds.includes(entry.kind))
     if (of('pro', 'pro6', 'proplaylist').length) await proPresenter(content, of('pro', 'pro6', 'proplaylist'))
-    if (of('ew-main', 'ew-songs', 'ew-words').length) await easyWorship(content, of('ew-main', 'ew-songs', 'ew-words'))
+    if (of('ew-main', 'ew-songs', 'ew-words', 'ew-media').length) await easyWorship(content, of('ew-main', 'ew-songs', 'ew-words', 'ew-media'))
     if (of('openlp').length) await openLp(content, of('openlp'))
     if (of('theme').length) await themeFiles(content, of('theme'), directory)
     if (of('text', 'docx').length) await textFiles(content, of('text', 'docx'), directory)

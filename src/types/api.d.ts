@@ -780,7 +780,7 @@ interface WindowApi extends Partial<TriPackageApi> {
   ): Promise<({ success: true } & StockSearchResult) | { success: false; error: string }>;
   /** `url` is file:// (what the theme stores); `src` is local-media:// (what an <img> can load). */
   downloadStock?(payload: { item: StockItem; apply?: boolean }): Promise<{ success: boolean; url?: string; src?: string; error?: string }>;
-  showMedia?(imagePath: string, kind?: 'photo' | 'video'): Promise<{ success: boolean }>;
+  showMedia?(imagePath: string, kind?: 'photo' | 'video', playback?: import('../../shared/mediaPlayback').MediaPlayback): Promise<{ success: boolean }>;
   /** Transport for a video on the wall. `seek` takes seconds, `mute` and `loop` a boolean, `volume` 0–1. */
   mediaControl?(action: { type: 'play' | 'pause' | 'toggle' | 'restart' | 'seek' | 'mute' | 'volume' | 'loop'; value?: number | boolean }): Promise<{ success: boolean }>;
   onMediaControl?(callback: (action: { type: string; value?: number | boolean }) => void): Unsubscribe;
@@ -798,7 +798,7 @@ interface WindowApi extends Partial<TriPackageApi> {
     svg?: string | null;
     error?: string;
   }>;
-  onShowMedia?(callback: (imagePath: string, kind?: 'photo' | 'video') => void): Unsubscribe;
+  onShowMedia?(callback: (imagePath: string, kind?: 'photo' | 'video', playback?: import('../../shared/mediaPlayback').MediaPlayback) => void): Unsubscribe;
   /** Words on the projector that are not a verse (a song section). A push
       takes any verse or picture down; a verse push or clear takes it down. */
   pushLiveContent?(content: LiveContent): Promise<{ success: boolean }>;

@@ -15,6 +15,7 @@ import { OVERRUN_HEADLINE, overrunSubline } from '../shared/overrunMessage';
 import { isVideoUrl, cssImageUrl, fileToDisplayUrl, toDisplayUrl } from '../shared/mediaUrl';
 import { mediaImageSource } from './lib/mediaImage';
 import type { LiveContent } from '../shared/liveContent';
+import type { MediaPlayback } from '../shared/mediaPlayback';
 import { clampTransitionMs, isTextTransition, type TextTransition } from '../shared/textTransitions';
 import { resolveTextAlign, resolveTextPosition, type TextAlignOption } from '../shared/textPosition';
 import { clampTextWidth, textWidthFrame, TEXT_WIDTH } from '../shared/textWidth';
@@ -253,6 +254,9 @@ function OutputSurface() {
   // A video is streamed (local-media://), never base64'd like a picture: a
   // clip is hundreds of megabytes and would not survive the trip over IPC.
   const [video, setVideo] = useState<string | null>(null);
+  /* How the clip plays — repeat, trim, volume — as the row or shelf card
+     said (shared/mediaPlayback). Applied to the element it mounts. */
+  const [clipPlayback, setClipPlayback] = useState<MediaPlayback | null>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
   // The operator's sound button for a clip on the wall. Kept here rather than
   // on the element, so the next clip starts with the same choice.
@@ -380,19 +384,20 @@ function OutputSurface() {
       })();
     };
 
-    const displayMedia = (imagePath: string, kind?: 'photo' | 'video') => {
+    const displayMedia = (imagePath: string, kind?: 'photo' | 'video', playback?: MediaPlayback) => {
       const revision = ++contentRevision;
       if (kind === 'video') {
         setVisible(false);
         setSong(null);
         setMedia(null);
+        setClipPlayback(playback ?? null);
         const url = fileToDisplayUrl(imagePath);
         // The same clip sent again is a press of go live: play it from the
         // start. Same state, so React would otherwise leave it where it was —
         // on its last frame, if it had ended.
         const v = videoRef.current;
         if (v && v.getAttribute('src') === url) {
-          v.currentTime = 0;
+          v.currentTime = playback?.start ?? 0;
           void v.play().catch(() => undefined);
         }
         setVideo(url);
@@ -484,9 +489,9 @@ function OutputSurface() {
         restore.invalidate();
         displayContent(content);
       }),
-      api.onShowMedia?.((imagePath, kind) => {
+      api.onShowMedia?.((imagePath, kind, playback) => {
         restore.invalidate();
-        displayMedia(imagePath, kind);
+        displayMedia(imagePath, kind, playback);
       }),
     ];
     // Subscribe first: a live push during startup must beat an older snapshot.
@@ -801,7 +806,22 @@ function OutputSurface() {
             onPlaying={() => window.api?.reportOutputMediaFailure?.('video', false)}
             autoPlay
             playsInline
-            muted={outputId !== 'main' || soundOff}
+            loop={!!clipPlayback?.loop && clipPlayback.end === undefined}
+            muted={outputId !== 'main' || soundOff || !!clipPlayback?.muted}
+            /* The clip's own trim and volume, applied once the element knows its length. */
+            onLoadedMetadata={(event) => {
+              const v = event.currentTarget;
+              if (clipPlayback?.start) v.currentTime = Math.min(clipPlayback.start, Number.isFinite(v.duration) ? v.duration : clipPlayback.start);
+              if (typeof clipPlayback?.volume === 'number') v.volume = clipPlayback.volume;
+            }}
+            /* A trimmed end: loop back to the start, or rest there, as the clip asked. */
+            onTimeUpdate={(event) => {
+              const v = event.currentTarget;
+              const end = clipPlayback?.end;
+              if (end === undefined || v.currentTime < end) return;
+              if (clipPlayback?.loop) { v.currentTime = clipPlayback.start ?? 0; void v.play().catch(() => undefined); }
+              else v.pause();
+            }}
           />
         </div>
       )}

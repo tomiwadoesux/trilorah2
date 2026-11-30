@@ -68,7 +68,8 @@ export async function publishLiveItem(item: LiveItem, api = window.api, rules: S
     const result = await api.pushLiveContent?.({ id: item.id, kind: 'slide', title: item.title ?? item.label, label: item.section ?? '', lines: item.lines, path: item.path, ...(item.background ? { background: item.background } : {}) })
     if (!result?.success) throw new Error('The slide could not be sent to the live screen.')
   } else if (item.source === 'media' && item.path) {
-    const result = await api.showMedia?.(item.path, item.mediaKind)
+    // The clip's playback rides along only when the row or card says something about it.
+    const result = await (item.playback ? api.showMedia?.(item.path, item.mediaKind, item.playback) : api.showMedia?.(item.path, item.mediaKind))
     if (!result?.success) throw new Error('The media could not be sent to the live screen.')
   }
   return item

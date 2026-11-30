@@ -10,6 +10,7 @@ import { EmptyMark } from '../emptyArt';
 import { useRun, type QueueItem, type RunSegment } from '../run';
 import { mediaSrc, useMediaLibrary } from '../mediaLibrary';
 import { backgroundSrc } from '../../../lib/backgroundDrop';
+import { describePlayback, sanitizePlayback } from '../../../../shared/mediaPlayback';
 import { ContextMenu, useContextMenu, type ContextMenuItem } from './ContextMenu';
 import { askRun, DefaultRunButton, RunHeaderActions, type RunAsk } from './RunHeaderActions';
 import { ContentPreview, RunContentPicker } from './RunContentPicker';
@@ -176,6 +177,14 @@ function QueuedItemCard({ seg, item, index, compact = false, onEditSong, onOpenL
   const backgrounds = item.source === 'song' ? shelf.filter(media => media.url).slice(-40).reverse() : [];
   const actions: ContextMenuItem[] = [
     ...(item.source === 'song' ? [{ id: 'edit', label: 'edit song', icon: <PencilIcon size={13} /> }] : []),
+    ...(item.source === 'media' && item.mediaKind === 'video' ? [
+      { id: item.playback?.loop ? 'clip:once' : 'clip:loop', label: item.playback?.loop ? 'play once' : 'play on repeat' },
+      { id: 'clip:sound', label: 'sound', items: [
+        { id: 'clip:sound:full', label: `full volume${!item.playback?.muted && item.playback?.volume === undefined ? ' ✓' : ''}` },
+        { id: 'clip:sound:half', label: `half volume${!item.playback?.muted && item.playback?.volume === 0.5 ? ' ✓' : ''}` },
+        { id: 'clip:sound:off', label: `silent${item.playback?.muted ? ' ✓' : ''}` },
+      ] },
+    ] : []),
     ...(backgrounds.length ? [{ id: 'background', label: item.background ? 'change this row’s background' : 'background for this row', items: [
       ...backgrounds.map(media => ({ id: `bg:${media.id}`, label: `${media.label}${media.kind === 'video' ? ' · video' : ''}` })),
       ...(item.background ? [{ id: 'bg:none', label: 'no background of its own' }] : []),
@@ -193,6 +202,7 @@ function QueuedItemCard({ seg, item, index, compact = false, onEditSong, onOpenL
       <ContentPreview item={item} /><span className="run-content-label">{item.title ?? item.label}</span>
       {item.section && <span className="run-card-meta">{item.section}</span>}
       {item.background && <span className="run-card-meta" title="This row brings its own background to the wall">own background</span>}
+      {item.playback && <span className="run-card-meta" title="How this clip plays on the wall">{describePlayback(item.playback)}</span>}
     </button>}
     <div className="run-content-actions">
       <span className="run-card-meta">{index + 1}</span>
@@ -206,6 +216,15 @@ function QueuedItemCard({ seg, item, index, compact = false, onEditSong, onOpenL
       else if (picked.id === 'earlier') move(seg.key, seg.items[index - 1].key);
       else if (picked.id === 'later') move(seg.key, seg.items[index + 2]?.key);
       else if (picked.id.startsWith('move:')) move(picked.id.slice(5));
+      else if (picked.id.startsWith('clip:')) {
+        const { muted: _m, volume: _v, loop: _l, ...rest } = item.playback ?? {};
+        const playback = picked.id === 'clip:loop' ? { ...item.playback, loop: true }
+          : picked.id === 'clip:once' ? { ...rest, ...(item.playback?.muted ? { muted: true } : {}), ...(item.playback?.volume !== undefined ? { volume: item.playback.volume } : {}) }
+          : picked.id === 'clip:sound:off' ? { ...rest, ...(item.playback?.loop ? { loop: true } : {}), muted: true }
+          : picked.id === 'clip:sound:half' ? { ...rest, ...(item.playback?.loop ? { loop: true } : {}), volume: 0.5 }
+          : { ...rest, ...(item.playback?.loop ? { loop: true } : {}) };
+        run.patchItem(seg.key, item.key, { playback: sanitizePlayback(playback) });
+      }
       else if (picked.id === 'bg:none') run.patchItem(seg.key, item.key, { background: undefined });
       else if (picked.id.startsWith('bg:')) {
         const media = shelf.find(entry => entry.id === picked.id.slice(3));

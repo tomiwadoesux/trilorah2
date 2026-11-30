@@ -84,6 +84,10 @@ churches have given it) are designed below and not yet built.
   `SongDetails` in `shared/types.ts`. Source themes are reported by name, not
   converted; a church saves its own looks (Settings → Projector text) and
   assigns them in the song editor.
+- EasyWorship's `Media.db` (picked or found beside the library) dresses the
+  clips that arrive with it: repeat, trim (100-ns ticks → seconds) and volume
+  become the media card's `playback` (shared/mediaPlayback), which the row and
+  the output window honour. Pictures take nothing from it.
 - A ProPresenter slide's picture or clip becomes that run row's own
   `background` (shared/operatorRun QueueItem), shown behind the words when the
   row goes live; media on a wordless slide stays a row of its own.

@@ -1,6 +1,8 @@
 export type QueueSource = 'scripture' | 'song' | 'media' | 'presentation' | 'note';
 
 /** One thing queued inside a segment — a verse, a section, a note. */
+import type { MediaPlayback } from './mediaPlayback';
+
 export interface QueueItem {
   key: string;
   source: QueueSource;
@@ -21,6 +23,8 @@ export interface QueueItem {
   /** A background of this row's own — a media file URL shown behind these
       words when they go live, over the song's look (shared/looks). */
   background?: string;
+  /** Media: how the clip plays — on repeat, trimmed, how loud (shared/mediaPlayback). */
+  playback?: MediaPlayback;
 }
 
 export interface RunSegment {

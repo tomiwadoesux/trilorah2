@@ -4,6 +4,7 @@ import { buildVerseSlides } from '../../../shared/verseDisplay';
 import { fitRules } from '../../lib/slideRules';
 import { useScriptureMemoryStore } from '../../stores/scriptureMemoryStore';
 import type { ReadAlongGuard } from '../../../shared/readAlongGuard';
+import type { MediaPlayback } from '../../../shared/mediaPlayback';
 import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import type { VerseSlide } from '../../../shared/verseDisplay';
 import { publishLiveItem } from '../../lib/publishLiveItem';
@@ -99,6 +100,8 @@ export interface LiveItem {
   songId?: string;
   /** A background this one row carries onto the wall (shared/looks), over the song's look. */
   background?: string;
+  /** Media: how the clip plays on the wall (shared/mediaPlayback). */
+  playback?: MediaPlayback;
 }
 
 /* Sends use the engine's confirmed output path. Engine events use reflect,

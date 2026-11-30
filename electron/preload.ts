@@ -2,6 +2,7 @@ import { contextBridge, ipcRenderer, webUtils } from 'electron'
 import type { IpcRendererEvent } from 'electron'
 import type { SongPatch } from '../shared/types'
 import type { LiveContent } from '../shared/liveContent'
+import type { MediaPlayback } from '../shared/mediaPlayback'
 import type { ImportedSong } from './songs/import'
 import type { RecognitionWithdrawal } from '../shared/recognitionWithdrawal'
 import type { TriApi } from '../shared/triBridge'
@@ -491,7 +492,7 @@ contextBridge.exposeInMainWorld('api', {
   downloadStock: (payload: any) => invokeObserved('download-stock', payload),
 
   // Media display on outputs + theme repaint
-  showMedia: (imagePath: string, kind?: 'photo' | 'video') => invokeObserved('show-media', imagePath, kind),
+  showMedia: (imagePath: string, kind?: 'photo' | 'video', playback?: MediaPlayback) => invokeObserved('show-media', imagePath, kind, playback),
   mediaControl: (action: { type: string; value?: number | boolean }) => invokeObserved('media-control', action),
   onMediaControl: (callback: (action: { type: string; value?: number | boolean }) => void) => {
     const subscription = (_event: IpcRendererEvent, a: { type: string; value?: number | boolean }) => callback(a)
@@ -510,8 +511,8 @@ contextBridge.exposeInMainWorld('api', {
   clearMedia: () => invokeObserved('clear-media'),
   showQr: () => invokeObserved('show-qr'),
   getQrSvg: (size?: number) => invokeObserved('get-qr-svg', size),
-  onShowMedia: (callback: (imagePath: string, kind?: 'photo' | 'video') => void) => {
-    const subscription = (_event: IpcRendererEvent, p: string, kind?: 'photo' | 'video') => callback(p, kind)
+  onShowMedia: (callback: (imagePath: string, kind?: 'photo' | 'video', playback?: MediaPlayback) => void) => {
+    const subscription = (_event: IpcRendererEvent, p: string, kind?: 'photo' | 'video', playback?: MediaPlayback) => callback(p, kind, playback)
     ipcRenderer.on('on-show-media', subscription)
     return () => ipcRenderer.removeListener('on-show-media', subscription)
   },

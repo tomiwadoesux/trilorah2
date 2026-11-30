@@ -1116,7 +1116,7 @@ function MediaBrowser({ selected, live, onChoose, onBackgroundGone, onOpenSettin
           kind={media.kind ?? 'photo'} hasPoster={!!media.poster}
           selected={projector.preview?.source === 'media' && projector.preview.id === media.id}
           live={live === media.id || (projector.screen === 'live' && projector.live?.source === 'media' && projector.live.id === media.id)}
-          dragProps={media.url ? drag.bind(() => ({ source: 'media', mediaId: media.id, label: media.label, preview: mediaSrc(media), path: media.url, mediaKind: media.kind ?? 'photo' })) : undefined}
+          dragProps={media.url ? drag.bind(() => ({ source: 'media', mediaId: media.id, label: media.label, preview: mediaSrc(media), path: media.url, mediaKind: media.kind ?? 'photo', ...(media.playback ? { playback: media.playback } : {}) })) : undefined}
           onSelect={() => press(media)}
           onBackground={canBeBackground(media) ? () => {
             /* A COPY goes to themes; the card stays in media. Moving it used
@@ -1129,7 +1129,7 @@ function MediaBrowser({ selected, live, onChoose, onBackgroundGone, onOpenSettin
           } : undefined}
           onRemove={media.url ? () => remove(media) : undefined}
         />)}
-      </MediaLibraryGrid> : <MediaGrid key={`${view}-${kind}-${query}`}>{shown.map(media => <div key={media.id} className="group/media relative min-w-0" {...(media.url ? drag.bind(() => ({ source: 'media', mediaId: media.id, label: media.label, preview: mediaSrc(media), path: media.url, mediaKind: media.kind ?? 'photo' })) : {})}
+      </MediaLibraryGrid> : <MediaGrid key={`${view}-${kind}-${query}`}>{shown.map(media => <div key={media.id} className="group/media relative min-w-0" {...(media.url ? drag.bind(() => ({ source: 'media', mediaId: media.id, label: media.label, preview: mediaSrc(media), path: media.url, mediaKind: media.kind ?? 'photo', ...(media.playback ? { playback: media.playback } : {}) })) : {})}
         onClick={() => press(media)} onDoubleClick={() => pressTwice(media)}>
         <MediaCard src={mediaSrc(media)} label={media.label} detail={media.detail} selected={view === 'themes' && selected === media.id} badge={media.kind === 'video' ? 'video' : null}
           live={live === media.id} />

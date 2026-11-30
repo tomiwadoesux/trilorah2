@@ -15,7 +15,7 @@ import { IMPORT_LIMITS, readSmall, type SourceFile } from './archive'
 import type { ForeignPresentation, ForeignSlide } from './propresenter'
 import { descendants, readXml, rtfText, type XmlNode } from './text'
 
-export type Kind = 'media' | 'other-media' | 'pro' | 'pro6' | 'proplaylist' | 'ew-main' | 'ew-songs' | 'ew-words' | 'openlp' | 'sqlite' | 'theme' | 'json' | 'songxml' | 'xml' | 'text' | 'docx' | 'skip'
+export type Kind = 'media' | 'other-media' | 'pro' | 'pro6' | 'proplaylist' | 'ew-main' | 'ew-songs' | 'ew-words' | 'ew-media' | 'openlp' | 'sqlite' | 'theme' | 'json' | 'songxml' | 'xml' | 'text' | 'docx' | 'skip'
 export interface Detected { kind: Kind; reason?: string }
 
 const MAX_ROWS = 10_000
@@ -79,6 +79,8 @@ export async function detect(source: SourceFile): Promise<Detected> {
         if (['presentation', 'slide', 'element', 'resource_text'].every(name => tables.has(name))) return { kind: 'ew-main' }
         if (tables.has('song') && columnsOf(db, 'song').some(column => column.name === 'title')) return { kind: 'ew-songs' }
         if (tables.has('word') && columnsOf(db, 'word').some(column => column.name === 'song_id')) return { kind: 'ew-words' }
+        // EasyWorship's Media.db: how each clip plays (repeat, trim, volume), by file name.
+        if (tables.has('media') && ['filename', 'repeating', 'volume'].every(name => columnsOf(db, 'media').some(column => column.name === name))) return { kind: 'ew-media' }
         // OpenLP's songs.sqlite: lyrics are OpenLyrics XML, which the generic harvest would hand over as raw tags.
         if (tables.has('songs') && ['title', 'lyrics', 'verse_order'].every(name => columnsOf(db, 'songs').some(column => column.name === name))) return { kind: 'openlp' }
         return { kind: 'sqlite' }

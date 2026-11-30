@@ -82,9 +82,8 @@ describe('OpenLP library import', () => {
     expect(data[0]).toMatchObject({ title: 'Great Is Thy Faithfulness', arrangement: [0, 1, 2, 1], tags: ['Faithfulness', 'Morning'], songbook: 'Hymns of Faith', number: '42', notes: 'Key of D, cut verse 3' })
     expect(data[0].sections.map((section: { label: string }) => section.label)).toEqual(['Verse 1', 'Chorus 1', 'Verse 2'])
     expect(JSON.stringify(data)).not.toContain('<')
-    // The run plays the arrangement: the chorus comes up twice from one section.
-    const rows = result.manifest.categories.service![0].data.segments.flatMap((segment: { items: Array<{ source: string; section?: string }> }) => segment.items).filter((row: { source: string }) => row.source === 'song')
-    expect(rows.slice(0, 4).map((row: { section?: string }) => row.section)).toEqual(['Verse 1', 'Chorus 1', 'Verse 2', 'Chorus 1'])
+    // A library is songs for the library, not a run of service: nothing is queued.
+    expect(result.manifest.categories.service).toBeUndefined()
     expect(result.warnings.some(warning => /name their own theme/.test(warning))).toBe(true)
     expect(result.questions).toEqual([])
   })

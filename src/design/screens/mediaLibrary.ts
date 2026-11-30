@@ -3,6 +3,7 @@ import { isEmptyPreview } from '../emptyPreviewMode';
 import { useSyncExternalStore } from 'react';
 import { slideBackdrop, type BackdropStyle } from '../../ui';
 import { toDisplayUrl } from '../../../shared/mediaUrl';
+import type { MediaPlayback } from '../../../shared/mediaPlayback';
 import type { ImportedMedia, SkippedMedia } from '../../../shared/importedMedia';
 import { fromImported, importNotice, keepShelf, shelfFor, uniqueById, type ClipProbe, type Shelf } from '../../lib/laptopImport';
 
@@ -33,6 +34,8 @@ export interface ThemeMedia {
   /** Video cannot sit in an <img>; this is the frame that stands for it. */
   poster?: string;
   kind?: 'photo' | 'video';
+  /** A clip's repeat, trim and volume (shared/mediaPlayback); absent plays once, whole, full volume. */
+  playback?: MediaPlayback;
 }
 
 /* The library is deliberately small in the live surface: these are the
