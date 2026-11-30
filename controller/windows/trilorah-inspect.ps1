@@ -11,7 +11,7 @@
    powershell -NoProfile -ExecutionPolicy Bypass -File trilorah-inspect.ps1 <command> …
 
    check                                    can this process see other apps?
-   apps                                     top-level windows: name, exe, pid
+   apps                                     top-level windows: name, exe, pid, version
    see <app> [--all] [--pretty] [--depth N]
    find <app> <selector…>
    press <app> <selector…> [--first] [--at left|right|top] [--action toggle|select|expand|click|message]
@@ -258,7 +258,10 @@ function RunningApps() {
     $p = Get-Process -Id ([int]$key) -ErrorAction SilentlyContinue
     if (-not $p) { continue }
     $title = if ($p.MainWindowTitle) { $p.MainWindowTitle } else { $byPid[$key] }
-    $out += [ordered]@{ name = $p.ProcessName; title = $title; exe = $(try { [IO.Path]::GetFileName($p.Path) } catch { '' }); pid = $p.Id }
+    # The version the app was built as (its executable's version resource), so a recipe
+    # written for EasyWorship 7 is not used on 6. Blank when Windows will not say (elevated).
+    $version = $(try { $f = $p.MainModule.FileVersionInfo; "$($f.FileMajorPart).$($f.FileMinorPart).$($f.FileBuildPart).$($f.FilePrivatePart)" } catch { '' })
+    $out += [ordered]@{ name = $p.ProcessName; title = $title; exe = $(try { [IO.Path]::GetFileName($p.Path) } catch { '' }); pid = $p.Id; version = $version }
   }
   return ,$out
 }

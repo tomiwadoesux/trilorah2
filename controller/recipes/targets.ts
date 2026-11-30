@@ -31,7 +31,8 @@ export interface DirectTarget {
 
 export interface SwitchableOptions {
   own: ControlHost
-  recipes: () => LoadedRecipe[]
+  /** The usable recipes, one per app; given what version of each app (by id) is running, where known. */
+  recipes: (appVersions?: Record<string, string>) => LoadedRecipe[]
   /** Apps reached through their own API rather than a recipe; default none. */
   direct?: () => DirectTarget[]
   /** Null when this computer has no inspector for its platform. */
@@ -54,7 +55,33 @@ export function switchableHost(opts: SwitchableOptions): ControlHost {
   const verified = new Map<string, boolean>()
 
   const own = opts.own
-  const find = (id: string) => opts.recipes().find((r) => r.id === id || r.recipe.app.name.toLowerCase() === id.toLowerCase())
+  /*
+   * What version of each app is running, by the app's id (exe name, bundle id),
+   * learned from the inspector's `apps` and remembered for the session. The
+   * catalogue may carry one recipe per version range; this is what picks it.
+   * Learned in the background: listing the targets asks, choosing one asks,
+   * and a choice made before the answer is re-made when it lands.
+   */
+  const versions: Record<string, string> = {}
+  let lastLearned = 0
+  let learning: Promise<void> | null = null
+  const learnVersions = (): Promise<void> => {
+    if (!opts.inspector) return Promise.resolve()
+    if (learning) return learning
+    if (Date.now() - lastLearned < 30_000) return Promise.resolve()
+    const inspector = opts.inspector
+    learning = inspector.run(['apps'], { background: true }).then((r) => {
+      const apps = Array.isArray(r.apps) ? (r.apps as Array<Record<string, unknown>>) : []
+      for (const a of apps) {
+        const id = typeof a.exe === 'string' && a.exe ? a.exe : typeof a.bundle === 'string' ? a.bundle : ''
+        if (id && typeof a.version === 'string' && a.version) versions[id] = a.version
+      }
+      lastLearned = Date.now()
+    }).catch(() => undefined).finally(() => { learning = null })
+    return learning
+  }
+  const recipes = () => opts.recipes(versions)
+  const find = (id: string) => recipes().find((r) => r.id === id || r.recipe.app.name.toLowerCase() === id.toLowerCase())
   const direct = () => opts.direct?.() ?? []
   const findDirect = (id: string) => direct().find((d) => d.id === id || d.name.toLowerCase() === id.toLowerCase())
 
@@ -89,9 +116,11 @@ export function switchableHost(opts: SwitchableOptions): ControlHost {
         seen.add(d.id)
         out.push({ id: d.id, name: d.name, ...(verified.has(d.id) ? { verified: verified.get(d.id)! } : {}) })
       }
-      for (const r of opts.recipes()) {
+      void learnVersions()
+      for (const r of recipes()) {
         if (seen.has(r.id)) continue
-        out.push({ id: r.id, name: r.recipe.app.name, ...(verified.has(r.id) ? { verified: verified.get(r.id)! } : {}) })
+        const version = versions[r.recipe.app.id]
+        out.push({ id: r.id, name: r.recipe.app.name, ...(verified.has(r.id) ? { verified: verified.get(r.id)! } : {}), ...(version ? { version } : {}) })
       }
       return out
     },
@@ -117,28 +146,38 @@ export function switchableHost(opts: SwitchableOptions): ControlHost {
       if (!opts.inspector) return `this computer has no inspector for ${loaded.recipe.platform} apps`
       const inspector = opts.inspector
       currentId = loaded.id
-      // The service comes first: while the host is performing an ability, verification's
-      // looks wait, so a verse on its way to the screen never queues behind a check.
-      let busy = false
-      const idleWaiters: (() => void)[] = []
-      const whenIdle = () => (busy ? new Promise<void>((resolve) => idleWaiters.push(resolve)) : Promise.resolve())
-      current = recipeHost({
-        recipe: loaded.recipe,
-        inspector,
-        own,
-        onProblem: (ability, problem) => opts.onProblem?.(loaded.id, ability, problem),
-        onDid: (ability, ms) => opts.onDid?.(loaded.id, ability, ms),
-        onHeld: (ability, window, waiting) => opts.onHeld?.(loaded.id, ability, window, waiting),
-        words: opts.words,
-        onBusy: (b) => { busy = b; if (!b) for (const wake of idleWaiters.splice(0)) wake() },
+      hostRecipe(loaded, inspector)
+      // The version may not be known yet: once it is, a recipe written for it beats the one chosen now.
+      void learnVersions().then(() => {
+        if (currentId !== loaded.id) return
+        const better = find(id)
+        if (better && better.file !== loaded.file) hostRecipe(better, inspector)
       })
-      const patient: Inspector = { run: (args, o) => whenIdle().then(() => inspector.run(args, { ...o, background: true })) }
-      // Verify straight away, without pressing; the list shows the answer when it lands.
-      void verify(loaded.recipe, patient).then((report) => {
-        verified.set(loaded.id, report.ok)
-        opts.onVerified?.(loaded.id, report.ok, report.broken.map((b) => `${b.ability}: ${b.label ?? 'step ' + b.index} — ${b.problem}`))
-      }).catch(() => { verified.set(loaded.id, false) })
       return null
     },
+  }
+
+  function hostRecipe(loaded: LoadedRecipe, inspector: Inspector) {
+    // The service comes first: while the host is performing an ability, verification's
+    // looks wait, so a verse on its way to the screen never queues behind a check.
+    let busy = false
+    const idleWaiters: (() => void)[] = []
+    const whenIdle = () => (busy ? new Promise<void>((resolve) => idleWaiters.push(resolve)) : Promise.resolve())
+    current = recipeHost({
+      recipe: loaded.recipe,
+      inspector,
+      own,
+      onProblem: (ability, problem) => opts.onProblem?.(loaded.id, ability, problem),
+      onDid: (ability, ms) => opts.onDid?.(loaded.id, ability, ms),
+      onHeld: (ability, window, waiting) => opts.onHeld?.(loaded.id, ability, window, waiting),
+      words: opts.words,
+      onBusy: (b) => { busy = b; if (!b) for (const wake of idleWaiters.splice(0)) wake() },
+    })
+    const patient: Inspector = { run: (args, o) => whenIdle().then(() => inspector.run(args, { ...o, background: true })) }
+    // Verify straight away, without pressing; the list shows the answer when it lands.
+    void verify(loaded.recipe, patient).then((report) => {
+      verified.set(loaded.id, report.ok)
+      opts.onVerified?.(loaded.id, report.ok, report.broken.map((b) => `${b.ability}: ${b.label ?? 'step ' + b.index} — ${b.problem}`))
+    }).catch(() => { verified.set(loaded.id, false) })
   }
 }

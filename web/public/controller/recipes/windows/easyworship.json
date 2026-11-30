@@ -1,7 +1,8 @@
 {
   "format": 1,
   "platform": "windows",
-  "app": { "id": "EasyWorship.exe", "name": "EasyWorship", "version": "7.4.2.12" },
+  "app": { "id": "EasyWorship.exe", "name": "EasyWorship", "version": "7.4.2.12", "versions": "7.x" },
+  "revision": 1,
   "abilities": {
     "findVerse": [
       { "role": "Pane", "class": "TsdImageButton", "name": "Scriptures", "label": "the Scriptures tab", "action": { "do": "press", "via": "message" } },

@@ -4864,7 +4864,7 @@ app.whenReady().then(() => {
     const targetHost = switchableHost({
       own: controlHost,
       inspector: sharedInspector,
-      recipes: () => loadRecipes({ shippedDir, taughtDir, catalogDir }),
+      recipes: (appVersions) => loadRecipes({ shippedDir, taughtDir, catalogDir, appVersions }),
       direct: () => [...proPresenter.list(), ...openLp.list()],
       words: canonicalReference,
       onDid: (target, ability, ms) => console.log(`🎛️ ${target} did ${ability} in ${(ms / 1000).toFixed(1)} s`),

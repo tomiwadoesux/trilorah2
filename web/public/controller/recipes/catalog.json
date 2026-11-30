@@ -1,29 +1,31 @@
 {
   "catalog": {
     "format": 1,
-    "generatedAt": "2026-11-30T18:58:53.424Z",
+    "generatedAt": "2026-11-30T19:07:41.152Z",
     "recipes": [
       {
         "file": "windows/easyworship.json",
         "platform": "windows",
         "app": {
           "id": "EasyWorship.exe",
-          "name": "EasyWorship"
+          "name": "EasyWorship",
+          "versions": "7.x"
         },
-        "revision": 0,
-        "sha256": "d5e5ca7e1670712d86e42591fd5b0aff7a1f605f4dd70cce356d45970ce0bfa2",
-        "bytes": 2259
+        "revision": 1,
+        "sha256": "1f8be40a23421e2e9f9d26fdd457d09fcc342c91f744dfbf024dc8847d031d49",
+        "bytes": 2295
       },
       {
         "file": "windows/mediashout.json",
         "platform": "windows",
         "app": {
           "id": "MediaShout 7.exe",
-          "name": "MediaShout"
+          "name": "MediaShout",
+          "versions": "7.x"
         },
-        "revision": 0,
-        "sha256": "3a0ab07e3bbc19446a5c859df6571bc1e8316ef9c3ec48bcbf3a08c16d56b79d",
-        "bytes": 1781
+        "revision": 1,
+        "sha256": "fb8786e9c2fc0c59362ab902cea9fee5ddd8107e302c2246035b33fa25192fbd",
+        "bytes": 1817
       },
       {
         "file": "windows/pewbeam.json",
@@ -71,5 +73,5 @@
       }
     ]
   },
-  "signature": "t8XO1aw0AXOS4ub0epQZGMYRDrnqp3AmWXK78bWe+8gUBxMC+nBLnonPlmEGha8M9bgvq9RMSOnHVqPEgeC6Dg=="
+  "signature": "TRtTPjoRO15D1a2zEOBIdXW8kGvLi8CIjxMXatEleU2b1xFcGKgyLDOql7jKbeUWO8uzLWe1KGX8tf/D7ONACQ=="
 }

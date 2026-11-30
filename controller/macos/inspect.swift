@@ -13,7 +13,7 @@
  * taught by the operator at sound check — never guessed live on a Sunday.
  *
  *   trilorah-inspect check [--prompt]            is this process trusted? (asks once)
- *   trilorah-inspect apps                        running apps: name, bundle, pid
+ *   trilorah-inspect apps                        running apps: name, bundle, pid, version
  *   trilorah-inspect see <app> [--all] [--pretty] [--depth N]
  *   trilorah-inspect find <app> <selector…>      elements matching, with paths
  *   trilorah-inspect press <app> <selector…> [--action AXPress] [--first]
@@ -274,6 +274,11 @@ func walk(app: AXUIElement, limits: WalkLimits, compactChildren: Bool, visit: (N
 
 // MARK: - Apps
 
+func appVersion(_ app: NSRunningApplication) -> String {
+    guard let url = app.bundleURL, let info = Bundle(url: url)?.infoDictionary else { return "" }
+    return (info["CFBundleShortVersionString"] as? String) ?? (info["CFBundleVersion"] as? String) ?? ""
+}
+
 func runningApps() -> [NSRunningApplication] {
     NSWorkspace.shared.runningApplications.filter { $0.activationPolicy == .regular }
 }
@@ -482,7 +487,8 @@ case "check":
     exit(trusted ? 0 : 3)
 
 case "apps":
-    emit(["ok": true, "apps": runningApps().map { ["name": $0.localizedName ?? "", "bundle": $0.bundleIdentifier ?? "", "pid": $0.processIdentifier, "active": $0.isActive] }])
+    // The bundle's version, so a recipe written for one major version is not used on another.
+    emit(["ok": true, "apps": runningApps().map { ["name": $0.localizedName ?? "", "bundle": $0.bundleIdentifier ?? "", "pid": $0.processIdentifier, "active": $0.isActive, "version": appVersion($0)] }])
 
 case "see":
     requireTrust()

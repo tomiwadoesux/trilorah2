@@ -60,7 +60,7 @@ describe('targets', () => {
     expect(d.snapshot().target).toBe('app:com.example.slides')
     await tick()
     expect(onVerified).toHaveBeenCalledWith('app:com.example.slides', true, [])
-    expect(calls[0][0]).toBe('find')
+    expect(calls.some((c) => c[0] === 'find')).toBe(true)
 
     // Staging now needs the app's own search, which this recipe never learned.
     const staged = d.execute({ kind: 'scripture.stage', reference: 'John 3:16' }, 'socket')
@@ -77,5 +77,36 @@ describe('targets', () => {
     const noInspector = switchableHost({ own, inspector: null, recipes: () => [{ id: 'app:x', source: 'taught', file: '', recipe: { ...taughtJson, format: 1 } as any }] })
     expect(noInspector.setTarget!('app:x')).toContain('no inspector')
     expect(noInspector.setTarget!('app:nope')).toContain('no taught app')
+  })
+})
+
+describe('the running version picks the recipe', () => {
+  it('asks the inspector which apps run, lists the version, and re-hosts with the recipe written for it', async () => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'tri-recipes-'))
+    try {
+      const forVersion = (versions: string, button: string) => ({
+        ...taughtJson, app: { ...taughtJson.app, versions },
+        abilities: { show: [{ path: '0/9', role: 'AXButton', name: button, action: { do: 'press' } }] },
+      })
+      fs.writeFileSync(path.join(dir, 'six.json'), JSON.stringify(forVersion('6.x', 'Go Live (6)')))
+      fs.writeFileSync(path.join(dir, 'seven.json'), JSON.stringify(forVersion('7.x', 'Go Live (7)')))
+      const calls: string[][] = []
+      const inspector: Inspector = {
+        async run(args) {
+          calls.push(args)
+          if (args[0] === 'apps') return { ok: true, apps: [{ name: 'Slides', bundle: 'com.example.slides', pid: 7, version: '7.2.1' }] }
+          return { ok: true, count: 1 }
+        },
+      }
+      const { own } = ownHost()
+      const host = switchableHost({ own, inspector, recipes: (v) => loadRecipes({ taughtDir: dir, shippedDir: path.join(dir, 'none'), platform: 'darwin', appVersions: v }) })
+      // Before the inspector has answered, no version is known: the highest revision (here, either) is hosted…
+      expect(host.setTarget!('Slides')).toBeNull()
+      await tick(); await tick()
+      // …and once the version lands, the recipe written for 7 is the one verified and in use.
+      const verifiedNames = calls.filter((c) => c[0] === 'find').map((c) => c.find((w) => w.startsWith('name:')))
+      expect(verifiedNames.at(-1)).toBe('name:Go Live (7)')
+      expect(host.targets!().find((t) => t.id === 'app:com.example.slides')?.version).toBe('7.2.1')
+    } finally { fs.rmSync(dir, { recursive: true, force: true }) }
   })
 })

@@ -79,6 +79,8 @@ export interface ControlTarget {
   name: string
   /** For a taught app: whether every taught control was found at the last check. */
   verified?: boolean
+  /** The version the running app reports, when the inspector has looked ("7.4.2.12"). */
+  version?: string
 }
 
 export interface ControlSnapshot {
