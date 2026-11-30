@@ -36,6 +36,8 @@ export interface ThemeMedia {
   kind?: 'photo' | 'video';
   /** A clip's repeat, trim and volume (shared/mediaPlayback); absent plays once, whole, full volume. */
   playback?: MediaPlayback;
+  /** Words to find it by — "communion, cup, bread" — as the other apps keep on their media. */
+  tags?: string[];
 }
 
 /* The library is deliberately small in the live surface: these are the

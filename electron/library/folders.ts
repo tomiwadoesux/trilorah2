@@ -173,6 +173,11 @@ export class FolderIndex {
     return this.items[itemId] ?? null
   }
 
+  /** Every item's folder in one map, for a shelf that draws its folders itself. */
+  memberships(): Record<string, string> {
+    return { ...this.items }
+  }
+
   itemsIn(folderId: string, allItemIds: readonly string[]): string[] {
     return allItemIds.filter((id) => this.items[id] === folderId)
   }

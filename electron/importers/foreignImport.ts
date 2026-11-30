@@ -200,18 +200,31 @@ async function easyWorship(content: Content, files: Detected[]) {
       catch (error) { content.warn(`EasyWorship song library: ${message(error)}`) }
     }
   }
-  // Media.db says how each clip plays; the clips themselves arrive as picked or packaged files, matched by name.
-  let dressed = 0
+  // Media.db says how each clip plays, its tags and its folder; the files themselves arrive as picked or packaged files, matched by name.
+  let dressed = 0, tagged = 0
+  const folderOf = new Map<string, string[]>()
   for (const source of files.filter(source => source.kind === 'ew-media')) {
     try {
-      const playback = parseEasyWorshipMedia(source.file)
+      const infos = parseEasyWorshipMedia(source.file)
       for (const [file, item] of content.media) {
-        const clip = playback.get(path.basename(file).toLowerCase())
-        if (clip && item.kind === 'video') { item.playback = clip; dressed++ }
+        const info = infos.get(path.basename(file).toLowerCase())
+        if (!info) continue
+        if (info.playback && item.kind === 'video') { item.playback = info.playback; dressed++ }
+        if (info.tags.length) { item.tags = info.tags; tagged++ }
+        if (info.folder) folderOf.set(info.folder, [...(folderOf.get(info.folder) ?? []), item.id])
       }
     } catch (error) { content.warn(`${base(source.name)}: ${message(error)}`) }
   }
+  if (folderOf.size) {
+    // EasyWorship's folders become media folders here (electron/library/folders.ts), merged on import like a .tri's.
+    const now = Date.now()
+    const folders = [...folderOf.keys()].sort().map((name, order) => ({ id: `foreign-folder-${order}`, name, order, createdAt: now }))
+    const items: Record<string, string> = {}
+    folders.forEach(folder => { for (const id of folderOf.get(folder.name) ?? []) items[id] = folder.id })
+    content.snapshot.categories.folders = [{ id: 'media', label: 'Media folders', data: { libraryId: 'media', version: 1, folders, items } }]
+  }
   if (dressed) content.warn(`${dressed} clip(s) keep EasyWorship's repeat, trim and volume settings.`)
+  if (tagged || folderOf.size) content.warn(`${tagged} media file(s) keep EasyWorship's tags${folderOf.size ? `, and ${folderOf.size} EasyWorship folder(s) come along` : ''}.`)
   content.warn('EasyWorship songs and packaged images/videos are imported. Service order, non-song presentations, media-to-slide links, and layouts are not converted; rebuild those in Trilorah.')
 }
 

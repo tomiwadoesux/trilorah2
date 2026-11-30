@@ -11,7 +11,7 @@ type DragProps = Pick<ButtonHTMLAttributes<HTMLButtonElement>, 'onPointerDown' |
 /** Standalone media gets a complete caption and actions outside the image.
  * Keep the drag binding on the preview button so pointer capture and keyboard
  * activation both select the same item. Footer actions never begin a drag. */
-export function MediaLibraryCard({ src, label, detail, kind, selected, live, hasPoster = true, dragProps, onSelect, onBackground, onRemove }: {
+export function MediaLibraryCard({ src, label, detail, kind, selected, live, hasPoster = true, dragProps, onSelect, onBackground, onRemove, folderControl }: {
   src: string;
   label: string;
   detail: string;
@@ -23,6 +23,8 @@ export function MediaLibraryCard({ src, label, detail, kind, selected, live, has
   onSelect: () => void;
   onBackground?: () => void;
   onRemove?: () => void;
+  /** The card's folder, as a control the shelf supplies (a select of its folders). */
+  folderControl?: ReactNode;
 }) {
   const [failedSrc, setFailedSrc] = useState<string | null>(null);
   const video = kind === 'video';
@@ -47,6 +49,7 @@ export function MediaLibraryCard({ src, label, detail, kind, selected, live, has
     </button>
     <div className="media-library-card__footer">
       <span className="media-library-card__kind">{video ? <PlayIcon size={12} /> : <MediaIcon size={12} />}{video ? 'video' : 'picture'}</span>
+      {folderControl && <span className="media-library-card__folder">{folderControl}</span>}
       <div className="media-library-card__actions">
         {onBackground && <button type="button" data-guide="media-to-themes" title="Use as a background" aria-label={`use ${label} as a background`} onClick={onBackground}><PaletteIcon size={14} /></button>}
         {onRemove && <button type="button" data-guide="media-delete" title="Remove from library" aria-label={`delete ${label}`} onClick={onRemove}><TrashIcon size={14} /></button>}

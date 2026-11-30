@@ -22,6 +22,22 @@ afterEach(() => {
   fs.rmSync(dir, { recursive: true, force: true })
 })
 
+describe('memberships', () => {
+  it('hands back every item’s folder in one map, as a copy', () => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'folders-memberships-'))
+    try {
+      const index = new FolderIndex(dir, 'media')
+      const hymns = index.createFolder('Hymns')
+      index.moveItem('a', hymns.id)
+      index.moveItem('b', hymns.id)
+      const map = index.memberships()
+      expect(map).toEqual({ a: hymns.id, b: hymns.id })
+      map.c = hymns.id
+      expect(index.folderOf('c')).toBeNull()
+    } finally { fs.rmSync(dir, { recursive: true, force: true }) }
+  })
+})
+
 describe('FolderIndex', () => {
   it('creates, renames, colours and lists folders in order', () => {
     const fi = make()

@@ -414,7 +414,7 @@ interface LibraryFoldersApi {
    * the folder index is an overlay and never learns about deletions on its
    * own, so the caller that knows the live ids is the one that tells it.
    */
-  list(libraryId: LibraryId, itemIds?: string[]): Promise<{ folders: LibraryFolder[]; stats: LibraryFolderStats[] }>;
+  list(libraryId: LibraryId, itemIds?: string[]): Promise<{ folders: LibraryFolder[]; stats: LibraryFolderStats[]; items: Record<string, string> }>;
   create(libraryId: LibraryId, name: string): Promise<LibraryFolder>;
   rename(libraryId: LibraryId, id: string, name: string): Promise<LibraryFolder>;
   setColor(libraryId: LibraryId, id: string, color: string): Promise<LibraryFolder>;

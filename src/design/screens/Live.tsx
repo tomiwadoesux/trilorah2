@@ -93,6 +93,7 @@ import {
   BookIcon,
   ClockIcon,
   PaletteIcon,
+  FolderIcon,
   QrIcon,
   OperatorIcon,
   DashboardIcon,
@@ -149,6 +150,7 @@ import {
 import { SlidesBrowser } from './presentations';
 import { MediaKindPicker, StockSearch } from './stockSearch';
 import { addMedia, addFromLaptop, removeMedia, mediaSrc, randomStill, useMediaLibrary, getMediaLibrary, type ThemeMedia } from './mediaLibrary';
+import { createMediaFolder, moveMediaToFolder, refreshMediaFolders, removeMediaFolder, renameMediaFolder, useMediaFolders } from './mediaFolders';
 import { finderDropProps, useFinderDrag, type FinderDropProps } from './finderDrop';
 import { finderPaneHint, finderStageHint, finderStagePick, shelfFor, type FinderStageKey } from '../../lib/laptopImport';
 import { ProjectorProvider, useProjector, type LiveItem, type ScreenState } from './projector';
@@ -951,8 +953,35 @@ function MediaBrowser({ selected, live, onChoose, onBackgroundGone, onOpenSettin
   const projector = useProjector();
   const drag = useDrag();
   const [notice, setNotice] = useState('');
-  const shown = library.filter(m => (m.collection ?? 'themes') === view && (m.kind ?? 'photo') === kind && (online || !m.url || m.source === 'local') &&
-    (online || `${m.label} ${m.detail}`.toLowerCase().includes(query.trim().toLowerCase())));
+  /* Folders on the media shelf (mediaFolders.ts): the strip above the grid
+     narrows it to one folder; each card's footer says which it is in. The
+     index in main prunes itself against the shelf's live ids on every read. */
+  const folderState = useMediaFolders();
+  const [folder, setFolder] = useState<string | null>(null);
+  const [folderEdit, setFolderEdit] = useState<{ mode: 'new' | 'rename'; value: string } | null>(null);
+  const shelfIds = library.filter(m => m.url).map(m => m.id).join('|');
+  useEffect(() => { void refreshMediaFolders(shelfIds ? shelfIds.split('|') : []); }, [shelfIds]);
+  useEffect(() => {
+    const again = () => { void refreshMediaFolders(); };
+    window.addEventListener('trilorah-package-imported', again);
+    return () => window.removeEventListener('trilorah-package-imported', again);
+  }, []);
+  useEffect(() => { if (folder && folderState.loaded && !folderState.folders.some(f => f.id === folder)) setFolder(null); }, [folder, folderState]);
+  const inFolder = (m: ThemeMedia) => view !== 'media' || online || !folder || folderState.items[m.id] === folder;
+  const shown = library.filter(m => (m.collection ?? 'themes') === view && (m.kind ?? 'photo') === kind && (online || !m.url || m.source === 'local') && inFolder(m) &&
+    (online || `${m.label} ${m.detail} ${(m.tags ?? []).join(' ')}`.toLowerCase().includes(query.trim().toLowerCase())));
+  const onShelf = (m: ThemeMedia) => (m.collection ?? 'themes') === 'media' && !!m.url;
+  const submitFolder = () => {
+    if (!folderEdit) return;
+    const name = folderEdit.value.trim();
+    if (!name) return;
+    if (folderEdit.mode === 'new') {
+      /* Stay on "all": a new folder is empty, and the cards whose folder menu
+         fills it are the ones on the shelf right now. */
+      void createMediaFolder(name).then(created => { if (created) setNotice(`folder "${created.name}" added · choose it in the folder menu under a picture`); });
+    } else if (folder) void renameMediaFolder(folder, name);
+    setFolderEdit(null);
+  };
   const store = (media: ThemeMedia) => {
     /* Store on the requested shelf; the themes shelf also plays video backgrounds. */
     const shelf = shelfFor({ kind: media.kind ?? 'photo' }, view);
@@ -1110,7 +1139,28 @@ function MediaBrowser({ selected, live, onChoose, onBackgroundGone, onOpenSettin
       <div role="status" className="media-browser__notice shrink-0 text-xs text-[var(--tri-ink-muted)]">{carried
         ? 'drop on themes, the preview or the live screen to use it as a background'
         : finder.active ? finderPaneHint(view, finder.kinds, finderHere)
-        : notice || (view === 'themes' ? 'click to preview a background · double-click to put it on the wall now' : 'select to preview · drag to themes or into the service')}</div>
+        : notice || (view === 'media' && folder && !shown.length ? 'nothing in this folder yet · under all, choose this folder in the menu under a picture'
+        : view === 'themes' ? 'click to preview a background · double-click to put it on the wall now' : 'select to preview · drag to themes or into the service')}</div>
+      {view === 'media' && !online && <div className="media-folders shrink-0" role="group" aria-label="media folders">
+        <button type="button" data-guide="media-folder-all" className="media-folder-chip" aria-pressed={folder === null} onClick={() => setFolder(null)}>all<small>{library.filter(onShelf).length}</small></button>
+        {folderState.folders.map(f => <button key={f.id} type="button" data-guide="media-folder" className="media-folder-chip" aria-pressed={folder === f.id} onClick={() => { setFolder(f.id); setFolderEdit(null); }}>
+          <FolderIcon size={12} />{f.name}<small>{library.filter(m => onShelf(m) && folderState.items[m.id] === f.id).length}</small>
+        </button>)}
+        {folderEdit
+          ? <form className="media-folder-form" onSubmit={e => { e.preventDefault(); submitFolder(); }}>
+              <input autoFocus data-guide="media-folder-name" value={folderEdit.value} onChange={e => setFolderEdit({ ...folderEdit, value: e.target.value })} onKeyDown={e => { if (e.key === 'Escape') setFolderEdit(null); }}
+                placeholder={folderEdit.mode === 'new' ? 'Folder name' : 'New name'} aria-label={folderEdit.mode === 'new' ? 'New folder name' : 'Rename folder'} />
+              <button type="submit" disabled={!folderEdit.value.trim()}>{folderEdit.mode === 'new' ? 'add' : 'rename'}</button>
+              <button type="button" aria-label="cancel" onClick={() => setFolderEdit(null)}><CloseIcon size={12} /></button>
+            </form>
+          : <>
+              <button type="button" data-guide="media-folder-new" className="media-folder-chip media-folder-chip--quiet" onClick={() => setFolderEdit({ mode: 'new', value: '' })}><PlusIcon size={12} />new folder</button>
+              {folder && <span className="media-folder-tools">
+                <button type="button" data-guide="media-folder-rename" onClick={() => setFolderEdit({ mode: 'rename', value: folderState.folders.find(f => f.id === folder)?.name ?? '' })}>rename</button>
+                <button type="button" data-guide="media-folder-remove" onClick={() => { const name = folderState.folders.find(f => f.id === folder)?.name ?? ''; void removeMediaFolder(folder).then(() => { setFolder(null); setNotice(`removed folder "${name}" · its pictures are still on the shelf`); }); }}>remove folder</button>
+              </span>}
+            </>}
+      </div>}
       {shown.length ? view === 'media' ? <MediaLibraryGrid key={`${view}-${kind}`}>
         {shown.map(media => <MediaLibraryCard key={media.id} src={mediaSrc(media)} label={media.label} detail={media.detail}
           kind={media.kind ?? 'photo'} hasPoster={!!media.poster}
@@ -1128,6 +1178,10 @@ function MediaBrowser({ selected, live, onChoose, onBackgroundGone, onOpenSettin
             void onChoose(copy.id, 'preview', 'pick').then(said => setNotice(`copied to themes · ${said}`));
           } : undefined}
           onRemove={media.url ? () => remove(media) : undefined}
+          folderControl={media.url && folderState.folders.length ? <select aria-label={`Folder for ${media.label}`} data-guide="media-card-folder" value={folderState.items[media.id] ?? ''} onChange={e => void moveMediaToFolder(media.id, e.target.value || null)}>
+            <option value="">no folder</option>
+            {folderState.folders.map(f => <option key={f.id} value={f.id}>{f.name}</option>)}
+          </select> : undefined}
         />)}
       </MediaLibraryGrid> : <MediaGrid key={`${view}-${kind}-${query}`}>{shown.map(media => <div key={media.id} className="group/media relative min-w-0" {...(media.url ? drag.bind(() => ({ source: 'media', mediaId: media.id, label: media.label, preview: mediaSrc(media), path: media.url, mediaKind: media.kind ?? 'photo', ...(media.playback ? { playback: media.playback } : {}) })) : {})}
         onClick={() => press(media)} onDoubleClick={() => pressTwice(media)}>

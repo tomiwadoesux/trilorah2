@@ -38,6 +38,27 @@
 .media-library-card__footer { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 41px; padding: 4px 7px 5px 12px; border-top: 1px solid rgb(229 243 242 / .09); }
 .media-library-card__kind { display: flex; align-items: center; gap: 6px; font-size: max(11px, var(--tri-size-xs)); color: var(--tri-ink-muted); }
 .media-library-card__actions { display: flex; gap: 4px; }
+/* The folder strip above the shelf: chips in the toolbar's material, the chosen one lit; the form takes a chip's place while a name is typed. */
+.media-folders { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.media-folder-chip { display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 10px; border: 1px solid rgb(229 243 242 / .1); border-radius: 999px; background: rgb(229 243 242 / .035); color: var(--tri-ink-muted); font-size: max(11px, var(--tri-size-xs)); transition: background-color 150ms ease, color 150ms ease; }
+.media-folder-chip small { font-size: inherit; opacity: .6; font-variant-numeric: tabular-nums; }
+.media-folder-chip[aria-pressed='true'] { background: rgb(229 243 242 / .14); color: var(--tri-ink); }
+.media-folder-chip--quiet { border-style: dashed; background: transparent; }
+.media-folder-chip:focus-visible { outline: 2px solid var(--tri-ink); outline-offset: 2px; }
+.media-folder-form { display: inline-flex; align-items: center; gap: 4px; }
+.media-folder-form input { height: 28px; width: 160px; padding: 0 10px; border: 1px solid rgb(229 243 242 / .2); border-radius: 999px; background: rgb(0 0 0 / .2); color: var(--tri-ink); font-size: max(11px, var(--tri-size-xs)); }
+.media-folder-form button { height: 28px; padding: 0 8px; border-radius: 999px; color: var(--tri-ink-muted); font-size: max(11px, var(--tri-size-xs)); }
+.media-folder-form button:disabled { opacity: .4; }
+.media-folder-tools { display: inline-flex; gap: 2px; margin-left: 4px; }
+.media-folder-tools button { height: 28px; padding: 0 8px; border-radius: 6px; color: var(--tri-ink-muted); font-size: max(11px, var(--tri-size-xs)); text-decoration: underline; text-underline-offset: 3px; }
+@media (hover: hover) and (pointer: fine) {
+  .media-folder-chip:hover, .media-folder-form button:hover:not(:disabled), .media-folder-tools button:hover { background: rgb(229 243 242 / .08); color: var(--tri-ink); }
+}
+/* The card's folder: a plain select in the footer's own type, growing to take the room between the kind and the actions. */
+.media-library-card__folder { display: flex; min-width: 0; flex: 1; justify-content: flex-end; }
+.media-library-card__folder select { max-width: 100%; min-width: 0; height: 26px; padding: 0 4px; border: 1px solid transparent; border-radius: 6px; background: transparent; color: var(--tri-ink-muted); font-size: max(11px, var(--tri-size-xs)); text-overflow: ellipsis; }
+.media-library-card__folder select:hover, .media-library-card__folder select:focus-visible { border-color: rgb(229 243 242 / .14); color: var(--tri-ink); outline: none; }
+.media-library-card__folder select option { background: #1b1b1e; color: var(--tri-ink); }
 .media-library-card__actions button { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 6px; color: var(--tri-ink-muted); }
 .media-library-card__select:focus-visible, .media-library-card__actions button:focus-visible { outline: 2px solid var(--tri-ink); outline-offset: 3px; }
 @media (hover: hover) {

@@ -87,23 +87,32 @@ export function parseEwsxDatabase(file: string): ForeignPresentation[] {
  * `repeating` is the loop switch, `volume` 0–100, `mute` a switch. Checked
  * against the owner's EasyWorship 7 library on 2026-11-29.
  */
-export function parseEasyWorshipMedia(file: string): Map<string, MediaPlayback> {
+export interface EasyWorshipMediaInfo {
+  playback?: MediaPlayback
+  /** EasyWorship's comma-separated tags: "cross,misty". */
+  tags: string[]
+  /** The folder EasyWorship files it under, if any. */
+  folder: string
+}
+
+export function parseEasyWorshipMedia(file: string): Map<string, EasyWorshipMediaInfo> {
   const db = database(file)
   try {
     table(db, 'media')
     const have = columns(db, 'media')
-    const wanted = ['filename', 'repeating', 'volume', 'mute', 'start_pos', 'end_pos', 'tags'].filter(column => have.includes(column))
+    const wanted = ['filename', 'repeating', 'volume', 'mute', 'start_pos', 'end_pos', 'tags', 'folder'].filter(column => have.includes(column))
     const rows = db.prepare(`SELECT ${wanted.join(', ')} FROM media LIMIT 10001`).all() as Record<string, unknown>[]
     const ticks = (value: unknown) => typeof value === 'number' && value >= 0 ? value / 1e7 : typeof value === 'bigint' && value >= 0 ? Number(value) / 1e7 : undefined
-    const playback = new Map<string, MediaPlayback>()
+    const info = new Map<string, EasyWorshipMediaInfo>()
     for (const row of rows) {
       const name = text(row.filename).trim().toLowerCase()
       if (!name) continue
       const volume = typeof row.volume === 'number' ? row.volume / 100 : undefined
-      const clip = sanitizePlayback({ loop: row.repeating === 1 || row.repeating === true, muted: row.mute === 1 || row.mute === true, start: ticks(row.start_pos), end: ticks(row.end_pos), volume })
-      if (clip) playback.set(name, clip)
+      const playback = sanitizePlayback({ loop: row.repeating === 1 || row.repeating === true, muted: row.mute === 1 || row.mute === true, start: ticks(row.start_pos), end: ticks(row.end_pos), volume })
+      const tags = [...new Set(text(row.tags).split(/[,;|\n]/).map(tag => tag.trim()).filter(Boolean))].slice(0, 50)
+      info.set(name, { ...(playback ? { playback } : {}), tags, folder: text(row.folder).trim().replace(/^[\\/]+|[\\/]+$/g, '') })
     }
-    return playback
+    return info
   } finally { db.close() }
 }
 

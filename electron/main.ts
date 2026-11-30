@@ -2701,7 +2701,7 @@ ipcMain.handle('search-query', async (_event, { query, limit }) => searchIndex.s
 ipcMain.handle('folders-list', (_event, { libraryId, itemIds }) => {
   const idx = folderIndex(libraryId)
   if (Array.isArray(itemIds)) idx.strip(itemIds)
-  return { folders: idx.listFolders(), stats: idx.stats(itemIds ?? []) }
+  return { folders: idx.listFolders(), stats: idx.stats(itemIds ?? []), items: idx.memberships() }
 })
 ipcMain.handle('folders-create', (_event, { libraryId, name }) => folderIndex(libraryId).createFolder(name))
 ipcMain.handle('folders-rename', (_event, { libraryId, id, name }) => folderIndex(libraryId).renameFolder(id, name))
