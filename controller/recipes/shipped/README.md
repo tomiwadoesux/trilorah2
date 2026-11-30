@@ -1,7 +1,13 @@
 # Shipped recipes
 
 Recipes we write for the apps churches already use, so most churches never see
-a teaching step. One JSON file per app, in the format of `../schema.ts`,
+a teaching step. They reach a church two ways: inside the build
+(`resources/controller/shipped`) and, newer, as the signed catalogue at
+`https://trilorah.com/controller/recipes/catalog.json`, which Trilorah fetches
+after launch (`../catalog.ts`). Edit a recipe here, bump its `revision`, run
+`npm run recipes:catalog`, commit `web/public/controller/recipes` — every church
+has it by its next launch, no release. A recipe may carry `app.versions`
+(`">=7 <8"`, `"7.x"`) so two files can serve two versions of one app. One JSON file per app, in the format of `../schema.ts`,
 recorded with the four-question teacher (`controller/cli/teach.ts`) against
 the real app and then trimmed by hand.
 

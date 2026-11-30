@@ -30,7 +30,8 @@ import { ControlDispatcher, type ControlHost } from './control/dispatcher'
 import { startControlServer, type ControlServer } from './control/socketServer'
 import { OWN_TARGET, switchableHost } from '../controller/recipes/targets'
 import { searchSongsLive, tailWords } from './songs/liveSearch'
-import { loadRecipes, taughtRecipesDir } from '../controller/recipes/store'
+import { catalogDir as recipeCatalogDir, loadRecipes, taughtRecipesDir } from '../controller/recipes/store'
+import { refreshCatalog } from '../controller/recipes/catalog'
 import { findInspectorBinary, spawnInspector, watchClicks } from '../controller/recipes/inspect'
 
 /** The session's inspector server (Windows), stopped with the app. */
@@ -4814,6 +4815,25 @@ app.whenReady().then(() => {
     ])
     const shippedDir = isDev ? path.join(__dirname, '..', 'controller', 'recipes', 'shipped') : path.join(process.resourcesPath ?? '', 'controller', 'shipped')
     const taughtDir = taughtRecipesDir(app.getPath('userData'))
+    const catalogDir = recipeCatalogDir(app.getPath('userData'))
+    /*
+     * The recipe catalogue (controller/recipes/catalog.ts): our shipped recipes,
+     * signed, fetched from trilorah.com twenty seconds after launch and every
+     * six hours, so a fix for an app's new version reaches a church without a
+     * Trilorah release. loadRecipes reads the cache on every call, so a fresh
+     * recipe is in use the next time the screen is pointed at that app.
+     */
+    const catalogUrl = String(getSetting('recipeCatalogUrl') ?? '').trim()
+    if (catalogUrl && !process.env.VITEST) {
+      const refresh = () => refreshCatalog({ url: catalogUrl, dir: catalogDir, userAgent: `Trilorah/${app.getVersion()} (+https://trilorah.com)` })
+        .then((r) => {
+          if (!r.ok) console.warn(`📚 recipe catalogue not refreshed: ${r.problem}`)
+          else if (r.changed.length || r.removed.length) console.log(`📚 recipe catalogue: ${r.changed.length ? `updated ${r.changed.join(', ')}` : ''}${r.changed.length && r.removed.length ? '; ' : ''}${r.removed.length ? `removed ${r.removed.join(', ')}` : ''}`)
+        })
+        .catch((e) => console.warn(`📚 recipe catalogue not refreshed: ${e instanceof Error ? e.message : String(e)}`))
+      setTimeout(refresh, 20_000).unref()
+      setInterval(refresh, 6 * 60 * 60 * 1000).unref()
+    }
     // ProPresenter volunteers its functions over HTTP (controller/propresenter): it is
     // listed under screen whenever its API answers on this computer, no teaching needed.
     const proPresenter = proPresenterTarget({
@@ -4844,7 +4864,7 @@ app.whenReady().then(() => {
     const targetHost = switchableHost({
       own: controlHost,
       inspector: sharedInspector,
-      recipes: () => loadRecipes({ shippedDir, taughtDir }),
+      recipes: () => loadRecipes({ shippedDir, taughtDir, catalogDir }),
       direct: () => [...proPresenter.list(), ...openLp.list()],
       words: canonicalReference,
       onDid: (target, ability, ms) => console.log(`🎛️ ${target} did ${ability} in ${(ms / 1000).toFixed(1)} s`),
@@ -4954,7 +4974,7 @@ app.whenReady().then(() => {
       // What the revisit panel lists: every recipe this platform can use, with
       // enough of each to re-teach one ability without re-asking the rest.
       return {
-        recipes: loadRecipes({ shippedDir, taughtDir }).map((r) => ({
+        recipes: loadRecipes({ shippedDir, taughtDir, catalogDir }).map((r) => ({
           id: r.id, name: r.recipe.app.name, source: r.source,
           abilities: Object.keys(r.recipe.abilities), taughtAt: r.recipe.taught.at, recipe: r.recipe,
         })),

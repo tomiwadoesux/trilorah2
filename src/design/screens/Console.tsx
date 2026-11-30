@@ -81,7 +81,7 @@ function parsePrompt(raw: string, listening: boolean): ControlCommand | { help: 
 /* ------------------------------------------------------------------------ */
 
 type RunningApp = { name: string; id: string; pid: number };
-type TaughtApp = { id: string; name: string; source: 'shipped' | 'taught'; abilities: string[]; taughtAt: string; recipe: Recipe };
+type TaughtApp = { id: string; name: string; source: 'shipped' | 'catalog' | 'taught'; abilities: string[]; taughtAt: string; recipe: Recipe };
 type TeachStage = 'pick' | 'revisit' | 'ask' | 'checking' | 'done';
 interface TeachState {
   stage: TeachStage;

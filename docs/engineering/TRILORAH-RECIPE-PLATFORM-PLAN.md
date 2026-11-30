@@ -1,0 +1,98 @@
+# App-control recipes as a platform
+
+How Trilorah keeps driving EasyWorship, MediaShout, ZionWorx, Pewbeam, Presenter and Proclaim
+when their vendors ship updates, and how the ninth app costs a day instead of a week.
+A sequel to [TRILORAH-APP-CONTROL-PLAN.md](TRILORAH-APP-CONTROL-PLAN.md), written against
+`controller/` as it stands on 2026-11-30 (eight apps, two by API, six by recipe).
+
+## What is true today
+
+- A recipe (`controller/recipes/schema.ts`) names each control by several cues and is replayed
+  without a model. `verify()` (`runner.ts`) re-resolves every cue at sound check and names the
+  broken step in the operator's words; the main window shows "X has changed since it was taught".
+- Shipped recipes live inside the build (`controller/recipes/shipped`, copied to
+  `resources/controller/shipped` by `electron-builder.yml`). A vendor redesign therefore needs a
+  Trilorah release and every church updating before the fix reaches a Sunday.
+- A church's own taught recipe (`%AppData%/ai-preacher-assistant/controller/recipes`) beats a
+  shipped one. Nothing a church teaches ever leaves its PC.
+- Six doors are in use, from steady to brittle: vendor API (ProPresenter, OpenLP), accessibility
+  by name/id (MediaShout, Presenter, Pewbeam), accessibility by class/within/path (EasyWorship,
+  ZionWorx), and Win32 messages to a control's own window as the mechanism behind the Delphi
+  apps. Nobody has recorded which rung each step sits on, or why a higher one was not used.
+- Recipes were recorded against one version each (EasyWorship 7.4.2.12, MediaShout 7.7.1, …).
+  Older and newer releases are untested; the version string is a note, not a match.
+
+## What "done once and good" means
+
+Not "never breaks": no screen-driven integration survives a vendor rewrite. It means
+
+1. a redesign is detected by the first church that installs it, at sound check, not during the sermon;
+2. one engineer fixes it in an afternoon by re-teaching, with no code;
+3. the fix reaches every church within hours, without a Trilorah release;
+4. a new app is a checklist (probe, teach, run the standard test, write the quirks row), not research;
+5. the catalogue grows from churches' own teaching, reviewed and signed by us.
+
+## The pieces, in build order
+
+| # | Piece | Where | Done when |
+| --- | --- | --- | --- |
+| 1 | **Signed catalogue over the air.** Shipped recipes are published as data at `https://trilorah.com/controller/recipes/catalog.json` (built by `scripts/build-recipe-catalog.mjs` from `controller/recipes/shipped`, signed Ed25519 with a key that never enters the repo). Trilorah fetches it after launch and every six hours, verifies the signature and each file's hash, caches it under `userData/controller/catalog`, and loads recipes taught > catalogue > shipped. Offline, the cache or the bundled copy serves. | `controller/recipes/catalog.ts`, `store.ts`, `electron/main.ts`, `web/public/controller/recipes/` | A recipe pushed to the site is in use on a church PC at its next launch without an installer. Tests: a bad signature, a wrong hash, a truncated download and an unreachable site each leave the previous recipes in place. |
+| 2 | **Versions and revisions.** A recipe carries `app.versions` (a range: `>=7 <8`, `7.x`) and a `revision`. The inspector reports the running app's file version (`see` on Windows reads the executable's version resource; macOS reads `CFBundleShortVersionString`). The store picks the catalogue recipe whose range matches; two recipes for one app at different versions coexist. | `schema.ts`, `store.ts`, `windows/trilorah-inspect.ps1`, `macos/inspect.swift` | A church on EasyWorship 6 and one on 7 each get their own recipe from one catalogue. |
+| 3 | **Verify reports home.** The `onVerified` outcome (app, version, ability, step label, problem, Trilorah version, platform; no church name, no screen contents) is posted to `trilorah.com/api/recipes/report`, opt-in from the Console. A page lists app × version × ability pass rates. | `electron/main.ts` (`onVerified`), `web/app/api/recipes/report`, a web page | The first church on MediaShout 8 shows up on the page the day it installs. |
+| 4 | **The ladder of doors, declared.** Every step records `via` as one of `api`, `hotkey`, `accessible`, `structural`, `message`, `pointer`, and a recipe says per ability why nothing higher works. Next/previous/clear move to the vendor's global hotkeys wherever the app documents them (`do: 'key'` already exists), so a redesign of the toolbar does not touch them. EasyWorship's Remote TCP and Pewbeam's HTTP API take the abilities they can. | `schema.ts`, each `shipped/*.json`, `shipped/README.md` | The README table shows a rung per ability; the catalogue refuses a recipe that uses `pointer` without a reason. |
+| 5 | **Cues that heal.** The teacher records every cue it can see (name, id, class, within, help text, position among siblings, bounds); resolution scores candidates and accepts a control two independent cues agree on when the primary fails, reporting it as `healed` so verify sends it home before it breaks. | `teach.ts`, `runner.ts`, both inspectors | A renamed button no longer breaks the step; the dashboard shows the heal. |
+| 6 | **The probe and the standard test.** `trilorah probe <App>` says in a minute which doors an unfamiliar app opens (API ports, accessibility tree populated, per-control HWNDs, documented hotkeys) and proposes a rung per ability. `controller/cli/rehearse.ts` runs the same `findVerse John 3:16 → show → next → previous → clear` against any target and prints timings. A recipe enters the catalogue only with a passing rehearsal log. | `controller/cli/probe.ts`, `controller/cli/rehearse.ts` | A new app goes from unseen to catalogued with all seven abilities, or a written reason per missing one, in one engineer-day. |
+| 7 | **Churches as the long tail.** "Send this to Trilorah" in the Console submits a taught recipe (and the app version) for review. Reviewed and signed, it joins the catalogue. | Console, `web/app/api/recipes/submit` | The first church on a new version fixes it for everyone. |
+
+Steps 1 and 2 are this week's work and unblock everything else. 3 needs only a few lines once
+1 exists. 4 and 5 are recipe-by-recipe and can be done one app at a time against the real
+installs on the owner's PC (see `shipped/README.md` for how each was rehearsed). 6 and 7 follow.
+
+## Constraints that hold throughout
+
+- Nothing runs during a service that was not verified at sound check. Trilorah's own wall is
+  always a target.
+- A recipe never brings the target forward or moves the pointer when the app offers any other door.
+- Every refusal is in the operator's words.
+- Claims are proven on the real installed app, not the fixtures (the EasyWorship importer taught
+  that lesson: three bugs the fixtures never showed).
+- A church's taught recipe always beats ours; what a church teaches never leaves its PC unless
+  it chooses to send it.
+
+## Step 1 in detail: the catalogue
+
+**On the site.** `web/public/controller/recipes/catalog.json`:
+
+```json
+{
+  "catalog": {
+    "format": 1,
+    "generatedAt": "2026-11-30T20:00:00.000Z",
+    "recipes": [
+      { "file": "windows/easyworship.json", "platform": "windows",
+        "app": { "id": "EasyWorship.exe", "name": "EasyWorship", "versions": ">=7 <8" },
+        "revision": 1, "sha256": "…", "bytes": 4821 }
+    ]
+  },
+  "signature": "base64 Ed25519 over the canonical JSON of `catalog`"
+}
+```
+
+The recipe files sit beside it. `npm run recipes:catalog` builds and signs both from
+`controller/recipes/shipped`; the private key is read from `TRILORAH_RECIPE_KEY_FILE` or
+`~/.trilorah/recipe-signing.pem` and is never committed. The public key is
+`controller/recipes/catalogKey.ts`. Losing the private key means a new public key in the next
+Trilorah release and re-signing; so the file is backed up by the owner, not by git.
+
+**In the app.** `refreshCatalog()` runs twenty seconds after launch and every six hours:
+download the envelope (256 KiB cap, 15 s), verify the signature against the embedded key,
+check `format`, then for each entry whose hash is not already cached download the file,
+check its byte length and SHA-256, parse it with `parseRecipe`, and write it under
+`userData/controller/catalog/`. Only once every file is in place is the new `catalog.json`
+written (atomically) and stale files removed. Any failure leaves the previous cache untouched
+and is logged in one line. `loadRecipes()` reads taught, then catalogue, then shipped, first
+one per app wins. The setting `recipeCatalogUrl` points elsewhere for a staging site, or is
+empty to switch the fetch off.
+
+**What a church sees.** Nothing, until the day it matters: the Console's taught-apps list
+shows the source of each recipe (taught, catalogue, shipped) and when it was recorded.

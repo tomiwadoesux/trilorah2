@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { cuesFromWatch, parseRecipe, selectorWords } from './schema'
+import { cuesFromWatch, parseRange, parseRecipe, selectorWords, versionMatches } from './schema'
 
 const good = {
   format: 1,
@@ -56,5 +56,36 @@ describe('old recipes', () => {
     const both = { ...good, abilities: { ...good.abilities, findVerse: [{ path: '0/7', role: 'AXTextField', name: 'verses', action: { do: 'type', text: '$query' } }] } }
     expect(parseRecipe(both)?.abilities.findVerse?.[0]).toMatchObject({ path: '0/7' })
     expect(parseRecipe(both)?.abilities.findSong?.[0]).toMatchObject({ path: '0/6' })
+  })
+})
+
+describe('version ranges', () => {
+  it('reads the ranges a catalogue entry may carry', () => {
+    expect(versionMatches('>=7 <8', '7.4.2.12')).toBe(true)
+    expect(versionMatches('>=7 <8', '8.0.0')).toBe(false)
+    expect(versionMatches('>=7 <8', '6.9')).toBe(false)
+    expect(versionMatches('7.x', '7.0.1')).toBe(true)
+    expect(versionMatches('7.x', '17.0')).toBe(false)
+    expect(versionMatches('7.4', '7.4.9')).toBe(true)
+    expect(versionMatches('6.1 - 6.4', '6.4.3')).toBe(true)
+    expect(versionMatches('6.1 - 6.4', '6.5')).toBe(false)
+    expect(versionMatches('=2026.1.14', '2026.1.14')).toBe(true)
+    expect(versionMatches('>=7', 'v7.7.1 (64-bit)')).toBe(true)
+  })
+
+  it('no range is every version; no version fits no range; nonsense fits nothing', () => {
+    expect(versionMatches(undefined, '7')).toBe(true)
+    expect(versionMatches('7.x', undefined)).toBe(false)
+    expect(versionMatches('latest', '7')).toBe(false)
+    expect(parseRange('>= <')).toBeNull()
+  })
+
+  it('a recipe keeps a well-formed range and revision and drops a malformed one', () => {
+    const r = parseRecipe({ ...good, app: { ...good.app, versions: '>=7 <8' }, revision: 3 })
+    expect(r?.app.versions).toBe('>=7 <8')
+    expect(r?.revision).toBe(3)
+    const bad = parseRecipe({ ...good, app: { ...good.app, versions: 'whatever' }, revision: -1 })
+    expect(bad?.app.versions).toBeUndefined()
+    expect(bad?.revision).toBeUndefined()
   })
 })

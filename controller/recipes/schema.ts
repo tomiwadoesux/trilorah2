@@ -103,7 +103,15 @@ export interface Recipe {
     name: string
     /** The version the recipe was recorded against, when known. */
     version?: string
+    /**
+     * The versions it is meant for, when the catalogue carries more than one
+     * recipe for an app: ">=7 <8", "7.x", "6.1 - 6.4". Clauses are separated by
+     * spaces and must all hold (`versionMatches`). Absent: any version.
+     */
+    versions?: string
   }
+  /** Counts up each time we publish a changed recipe for the same app and versions. */
+  revision?: number
   abilities: Partial<Record<Ability, RecipeStep[]>>
   /**
    * The app's Clear is a switch that stays on: what is sent live while it is on
@@ -118,6 +126,71 @@ export interface Recipe {
 }
 
 const str = (v: unknown, max = 400): v is string => typeof v === 'string' && v.length > 0 && v.length <= max
+
+/*
+ * Version ranges. A version is dotted numbers ("7.4.2.12"); anything after the
+ * numbers ("-beta", " (64-bit)") is ignored. A range is clauses separated by
+ * spaces, all of which must hold: ">=7", "<8", "7.x" (that prefix), "6.1 - 6.4"
+ * (inclusive, by prefix at the top). A bare "7.4" is "7.4.x".
+ */
+type Clause = { op: '>=' | '>' | '<=' | '<' | '=' | 'prefix'; parts: number[] }
+
+function versionParts(v: string): number[] | null {
+  const m = /^\s*v?(\d+(?:\.\d+)*)/i.exec(v)
+  return m ? m[1].split('.').map(Number) : null
+}
+
+function compareParts(a: number[], b: number[]): number {
+  for (let i = 0; i < Math.max(a.length, b.length); i++) {
+    const d = (a[i] ?? 0) - (b[i] ?? 0)
+    if (d) return d < 0 ? -1 : 1
+  }
+  return 0
+}
+
+export function parseRange(range: string): Clause[] | null {
+  const words = range.trim().split(/\s+/).filter(Boolean)
+  if (!words.length) return null
+  const out: Clause[] = []
+  for (let i = 0; i < words.length; i++) {
+    const w = words[i]
+    if (words[i + 1] === '-' && words[i + 2]) {
+      const lo = versionParts(w), hi = versionParts(words[i + 2])
+      if (!lo || !hi) return null
+      out.push({ op: '>=', parts: lo }, { op: '<=', parts: hi })
+      i += 2
+      continue
+    }
+    const m = /^(>=|<=|>|<|=)?(.+)$/.exec(w)
+    if (!m) return null
+    const op = (m[1] ?? '') as '' | '>=' | '<=' | '>' | '<' | '='
+    const body = m[2].replace(/\.x$/i, '')
+    const parts = versionParts(body)
+    if (!parts) return null
+    out.push({ op: op === '' ? 'prefix' : op, parts })
+  }
+  return out
+}
+
+/** Whether `version` (what the running app reports) is one `range` was written for. */
+export function versionMatches(range: string | undefined, version: string | undefined): boolean {
+  if (!range) return true
+  if (!version) return false
+  const clauses = parseRange(range)
+  const v = versionParts(version)
+  if (!clauses || !v) return false
+  return clauses.every((c) => {
+    switch (c.op) {
+      case 'prefix': return compareParts(v.slice(0, c.parts.length), c.parts) === 0
+      case '=': return compareParts(v, c.parts) === 0
+      case '>=': return compareParts(v, c.parts) >= 0
+      case '>': return compareParts(v, c.parts) > 0
+      // "<=6.4" lets 6.4.9 in: the top of a range is a prefix, as a church would read it.
+      case '<=': return compareParts(v.slice(0, c.parts.length), c.parts) <= 0
+      case '<': return compareParts(v, c.parts) < 0
+    }
+  })
+}
 
 function parseAction(raw: unknown): StepAction | null {
   if (!raw || typeof raw !== 'object') return null
@@ -191,7 +264,12 @@ export function parseRecipe(raw: unknown): Recipe | null {
   return {
     format: RECIPE_FORMAT,
     platform: r.platform,
-    app: { id: app.id, name: app.name, ...(str(app.version, 60) ? { version: app.version } : {}) },
+    app: {
+      id: app.id, name: app.name,
+      ...(str(app.version, 60) ? { version: app.version } : {}),
+      ...(str(app.versions, 120) && parseRange(app.versions) ? { versions: app.versions } : {}),
+    },
+    ...(typeof r.revision === 'number' && Number.isInteger(r.revision) && r.revision >= 0 ? { revision: r.revision } : {}),
     abilities,
     ...(r.clearStaysOn === true ? { clearStaysOn: true } : {}),
     taught: {

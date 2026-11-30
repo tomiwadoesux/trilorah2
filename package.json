@@ -13,6 +13,7 @@
     "typecheck": "tsc -b",
     "test": "vitest run",
     "test:watch": "vitest",
+    "recipes:catalog": "node scripts/build-recipe-catalog.mjs",
     "start": "electron .",
     "start:dev": "NODE_ENV=development electron .",
     "bible:build": "node scripts/build-bible-db.mjs",

@@ -151,7 +151,16 @@ pressing anything, and re-taught one step at a time when an update moves things.
   slides and is left to it.
 - `recipes/`: the recipe format, the runner (verify without acting; perform and
   stop at the first failure), the four-question teacher, and the spawn-based
-  inspector that picks the right tool per platform. `cli/teach.ts` runs the
+  inspector that picks the right tool per platform.
+  `recipes/catalog.ts` fetches our shipped recipes as a signed catalogue from
+  trilorah.com (twenty seconds after launch, then every six hours) into
+  `userData/controller/catalog`, so a fix for an app's new version reaches a
+  church without a Trilorah release; `store.ts` loads taught, then catalogued,
+  then shipped, one per app, picking by the app's version where the catalogue
+  carries several. `npm run recipes:catalog` publishes the catalogue
+  (scripts/build-recipe-catalog.mjs; the signing key stays with the owner). The
+  plan for the rest — verify reporting home, declared doors, healing cues, the
+  probe — is docs/engineering/TRILORAH-RECIPE-PLATFORM-PLAN.md. `cli/teach.ts` runs the
   teacher from a terminal: `npx tsx controller/cli/teach.ts <App> --seconds 240`.
 
 macOS asks once, per controlling app, under System Settings › Privacy & Security ›

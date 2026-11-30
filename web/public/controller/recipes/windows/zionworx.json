@@ -1,0 +1,25 @@
+{
+  "format": 1,
+  "platform": "windows",
+  "app": { "id": "ZionWorx.exe", "name": "ZionWorx", "version": "4.1.1" },
+  "abilities": {
+    "findSong": [
+      { "path": "0/1/1/0/0/0/4", "role": "Pane", "class": "TAdvEditBtn", "label": "the Songs search box (the list filters as it is typed)", "action": { "do": "type", "text": "$query", "via": "message" } },
+      { "path": "0/1/1/0/0/0/2/0", "role": "Pane", "class": "TSongHtmlList", "label": "the first song in the filtered list (typing by message filters the list but selects nothing, so the top row is pressed)", "action": { "do": "press", "at": "top", "via": "message" } }
+    ],
+    "show": [
+      { "path": "0/1/1/0/0/0/3/0", "role": "Pane", "class": "TAdvGlowButton", "label": "the blue play button under the song list: \"Add to playlist and present immediately\"", "action": { "do": "press", "via": "message" } }
+    ],
+    "clear": [
+      { "path": "0/3/0/2/0", "role": "Pane", "class": "TAdvGlowButton", "label": "the curtain button at the top of the Presenter pane", "action": { "do": "press", "via": "message" } }
+    ],
+    "next": [
+      { "path": "0/3/0/1/0/0/5", "role": "Pane", "class": "TAdvGlowButton", "label": "the next-slide arrow under the Presenter pane (there only while something is presented)", "action": { "do": "press", "via": "message", "patience": 400 } }
+    ],
+    "previous": [
+      { "path": "0/3/0/1/0/0/4", "role": "Pane", "class": "TAdvGlowButton", "label": "the previous-slide arrow under the Presenter pane (there only while something is presented)", "action": { "do": "press", "via": "message", "patience": 400 } }
+    ]
+  },
+  "clearStaysOn": true,
+  "taught": { "by": "trilorah", "at": "2026-11-28T03:00:00.000Z" }
+}

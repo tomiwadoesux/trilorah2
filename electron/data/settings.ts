@@ -63,6 +63,8 @@ export const defaults = {
   /** OpenLP's API (controller/openlp): its Remote port, 4316 unless the church changed it (0 = that default). */
   openLpApiHost: '127.0.0.1',
   openLpApiPort: 0,
+  /** Where Trilorah fetches its signed recipe catalogue (controller/recipes/catalog.ts). Empty: never fetch. */
+  recipeCatalogUrl: 'https://trilorah.com/controller/recipes/catalog.json',
   obsEnabled: false,
   obsHost: 'localhost',
   obsPort: 4455,

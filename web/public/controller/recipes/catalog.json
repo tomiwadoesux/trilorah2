@@ -1,0 +1,75 @@
+{
+  "catalog": {
+    "format": 1,
+    "generatedAt": "2026-11-30T18:54:04.360Z",
+    "recipes": [
+      {
+        "file": "windows/easyworship.json",
+        "platform": "windows",
+        "app": {
+          "id": "EasyWorship.exe",
+          "name": "EasyWorship"
+        },
+        "revision": 0,
+        "sha256": "d5e5ca7e1670712d86e42591fd5b0aff7a1f605f4dd70cce356d45970ce0bfa2",
+        "bytes": 2259
+      },
+      {
+        "file": "windows/mediashout.json",
+        "platform": "windows",
+        "app": {
+          "id": "MediaShout 7.exe",
+          "name": "MediaShout"
+        },
+        "revision": 0,
+        "sha256": "ab6430ccc0ca94b25dde85c9dc23f57e87d3616c9716841b57a98aa8860d49f1",
+        "bytes": 1810
+      },
+      {
+        "file": "windows/pewbeam.json",
+        "platform": "windows",
+        "app": {
+          "id": "Pewbeam.exe",
+          "name": "Pewbeam"
+        },
+        "revision": 0,
+        "sha256": "ba3f9927b7ad57e8d451c1d82fe899a36f330f82e484d22cf705861260a97e0b",
+        "bytes": 1052
+      },
+      {
+        "file": "windows/presenter.json",
+        "platform": "windows",
+        "app": {
+          "id": "Presenter.exe",
+          "name": "Presenter"
+        },
+        "revision": 0,
+        "sha256": "b467630f0b6d15bfc76e209c84adef01d130c83d6bd4c6555a4cad6950b41d73",
+        "bytes": 1273
+      },
+      {
+        "file": "windows/proclaim.json",
+        "platform": "windows",
+        "app": {
+          "id": "Proclaim.exe",
+          "name": "Proclaim"
+        },
+        "revision": 0,
+        "sha256": "3c880ec094ee300968f5315c048b4ab5e8238ba49077ba4a67bfcbdd5e94477c",
+        "bytes": 858
+      },
+      {
+        "file": "windows/zionworx.json",
+        "platform": "windows",
+        "app": {
+          "id": "ZionWorx.exe",
+          "name": "ZionWorx"
+        },
+        "revision": 0,
+        "sha256": "de8974f45c2199697f200b6dcdd2fdce8e1403e32338ca6f61f49ada6b8bce85",
+        "bytes": 1715
+      }
+    ]
+  },
+  "signature": "Q+/chAZ2ma59+S7bf14PPDgFGSE/gLkac6t4IMl2y04b2mlfebRZwKWad0iqZWNRcHH+brwv9B9wQPE/oCDFCw=="
+}
