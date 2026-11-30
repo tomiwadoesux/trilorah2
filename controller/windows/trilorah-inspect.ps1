@@ -139,6 +139,8 @@ function Describe($el, $path, $depth, $live = $false) {
   # Where it is, in physical pixels: what a fallback click aims at, and what a person checks against a screenshot.
   $b = $cur.BoundingRectangle
   if (-not $b.IsEmpty) { $node.rect = @([int]$b.X, [int]$b.Y, [int]$b.Width, [int]$b.Height) }
+  # A control that is a window of its own can be sent messages (the Delphi route): the probe counts these.
+  try { if ([long]$cur.NativeWindowHandle -ne 0) { $node.windowed = $true } } catch { }
   $node.enabled = [bool]$cur.IsEnabled
   if ($cur.HasKeyboardFocus) { $node.focused = $true }
   try {

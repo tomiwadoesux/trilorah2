@@ -162,6 +162,10 @@ pressing anything, and re-taught one step at a time when an update moves things.
   A step whose cues together find nothing is healed when its other cues still agree
   on exactly one control (`runner.ts`): the step works, and the stale cue is named in
   verify's report and the log, so the recipe is re-taught before the next cue goes.
+  `cli/probe.ts <App>` is the minute with an app nobody has taught: the tree, the
+  ports, the toolkit, what we know of the vendor, and a proposed rung per ability.
+  `cli/rehearse.ts <App>` is the standard run — verify, then find a verse, go live,
+  next, previous, clear, timed — that a recipe passes before the catalogue takes it.
   `recipes/report.ts` sends what a sound check found (app, version, which steps
   resolved; nothing about the church) to trilorah.com when the Console's switch is
   on, for the health page at /recipes/health. The plan for the rest — declared
