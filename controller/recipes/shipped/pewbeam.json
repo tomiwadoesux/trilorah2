@@ -1,7 +1,8 @@
 {
   "format": 1,
   "platform": "windows",
-  "app": { "id": "Pewbeam.exe", "name": "Pewbeam", "version": "2.8.3" },
+  "app": { "id": "Pewbeam.exe", "name": "Pewbeam", "version": "2.8.3", "versions": "2.x" },
+  "revision": 1,
   "abilities": {
     "findVerse": [
       { "role": "ComboBox", "name": "John 3:16 or keyword", "label": "the reference box above the chapter list (Enter opens the chapter, selects the verse and previews it)", "action": { "do": "type", "text": "$query", "submit": true } }

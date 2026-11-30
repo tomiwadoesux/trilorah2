@@ -1,7 +1,8 @@
 {
   "format": 1,
   "platform": "windows",
-  "app": { "id": "ZionWorx.exe", "name": "ZionWorx", "version": "4.1.1" },
+  "app": { "id": "ZionWorx.exe", "name": "ZionWorx", "version": "4.1.1", "versions": "4.x" },
+  "revision": 1,
   "abilities": {
     "findSong": [
       { "path": "0/1/1/0/0/0/4", "role": "Pane", "class": "TAdvEditBtn", "label": "the Songs search box (the list filters as it is typed)", "action": { "do": "type", "text": "$query", "via": "message" } },
@@ -21,5 +22,12 @@
     ]
   },
   "clearStaysOn": true,
+  "doors": {
+    "findSong": "ZionWorx is Delphi: no names, ids or accessibility actions on its search box or song list, only window classes and paths, so keys and a click posted to the control's own window.",
+    "show": "The present button carries no name or action; a posted click by class and path.",
+    "clear": "The curtain button carries no name or action; a posted click by class and path.",
+    "next": "The step buttons carry no name or action; a posted click by class and path.",
+    "previous": "As next."
+  },
   "taught": { "by": "trilorah", "at": "2026-11-28T03:00:00.000Z" }
 }

@@ -119,6 +119,13 @@ export interface Recipe {
    * Clear once more so the verse is seen.
    */
   clearStaysOn?: boolean
+  /**
+   * Why an ability goes through a low door (see `Door`): what was tried higher
+   * up the ladder and why it did not work. Required by the catalogue for any
+   * ability whose worst step is structural, message or pointer, so a recipe
+   * never drifts down the ladder without anyone saying why.
+   */
+  doors?: Partial<Record<Ability, string>>
   taught: {
     by: 'trilorah' | 'operator'
     at: string
@@ -260,6 +267,13 @@ export function parseRecipe(raw: unknown): Recipe | null {
     }
   }
   if (!abilities.show) return null
+  let doors: Recipe['doors'] | undefined
+  if (r.doors && typeof r.doors === 'object') {
+    for (const [key, why] of Object.entries(r.doors as Record<string, unknown>)) {
+      if (!(key in abilities) || !str(why, 600)) continue
+      doors = { ...(doors ?? {}), [key]: why }
+    }
+  }
   const taught = r.taught as Record<string, unknown> | undefined
   return {
     format: RECIPE_FORMAT,
@@ -272,11 +286,64 @@ export function parseRecipe(raw: unknown): Recipe | null {
     ...(typeof r.revision === 'number' && Number.isInteger(r.revision) && r.revision >= 0 ? { revision: r.revision } : {}),
     abilities,
     ...(r.clearStaysOn === true ? { clearStaysOn: true } : {}),
+    ...(doors ? { doors } : {}),
     taught: {
       by: taught?.by === 'operator' ? 'operator' : 'trilorah',
       at: str(taught?.at, 40) ? (taught!.at as string) : new Date(0).toISOString(),
     },
   }
+}
+
+/*
+ * The ladder of doors into an app, steadiest first. A recipe takes the
+ * highest rung that works for each ability and says why when it had to go
+ * lower (`Recipe.doors`). What breaks each rung:
+ *
+ *   api         the vendor changes their API (rare, announced) — ProPresenter, OpenLP (no recipe)
+ *   hotkey      the vendor rebinds a key (rare) — `do: 'key'`
+ *   accessible  a control is renamed — a press or type aimed by name or id
+ *   structural  a panel is redone — aimed by window class, pane or tree path only
+ *   message     the app leaves Delphi/VCL — a click or keys posted to the control's own window
+ *   pointer     anything moves — a real click at the control's place
+ */
+export const DOORS = ['api', 'hotkey', 'accessible', 'structural', 'message', 'pointer'] as const
+export type Door = (typeof DOORS)[number]
+
+/** The door one step goes through; null for a step that touches nothing (a wait). */
+export function doorOf(step: RecipeStep): Door | null {
+  const a = step.action
+  switch (a.do) {
+    case 'wait': return null
+    case 'key': return 'hotkey'
+    case 'menu': return 'accessible'
+    case 'press':
+      if (a.via === 'message') return 'message'
+      if (a.via === 'click' || a.at) return 'pointer'
+      return step.name || step.id ? 'accessible' : 'structural'
+    case 'type':
+      if (a.via === 'message') return 'message'
+      return step.name || step.id ? 'accessible' : 'structural'
+  }
+}
+
+/** The lowest rung an ability's steps use: what a vendor would have to change to break it. */
+export function worstDoor(steps: RecipeStep[]): Door | null {
+  let worst: Door | null = null
+  for (const step of steps) {
+    const door = doorOf(step)
+    if (door && (!worst || DOORS.indexOf(door) > DOORS.indexOf(worst))) worst = door
+  }
+  return worst
+}
+
+/** Abilities that went below `accessible` without the recipe saying why. */
+export function unexplainedDoors(recipe: Recipe): Array<{ ability: Ability; door: Door }> {
+  const out: Array<{ ability: Ability; door: Door }> = []
+  for (const [ability, steps] of Object.entries(recipe.abilities) as [Ability, RecipeStep[]][]) {
+    const door = worstDoor(steps)
+    if (door && DOORS.indexOf(door) > DOORS.indexOf('accessible') && !recipe.doors?.[ability]) out.push({ ability, door })
+  }
+  return out
 }
 
 /** The `watch` record of one click, turned into the cues a step keeps. */

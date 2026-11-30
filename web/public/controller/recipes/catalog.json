@@ -1,7 +1,7 @@
 {
   "catalog": {
     "format": 1,
-    "generatedAt": "2026-11-30T19:07:41.152Z",
+    "generatedAt": "2026-11-30T19:32:14.537Z",
     "recipes": [
       {
         "file": "windows/easyworship.json",
@@ -11,9 +11,9 @@
           "name": "EasyWorship",
           "versions": "7.x"
         },
-        "revision": 1,
-        "sha256": "1f8be40a23421e2e9f9d26fdd457d09fcc342c91f744dfbf024dc8847d031d49",
-        "bytes": 2295
+        "revision": 2,
+        "sha256": "be81ce685ca43cf3cc983302d588ffaf0a0fd91e8553cb5d709afe85721699ce",
+        "bytes": 3417
       },
       {
         "file": "windows/mediashout.json",
@@ -23,55 +23,59 @@
           "name": "MediaShout",
           "versions": "7.x"
         },
-        "revision": 1,
-        "sha256": "fb8786e9c2fc0c59362ab902cea9fee5ddd8107e302c2246035b33fa25192fbd",
-        "bytes": 1817
+        "revision": 2,
+        "sha256": "66fabf83a5132e3b7aae1680c27dba95971e8770114a44047cb8038ccdfc4bfe",
+        "bytes": 2111
       },
       {
         "file": "windows/pewbeam.json",
         "platform": "windows",
         "app": {
           "id": "Pewbeam.exe",
-          "name": "Pewbeam"
+          "name": "Pewbeam",
+          "versions": "2.x"
         },
-        "revision": 0,
-        "sha256": "78ef278fbd38b25bbd71d92d78be1609fc34df014ba696d5844236a9e5e55d20",
-        "bytes": 1033
+        "revision": 1,
+        "sha256": "ba31eae7e635ef0f78ddf5c11928ca44d26c9dcc9666fcc226575e0e76406fa8",
+        "bytes": 1069
       },
       {
         "file": "windows/presenter.json",
         "platform": "windows",
         "app": {
           "id": "Presenter.exe",
-          "name": "Presenter"
+          "name": "Presenter",
+          "versions": "2026.x"
         },
-        "revision": 0,
-        "sha256": "7f6ebe0ec5f262f81332f4beddb4510cd2613e3e71a09a1157d270ae49b9676e",
-        "bytes": 1249
+        "revision": 1,
+        "sha256": "14809e1cee6038f69160ee92cc7f74411c51aadc2361050a171c00492ff43526",
+        "bytes": 1483
       },
       {
         "file": "windows/proclaim.json",
         "platform": "windows",
         "app": {
           "id": "Proclaim.exe",
-          "name": "Proclaim"
+          "name": "Proclaim",
+          "versions": "4.x"
         },
-        "revision": 0,
-        "sha256": "975fbcd5e883a2dda007b8e4518fa6f53f6fee5a31f09084fd55b3104f02186d",
-        "bytes": 838
+        "revision": 1,
+        "sha256": "9d3b9c61481274243afebfd1430cfa51b66de03b476c496ed07970b51d786764",
+        "bytes": 874
       },
       {
         "file": "windows/zionworx.json",
         "platform": "windows",
         "app": {
           "id": "ZionWorx.exe",
-          "name": "ZionWorx"
+          "name": "ZionWorx",
+          "versions": "4.x"
         },
-        "revision": 0,
-        "sha256": "de8974f45c2199697f200b6dcdd2fdce8e1403e32338ca6f61f49ada6b8bce85",
-        "bytes": 1715
+        "revision": 1,
+        "sha256": "1826314557b5d93d68537666e23106a6c2e86f700fb0e4a2412160ea32cd4467",
+        "bytes": 2275
       }
     ]
   },
-  "signature": "TRtTPjoRO15D1a2zEOBIdXW8kGvLi8CIjxMXatEleU2b1xFcGKgyLDOql7jKbeUWO8uzLWe1KGX8tf/D7ONACQ=="
+  "signature": "TDAqyHamv4jop54mPkCuldq1erBSNUfJRTfXQosXEb3pYQMNDwlHkmpmlvUj4dv64cStQ1RqkQQpqMQR4YMzAg=="
 }

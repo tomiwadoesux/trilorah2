@@ -1,7 +1,8 @@
 {
   "format": 1,
   "platform": "windows",
-  "app": { "id": "Proclaim.exe", "name": "Proclaim", "version": "4.22" },
+  "app": { "id": "Proclaim.exe", "name": "Proclaim", "version": "4.22", "versions": "4.x" },
+  "revision": 1,
   "abilities": {
     "show": [
       { "role": "Button", "name": "ON AIR", "label": "the ON AIR button (goes on air from the selected item of the order of service; pressing it while on air goes OFF air)", "action": { "do": "press" } }

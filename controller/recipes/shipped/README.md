@@ -23,6 +23,32 @@ Recorded at the owner's Windows PC on 2026-11-23, each verified with
 | `presenter.json` | Presenter (WorshipTools) 2026.1.14 | findVerse, show, clear, next, previous | A web-style app with ids on its boxes. The Passage box lays a reference out as slides; clicking the first slide puts it on the audience output; Right/Left step a multi-verse passage; F10 clears the slide content. No findSong: opening a song from its Songs search lands in the song editor, and presenting a song means adding it to a service first. Its WEB Bible wants "Psalms", not "Psalm" ("Psalm 23:1-3" finds nothing). The show step aims at the first slide, which exists only after a passage is laid out, so verify reports it missing on an idle Presenter. Needs the church's WorshipTools sign-in once. |
 | `proclaim.json` | Proclaim 4.22 | show, clear, next, previous | Proclaim presents an order of service, not a search: ON AIR goes live from the selected item (and OFF air if pressed again), arrows step, the Blank quick screen clears. No findVerse/findSong: a verse is added as an item (Ctrl+Shift+O, On-Screen Bible, type the reference) in an editor whose controls carry no names or ids, so there is no steady cue to type into yet. On a one-monitor PC its full-screen output covers the window, so Blank could not be watched working. |
 
+## The door each ability goes through
+
+Steadiest first: **api** (the vendor's own interface), **hotkey** (`do: key`),
+**accessible** (aimed by name or id), **structural** (by window class, pane or
+tree path only), **message** (a click or keys posted to the control's own
+window), **pointer** (a real click at the control's place). The door is read off
+the step (`doorOf` in `../schema.ts`), and a recipe must say in `doors` why an
+ability went below accessible — the catalogue refuses one that does not
+(`npm run recipes:catalog`, `../shipped.test.ts`).
+
+| App | findVerse | findSong | show | clear | next | previous | restore |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| EasyWorship 7.x | message | message | message | message | message | message | message |
+| MediaShout 7.x | pointer | — | accessible | accessible | accessible | accessible | — |
+| Pewbeam 2.x | accessible | — | hotkey | accessible | — | — | — |
+| Presenter 2026.x | accessible | — | structural | hotkey | hotkey | hotkey | — |
+| Proclaim 4.x | — | — | accessible | accessible | hotkey | hotkey | — |
+| ZionWorx 4.x | — | message | message | message | message | message | — |
+| ProPresenter | api | api | api | api | api | api | — |
+| OpenLP | api | api | api | api | api | api | — |
+
+Where a higher rung is known to exist and has not been taken — EasyWorship's
+Remote TCP for stepping slides, Pewbeam's HTTP API, the arrow keys most of
+these apps answer when they have focus — the move is a rehearsal against the
+real app, one ability at a time, not an edit to this file.
+
 ProPresenter and OpenLP need no recipe: both have an API, and
 `controller/propresenter` and `controller/openlp` drive them through it
 (door 1). Each appears under **screen** by itself whenever its API answers.

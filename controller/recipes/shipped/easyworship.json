@@ -2,7 +2,7 @@
   "format": 1,
   "platform": "windows",
   "app": { "id": "EasyWorship.exe", "name": "EasyWorship", "version": "7.4.2.12", "versions": "7.x" },
-  "revision": 1,
+  "revision": 2,
   "abilities": {
     "findVerse": [
       { "role": "Pane", "class": "TsdImageButton", "name": "Scriptures", "label": "the Scriptures tab", "action": { "do": "press", "via": "message" } },
@@ -29,5 +29,14 @@
     ]
   },
   "clearStaysOn": true,
+  "doors": {
+    "findVerse": "EasyWorship is Delphi: its controls answer no accessibility action, so a press is a click posted to the control's own window (every control is one). Its Remote TCP protocol cannot search the library and needs pairing in EasyWorship.",
+    "findSong": "As findVerse: no accessibility action on the Songs tab or the search box; a posted click and posted keys. Remote TCP cannot search the library.",
+    "show": "Go Live is a Delphi button with a name but no accessibility action; a posted click does it in 0.2 s with no pointer and no focus change.",
+    "clear": "Clear is a Delphi switch with no accessibility action; a posted click. It stays on (clearStaysOn).",
+    "next": "The arrows under Live have no name and ignore a synthetic pointer; they answer a posted click. Remote TCP could step slides but needs pairing in EasyWorship — not used yet.",
+    "previous": "As next: no name, ignores the pointer, answers a posted click. Remote TCP could step slides but needs pairing.",
+    "restore": "Go Back is a Delphi button with a name but no accessibility action; a posted click."
+  },
   "taught": { "by": "trilorah", "at": "2026-11-28T00:00:00.000Z" }
 }

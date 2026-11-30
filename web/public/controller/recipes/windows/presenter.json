@@ -1,7 +1,8 @@
 {
   "format": 1,
   "platform": "windows",
-  "app": { "id": "Presenter.exe", "name": "Presenter", "version": "2026.1.14" },
+  "app": { "id": "Presenter.exe", "name": "Presenter", "version": "2026.1.14", "versions": "2026.x" },
+  "revision": 1,
   "abilities": {
     "findVerse": [
       { "path": "0/1/0/0/0/0/1/0/0/0/6", "role": "Button", "name": "Scripture", "label": "on the way: the Scripture tab in the top bar", "enroute": true, "action": { "do": "press" } },
@@ -19,6 +20,9 @@
     "previous": [
       { "label": "Left arrow steps the live passage back", "action": { "do": "key", "keys": "left" } }
     ]
+  },
+  "doors": {
+    "show": "The first laid-out slide has no name or id — only its place in the tree — and clicking it is what puts it on the output. Presenter's OSC lists only next/prev."
   },
   "taught": { "by": "trilorah", "at": "2026-11-23T15:45:00.000Z" }
 }

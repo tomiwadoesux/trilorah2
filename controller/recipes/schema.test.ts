@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { cuesFromWatch, parseRange, parseRecipe, selectorWords, versionMatches } from './schema'
+import { cuesFromWatch, doorOf, parseRange, parseRecipe, selectorWords, unexplainedDoors, versionMatches, worstDoor } from './schema'
 
 const good = {
   format: 1,
@@ -87,5 +87,28 @@ describe('version ranges', () => {
     const bad = parseRecipe({ ...good, app: { ...good.app, versions: 'whatever' }, revision: -1 })
     expect(bad?.app.versions).toBeUndefined()
     expect(bad?.revision).toBeUndefined()
+  })
+})
+
+describe('the ladder of doors', () => {
+  const press = (cues: Record<string, unknown>, action: Record<string, unknown> = { do: 'press' }) => ({ ...cues, action } as any)
+  it('names the door each step goes through', () => {
+    expect(doorOf(press({}, { do: 'key', keys: 'f5' }))).toBe('hotkey')
+    expect(doorOf(press({ role: 'Button', name: 'Go Live' }))).toBe('accessible')
+    expect(doorOf(press({ id: 'ReferenceSearch' }, { do: 'type', text: '$query' }))).toBe('accessible')
+    expect(doorOf(press({ path: '0/1/0/57/0', role: 'Text' }))).toBe('structural')
+    expect(doorOf(press({ class: 'TsdSpeedButton', within: 'TFrame_LivePreview' }, { do: 'press', via: 'message' }))).toBe('message')
+    expect(doorOf(press({ role: 'Button', name: 'Bibles' }, { do: 'press', via: 'click' }))).toBe('pointer')
+    expect(doorOf(press({ role: 'Pane', name: 'arrows' }, { do: 'press', at: 'right' }))).toBe('pointer')
+    expect(doorOf(press({}, { do: 'wait', ms: 500 }))).toBeNull()
+    expect(worstDoor([press({ name: 'Bibles' }, { do: 'press', via: 'click' }), press({}, { do: 'wait', ms: 1 }), press({ id: 'PART_Editor' }, { do: 'type', text: '$query' })])).toBe('pointer')
+  })
+
+  it('asks for a reason once an ability goes below accessible, and keeps a given one', () => {
+    const low = { ...good, platform: 'windows', abilities: { show: [{ role: 'Pane', class: 'TsdSpeedButton', name: 'Go Live', action: { do: 'press', via: 'message' } }], next: [{ action: { do: 'key', keys: 'right' } }] } }
+    expect(unexplainedDoors(parseRecipe(low)!)).toEqual([{ ability: 'show', door: 'message' }])
+    const explained = parseRecipe({ ...low, doors: { show: 'Delphi: the button answers no accessibility action', next: 'ignored: next is a hotkey', nope: 'no such ability' } })!
+    expect(explained.doors).toEqual({ show: 'Delphi: the button answers no accessibility action', next: 'ignored: next is a hotkey' })
+    expect(unexplainedDoors(explained)).toEqual([])
   })
 })

@@ -32,6 +32,23 @@ function canonicalJson(value) {
   return JSON.stringify(value)
 }
 
+// The ladder of doors, as controller/recipes/schema.ts ranks them (steadiest first).
+const DOORS = ['api', 'hotkey', 'accessible', 'structural', 'message', 'pointer']
+function doorOf(step) {
+  const a = step.action ?? {}
+  if (a.do === 'wait') return null
+  if (a.do === 'key') return 'hotkey'
+  if (a.do === 'menu') return 'accessible'
+  if (a.via === 'message') return 'message'
+  if (a.do === 'press' && (a.via === 'click' || a.at)) return 'pointer'
+  return step.name || step.id ? 'accessible' : 'structural'
+}
+function worstDoor(steps) {
+  let worst = null
+  for (const step of steps) { const d = doorOf(step); if (d && (!worst || DOORS.indexOf(d) > DOORS.indexOf(worst))) worst = d }
+  return worst
+}
+
 if (args.has('--keygen')) {
   if (fs.existsSync(keyFile)) { console.error(`${keyFile} exists; move it away first if you mean to replace the key.`); process.exit(2) }
   fs.mkdirSync(path.dirname(keyFile), { recursive: true })
@@ -54,6 +71,16 @@ for (const name of fs.readdirSync(shippedDir).filter((n) => n.endsWith('.json'))
     console.error(`${name}: not a complete recipe (format, platform, app.id, app.name, abilities.show)`); process.exit(1)
   }
   if (!/^[a-z0-9][a-z0-9_-]*\.json$/.test(name)) { console.error(`${name}: file names are lower-case letters, digits, - and _`); process.exit(1) }
+  // The gate (controller/recipes/shipped.test.ts applies the same rules): a version range, a
+  // revision, and a reason for every ability that goes below the accessible rung of the ladder.
+  if (!recipe.app.versions) { console.error(`${name}: app.versions must say which versions it is for ("7.x")`); process.exit(1) }
+  if (!Number.isInteger(recipe.revision) || recipe.revision < 1) { console.error(`${name}: revision must be 1 or more`); process.exit(1) }
+  for (const [ability, steps] of Object.entries(recipe.abilities)) {
+    const door = worstDoor(steps)
+    if (door && DOORS.indexOf(door) > DOORS.indexOf('accessible') && !recipe.doors?.[ability]) {
+      console.error(`${name}: ${ability} goes through the ${door} door; doors.${ability} must say why nothing higher works`); process.exit(1)
+    }
+  }
   const file = `${recipe.platform}/${name}`
   // The published bytes are the file as committed, so the hash in the catalogue is the hash of what is served.
   entries.push({
