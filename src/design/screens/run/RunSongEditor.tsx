@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { findSongForItem } from '../../../../shared/runPlan';
-import { NEW_PREFIX, type SongBase } from '../../../../shared/songDraft';
+import { NEW_PREFIX, detailsOf, detailsPatch, type EditableDetails, type SongBase } from '../../../../shared/songDraft';
 import { SongEditor, type EditorSession } from '../songs/SongEditor';
 import type { QueueItem } from '../run';
 
@@ -35,6 +35,8 @@ export interface LibrarySong {
   verses: { label: string; lines: string[] }[];
   /** The sung order as indexes into verses, when the library keeps one apart. */
   arrangement?: number[];
+  /** Tags, hymnal, notes, the look — what the editor shows beside the words. */
+  details?: EditableDetails;
 }
 
 export function RunSongEditor({
@@ -65,7 +67,7 @@ export function RunSongEditor({
         setSession({
           id: found.id,
           isNew: false,
-          base: { title: found.title, author: found.author, sections: found.verses.map((v) => ({ label: v.label, lines: v.lines })) },
+          base: { title: found.title, author: found.author, sections: found.verses.map((v) => ({ label: v.label, lines: v.lines })), details: found.details },
         });
         return;
       }
@@ -94,6 +96,7 @@ export function RunSongEditor({
             title: s.title,
             author: (s.authors ?? []).join(', '),
             verses: s.sections.map((sec) => ({ label: sec.label, lines: sec.lines })),
+            details: detailsOf(s),
           })),
         ),
       )
@@ -112,8 +115,8 @@ export function RunSongEditor({
     if (store) {
       const authors = song.author ? [song.author] : [];
       const saved = session.isNew
-        ? await store.add({ title: song.title, authors, sections: song.sections })
-        : await store.update(session.id, { title: song.title, authors, sections: song.sections });
+        ? await store.add({ title: song.title, authors, sections: song.sections, ...detailsPatch(song.details) })
+        : await store.update(session.id, { title: song.title, authors, sections: song.sections, ...detailsPatch(song.details) });
       if (!saved) return false;
       songId = saved.id;
     }

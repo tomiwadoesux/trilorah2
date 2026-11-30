@@ -18,6 +18,9 @@ export interface QueueItem {
   /** Song: the library id, so "edit song" finds it after a rename. Optional
       — a row made from the segment's own + menu has only a title. */
   songId?: string;
+  /** A background of this row's own — a media file URL shown behind these
+      words when they go live, over the song's look (shared/looks). */
+  background?: string;
 }
 
 export interface RunSegment {

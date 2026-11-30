@@ -349,6 +349,7 @@ import { startStageLink, stopStageLink } from './lan/stageLink'
 import { getOBSClient, disposeOBSClient } from './integrations/obsClient'
 import { getVMixClient } from './integrations/vmixClient'
 import { announceSender, closeNetworkSound, isSending, listNetworkSounds, senderStatus, sendSound, stopSending, type SoundFrame } from './ndi/networkSound'
+import { resolveLook } from './output/songLook'
 import { importScheduleFromImage } from './media/ocrSchedule'
 import { suggestSchedule, suggestionToEntries } from './data/scheduleLearner'
 import {
@@ -3051,9 +3052,16 @@ function putLiveContent(content: LiveContent): void {
   broadcastToWindows('on-live-content', content)
 }
 
+/* The song's remembered look and the row's own background, resolved here so
+   the output windows never need the song library or the looks list. */
+const withLook = (content: LiveContent): LiveContent => resolveLook(content, {
+  lookIdFor: (songId) => { try { return songStore().get(songId)?.lookId ?? null } catch { return null } },
+  looks: getSetting('looks'),
+})
+
 ipcMain.handle('push-live-content', (_event, content: LiveContent) => {
   if (!content || typeof content !== 'object' || (content.kind !== 'song' && content.kind !== 'slide')) return { success: false }
-  putLiveContent(content)
+  putLiveContent(withLook(content))
   return { success: true }
 })
 
@@ -3697,6 +3705,9 @@ const THEME_KEYS = new Set([
   'defaultFontFamily',
   'defaultFontWeight',
   'textShadow',
+  'textOutline',
+  // The named looks songs point at (shared/looks). Editing one re-dresses the song that is up.
+  'looks',
   'defaultTextColor',
   'overlayOpacity',
   'defaultBackgroundUrl',
@@ -3787,6 +3798,8 @@ ipcMain.handle('set-setting', (_event, { key, value }) => {
     BrowserWindow.getAllWindows().forEach((win) => {
       if (!win.isDestroyed()) win.webContents.send('on-theme-changed')
     })
+    // A look that was edited while one of its songs is up: the song goes up again in its new clothes.
+    if (key === 'looks' && currentLiveContent?.kind === 'song') putLiveContent(withLook(currentLiveContent))
   }
   // Choosing a screen moves the picture NOW. Saving a setting and waiting
   // for the next launch is not what "choose screen" means to an operator

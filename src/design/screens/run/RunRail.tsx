@@ -164,7 +164,7 @@ function QueuedItemCard({ seg, item, index, compact = false, onEditSong, onOpenL
     if (item.source === 'scripture') projector.send({ source: 'scripture', id: item.label, label: item.label, reference: item.label });
     else if (item.source === 'song') {
       if (item.songId) useLibraryNavigation.getState().selectSong(item.songId);
-      projector.send({ source: 'song', id: item.label, label: item.label, title: item.title, section: item.section, lines: item.lines });
+      projector.send({ source: 'song', id: item.label, label: item.label, title: item.title, section: item.section, lines: item.lines, songId: item.songId, background: item.background });
     } else if (item.path && (item.source === 'media' || item.source === 'presentation')) projector.send({ source: item.source, id: item.label, label: item.label, path: item.path, mediaKind: item.mediaKind });
   };
   const move = (destination: string, before?: string) => run.dropInto(before ? runItemTarget(destination, before) : destination, [carry()]);

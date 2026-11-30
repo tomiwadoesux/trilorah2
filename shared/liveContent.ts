@@ -1,4 +1,5 @@
 import { capitalizeScriptureNames } from './scriptureNames'
+import type { LookSettings } from './looks'
 
 /**
  * What is on the projector that is not a Bible verse.
@@ -30,6 +31,16 @@ export interface LiveSong {
   /** One slide's worth of lines. The app decides the split; the projector
    *  draws what it is handed and breaks nothing further. */
   lines: string[]
+  /** The library song this came from, so main can find the look it remembers. */
+  songId?: string
+  /** A background this one row carries (a file URL), over the song's look. */
+  background?: string
+  /**
+   * What the wall overrides while this is up — the song's look with the row's
+   * background on top — resolved by main (electron/output/songLook.ts) so the
+   * output only ever spreads it over its settings. Never set by the sender.
+   */
+  look?: LookSettings
 }
 
 export interface LiveSlide {
@@ -42,6 +53,8 @@ export interface LiveSlide {
   label?: string
   lines?: string[]
   path?: string
+  background?: string
+  look?: LookSettings
 }
 
 export type LiveContent = LiveSong | LiveSlide

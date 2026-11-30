@@ -15,6 +15,47 @@
  */
 
 import type { SongSection } from './lyricSplit'
+import type { SongDetails } from './types'
+
+/** The details the editor shows beside the words (shared/types SongDetails, less the arrangement). */
+export type EditableDetails = Pick<SongDetails, 'tags' | 'songbook' | 'number' | 'notes' | 'alternateTitles' | 'administrator' | 'lookId'>
+export const DETAIL_KEYS: ReadonlyArray<keyof EditableDetails> = ['tags', 'songbook', 'number', 'notes', 'alternateTitles', 'administrator', 'lookId']
+
+/** Details as they would be stored: trimmed, empties gone, lists deduplicated — so two empty forms compare equal. */
+export function cleanDetails(details: EditableDetails | undefined): EditableDetails {
+  const out: EditableDetails = {}
+  if (!details) return out
+  for (const key of ['songbook', 'number', 'notes', 'administrator', 'lookId'] as const) {
+    const value = details[key]?.trim()
+    if (value) out[key] = value
+  }
+  for (const key of ['tags', 'alternateTitles'] as const) {
+    const list = [...new Set((details[key] ?? []).map((v) => v.trim()).filter(Boolean))]
+    if (list.length) out[key] = list
+  }
+  return out
+}
+
+/**
+ * The details as a store patch: every editable key named, so a field the
+ * operator emptied is cleared in the library rather than left as it was.
+ * A save with no details at all (an older caller) touches none of them.
+ */
+export function detailsPatch(details: EditableDetails | undefined): EditableDetails {
+  if (!details) return {}
+  const clean = cleanDetails(details)
+  return { tags: clean.tags ?? [], songbook: clean.songbook ?? '', number: clean.number ?? '', notes: clean.notes ?? '', alternateTitles: clean.alternateTitles ?? [], administrator: clean.administrator ?? '', lookId: clean.lookId ?? '' }
+}
+
+/** A library song's editable details, for the editor's base. */
+export function detailsOf(song: Partial<SongDetails> | null | undefined): EditableDetails {
+  if (!song) return {}
+  return cleanDetails({ tags: song.tags, songbook: song.songbook, number: song.number, notes: song.notes, alternateTitles: song.alternateTitles, administrator: song.administrator, lookId: song.lookId })
+}
+
+/** "Communion, Christmas" ↔ ['Communion', 'Christmas'] for the editor's one-line list fields. */
+export const listToText = (list: readonly string[] | undefined): string => (list ?? []).join(', ')
+export const textToList = (text: string): string[] => text.split(/[,;\n]/).map((v) => v.trim()).filter(Boolean)
 
 export interface EditorCard {
   /** Stable for the life of the editing session; never stored on the song. */
@@ -28,6 +69,8 @@ export interface SongBase {
   title: string
   author: string
   sections: SongSection[]
+  /** Tags, hymnal, notes, the look — absent on a song that has none. */
+  details?: EditableDetails
 }
 
 export interface SongDraft {
@@ -175,11 +218,12 @@ export function moveCard(cards: readonly EditorCard[], from: number, to: number)
 /* Dirty                                                               */
 /* ------------------------------------------------------------------ */
 
-const canon = (title: string, author: string, sections: readonly SongSection[]): string =>
+const canon = (title: string, author: string, sections: readonly SongSection[], details?: EditableDetails): string =>
   JSON.stringify([
     title.trim(),
     author.trim(),
     sections.map((s) => [s.label.trim(), s.lines.map((l) => l.trim()).filter(Boolean)]),
+    DETAIL_KEYS.map((key) => cleanDetails(details)[key] ?? null),
   ])
 
 /**
@@ -187,8 +231,8 @@ const canon = (title: string, author: string, sections: readonly SongSection[]):
  * trailing spaces, a blank line at the foot of a card and an empty card are
  * all nothing, and lighting Save for nothing teaches people to ignore it.
  */
-export function isDirty(base: SongBase, now: { title: string; author: string; cards: readonly EditorCard[] }): boolean {
-  return canon(base.title, base.author, base.sections) !== canon(now.title, now.author, cardsToSections(now.cards))
+export function isDirty(base: SongBase, now: { title: string; author: string; cards: readonly EditorCard[]; details?: EditableDetails }): boolean {
+  return canon(base.title, base.author, base.sections, base.details) !== canon(now.title, now.author, cardsToSections(now.cards), now.details)
 }
 
 /** How many cards differ from the base, for "confirm if many edits". */

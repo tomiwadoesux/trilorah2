@@ -134,7 +134,7 @@ import { AddSongDialog, type SongSource } from './songs/AddSongDialog';
 import { SongEditor, type EditorSession } from './songs/SongEditor';
 import { LibraryAction, LibraryToolbar } from './LibraryToolbar';
 import { useSongDrafts } from './songs/useSongDrafts';
-import { NEW_PREFIX, cardsToSections, isNewId, type SongBase, type SongDraft } from '../../../shared/songDraft';
+import { NEW_PREFIX, cardsToSections, detailsOf, detailsPatch, isNewId, type EditableDetails, type SongBase, type SongDraft } from '../../../shared/songDraft';
 import './songs/songs.css';
 import { SlideCanvas } from './slide';
 import { buildVerseSlides, type VerseSlide } from '../../../shared/verseDisplay';
@@ -2049,6 +2049,8 @@ interface Song {
   verses: SongVerse[];
   /** The sung order as indexes into verses, when the library keeps one apart (shared/types SongDetails). */
   arrangement?: number[];
+  /** Tags, hymnal, notes, the look — what the editor shows beside the words. */
+  details?: EditableDetails;
   originalSections?: SongBase["sections"];
 }
 type SongLibrarySource = 'device' | 'scheduled';
@@ -2233,6 +2235,7 @@ function SongsBrowser({ addRequest = 0 }: { addRequest?: number }) {
             originalSections: song.originalSections ?? song.sections,
             verses: song.sections.map((sec, i) => ({ id: `${song.id}:${i}`, label: sec.label, lines: sec.lines })),
             ...(song.arrangement ? { arrangement: song.arrangement } : {}),
+            details: detailsOf(song),
           })),
         ),
       )
@@ -2289,7 +2292,7 @@ function SongsBrowser({ addRequest = 0 }: { addRequest?: number }) {
     const base: SongBase =
       isNew && draft?.base
         ? draft.base
-        : { title: song.title, author: song.author, sections: song.verses.map((v) => ({ label: v.label, lines: v.lines })) };
+        : { title: song.title, author: song.author, sections: song.verses.map((v) => ({ label: v.label, lines: v.lines })), details: song.details };
     setEditor({ session: { id: song.id, isNew, base, draft }, origin, open: true });
   };
 
@@ -2311,8 +2314,8 @@ function SongsBrowser({ addRequest = 0 }: { addRequest?: number }) {
       return true;
     }
     const saved = isNew
-      ? await store.add({ title: song.title, authors, sections: song.sections })
-      : await store.update(id, { title: song.title, authors, sections: song.sections });
+      ? await store.add({ title: song.title, authors, sections: song.sections, ...detailsPatch(song.details) })
+      : await store.update(id, { title: song.title, authors, sections: song.sections, ...detailsPatch(song.details) });
     if (!saved) return false;
     refresh();
     window.dispatchEvent(new Event('trilorah-library-changed'));

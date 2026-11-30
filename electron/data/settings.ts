@@ -1,6 +1,7 @@
 import type { PersistedRun, RunSegment } from '../../shared/operatorRun';
 import StoreModule from 'electron-store'
 import type { ScheduleEntry } from '../../shared/types'
+import type { Look } from '../../shared/looks'
 import { SERVICE_DEFAULTS } from '../asr/serviceDefaults'
 
 const Store: typeof StoreModule =
@@ -31,6 +32,10 @@ export const defaults = {
   defaultFontWeight: 600,
   /** The dark glow behind the words, 0–100 (shared/displayFont). */
   textShadow: 65,
+  /** The dark edge around each letter, 0–100 (shared/displayFont). Off until a church asks for it. */
+  textOutline: 0,
+  /** Named looks a song can call its own (shared/looks); each is a partial set of the keys around it. */
+  looks: [] as Look[],
   defaultTextColor: '#ffffff',
   overlayOpacity: 0.3,
   mlModel: 'regex',

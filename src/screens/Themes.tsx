@@ -3,6 +3,8 @@ import { toDisplayUrl } from '../../shared/mediaUrl';
 import { useAppStore } from '../stores/appStore';
 import { sortVersions, versionLabel } from '../../shared/bibleVersions';
 import { Button, EngineNote, Panel, PanelHeader, SectionLabel, TextButton, hasEngine } from '../components/ui';
+import { pickLook, sanitizeLooks, type Look } from '../../shared/looks';
+import { TEXT_OUTLINE, clampTextOutline } from '../../shared/displayFont';
 
 /**
  * Display themes for the output windows: scripture font, size, weight,
@@ -39,6 +41,33 @@ export function Themes() {
   const loaded = settings != null;
   const [bgNote, setBgNote] = useState<string | null>(null);
   const [versions, setVersions] = useState<string[]>([]);
+  const [lookName, setLookName] = useState('');
+  const [lookNote, setLookNote] = useState<string | null>(null);
+
+  /* Named looks (shared/looks): this page's appearance keys saved under a
+     name, for a song to call its own. Saving writes the list; applying one
+     writes its keys back through the same path as every control here. */
+  const looks = sanitizeLooks(settings?.looks);
+  const saveLooks = (next: Look[]) => save('looks', next);
+  const addLook = () => {
+    const name = lookName.trim();
+    if (!name) return;
+    saveLooks([...looks, { id: `look-${Date.now().toString(36)}`, name, settings: pickLook(settings as Record<string, unknown> | null) }]);
+    setLookName('');
+    setLookNote(`saved "${name}"`);
+  };
+  const applyLook = (look: Look) => {
+    for (const [key, value] of Object.entries(look.settings)) save(key, value);
+    setLookNote(`"${look.name}" is now the look for everything`);
+  };
+  const updateLook = (look: Look) => {
+    saveLooks(looks.map((l) => (l.id === look.id ? { ...l, settings: pickLook(settings as Record<string, unknown> | null) } : l)));
+    setLookNote(`"${look.name}" now holds this page's settings`);
+  };
+  const removeLook = (look: Look) => {
+    saveLooks(looks.filter((l) => l.id !== look.id));
+    setLookNote(`removed "${look.name}" — songs that used it fall back to the default look`);
+  };
 
   useEffect(() => {
     let cancelled = false;
@@ -86,6 +115,7 @@ export function Themes() {
   const weight = typeof settings?.defaultFontWeight === 'number' ? settings.defaultFontWeight : 400;
   const color = typeof settings?.defaultTextColor === 'string' ? settings.defaultTextColor : '#ffffff';
   const overlay = typeof settings?.overlayOpacity === 'number' ? settings.overlayOpacity : 0.3;
+  const outline = clampTextOutline(settings?.textOutline);
   const backgroundUrl = typeof settings?.defaultBackgroundUrl === 'string' ? settings.defaultBackgroundUrl : '';
   const bgFit = typeof settings?.backgroundFit === 'string' ? settings.backgroundFit : 'cover';
   const bgPosition = typeof settings?.backgroundPosition === 'string' ? settings.backgroundPosition : 'center';
@@ -154,6 +184,60 @@ export function Themes() {
               />
               <span className="text-xs text-neutral-400">{color}</span>
             </Row>
+            <Row label="outline">
+              <input
+                data-guide="appearance-outline"
+                type="range"
+                min={TEXT_OUTLINE.min}
+                max={TEXT_OUTLINE.max}
+                step="5"
+                defaultValue={String(outline)}
+                onChange={(e) => save('textOutline', Number.parseInt(e.target.value, 10))}
+                className="w-56"
+              />
+              <span className="text-xs tabular-nums text-neutral-400">{outline > 0 ? `${outline}%` : 'off'}</span>
+            </Row>
+            <p className="text-xs leading-relaxed text-neutral-500">
+              A dark edge around each letter, for white words over a bright or busy video. The shadow
+              slider on the LIVE screen&apos;s themes tab does the glow; this does the edge.
+            </p>
+          </div>
+        </Panel>
+
+        <Panel className="self-start" dataTour="saved-looks">
+          <PanelHeader>saved looks</PanelHeader>
+          <div className="space-y-3">
+            <p className="text-xs leading-relaxed text-neutral-500">
+              A look is this page&apos;s font, size, colour, outline, overlay and background, kept under a
+              name. A song can keep a look of its own (open the song and choose it), and the wall wears
+              that look while the song is up, then returns to the default.
+            </p>
+            {looks.length === 0 ? (
+              <p className="text-sm text-neutral-400">No looks saved yet.</p>
+            ) : (
+              <ul className="space-y-2">
+                {looks.map((look) => (
+                  <li key={look.id} className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
+                    <span className="text-sm">{look.name}</span>
+                    <TextButton guideId={`look-apply-${look.id}`} label="APPLY TO ALL" primary onClick={() => applyLook(look)} />
+                    <TextButton guideId={`look-update-${look.id}`} label="SAVE CURRENT INTO IT" onClick={() => updateLook(look)} />
+                    <TextButton guideId={`look-remove-${look.id}`} label="REMOVE" onClick={() => removeLook(look)} />
+                  </li>
+                ))}
+              </ul>
+            )}
+            <div className="flex flex-wrap items-center gap-2">
+              <input
+                data-guide="look-name"
+                value={lookName}
+                onChange={(e) => setLookName(e.target.value)}
+                onKeyDown={(e) => { if (e.key === 'Enter') addLook(); }}
+                placeholder="Name this look — Evening, Youth, Communion…"
+                className="min-w-0 flex-1 text-sm"
+              />
+              <Button guideId="look-save" label="Save current look" variant="solid" disabled={!lookName.trim()} onClick={addLook} />
+            </div>
+            {lookNote && <span className="text-xs text-neutral-400">{lookNote}</span>}
           </div>
         </Panel>
 

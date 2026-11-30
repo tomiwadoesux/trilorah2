@@ -86,6 +86,28 @@ export function clampTextShadow(value: unknown): number {
  * it is genuinely dark, which is what a preacher squinting at a washed-out
  * wall needs; at 0 there is none at all.
  */
+/** The editor's outline-strength slider, 0–100. Off by default: the shadow alone was the look until November 2026. */
+export const TEXT_OUTLINE = { min: 0, max: 100, default: 0 } as const;
+
+export function clampTextOutline(value: unknown): number {
+  return typeof value === 'number' && Number.isFinite(value)
+    ? Math.min(TEXT_OUTLINE.max, Math.max(TEXT_OUTLINE.min, value))
+    : TEXT_OUTLINE.default;
+}
+
+/**
+ * A dark edge around every letter, from the slider's 0–100 — what the other
+ * presentation apps call an outline or stroke, and what keeps white words
+ * legible over a bright, busy video when a shadow alone smears. In ems, so
+ * it scales with the text; drawn behind the fill (paint-order: stroke fill)
+ * so thin strokes are never eaten. At 0 there is none.
+ */
+export function verseTextOutline(strength: number): { width: string; color: string } {
+  const s = clampTextOutline(strength) / 100;
+  if (s === 0) return { width: '0', color: 'transparent' };
+  return { width: `${(0.015 + s * 0.085).toFixed(3)}em`, color: `rgba(0, 0, 0, ${(0.45 + s * 0.5).toFixed(2)})` };
+}
+
 export function verseTextShadow(strength: number): string {
   const s = clampTextShadow(strength) / 100;
   if (s === 0) return 'none';

@@ -17,20 +17,25 @@ import { sectionsToText, slideFit, splitLyrics, type Fit, type SongSection } fro
 import {
   cardKey,
   cardsToSections,
+  cleanDetails,
   deleteCard,
   duplicateCard,
   editCount,
   isDirty,
   hasSongDraftContent,
   linesOf,
+  listToText,
   mergeWithNext,
   moveCard,
   sectionsToCards,
   splitCard,
+  textToList,
+  type EditableDetails,
   type EditorCard,
   type SongBase,
   type SongDraft,
 } from '../../../../shared/songDraft';
+import { sanitizeLooks, type Look } from '../../../../shared/looks';
 import { FLIGHT_MS } from '../dashboard/expand';
 import { FlightPopup } from './FlightPopup';
 import { SongLyricsEntry } from './SongLyricsEntry';
@@ -116,6 +121,18 @@ export function SongEditor({ session, open, origin, onSave, onDraft, onRequestCl
   const [problem, setProblem] = useState<string | null>(null);
   const [dragFrom, setDragFrom] = useState<number | null>(null);
   const [dragOver, setDragOver] = useState<number | null>(null);
+  /* The details beside the words (shared/types SongDetails): kept as the
+     form shows them, cleaned on save and for the dirty check. Drafts hold
+     words only, so an abandoned detail edit goes back to the library's. */
+  const [details, setDetails] = useState<EditableDetails>(() => cleanDetails(base.details));
+  const [showDetails, setShowDetails] = useState(() => Object.keys(cleanDetails(base.details)).length > 0);
+  const [looks, setLooks] = useState<Look[]>([]);
+  useEffect(() => {
+    let live = true;
+    void window.api?.getSettings?.().then((s) => { if (live) setLooks(sanitizeLooks((s as Record<string, unknown> | undefined)?.looks)); }).catch(() => undefined);
+    return () => { live = false; };
+  }, []);
+  const editDetail = (part: Partial<EditableDetails>) => { setProblem(null); setDetails((d) => ({ ...d, ...part })); };
 
   const scroller = useRef<HTMLDivElement>(null);
   const areas = useRef(new Map<string, HTMLTextAreaElement>());
@@ -128,7 +145,7 @@ export function SongEditor({ session, open, origin, onSave, onDraft, onRequestCl
   /* Focus to take once React has drawn the cards an action produced. */
   const wantFocus = useRef<{ key: string; caret: number } | null>(null);
 
-  const dirty = useMemo(() => isDirty(base, { title, author, cards }), [base, title, author, cards]);
+  const dirty = useMemo(() => isDirty(base, { title, author, cards, details }), [base, title, author, cards, details]);
   const hasWords = useMemo(() => cardsToSections(cards).length > 0, [cards]);
   /* A new song is unsaved by definition, so Save is live from the start;
      Reset still waits for a real difference from what the splitter made. */
@@ -236,6 +253,7 @@ export function SongEditor({ session, open, origin, onSave, onDraft, onRequestCl
     setProblem(null);
     setTitle(base.title);
     setAuthor(base.author);
+    setDetails(cleanDetails(base.details));
     setCards(sectionsToCards(base.sections));
     setSourceLyrics('');
     setCollectingLyrics(startsWithLyrics);
@@ -288,7 +306,7 @@ export function SongEditor({ session, open, origin, onSave, onDraft, onRequestCl
     setProblem(null);
     let ok = false;
     try {
-      ok = await onSave({ title: title.trim(), author: author.trim(), sections: cardsToSections(cards) });
+      ok = await onSave({ title: title.trim(), author: author.trim(), sections: cardsToSections(cards), details: cleanDetails(details) });
     } catch {
       ok = false;
     }
@@ -368,7 +386,57 @@ export function SongEditor({ session, open, origin, onSave, onDraft, onRequestCl
                   {session.note}
                 </span>
               ) : null}
+              <button
+                type="button"
+                data-guide="song-editor-details-toggle"
+                className="song-editor-details-toggle"
+                aria-expanded={showDetails}
+                onClick={() => setShowDetails((v) => !v)}
+              >
+                {showDetails ? 'hide details' : Object.keys(cleanDetails(details)).length ? 'details' : 'add details'}
+              </button>
             </div>
+            {showDetails && (
+              <div className="song-editor-detail-grid" data-guide="song-editor-details">
+                <label>
+                  <span>look</span>
+                  <select
+                    data-guide="song-editor-look"
+                    value={details.lookId && looks.some((l) => l.id === details.lookId) ? details.lookId : ''}
+                    onChange={(e) => editDetail({ lookId: e.target.value })}
+                    className={field}
+                  >
+                    <option value="">the default look</option>
+                    {looks.map((look) => <option key={look.id} value={look.id}>{look.name}</option>)}
+                    {details.lookId && !looks.some((l) => l.id === details.lookId) && <option value={details.lookId}>a look that was removed</option>}
+                  </select>
+                </label>
+                <label>
+                  <span>tags</span>
+                  <input data-guide="song-editor-tags" defaultValue={listToText(details.tags)} onBlur={(e) => editDetail({ tags: textToList(e.target.value) })} placeholder="Communion, Christmas" spellCheck={false} className={field} />
+                </label>
+                <label>
+                  <span>hymnal</span>
+                  <input data-guide="song-editor-songbook" value={details.songbook ?? ''} onChange={(e) => editDetail({ songbook: e.target.value })} placeholder="hymn book" spellCheck={false} className={field} />
+                </label>
+                <label>
+                  <span>no.</span>
+                  <input data-guide="song-editor-number" value={details.number ?? ''} onChange={(e) => editDetail({ number: e.target.value })} placeholder="42" spellCheck={false} className={cx(field, 'song-editor-detail-short')} />
+                </label>
+                <label>
+                  <span>also known as</span>
+                  <input data-guide="song-editor-alternate" defaultValue={listToText(details.alternateTitles)} onBlur={(e) => editDetail({ alternateTitles: textToList(e.target.value) })} placeholder="first line, other titles" spellCheck={false} className={field} />
+                </label>
+                <label>
+                  <span>administrator</span>
+                  <input data-guide="song-editor-administrator" value={details.administrator ?? ''} onChange={(e) => editDetail({ administrator: e.target.value })} placeholder="who holds the copyright" spellCheck={false} className={field} />
+                </label>
+                <label className="song-editor-detail-wide">
+                  <span>notes</span>
+                  <input data-guide="song-editor-notes" value={details.notes ?? ''} onChange={(e) => editDetail({ notes: e.target.value })} placeholder="key, who leads it, what to cut" className={field} />
+                </label>
+              </div>
+            )}
           </div>
         </div>
       }

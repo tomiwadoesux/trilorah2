@@ -91,6 +91,10 @@ body {
      verseTextShadow, set as --verse-shadow by output.tsx). In ems, so the
      reference and credit lines carry proportionally lighter shadows. */
   text-shadow: var(--verse-shadow, 0 2px 14px rgba(0, 0, 0, 0.6), 0 0 3px rgba(0, 0, 0, 0.5));
+  /* The outline slider (shared/displayFont verseTextOutline): a dark edge
+     drawn behind the fill, so the letters keep their full weight. */
+  -webkit-text-stroke: var(--verse-stroke-width, 0) var(--verse-stroke-color, transparent);
+  paint-order: stroke fill;
   max-width: 62ch;
 }
 
@@ -126,6 +130,8 @@ body {
   font-size: calc(clamp(1.1rem, 1.8vw, 2.4vw) * var(--ref-scale, 1));
   color: var(--verse-color, #ffffff);
   text-shadow: var(--verse-shadow, 0 1px 8px rgba(0, 0, 0, 0.6));
+  -webkit-text-stroke: var(--verse-stroke-width, 0) var(--verse-stroke-color, transparent);
+  paint-order: stroke fill;
 }
 
 /* Reference above the verse (the 'top' layout): the same one gap, on the

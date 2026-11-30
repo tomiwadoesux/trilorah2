@@ -1,6 +1,6 @@
 import { BackgroundVideo } from './components/BackgroundVideo';
 import { videoSpeed, videoBass } from './lib/backgroundPlayback';
-import { Fragment, StrictMode, useEffect, useRef, useState } from 'react';
+import { Fragment, StrictMode, useEffect, useMemo, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { fetchVerseParts, formatRef, sameRef } from './lib/verse';
 import { outputRestore } from './lib/outputRestore';
@@ -21,7 +21,7 @@ import { clampTextWidth, textWidthFrame, TEXT_WIDTH } from '../shared/textWidth'
 import { formatDisplayText, resolveTextCase, type TextCase } from '../shared/textCase';
 import { LYRIC_TYPE, lyricLetterSpacing, resolveTextSpacing, TEXT_SPACING, type TextSpacing } from '../shared/textSpacing';
 import './output.css';
-import { LEGACY_FACES, SCRIPTURE_FACES, TEXT_SHADOW, clampTextShadow, verseTextShadow } from '../shared/displayFont';
+import { LEGACY_FACES, SCRIPTURE_FACES, TEXT_OUTLINE, TEXT_SHADOW, clampTextOutline, clampTextShadow, verseTextOutline, verseTextShadow } from '../shared/displayFont';
 import { watchVersionCredits } from './lib/versionCredits';
 
 /**
@@ -67,6 +67,8 @@ interface Theme {
   weight: number;
   /** The dark glow behind the words, 0–100 (shared/displayFont). */
   shadow: number;
+  /** The dark edge around each letter, 0–100 (shared/displayFont). */
+  outline: number;
   color: string;
   backgroundUrl: string;
   backgroundBlur: number;
@@ -120,6 +122,7 @@ const DEFAULT_THEME: Theme = {
   // Scripture reads at a distance, over a background: a step above regular.
   weight: 600,
   shadow: TEXT_SHADOW.default,
+  outline: TEXT_OUTLINE.default,
   color: '#ffffff',
   backgroundUrl: '',
   backgroundBlur: 0,
@@ -167,6 +170,7 @@ function themeFromSettings(s: Record<string, unknown>): Theme {
     scale: typeof s.defaultFontSize === 'number' && s.defaultFontSize > 0 ? s.defaultFontSize : 1,
     weight: typeof s.defaultFontWeight === 'number' ? s.defaultFontWeight : DEFAULT_THEME.weight,
     shadow: clampTextShadow(s.textShadow),
+    outline: clampTextOutline(s.textOutline),
     color: typeof s.defaultTextColor === 'string' && s.defaultTextColor ? s.defaultTextColor : '#ffffff',
     backgroundUrl: toDisplayUrl(typeof s.defaultBackgroundUrl === 'string' ? s.defaultBackgroundUrl : ''),
     backgroundBlur: typeof s.backgroundBlur === 'number' ? Math.max(0, Math.min(40, s.backgroundBlur)) : 0,
@@ -256,7 +260,13 @@ function OutputSurface() {
   // A song section. One of verse / media / song is up at a time: each arrival
   // takes the other two down, mirroring what main remembers as live.
   const [song, setSong] = useState<LiveContent | null>(null);
-  const [theme, setTheme] = useState<Theme>(DEFAULT_THEME);
+  /* The settings as read, not the theme: a song can carry a look of its own
+     (shared/looks), spread over the settings only while that song is up. */
+  const [settings, setSettings] = useState<Record<string, unknown> | null>(null);
+  const theme = useMemo<Theme>(
+    () => (settings ? themeFromSettings({ ...settings, ...(song?.look ?? {}) }) : DEFAULT_THEME),
+    [settings, song],
+  );
   const [role, setRole] = useState<OutputRole>('projector');
   const [screen, setScreen] = useState<ScreenState>('live');
   const [alert, setAlert] = useState<ScreenAlert | null>(null);
@@ -278,7 +288,7 @@ function OutputSurface() {
     let contentRevision = 0;
     const loadTheme = () => {
       const revision = ++themeRevision;
-      void api.getSettings().then((s) => { if (revision === themeRevision) setTheme(themeFromSettings(s)); }).catch(() => undefined);
+      void api.getSettings().then((s) => { if (revision === themeRevision) setSettings(s as Record<string, unknown>); }).catch(() => undefined);
       /* The job is read with the theme, not once at open: outputRoles is on
          the engine's repaint list, and a job changed from the dashboard's
          outputs card has to reach a window that is already on the wall. */
@@ -548,6 +558,8 @@ function OutputSurface() {
     '--verse-scale': String(theme.scale),
     '--verse-weight': String(theme.weight),
     '--verse-shadow': verseTextShadow(theme.shadow),
+    '--verse-stroke-width': verseTextOutline(theme.outline).width,
+    '--verse-stroke-color': verseTextOutline(theme.outline).color,
     '--verse-color': theme.color,
     '--safe-margin': `${theme.safeMargin}%`,
     '--text-width': `${textFrame.width}%`,

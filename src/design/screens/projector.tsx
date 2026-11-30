@@ -95,6 +95,10 @@ export interface LiveItem {
   deckId?: string;
   /** Whether `path` is a still or a clip — the wall plays one and paints the other. */
   mediaKind?: 'photo' | 'video';
+  /** The library song a section came from, so main can dress it in the look the song remembers. */
+  songId?: string;
+  /** A background this one row carries onto the wall (shared/looks), over the song's look. */
+  background?: string;
 }
 
 /* Sends use the engine's confirmed output path. Engine events use reflect,
