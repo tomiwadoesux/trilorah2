@@ -50,6 +50,17 @@ Everything runs from the repo root with `npx supabase` (no install needed).
    curl -s -X POST https://<ref>.supabase.co/functions/v1/service-gate/speech-grant
    ```
 
+## Sound-check reports
+
+Churches that turn on "report sound checks to Trilorah" in the Console send
+what each check of a taught app found (app, version, which steps resolved;
+nothing about the church) to the website's `/api/recipes/report`, which
+inserts into `recipe_reports` (`migrations/…_recipe_reports.sql`, applied
+with `npx supabase db push`). The anon role may insert and nothing else;
+`trilorah.com/recipes/health` reads them with the project's secret key
+(`SUPABASE_SECRET_KEY` in the site's environment) and shows app × version ×
+ability pass rates for the last 90 days.
+
 ## Changing a key later
 
 `npx supabase secrets set NAME=newvalue` and redeploy the function — no new

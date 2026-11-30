@@ -59,7 +59,7 @@ describe('targets', () => {
     expect(d.execute({ kind: 'target.set', id: 'Slides' }, 'socket').ok).toBe(true)
     expect(d.snapshot().target).toBe('app:com.example.slides')
     await tick()
-    expect(onVerified).toHaveBeenCalledWith('app:com.example.slides', true, [])
+    expect(onVerified).toHaveBeenCalledWith('app:com.example.slides', true, [], { app: { id: 'com.example.slides', name: 'Slides' }, recipe: { source: 'taught', abilities: ['show'] }, broken: [] })
     expect(calls.some((c) => c[0] === 'find')).toBe(true)
 
     // Staging now needs the app's own search, which this recipe never learned.

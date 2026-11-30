@@ -432,7 +432,29 @@ function ScreenPicker({ targets, current, onPick, onTeach }: { targets: ControlT
         })}
         <button type="button" onClick={onTeach} style={{ font: 'inherit', fontSize: 12, cursor: 'pointer', padding: '7px 12px', border: 'none', color: DIM, background: 'transparent' }}>+ teach an app</button>
       </div>
+      {targets.length > 1 ? <ReportSwitch /> : null}
     </div>
+  );
+}
+
+/**
+ * Whether what each sound check finds about a taught app is sent to Trilorah
+ * (controller/recipes/report.ts): the app and its version, which steps still
+ * resolved. Nothing about the church. Off until the operator turns it on here.
+ */
+function ReportSwitch() {
+  const [on, setOn] = useState<boolean | null>(null);
+  useEffect(() => {
+    let alive = true;
+    void window.api?.getSetting?.('recipeReportsEnabled').then((v) => { if (alive) setOn(v === true); }).catch(() => { if (alive) setOn(false); });
+    return () => { alive = false; };
+  }, []);
+  if (on === null) return null;
+  return (
+    <label title="Sends the app's name and version and which taught steps were found at each sound check. Never the church, the screen or what was said." style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: 11, color: FAINT, cursor: 'pointer' }}>
+      <input type="checkbox" checked={on} onChange={(e) => { const next = e.target.checked; setOn(next); void window.api?.setSetting?.('recipeReportsEnabled', next).catch(() => undefined); }} style={{ accentColor: ACCENT }} />
+      report sound checks to Trilorah
+    </label>
   );
 }
 

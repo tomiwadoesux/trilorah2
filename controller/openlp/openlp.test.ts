@@ -121,7 +121,7 @@ describe('OpenLP under screen', () => {
     expect(list.ok && list.targets?.map((t) => t.id)).toEqual(['trilorah', OPENLP_TARGET_ID])
     expect(d.execute({ kind: 'target.set', id: 'openlp' }, 'socket').ok).toBe(true)
     await tick()
-    expect(onVerified).toHaveBeenCalledWith(OPENLP_TARGET_ID, true, [])
+    expect(onVerified).toHaveBeenCalledWith(OPENLP_TARGET_ID, true, [], expect.objectContaining({ broken: [] }))
     expect(d.execute({ kind: 'scripture.stage', reference: 'John 3:16' }, 'socket').ok).toBe(true)
     await tick()
     expect(d.execute({ kind: 'live.take' }, 'socket').ok).toBe(true)

@@ -65,6 +65,8 @@ export const defaults = {
   openLpApiPort: 0,
   /** Where Trilorah fetches its signed recipe catalogue (controller/recipes/catalog.ts). Empty: never fetch. */
   recipeCatalogUrl: 'https://trilorah.com/controller/recipes/catalog.json',
+  /** Send what each sound check found about a taught app to trilorah.com (controller/recipes/report.ts): app and version, which steps resolved. Nothing about the church. Off until the operator turns it on. */
+  recipeReportsEnabled: false,
   obsEnabled: false,
   obsHost: 'localhost',
   obsPort: 4455,

@@ -159,8 +159,10 @@ pressing anything, and re-taught one step at a time when an update moves things.
   then shipped, one per app, picking by the app's version where the catalogue
   carries several. `npm run recipes:catalog` publishes the catalogue
   (scripts/build-recipe-catalog.mjs; the signing key stays with the owner). The
-  plan for the rest — verify reporting home, declared doors, healing cues, the
-  probe — is docs/engineering/TRILORAH-RECIPE-PLATFORM-PLAN.md. `cli/teach.ts` runs the
+  `recipes/report.ts` sends what a sound check found (app, version, which steps
+  resolved; nothing about the church) to trilorah.com when the Console's switch is
+  on, for the health page at /recipes/health. The plan for the rest — declared
+  doors, healing cues, the probe — is docs/engineering/TRILORAH-RECIPE-PLATFORM-PLAN.md. `cli/teach.ts` runs the
   teacher from a terminal: `npx tsx controller/cli/teach.ts <App> --seconds 240`.
 
 macOS asks once, per controlling app, under System Settings › Privacy & Security ›

@@ -32,6 +32,7 @@ import { OWN_TARGET, switchableHost } from '../controller/recipes/targets'
 import { searchSongsLive, tailWords } from './songs/liveSearch'
 import { catalogDir as recipeCatalogDir, loadRecipes, taughtRecipesDir } from '../controller/recipes/store'
 import { refreshCatalog } from '../controller/recipes/catalog'
+import { buildReport, reportUrl, sendReport } from '../controller/recipes/report'
 import { findInspectorBinary, spawnInspector, watchClicks } from '../controller/recipes/inspect'
 
 /** The session's inspector server (Windows), stopped with the app. */
@@ -4891,11 +4892,19 @@ app.whenReady().then(() => {
         })
         broadcastToWindows('on-control-note', { text, holding: waiting ? text : null })
       },
-      onVerified: (target, ok, broken) => publishServiceNotice({
-        id: 'app-target', severity: ok ? 'info' : 'warning', target: 'audio', ...(ok ? { status: 'resolved' as const } : {}),
-        title: ok ? `${target.replace(/^app:/, '')} is ready` : `${target.replace(/^app:/, '')} has changed since it was taught`,
-        detail: ok ? 'Every control it was taught is where it was left.' : `${broken.join('; ')}. Teach that step again at sound check.`,
-      }),
+      onVerified: (target, ok, broken, detail) => {
+        publishServiceNotice({
+          id: 'app-target', severity: ok ? 'info' : 'warning', target: 'audio', ...(ok ? { status: 'resolved' as const } : {}),
+          title: ok ? `${target.replace(/^app:/, '')} is ready` : `${target.replace(/^app:/, '')} has changed since it was taught`,
+          detail: ok ? 'Every control it was taught is where it was left.' : `${broken.join('; ')}. Teach that step again at sound check.`,
+        })
+        // Sent home only when the church said so, and only about a recipe (an API's health is its own).
+        if (getSetting('recipeReportsEnabled') === true && detail.recipe && !process.env.VITEST) {
+          const report = buildReport(detail, ok, { platform: process.platform, trilorahVersion: app.getVersion() })
+          void sendReport(reportUrl(String(getSetting('publicWebUrl') ?? '')), report, { userAgent: `Trilorah/${app.getVersion()} (+https://trilorah.com)` })
+            .then((r) => { if (!r.ok) console.warn(`📮 sound-check report not sent: ${r.problem}`) })
+        }
+      },
     })
     const appTargeted = () => (targetHost.target?.() ?? OWN_TARGET) !== OWN_TARGET
     const wordsFor = (v: ControlVerse) =>

@@ -3,6 +3,7 @@ import type { ControlTarget } from '../../shared/control/schema'
 import { recipeHost } from './host'
 import { verify, type Inspector } from './runner'
 import type { LoadedRecipe } from './store'
+import { detailForRecipe, type VerifyDetail } from './report'
 
 /**
  * One host that can point at Trilorah's own wall or at any taught app, and
@@ -42,7 +43,7 @@ export interface SwitchableOptions {
   /** Trilorah's own words for a reference, typed into the app instead of the preacher's or operator's (see recipeHost). */
   words?: (reference: string, version?: string) => string | null
   /** Called when a verification finishes, so a client can refresh what it shows. */
-  onVerified?: (target: string, ok: boolean, broken: string[]) => void
+  onVerified?: (target: string, ok: boolean, broken: string[], detail: VerifyDetail) => void
   /** An ability is held because the app has a window open over itself (see recipeHost). */
   onHeld?: (target: string, ability: string, window: string, waiting: boolean) => void
 }
@@ -137,7 +138,7 @@ export function switchableHost(opts: SwitchableOptions): ControlHost {
         current = api.host()
         void api.verify().then((report) => {
           verified.set(api.id, report.ok)
-          opts.onVerified?.(api.id, report.ok, report.broken)
+          opts.onVerified?.(api.id, report.ok, report.broken, { app: { id: api.id.replace(/^app:/, ''), name: api.name }, broken: report.broken.map((problem) => ({ ability: 'api', problem })) })
         }).catch(() => { verified.set(api.id, false) })
         return null
       }
@@ -177,7 +178,8 @@ export function switchableHost(opts: SwitchableOptions): ControlHost {
     // Verify straight away, without pressing; the list shows the answer when it lands.
     void verify(loaded.recipe, patient).then((report) => {
       verified.set(loaded.id, report.ok)
-      opts.onVerified?.(loaded.id, report.ok, report.broken.map((b) => `${b.ability}: ${b.label ?? 'step ' + b.index} — ${b.problem}`))
+      const broken = report.broken.map((b) => ({ ability: b.ability, ...(b.label ? { label: b.label } : {}), problem: b.problem ?? 'did not resolve' }))
+      opts.onVerified?.(loaded.id, report.ok, report.broken.map((b) => `${b.ability}: ${b.label ?? 'step ' + b.index} — ${b.problem}`), detailForRecipe(loaded, versions[loaded.recipe.app.id], broken))
     }).catch(() => { verified.set(loaded.id, false) })
   }
 }

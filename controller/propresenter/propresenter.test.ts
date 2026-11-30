@@ -202,7 +202,7 @@ describe('ProPresenter under screen', () => {
 
     expect(d.execute({ kind: 'target.set', id: 'ProPresenter' }, 'socket').ok).toBe(true)
     await tick()
-    expect(onVerified).toHaveBeenCalledWith(PROPRESENTER_TARGET_ID, true, [])
+    expect(onVerified).toHaveBeenCalledWith(PROPRESENTER_TARGET_ID, true, [], expect.objectContaining({ broken: [] }))
     expect(d.execute({ kind: 'live.take', reference: 'John 3:16' }, 'socket').ok).toBe(true)
     await tick()
     expect(state.takes).toBe(0)
