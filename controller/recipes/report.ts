@@ -18,12 +18,21 @@ export interface BrokenStep {
   problem: string
 }
 
+/** A step that resolved only without one of its cues (runner.ts healing): sound today, re-teach before the next cue goes. */
+export interface HealedCue {
+  ability: string
+  label?: string
+  dropped: string
+  using: string[]
+}
+
 /** What `verify` found, in the shape every onVerified listener gets beside the words. */
 export interface VerifyDetail {
   app: { id: string; name: string; version?: string }
   /** Absent for an app driven by its own API (ProPresenter, OpenLP). */
   recipe?: { source: LoadedRecipe['source']; revision?: number; versions?: string; abilities: string[] }
   broken: BrokenStep[]
+  healed?: HealedCue[]
 }
 
 export interface RecipeReport {
@@ -35,6 +44,8 @@ export interface RecipeReport {
   recipe?: VerifyDetail['recipe']
   ok: boolean
   broken: BrokenStep[]
+  /** Present only when a step healed: the early warning the health page shows before anything breaks. */
+  healed?: HealedCue[]
 }
 
 export function detailForRecipe(loaded: LoadedRecipe, version: string | undefined, broken: BrokenStep[]): VerifyDetail {
@@ -59,6 +70,9 @@ export function buildReport(detail: VerifyDetail, ok: boolean, env: { platform: 
     ok,
     // Enough to see what broke, never a transcript: labels and problems are the recipe's own words.
     broken: detail.broken.slice(0, 32).map((b) => ({ ability: clip(b.ability, 40), ...(b.label ? { label: clip(b.label, 200) } : {}), problem: clip(b.problem, 400) })),
+    ...(detail.healed?.length
+      ? { healed: detail.healed.slice(0, 32).map((h) => ({ ability: clip(h.ability, 40), ...(h.label ? { label: clip(h.label, 200) } : {}), dropped: clip(h.dropped, 40), using: h.using.slice(0, 8).map((w) => clip(w, 200)) })) }
+      : {}),
   }
 }
 

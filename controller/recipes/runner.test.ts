@@ -33,12 +33,13 @@ describe('recipe runner', () => {
     const { inspector, calls } = fake({})
     const report = await verify(recipe, inspector)
     // the legacy 'find' ability parses into findVerse AND findSong, so four lookups
-    expect(report).toEqual({ ok: true, checked: 4, broken: [] })
+    expect(report).toEqual({ ok: true, checked: 4, broken: [], healed: [] })
     expect(calls.every((c) => c[0] === 'find')).toBe(true)
   })
 
   it('verify names the broken step in the operator\'s words', async () => {
-    const { inspector } = fake({ 'find path:0/9': { ok: true, count: 0 } })
+    // Gone by every cue: the path and the name alone both find nothing, so there is nothing to heal with.
+    const { inspector } = fake({ 'find path:0/9': { ok: true, count: 0 }, 'find role:AXButton name:Go Live': { ok: true, count: 0 } })
     const report = await verify(recipe, inspector)
     expect(report.ok).toBe(false)
     expect(report.broken).toEqual([{ ability: 'show', index: 0, ok: false, label: 'the Go Live button', problem: 'no control matches any more' }])
@@ -153,18 +154,61 @@ describe('a trail with enroute steps', () => {
   })
 
   it('perform walks the trail when the target is hidden', async () => {
-    const { inspector, calls } = fake({ 'find path:0/3': { ok: true, count: 0 } })
-    // the look fails, so every step runs: press the tab, then type into the box
+    const { inspector, calls } = fake({ 'find path:0/3': { ok: true, count: 0 }, 'find role:AXTextField name:search': { ok: true, count: 0 } })
+    // the look fails, and so do its two healing tries (by name alone, by path alone), so every step runs: press the tab, then type into the box
     const result = await perform(trailed, 'findVerse', inspector, { query: 'John 3:16' })
     expect(result.ok).toBe(true)
-    expect(calls.map((c) => c[0])).toEqual(['find', 'press', 'type'])
+    expect(calls.map((c) => c[0])).toEqual(['find', 'find', 'find', 'press', 'type'])
   })
 
   it('verify passes a hidden target while its door is still there, and names it when both are gone', async () => {
-    const hidden = await verify(trailed, fake({ 'find path:0/3': { ok: true, count: 0 } }).inspector)
+    const boxHidden = { 'find path:0/3': { ok: true, count: 0 }, 'find role:AXTextField name:search': { ok: true, count: 0 } }
+    const hidden = await verify(trailed, fake(boxHidden).inspector)
     expect(hidden.ok).toBe(true)
-    const gone = await verify(trailed, fake({ 'find path:0/3': { ok: true, count: 0 }, 'find path:0/1/2': { ok: true, count: 0 } }).inspector)
+    const gone = await verify(trailed, fake({ ...boxHidden, 'find path:0/1/2': { ok: true, count: 0 }, 'find role:AXRadioButton name:Scriptures': { ok: true, count: 0 } }).inspector)
     expect(gone.ok).toBe(false)
     expect(gone.broken[0].problem).toContain('the way there is gone too')
+  })
+})
+
+describe('healing: the other cues still agree', () => {
+  // The Go Live step is path:0/9 role:AXButton name:Go Live. An update moved it in the tree.
+  const moved = { 'find path:0/9 role:AXButton name:Go Live': { ok: true, count: 0 }, 'find role:AXButton name:Go Live': { ok: true, count: 1 } }
+
+  it('verify passes a step whose path went stale when the name alone still finds one control, and says so', async () => {
+    const { inspector, calls } = fake(moved)
+    const report = await verify(recipe, inspector)
+    expect(report.ok).toBe(true)
+    expect(report.broken).toEqual([])
+    expect(report.healed).toEqual([{ ability: 'show', index: 0, label: 'the Go Live button', dropped: 'path', using: ['role:AXButton', 'name:Go Live'] }])
+    expect(calls.filter((c) => c[0] === 'find').map((c) => c.slice(2).join(' '))).toContain('role:AXButton name:Go Live')
+  })
+
+  it('stays broken when the remaining cues find two controls, or none', async () => {
+    const two = await verify(recipe, fake({ 'find path:0/9 role:AXButton name:Go Live': { ok: true, count: 0 }, 'find role:AXButton name:Go Live': { ok: true, count: 2 }, 'find path:0/9 role:AXButton': { ok: true, count: 0 } }).inspector)
+    expect(two.broken[0]).toMatchObject({ ability: 'show', problem: 'no control matches any more' })
+    expect(two.healed).toEqual([])
+  })
+
+  it('tries the brittle cue first: a renamed button is found by its path', async () => {
+    const renamed = { 'find path:0/9 role:AXButton name:Go Live': { ok: true, count: 0 }, 'find role:AXButton name:Go Live': { ok: true, count: 0 }, 'find path:0/9 role:AXButton': { ok: true, count: 1 } }
+    const report = await verify(recipe, fake(renamed).inspector)
+    expect(report.healed[0]).toMatchObject({ dropped: 'name', using: ['path:0/9', 'role:AXButton'] })
+  })
+
+  it('perform presses by the other cues when the full set finds nothing, and reports the heal', async () => {
+    const { inspector, calls } = fake({ 'press path:0/9 role:AXButton name:Go Live': { ok: false, error: 'nothing matches path:0/9 role:AXButton name:Go Live' }, 'find path:0/9 role:AXButton name:Go Live': { ok: true, count: 0 }, 'find role:AXButton name:Go Live': { ok: true, count: 1 } })
+    const result = await perform(recipe, 'show', inspector)
+    expect(result.ok).toBe(true)
+    expect(result.healed).toEqual([{ ability: 'show', index: 0, label: 'the Go Live button', dropped: 'path', using: ['role:AXButton', 'name:Go Live'] }])
+    expect(calls.at(-1)).toEqual(['press', 'com.example.slides', 'role:AXButton', 'name:Go Live'])
+  })
+
+  it('perform does not heal a press refused for another reason', async () => {
+    const { inspector, calls } = fake({ 'press path:0/9 role:AXButton name:Go Live': { ok: false, error: '"the Go Live button" is disabled right now' } })
+    const result = await perform(recipe, 'show', inspector)
+    expect(result.ok).toBe(false)
+    expect(result.failed?.problem).toContain('disabled')
+    expect(calls.filter((c) => c[0] === 'find')).toEqual([])
   })
 })

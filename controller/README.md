@@ -159,6 +159,9 @@ pressing anything, and re-taught one step at a time when an update moves things.
   then shipped, one per app, picking by the app's version where the catalogue
   carries several. `npm run recipes:catalog` publishes the catalogue
   (scripts/build-recipe-catalog.mjs; the signing key stays with the owner). The
+  A step whose cues together find nothing is healed when its other cues still agree
+  on exactly one control (`runner.ts`): the step works, and the stale cue is named in
+  verify's report and the log, so the recipe is re-taught before the next cue goes.
   `recipes/report.ts` sends what a sound check found (app, version, which steps
   resolved; nothing about the church) to trilorah.com when the Console's switch is
   on, for the health page at /recipes/health. The plan for the rest — declared

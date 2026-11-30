@@ -27,6 +27,7 @@ interface Row {
   abilities: string[];
   ok: boolean;
   broken: Array<{ ability: string; label?: string; problem: string }>;
+  healed?: Array<{ ability: string; label?: string; dropped: string; using: string[] }>;
   trilorah_version: string;
   platform: string;
 }
@@ -36,7 +37,7 @@ async function load(): Promise<{ rows: Row[] } | { problem: string }> {
   const key = process.env.SUPABASE_SECRET_KEY ?? process.env.SUPABASE_SERVICE_ROLE_KEY;
   if (!url || !key) return { problem: "This page needs the project's secret key (SUPABASE_SECRET_KEY) on the host to read reports." };
   const since = new Date(Date.now() - DAYS * 24 * 3600 * 1000).toISOString();
-  const select = "received_at,app_name,app_version,recipe_source,recipe_revision,abilities,ok,broken,trilorah_version,platform";
+  const select = "received_at,app_name,app_version,recipe_source,recipe_revision,abilities,ok,broken,healed,trilorah_version,platform";
   try {
     const res = await fetch(`${url}/rest/v1/recipe_reports?select=${select}&received_at=gte.${since}&order=received_at.desc&limit=5000`, {
       headers: { apikey: key, Authorization: `Bearer ${key}` }, cache: "no-store",
@@ -69,6 +70,14 @@ function summarise(rows: Row[]): Group[] {
     for (const b of r.broken ?? []) {
       const k = `${b.ability}: ${b.label ?? ""} — ${b.problem}`;
       const p = g.problems.get(k) ?? { count: 0, ability: b.ability, last: r.received_at };
+      p.count++;
+      if (r.received_at > p.last) p.last = r.received_at;
+      g.problems.set(k, p);
+    }
+    // A heal is the warning before the break: the step still worked, without one of its cues.
+    for (const h of r.healed ?? []) {
+      const k = `${h.ability}: ${h.label ?? ""} — still found, but its ${h.dropped} no longer matches (re-teach before the next cue goes)`;
+      const p = g.problems.get(k) ?? { count: 0, ability: h.ability, last: r.received_at };
       p.count++;
       if (r.received_at > p.last) p.last = r.received_at;
       g.problems.set(k, p);
@@ -119,7 +128,7 @@ export default async function RecipeHealthPage() {
               </tbody>
             </table>
           </div>
-          <h2 style={{ fontSize: 20, margin: "40px 0 12px", fontWeight: 600 }}>What stopped resolving</h2>
+          <h2 style={{ fontSize: 20, margin: "40px 0 12px", fontWeight: 600 }}>What stopped resolving, and what is about to</h2>
           <ul style={{ listStyle: "none", padding: 0, margin: 0, display: "grid", gap: 10 }}>
             {summarise(result.rows).flatMap((g) => [...g.problems.entries()].map(([text, p]) => ({ g, text, p })))
               .sort((a, b) => b.p.last.localeCompare(a.p.last)).slice(0, 40)

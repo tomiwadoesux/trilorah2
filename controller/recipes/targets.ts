@@ -1,7 +1,7 @@
 import type { ControlHost } from '../../electron/control/dispatcher'
 import type { ControlTarget } from '../../shared/control/schema'
 import { recipeHost } from './host'
-import { verify, type Inspector } from './runner'
+import { verify, type HealedStep, type Inspector } from './runner'
 import type { LoadedRecipe } from './store'
 import { detailForRecipe, type VerifyDetail } from './report'
 
@@ -46,6 +46,8 @@ export interface SwitchableOptions {
   onVerified?: (target: string, ok: boolean, broken: string[], detail: VerifyDetail) => void
   /** An ability is held because the app has a window open over itself (see recipeHost). */
   onHeld?: (target: string, ability: string, window: string, waiting: boolean) => void
+  /** A step worked only without one of its cues, during a service (see recipeHost); sound-check heals ride in onVerified's detail. */
+  onHealed?: (target: string, ability: string, healed: HealedStep[]) => void
 }
 
 export const OWN_TARGET = 'trilorah'
@@ -171,6 +173,7 @@ export function switchableHost(opts: SwitchableOptions): ControlHost {
       onProblem: (ability, problem) => opts.onProblem?.(loaded.id, ability, problem),
       onDid: (ability, ms) => opts.onDid?.(loaded.id, ability, ms),
       onHeld: (ability, window, waiting) => opts.onHeld?.(loaded.id, ability, window, waiting),
+      onHealed: (ability, healed) => opts.onHealed?.(loaded.id, ability, healed),
       words: opts.words,
       onBusy: (b) => { busy = b; if (!b) for (const wake of idleWaiters.splice(0)) wake() },
     })
@@ -179,7 +182,9 @@ export function switchableHost(opts: SwitchableOptions): ControlHost {
     void verify(loaded.recipe, patient).then((report) => {
       verified.set(loaded.id, report.ok)
       const broken = report.broken.map((b) => ({ ability: b.ability, ...(b.label ? { label: b.label } : {}), problem: b.problem ?? 'did not resolve' }))
-      opts.onVerified?.(loaded.id, report.ok, report.broken.map((b) => `${b.ability}: ${b.label ?? 'step ' + b.index} — ${b.problem}`), detailForRecipe(loaded, versions[loaded.recipe.app.id], broken))
+      const detail = detailForRecipe(loaded, versions[loaded.recipe.app.id], broken)
+      if (report.healed.length) detail.healed = report.healed.map((h) => ({ ability: h.ability, ...(h.label ? { label: h.label } : {}), dropped: h.dropped, using: h.using }))
+      opts.onVerified?.(loaded.id, report.ok, report.broken.map((b) => `${b.ability}: ${b.label ?? 'step ' + b.index} — ${b.problem}`), detail)
     }).catch(() => { verified.set(loaded.id, false) })
   }
 }

@@ -1,4 +1,4 @@
-import { selectorWords, type Ability, type Recipe, type RecipeStep } from './schema'
+import { selectorWords, type Ability, type ControlCues, type Recipe, type RecipeStep } from './schema'
 
 /**
  * Runs recipes through the platform inspector (controller/macos/inspect.swift,
@@ -43,10 +43,27 @@ export interface StepOutcome {
   window?: string
 }
 
+/**
+ * A step whose full set of cues no longer finds its control, but whose other
+ * cues still agree on exactly one: the step worked, and the cue that went
+ * stale is named so the recipe can be re-taught before the next one goes.
+ */
+export interface HealedStep {
+  ability: Ability
+  index: number
+  label?: string
+  /** The cue that no longer matched: "path" (the tree changed), "name" (renamed), "id", "class". */
+  dropped: string
+  /** The selector words that found the control without it. */
+  using: string[]
+}
+
 export interface VerifyReport {
   ok: boolean
   checked: number
   broken: StepOutcome[]
+  /** Steps that resolved only without one of their cues; sound, but on borrowed time. */
+  healed: HealedStep[]
 }
 
 export interface PerformResult {
@@ -54,6 +71,7 @@ export interface PerformResult {
   ability: Ability
   done: number
   failed?: StepOutcome
+  healed?: HealedStep[]
 }
 
 /** What a type step types: the operator's words stand in for the moment's values. */
@@ -65,13 +83,53 @@ function aims(step: RecipeStep): boolean {
   return step.action.do === 'press' || step.action.do === 'type'
 }
 
+/*
+ * Healing. A step keeps several cues that each point at its control: the tree
+ * path, the name, the id, the window class (inside its pane). An app update
+ * usually moves one of them — the path when a panel gains a row, the name
+ * when a button is reworded — and leaves the rest. So when all the cues
+ * together find nothing, each is dropped in turn, brittlest first, and the
+ * control is taken when the cues that remain still find exactly ONE. One
+ * match is the safety: two candidates, or none, and the step stays broken.
+ * The dropped cue is reported so the recipe is re-taught before the next
+ * cue goes too.
+ */
+const HEALABLE = ['path', 'name', 'id', 'class'] as const
+
+function alternatives(step: RecipeStep): Array<{ cues: ControlCues; dropped: string }> {
+  const have = HEALABLE.filter((k) => step[k])
+  if (have.length < 2) return []
+  return have.map((dropped) => {
+    const cues: ControlCues = { ...step }
+    delete cues[dropped]
+    if (dropped === 'class') delete cues.within
+    return { cues, dropped }
+  }).filter(({ cues }) => cues.path || cues.name || cues.id || (cues.class && cues.within))
+}
+
+type Resolved = { step: RecipeStep; healed?: { dropped: string; using: string[] } } | { problem: string }
+
+async function heal(step: RecipeStep, recipe: Recipe, inspect: Inspector, background: boolean): Promise<Resolved | null> {
+  for (const { cues, dropped } of alternatives(step)) {
+    const using = selectorWords(cues)
+    const r = await inspect.run(['find', recipe.app.id, ...using], { background })
+    if (r.ok && r.count === 1) return { step: { ...cues, action: step.action, ...(step.enroute ? { enroute: true } : {}) } as RecipeStep, healed: { dropped, using } }
+  }
+  return null
+}
+
+async function resolve(step: RecipeStep, recipe: Recipe, inspect: Inspector, background = false): Promise<Resolved> {
+  const r = await inspect.run(['find', recipe.app.id, ...selectorWords(step)], { background })
+  if (!r.ok) return { problem: r.error ?? 'the inspector could not look' }
+  if (r.count === 1) return { step }
+  if ((r.count ?? 0) > 1) return { problem: `${r.count} controls match — the recipe needs more cues` }
+  return (await heal(step, recipe, inspect, background)) ?? { problem: 'no control matches any more' }
+}
+
 async function lookUp(step: RecipeStep, recipe: Recipe, inspect: Inspector, background = false): Promise<string | null> {
   if (aims(step)) {
-    const r = await inspect.run(['find', recipe.app.id, ...selectorWords(step)], { background })
-    if (!r.ok) return r.error ?? 'the inspector could not look'
-    if (r.count === 0) return 'no control matches any more'
-    if ((r.count ?? 0) > 1) return `${r.count} controls match — the recipe needs more cues`
-    return null
+    const r = await resolve(step, recipe, inspect, background)
+    return 'problem' in r ? r.problem : null
   }
   if (step.action.do === 'menu') {
     const last = step.action.path.split('>').pop()?.trim() ?? ''
@@ -93,7 +151,16 @@ async function lookUp(step: RecipeStep, recipe: Recipe, inspect: Inspector, back
  */
 export async function verify(recipe: Recipe, inspect: Inspector): Promise<VerifyReport> {
   const broken: StepOutcome[] = []
+  const healed: HealedStep[] = []
   let checked = 0
+  // One look, with healing: null when sound, the words when not, and a note when it healed.
+  const look = async (ability: Ability, index: number, step: RecipeStep): Promise<string | null> => {
+    if (!aims(step)) return lookUp(step, recipe, inspect, true)
+    const r = await resolve(step, recipe, inspect, true)
+    if ('problem' in r) return r.problem
+    if (r.healed) healed.push({ ability, index, label: step.label, ...r.healed })
+    return null
+  }
   for (const [ability, steps] of Object.entries(recipe.abilities) as [Ability, RecipeStep[]][]) {
     // A put-back control exists only after a take (EasyWorship's Go Back appears once
     // something went live from its library): nothing to look for at sound check.
@@ -102,22 +169,22 @@ export async function verify(recipe: Recipe, inspect: Inspector): Promise<Verify
     if (enroute.length === 0) {
       for (const [index, step] of steps.entries()) {
         checked++
-        const problem = await lookUp(step, recipe, inspect, true)
+        const problem = await look(ability, index, step)
         if (problem) broken.push({ ability, index, ok: false, label: step.label, problem })
       }
       continue
     }
     const target = steps[steps.length - 1]
     checked++
-    const targetProblem = await lookUp(target, recipe, inspect, true)
+    const targetProblem = await look(ability, steps.length - 1, target)
     if (!targetProblem) continue
     checked++
-    const doorProblem = await lookUp(enroute[0], recipe, inspect, true)
+    const doorProblem = await look(ability, steps.indexOf(enroute[0]), enroute[0])
     if (doorProblem) {
       broken.push({ ability, index: steps.length - 1, ok: false, label: target.label, problem: `${targetProblem}; and the way there is gone too (${enroute[0].label ?? 'its first click'}: ${doorProblem})` })
     }
   }
-  return { ok: broken.length === 0, checked, broken }
+  return { ok: broken.length === 0, checked, broken, healed }
 }
 
 type Refusal = { problem: string; busy?: boolean; window?: string }
@@ -181,10 +248,21 @@ export async function perform(
     const reachable = await lookUp(target, recipe, inspect)
     if (reachable === null) run = steps.filter((s) => !s.enroute)
   }
+  const healed: HealedStep[] = []
   for (const step of run) {
     const index = steps.indexOf(step)
-    const refusal = await act(step, recipe, inspect, vars)
-    if (refusal) return { ok: false, ability, done: run.indexOf(step), failed: { ability, index, ok: false, label: step.label, ...refusal } }
+    let refusal = await act(step, recipe, inspect, vars)
+    // The control was not where every cue said: before giving up, see whether the
+    // other cues still agree on one control, and press that. A busy app (a dialog
+    // over it) or a disabled control is not a stale cue, and is not healed.
+    if (refusal && !refusal.busy && aims(step) && /nothing matches|no control/i.test(refusal.problem)) {
+      const found = await heal(step, recipe, inspect, false)
+      if (found && 'healed' in found && found.healed) {
+        refusal = await act(found.step, recipe, inspect, vars)
+        if (!refusal) healed.push({ ability, index, label: step.label, ...found.healed })
+      }
+    }
+    if (refusal) return { ok: false, ability, done: run.indexOf(step), failed: { ability, index, ok: false, label: step.label, ...refusal }, ...(healed.length ? { healed } : {}) }
   }
-  return { ok: true, ability, done: run.length }
+  return { ok: true, ability, done: run.length, ...(healed.length ? { healed } : {}) }
 }

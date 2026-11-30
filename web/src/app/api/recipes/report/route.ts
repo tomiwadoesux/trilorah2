@@ -16,6 +16,7 @@ const MAX_BODY = 16 * 1024;
 const str = (v: unknown, max: number): v is string => typeof v === "string" && v.length > 0 && v.length <= max;
 
 type Broken = { ability: string; label?: string; problem: string };
+type Healed = { ability: string; label?: string; dropped: string; using: string[] };
 
 function parse(raw: unknown): Record<string, unknown> | null {
   if (!raw || typeof raw !== "object") return null;
@@ -42,6 +43,18 @@ function parse(raw: unknown): Record<string, unknown> | null {
     if (s.label !== undefined && !str(s.label, 200)) return null;
     broken.push({ ability: s.ability, ...(s.label ? { label: s.label } : {}), problem: s.problem });
   }
+  const healed: Healed[] = [];
+  if (r.healed !== undefined) {
+    if (!Array.isArray(r.healed) || r.healed.length > 32) return null;
+    for (const h of r.healed as unknown[]) {
+      if (!h || typeof h !== "object") return null;
+      const s = h as Record<string, unknown>;
+      if (!str(s.ability, 40) || !str(s.dropped, 40)) return null;
+      if (s.label !== undefined && !str(s.label, 200)) return null;
+      if (!Array.isArray(s.using) || s.using.length > 8 || !s.using.every((w) => str(w, 200))) return null;
+      healed.push({ ability: s.ability, ...(s.label ? { label: s.label } : {}), dropped: s.dropped, using: s.using as string[] });
+    }
+  }
   return {
     at: r.at,
     platform: r.platform,
@@ -55,6 +68,7 @@ function parse(raw: unknown): Record<string, unknown> | null {
     abilities: recipe.abilities,
     ok: r.ok,
     broken,
+    healed,
   };
 }
 

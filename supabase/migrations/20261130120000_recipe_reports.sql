@@ -18,7 +18,9 @@ create table if not exists public.recipe_reports (
   recipe_versions text,
   abilities text[] not null,
   ok boolean not null,
-  broken jsonb not null default '[]'::jsonb
+  broken jsonb not null default '[]'::jsonb,
+  -- Steps that resolved only without one stale cue: the warning before the break.
+  healed jsonb not null default '[]'::jsonb
 );
 
 create index if not exists recipe_reports_app_idx on public.recipe_reports (app_id, app_version, received_at desc);

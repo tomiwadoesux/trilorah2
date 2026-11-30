@@ -1,6 +1,6 @@
 import type { ControlHost } from '../../electron/control/dispatcher'
 import type { ControlVerse } from '../../shared/control/schema'
-import { perform, type Inspector } from './runner'
+import { perform, type HealedStep, type Inspector } from './runner'
 import type { Ability, Recipe } from './schema'
 
 /**
@@ -29,6 +29,8 @@ export interface RecipeHostOptions {
   onProblem?: (ability: string, problem: string) => void
   /** What an ability took when it worked, for a log line: the time the room feels. */
   onDid?: (ability: string, ms: number) => void
+  /** A step worked only without one of its cues (runner.ts healing): the recipe wants re-teaching before the next cue goes. */
+  onHealed?: (ability: string, healed: HealedStep[]) => void
   /**
    * The reference in Trilorah's own words - "Psalms 23:1" for a typed "Psalm 23:1",
    * "John 3:16-17" for a range - or null when Trilorah's Bible has no such passage. The
@@ -79,6 +81,7 @@ export function recipeHost(opts: RecipeHostOptions): ControlHost {
     let held: string | null = null
     for (;;) {
       const result = await perform(recipe, ability, inspector, vars)
+      if (result.healed?.length) opts.onHealed?.(ability, result.healed)
       if (result.ok) {
         if (held) opts.onHeld?.(ability, held, false)
         opts.onDid?.(ability, Date.now() - started)

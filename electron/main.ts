@@ -4892,6 +4892,8 @@ app.whenReady().then(() => {
         })
         broadcastToWindows('on-control-note', { text, holding: waiting ? text : null })
       },
+      // A step found its control only without one stale cue, mid-service: it worked, and the recipe wants re-teaching.
+      onHealed: (target, ability, healed) => console.log(`🩹 ${target} did ${ability} by other cues: ${healed.map((h) => `${h.label ?? 'step ' + h.index} without its ${h.dropped}`).join('; ')}`),
       onVerified: (target, ok, broken, detail) => {
         publishServiceNotice({
           id: 'app-target', severity: ok ? 'info' : 'warning', target: 'audio', ...(ok ? { status: 'resolved' as const } : {}),
@@ -4996,7 +4998,7 @@ app.whenReady().then(() => {
       fs.mkdirSync(taughtDir, { recursive: true })
       const file = path.join(taughtDir, `${recipe.app.name.toLowerCase().replace(/[^a-z0-9]+/g, '-')}.json`)
       fs.writeFileSync(file, JSON.stringify(recipe, null, 2))
-      const report = inspector ? await verifyRecipe(recipe, inspector) : { ok: false, checked: 0, broken: [] }
+      const report = inspector ? await verifyRecipe(recipe, inspector) : { ok: false, checked: 0, broken: [], healed: [] }
       return { ok: true, file, verified: report.ok, broken: report.broken.map((b) => ({ ability: b.ability, label: b.label, problem: b.problem })) }
     })
     /*
