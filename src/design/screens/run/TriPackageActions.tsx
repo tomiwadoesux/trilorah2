@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useNoticeNavigation } from '../../../lib/notificationNavigation';
 import type { TriSelection, TriSnapshot } from '../../../../shared/triPackage';
 import type { TriInspection } from '../../../../shared/triBridge';
-import { foreignDependencies, unanswered, type ForeignAnswers, type ForeignQuestion } from '../../../../shared/foreignImport';
+import { foreignDependencies, unanswered, type ForeignAnswers, type ForeignQuestion, type FoundLibrary } from '../../../../shared/foreignImport';
 import { ForeignQuestions } from './ForeignQuestions';
 import {
   applyTriSnapshot, restoreTriRenderer, selectTriItems, selectedTriCount, SERVICE_CATEGORIES,
@@ -213,6 +213,29 @@ export function TriPackageActions({ onOpenChange, showTrigger = true }: { onOpen
     });
   }
 
+  /* The finder: the other apps' libraries in their usual folders on this
+     computer, for the church that cannot say where its songs live. */
+  const [found, setFound] = useState<FoundLibrary[] | null>(null);
+  const [finding, setFinding] = useState(false);
+  async function findLibraries() {
+    setFinding(true); setNotice(''); setWarnings([]);
+    try {
+      const result = await triApi()?.triFindForeign?.();
+      if (result?.error) throw new Error(result.error);
+      setFound(result?.libraries ?? []);
+    } catch (error) { setNotice(error instanceof Error ? error.message : 'Could not look for libraries on this computer.'); }
+    finally { setFinding(false); }
+  }
+  async function inspectFound(library: FoundLibrary) {
+    await guard(async () => {
+      const result = await triApi()?.triInspectForeignPaths?.({ paths: [...library.files, ...library.media] });
+      if (!result || result.canceled) return;
+      if (result.error) throw new Error(result.error);
+      if (token) await triApi()?.triDiscardPreview?.(token);
+      stageForeign(result);
+    });
+  }
+
   /** Each answer re-reads the files, so the checklist shows exactly what the answer adds. */
   async function answerForeign(answers: ForeignAnswers) {
     if (!token) return;
@@ -313,8 +336,17 @@ export function TriPackageActions({ onOpenChange, showTrigger = true }: { onOpen
               </div></section>
               <section className="run-file-choice"><span className="run-file-symbol"><PresentationIcon size={21} /></span><h3>From another app</h3><p>EasyWorship, ProPresenter, and other song or media exports.</p><span className="run-file-formats">.ewsx · .pro · .pro6 · more</span><div className="run-file-buttons">
                 <Button guideId="tri-choose-files" label="choose files" disabled={busy || !triApi()?.triInspectForeign} onClick={() => { setWarnings([]); setNotice(''); void inspectForeign(); }} />
+                <Button guideId="tri-find-libraries" label={finding ? 'looking…' : 'find on this computer'} tone="ash" disabled={busy || finding || !triApi()?.triFindForeign} onClick={() => void findLibraries()} />
               </div></section>
             </div>
+            {found !== null && <div className="run-found-libraries" data-guide="tri-found-libraries" aria-live="polite">
+              {found.length === 0
+                ? <p className="run-file-note">Nothing was found in the usual folders of EasyWorship, ProPresenter, OpenLP, MediaShout, VideoPsalm, SongBeamer or OpenSong on this computer. Use “choose files” to point at an export instead.</p>
+                : <ul className="mt-3 space-y-2">{found.map(library => <li key={library.id} className="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-lg border border-white/10 px-3 py-2">
+                  <span className="min-w-0 flex-1"><span className="block"><strong>{library.name}</strong> — {library.summary}</span><span className="block truncate text-xs text-[var(--tri-ink-muted)]" title={library.location}>{library.location}</span></span>
+                  <Button guideId={`tri-import-found-${library.app}`} label="review and import" disabled={busy} onClick={() => void inspectFound(library)} />
+                </li>)}</ul>}
+            </div>}
             <p className="run-file-note">EasyWorship imports songs and packaged media. Arrange its service order here after importing.</p>
             <h3 className="run-files-heading">Keep this service</h3>
             <div className="flex flex-wrap gap-2">

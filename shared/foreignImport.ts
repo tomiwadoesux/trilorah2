@@ -26,6 +26,23 @@ export interface ForeignQuestion {
   remembered?: boolean
 }
 
+/** One library another app keeps on this computer, as the finder reports it (electron/importers/finder.ts). */
+export type FoundApp = 'easyworship' | 'openlp' | 'propresenter' | 'mediashout' | 'videopsalm' | 'songbeamer' | 'opensong'
+export interface FoundLibrary {
+  id: string
+  app: FoundApp
+  /** The app's name as people know it. */
+  name: string
+  /** What was found, in words: "223 songs, 48 pictures and videos". */
+  summary: string
+  /** The folder it lives in, for the operator to recognise. */
+  location: string
+  /** The song/presentation files the importer should read. */
+  files: string[]
+  /** Pictures and videos found beside them. */
+  media: string[]
+}
+
 export const isColumnChoice = (choice: ForeignChoice | undefined): choice is ForeignColumnChoice => !!choice && typeof choice === 'object'
 export const unanswered = (questions: ForeignQuestion[] | undefined) => (questions ?? []).filter(question => question.answer === undefined)
 
@@ -38,6 +55,7 @@ export function foreignDependencies(snapshot: TriSnapshot, selection: TriSelecti
       if (row.songId) songs.add(row.songId)
       if (row.path) paths.add(row.path)
       if (row.preview) paths.add(row.preview)
+      if (row.background) paths.add(row.background)
     }
   }
   for (const theme of snapshot.categories.themes ?? []) if (selection.themes?.includes(theme.id) && theme.data.defaultBackgroundUrl) paths.add(theme.data.defaultBackgroundUrl)

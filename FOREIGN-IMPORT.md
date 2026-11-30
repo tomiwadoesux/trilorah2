@@ -3,7 +3,17 @@
 Implemented 2026-10-08. Open **.tri** beside **Run of service**, choose **Import
 from another app…**, and select any files from the old app: exports, databases,
 songs, pictures. There is no "which app" step; each file is identified by its
-structure (`electron/importers/generic.ts` → `detect`). The review screen shows
+structure (`electron/importers/generic.ts` → `detect`). The file picker offers
+one filter per app (EasyWorship, ProPresenter, OpenLP, MediaShout, songs,
+pictures and videos) for a person who knows only which app they used.
+
+**Find on this computer** (added 2026-11-29, `electron/importers/finder.ts`) looks
+in each app's usual folders — EasyWorship's public Documents profile and its
+Resources, OpenLP's `songs.sqlite`, ProPresenter's documents and workspace media,
+MediaShout, VideoPsalm, SongBeamer and OpenSong — and lists what it found in
+words ("EasyWorship — 223 songs, 48 pictures and videos"). *Review and import*
+runs the same conversion on those files (`triInspectForeignPaths`); the first
+200 files are read and the rest are reported. The review screen shows
 categories, individual items, lyric previews, conversion notes, and, above them,
 the things the importer is not sure about (see *Asking the operator* below). Import appends the selected service
 to the current run unless **Open as a new service** is selected. Replacing a
@@ -71,7 +81,12 @@ churches have given it) are designed below and not yet built.
 - Song details that Trilorah's library did not hold before 2026-11-29
   (arrangement, tags, songbook and number, notes, alternate titles,
   administrator, a look per song) are carried when the source has them; see
-  `SongDetails` in `shared/types.ts`. Looks are not converted yet.
+  `SongDetails` in `shared/types.ts`. Source themes are reported by name, not
+  converted; a church saves its own looks (Settings → Projector text) and
+  assigns them in the song editor.
+- A ProPresenter slide's picture or clip becomes that run row's own
+  `background` (shared/operatorRun QueueItem), shown behind the words when the
+  row goes live; media on a wordless slide stays a row of its own.
 - ProPresenter text is displayed with Trilorah's styling. This is content
   migration, not pixel-identical rendering. Timelines, effects, macros, timers,
   device actions, and automatic background changes are not recreated. Pro6 saved

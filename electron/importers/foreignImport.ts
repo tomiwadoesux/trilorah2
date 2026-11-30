@@ -59,10 +59,18 @@ class Content {
     this.media.set(source.file, data)
     return data
   }
-  mediaRow(reference: string): QueueItem | undefined {
+  /** The library item a slide's media reference resolves to, or a warning and nothing. */
+  mediaFor(reference: string) {
     const source = resolveSource(reference, this.sources)
     const item = source && this.addMedia(source)
     if (!item) { this.warn(`${base(reference)}: media is missing, ambiguous, or not a supported image/video. Select the original file alongside the export.`); return undefined }
+    return item
+  }
+  mediaRow(reference: string): QueueItem | undefined {
+    const item = this.mediaFor(reference)
+    return item && this.rowFor(item)
+  }
+  rowFor(item: NonNullable<ReturnType<Content['mediaFor']>>): QueueItem {
     return { key: key(), source: 'media', label: item.label, path: item.url, ...(item.kind === 'photo' ? { preview: item.url } : {}), mediaKind: item.kind }
   }
   presentation(presentation: ForeignPresentation): QueueItem[] {
@@ -88,8 +96,11 @@ class Content {
     if (presentation.notes) rows.push({ key: key(), source: 'note', label: presentation.notes })
     for (const index of order) {
       const slide = presentation.slides[index]
-      for (const reference of slide.media) { const row = this.mediaRow(reference); if (row) rows.push(row) }
-      if (id) rows.push({ key: key(), source: 'song', label: `${presentation.title} · ${slide.label}`, songId: id, title: presentation.title, section: slide.label, lines: slide.text ? slide.text.split('\n') : [''] })
+      // A picture or clip behind words becomes that row's own background; the rest, and media on a wordless slide, are rows of their own.
+      const media = slide.media.map(reference => this.mediaFor(reference)).filter((item): item is NonNullable<typeof item> => !!item)
+      const background = id && slide.text.trim() ? media.shift() : undefined
+      for (const item of media) rows.push(this.rowFor(item))
+      if (id) rows.push({ key: key(), source: 'song', label: `${presentation.title} · ${slide.label}`, songId: id, title: presentation.title, section: slide.label, lines: slide.text ? slide.text.split('\n') : [''], ...(background ? { background: background.url } : {}) })
       if (slide.notes) rows.push({ key: key(), source: 'note', label: slide.notes })
     }
     if (!rows.length) this.warn(`${presentation.title}: no readable text or supported media was found.`)
@@ -171,7 +182,7 @@ async function proPresenter(content: Content, files: Detected[]) {
       if (!playlists.length && rows.length) content.service(titleOf(source.name), [{ key: key(), type: 'worship', label: titleOf(source.name), items: rows }])
     } catch (error) { content.warn(`${base(source.name)}: ${message(error)}`) }
   }
-  content.warn('Text slides are available as editable songs. Included media is copied separately; automatic background changes and media timing need review.')
+  content.warn('Text slides are available as editable songs. A slide’s picture or clip is that row’s own background in the run; media timing and automatic changes need review.')
 }
 
 async function easyWorship(content: Content, files: Detected[]) {

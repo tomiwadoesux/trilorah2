@@ -9,6 +9,9 @@ import { buildTriCatalog, selectTriContent } from './triCatalog'
 import { planTriImport, commitTriImport } from './triImport'
 import { convertForeign, type ConvertedImport } from '../importers/foreignImport'
 import { readRecipes, writeRecipes } from '../importers/recipes'
+import { knownRoots, scanLibraries } from '../importers/finder'
+import { openDatabase } from '../importers/generic'
+import { IMPORT_LIMITS } from '../importers/archive'
 import { isColumnChoice, type ForeignAnswers, type ForeignQuestion } from '../../shared/foreignImport'
 
 interface Hooks {
@@ -125,12 +128,39 @@ export function registerTriPackages(hooks: Hooks) {
     },
     triDiscardPreview: token => serial(async () => { discard(token) }),
     triInspectForeign: () => serial(async () => {
-      const options = { title: 'Import from another app', filters: [{ name: 'Exports, databases, songs and media', extensions: ['*'] }], properties: ['openFile', 'multiSelections'] as Array<'openFile' | 'multiSelections'> }
+      /* One filter per app, so a person who knows only "we used EasyWorship"
+         sees that app's files and nothing else; the first shows everything. */
+      const filters = [
+        { name: 'Exports, databases, songs and media', extensions: ['*'] },
+        { name: 'EasyWorship (.ewsx, .ews, Songs.db, SongWords.db)', extensions: ['ewsx', 'ews', 'db'] },
+        { name: 'ProPresenter (.pro, .pro6, .proPlaylist, .proBundle)', extensions: ['pro', 'pro6', 'pro6x', 'proplaylist', 'probundle'] },
+        { name: 'OpenLP (songs.sqlite, OpenLyrics .xml)', extensions: ['sqlite', 'xml'] },
+        { name: 'MediaShout (.ssc, .sc7, .json)', extensions: ['ssc', 'sc7', 'ssc7', 'json'] },
+        { name: 'Songs (.xml, .txt, .sng, .cho, .json, .rtf, .docx)', extensions: ['xml', 'txt', 'sng', 'cho', 'chopro', 'crd', 'json', 'rtf', 'docx', 'md'] },
+        { name: 'Pictures and videos', extensions: ['png', 'jpg', 'jpeg', 'webp', 'gif', 'avif', 'bmp', 'mp4', 'mov', 'm4v', 'webm'] },
+      ]
+      const options = { title: 'Import from another app', filters, properties: ['openFile', 'multiSelections'] as Array<'openFile' | 'multiSelections'> }
       const window = hooks.window()
       const picked = window ? await dialog.showOpenDialog(window, options) : await dialog.showOpenDialog(options)
       if (picked.canceled || !picked.filePaths.length) return { canceled: true }
       const converted = await convertForeign(picked.filePaths, { recipes: readRecipes(app.getPath('userData')) })
       return stage(converted, picked.filePaths, {}, randomUUID())
+    }),
+    triFindForeign: async () => {
+      // A cheap, read-only row count; the finder itself never opens a database.
+      const countSongs = (file: string, table: string) => {
+        const db = openDatabase(file)
+        try { return Number((db.prepare(`SELECT COUNT(*) AS n FROM "${table.replace(/"/g, '""')}"`).get() as { n: number }).n) } finally { db.close() }
+      }
+      return { libraries: scanLibraries(knownRoots(), countSongs) }
+    },
+    triInspectForeignPaths: request => serial(async () => {
+      const wanted = Array.isArray(request?.paths) ? request.paths.filter((entry): entry is string => typeof entry === 'string' && entry.length > 0) : []
+      if (!wanted.length) throw new Error('Nothing to import: the library had no files.')
+      const paths = wanted.slice(0, IMPORT_LIMITS.files)
+      const converted = await convertForeign(paths, { recipes: readRecipes(app.getPath('userData')) })
+      if (wanted.length > paths.length) converted.warnings.push(`This library has ${wanted.length} files; the first ${paths.length} were read. Bring the remaining pictures and videos in from the media shelf.`)
+      return stage(converted, paths, {}, randomUUID())
     }),
     triAnswerForeign: request => serial(async () => {
       const preview = previews.get(request.token)
@@ -205,7 +235,7 @@ export function registerTriPackages(hooks: Hooks) {
       return { snapshot: plan.snapshot, ...(!preview.directory ? { path: preview.file } : {}), title: inspected.title, warnings }
     }),
   }
-  const channels: Record<keyof typeof api, string> = { triCatalog: 'tri-catalog', triSave: 'tri-save', triInspect: 'tri-inspect', triInspectForeign: 'tri-inspect-foreign', triAnswerForeign: 'tri-answer-foreign', triDiscardPreview: 'tri-discard-preview', triImport: 'tri-import', triRecent: 'tri-recent', triStatus: 'tri-status', triNew: 'tri-new' }
+  const channels: Record<keyof typeof api, string> = { triCatalog: 'tri-catalog', triSave: 'tri-save', triInspect: 'tri-inspect', triInspectForeign: 'tri-inspect-foreign', triFindForeign: 'tri-find-foreign', triInspectForeignPaths: 'tri-inspect-foreign-paths', triAnswerForeign: 'tri-answer-foreign', triDiscardPreview: 'tri-discard-preview', triImport: 'tri-import', triRecent: 'tri-recent', triStatus: 'tri-status', triNew: 'tri-new' }
   for (const [method, channel] of Object.entries(channels)) ipcMain.handle(channel, async (event, argument) => {
     if (event.sender.id !== hooks.window()?.webContents.id) throw new Error('Open packages from the main Trilorah window.')
     try { return await (api[method as keyof typeof api] as (arg?: any) => Promise<any>)(argument) }

@@ -42,6 +42,26 @@ function incoming(): TriSnapshot {
   } }
 }
 
+describe('named looks in a .tri package', () => {
+  it('adds the package’s looks under fresh ids, keeps this church’s own, and re-points the songs that wear them', () => {
+    save('songs.json', { version: 1, songs: [], deletedSeeds: [] })
+    let settings: Record<string, any> = { looks: [{ id: 'mine', name: 'Mine', settings: { textOutline: 10 } }], triRendererState: { media: [], customDecks: [] } }
+    const snapshot: TriSnapshot = { categories: {
+      songs: [{ id: 'song', label: 'Abide', data: { id: 'song', title: 'Abide', sections: [{ label: 'Verse 1', lines: ['a'] }], lookId: 'evening' } }],
+      themes: [{ id: 'evening', label: 'Evening', data: { kind: 'look', name: 'Evening', settings: { defaultTextColor: '#ffe9b0', deepgramApiKey: 'never' } } }],
+    } }
+    const plan = planTriImport(dir, snapshot, settings, false)
+    commitTriImport(plan, () => settings, value => { settings = value })
+    const looks = settings.looks as Array<{ id: string; name: string; settings: Record<string, unknown> }>
+    expect(looks.map(look => look.name)).toEqual(['Mine', 'Evening'])
+    expect(looks[1].id).toMatch(/^tri-/)
+    expect(looks[1].settings).toEqual({ defaultTextColor: '#ffe9b0' })
+    const song = read(path.join(dir, 'songs.json')).songs[0]
+    expect(song.lookId).toBe(looks[1].id)
+    expect(() => planTriImport(dir, { categories: { themes: [{ id: 'bad', label: 'Bad', data: { kind: 'look', name: '', settings: {} } }] } }, settings, false)).toThrow('Invalid look')
+  })
+})
+
 describe('.tri import planning and commit', () => {
   it('keeps destination libraries and copies full preacher learning under fresh connected identities', () => {
     const oldSong = { id: 'song', title: 'Existing local song', sections: [] }

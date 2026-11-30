@@ -3,6 +3,7 @@ import path from 'node:path'
 import { randomUUID } from 'node:crypto'
 import type { TriSnapshot, TriItem } from '../../shared/triPackage'
 import { CHURCH_KEYS, TOOL_KEYS, DISPLAY_KEYS } from './triCatalog'
+import { sanitizeLooks } from '../../shared/looks'
 import { validateTeaching } from '../preachers/teaching'
 
 export interface ImportPlan {
@@ -41,6 +42,9 @@ export function planTriImport(userData: string, incoming: TriSnapshot, currentSe
   for (const category of Object.keys(maps) as Array<keyof typeof maps>) {
     for (const item of categories[category] ?? []) maps[category].set(item.id, `tri-${randomUUID()}`)
   }
+  // Named looks (shared/looks) travel as theme items; they get fresh ids too, and the songs that wear them follow.
+  const lookItems = (categories.themes ?? []).filter(item => object(item.data) && item.data.kind === 'look')
+  const looks = new Map<string, string>(lookItems.map(item => [item.id, `tri-${randomUUID()}`]))
   const remap = (value: any): any => {
     if (Array.isArray(value)) return value.map(remap)
     if (!object(value)) return value
@@ -50,6 +54,7 @@ export function planTriImport(userData: string, incoming: TriSnapshot, currentSe
       else if (typeof child === 'string' && key === 'backgroundId') result[key] = maps.media.get(child) ?? child
       else if (typeof child === 'string' && key === 'deckId') result[key] = maps.presentations.get(child) ?? child
       else if (typeof child === 'string' && key === 'preacherId') result[key] = maps.preachers.get(child) ?? child
+      else if (typeof child === 'string' && key === 'lookId') result[key] = looks.get(child) ?? child
       else result[key] = remap(child)
     }
     return result
@@ -169,6 +174,13 @@ export function planTriImport(userData: string, incoming: TriSnapshot, currentSe
     const allowed = Object.fromEntries(DISPLAY_KEYS.filter(key => Object.hasOwn(display, key)).map(key => [key, display[key]]))
     settings.triThemeDisplay = allowed // stage the theme; never change a live wall during import
     categories.themes!.find(item => item.id === 'display')!.data = allowed
+  }
+  if (lookItems.length) {
+    // Looks join this church's list under their new ids; nothing already saved is touched or replaced.
+    const incoming = sanitizeLooks(lookItems.map(item => ({ id: looks.get(item.id), name: item.data.name, settings: item.data.settings })))
+    if (incoming.length !== lookItems.length) throw new Error('Invalid look in this package.')
+    for (const item of lookItems) { item.id = looks.get(item.id)!; item.data = { kind: 'look', ...incoming.find(look => look.id === item.id)! } }
+    settings.looks = [...sanitizeLooks(currentSettings.looks), ...incoming]
   }
   for (const [category, allowed] of [['church', CHURCH_KEYS], ['tools', TOOL_KEYS]] as const) {
     for (const item of categories[category] ?? []) {

@@ -8,6 +8,8 @@ import { useDrag } from '../drag';
 import { useProjector } from '../projector';
 import { EmptyMark } from '../emptyArt';
 import { useRun, type QueueItem, type RunSegment } from '../run';
+import { mediaSrc, useMediaLibrary } from '../mediaLibrary';
+import { backgroundSrc } from '../../../lib/backgroundDrop';
 import { ContextMenu, useContextMenu, type ContextMenuItem } from './ContextMenu';
 import { askRun, DefaultRunButton, RunHeaderActions, type RunAsk } from './RunHeaderActions';
 import { ContentPreview, RunContentPicker } from './RunContentPicker';
@@ -168,8 +170,16 @@ function QueuedItemCard({ seg, item, index, compact = false, onEditSong, onOpenL
     } else if (item.path && (item.source === 'media' || item.source === 'presentation')) projector.send({ source: item.source, id: item.label, label: item.label, path: item.path, mediaKind: item.mediaKind });
   };
   const move = (destination: string, before?: string) => run.dropInto(before ? runItemTarget(destination, before) : destination, [carry()]);
+  /* A background of the row's own (shared/looks): the shelf's pictures and
+     clips, newest first, shown behind these words when they go live. */
+  const shelf = useMediaLibrary();
+  const backgrounds = item.source === 'song' ? shelf.filter(media => media.url).slice(-40).reverse() : [];
   const actions: ContextMenuItem[] = [
     ...(item.source === 'song' ? [{ id: 'edit', label: 'edit song', icon: <PencilIcon size={13} /> }] : []),
+    ...(backgrounds.length ? [{ id: 'background', label: item.background ? 'change this row’s background' : 'background for this row', items: [
+      ...backgrounds.map(media => ({ id: `bg:${media.id}`, label: `${media.label}${media.kind === 'video' ? ' · video' : ''}` })),
+      ...(item.background ? [{ id: 'bg:none', label: 'no background of its own' }] : []),
+    ] }] : []),
     ...(index ? [{ id: 'earlier', label: 'move earlier' }] : []),
     ...(index < seg.items.length - 1 ? [{ id: 'later', label: 'move later' }] : []),
     { id: 'move', label: 'move to section', items: run.segments.filter(s => s.key !== seg.key).map(s => ({ id: `move:${s.key}`, label: s.label, icon: segmentIcon(s.type) })) },
@@ -182,6 +192,7 @@ function QueuedItemCard({ seg, item, index, compact = false, onEditSong, onOpenL
     </div> : <button type="button" data-guide="run-item-open" className="run-content-open" {...drag.bind(carry)} {...menu.keys} onClick={() => { useLibraryNavigation.getState().open(item); onOpenLibrary(); }} aria-label={`Preview ${item.label}`} title={`Preview ${item.label}`}>
       <ContentPreview item={item} /><span className="run-content-label">{item.title ?? item.label}</span>
       {item.section && <span className="run-card-meta">{item.section}</span>}
+      {item.background && <span className="run-card-meta" title="This row brings its own background to the wall">own background</span>}
     </button>}
     <div className="run-content-actions">
       <span className="run-card-meta">{index + 1}</span>
@@ -195,6 +206,11 @@ function QueuedItemCard({ seg, item, index, compact = false, onEditSong, onOpenL
       else if (picked.id === 'earlier') move(seg.key, seg.items[index - 1].key);
       else if (picked.id === 'later') move(seg.key, seg.items[index + 2]?.key);
       else if (picked.id.startsWith('move:')) move(picked.id.slice(5));
+      else if (picked.id === 'bg:none') run.patchItem(seg.key, item.key, { background: undefined });
+      else if (picked.id.startsWith('bg:')) {
+        const media = shelf.find(entry => entry.id === picked.id.slice(3));
+        if (media) run.patchItem(seg.key, item.key, { background: backgroundSrc(media, mediaSrc) });
+      }
     }} />
   </li>;
 }

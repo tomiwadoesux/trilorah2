@@ -3,6 +3,7 @@ import path from 'node:path'
 import type { TriRendererState } from '../../shared/triBridge'
 import { TRI_CATEGORIES } from '../../shared/triPackage'
 import type { TriCategory, TriItem, TriSelection, TriSnapshot } from '../../shared/triPackage'
+import { sanitizeLooks } from '../../shared/looks'
 
 /** Portable appearance only: never output device IDs, credentials or engine gates. */
 export const DISPLAY_KEYS = [
@@ -158,6 +159,8 @@ export function buildTriCatalog(
   }
   const display = pick({ ...settings, ...(object(settings.triThemeDisplay) ? settings.triThemeDisplay : {}) }, DISPLAY_KEYS)
   if (Object.keys(display).length) categories.themes.push({ id: 'display', label: 'Display appearance', data: display })
+  // Named looks travel one per item, so a church can take some and leave others; songs keep their lookId through triImport's remap.
+  for (const look of sanitizeLooks(settings.looks)) categories.themes.push({ id: look.id, label: look.name, data: { kind: 'look', name: look.name, settings: look.settings } })
   const church = pick(settings, CHURCH_KEYS)
   categories.church = Object.keys(church).length ? [{ id: 'identity', label: church.churchName || 'Church information', data: church }] : []
   const tools = pick(settings, TOOL_KEYS)
@@ -205,7 +208,7 @@ function assetKey(value: unknown): string | undefined {
   return local && /^[a-z]:\//i.test(text) ? text.toLowerCase() : text
 }
 
-const ASSET_FIELDS = new Set(['path', 'url', 'preview', 'poster', 'pptxPath', 'sourcePptx', 'sourcePath', 'backgroundUrl', 'defaultBackgroundUrl', 'churchLogoUrl', 'qrBackgroundPath'])
+const ASSET_FIELDS = new Set(['path', 'url', 'preview', 'poster', 'pptxPath', 'sourcePptx', 'sourcePath', 'background', 'backgroundUrl', 'defaultBackgroundUrl', 'churchLogoUrl', 'qrBackgroundPath'])
 const ASSET_ARRAY_FIELDS = new Set(['slides', 'paths', 'deckPaths'])
 
 function assetKeys(value: unknown, result = new Set<string>()): Set<string> {
