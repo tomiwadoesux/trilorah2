@@ -1,7 +1,7 @@
 {
   "catalog": {
     "format": 1,
-    "generatedAt": "2026-11-30T18:54:04.360Z",
+    "generatedAt": "2026-11-30T18:58:53.424Z",
     "recipes": [
       {
         "file": "windows/easyworship.json",
@@ -22,8 +22,8 @@
           "name": "MediaShout"
         },
         "revision": 0,
-        "sha256": "ab6430ccc0ca94b25dde85c9dc23f57e87d3616c9716841b57a98aa8860d49f1",
-        "bytes": 1810
+        "sha256": "3a0ab07e3bbc19446a5c859df6571bc1e8316ef9c3ec48bcbf3a08c16d56b79d",
+        "bytes": 1781
       },
       {
         "file": "windows/pewbeam.json",
@@ -33,8 +33,8 @@
           "name": "Pewbeam"
         },
         "revision": 0,
-        "sha256": "ba3f9927b7ad57e8d451c1d82fe899a36f330f82e484d22cf705861260a97e0b",
-        "bytes": 1052
+        "sha256": "78ef278fbd38b25bbd71d92d78be1609fc34df014ba696d5844236a9e5e55d20",
+        "bytes": 1033
       },
       {
         "file": "windows/presenter.json",
@@ -44,8 +44,8 @@
           "name": "Presenter"
         },
         "revision": 0,
-        "sha256": "b467630f0b6d15bfc76e209c84adef01d130c83d6bd4c6555a4cad6950b41d73",
-        "bytes": 1273
+        "sha256": "7f6ebe0ec5f262f81332f4beddb4510cd2613e3e71a09a1157d270ae49b9676e",
+        "bytes": 1249
       },
       {
         "file": "windows/proclaim.json",
@@ -55,8 +55,8 @@
           "name": "Proclaim"
         },
         "revision": 0,
-        "sha256": "3c880ec094ee300968f5315c048b4ab5e8238ba49077ba4a67bfcbdd5e94477c",
-        "bytes": 858
+        "sha256": "975fbcd5e883a2dda007b8e4518fa6f53f6fee5a31f09084fd55b3104f02186d",
+        "bytes": 838
       },
       {
         "file": "windows/zionworx.json",
@@ -71,5 +71,5 @@
       }
     ]
   },
-  "signature": "Q+/chAZ2ma59+S7bf14PPDgFGSE/gLkac6t4IMl2y04b2mlfebRZwKWad0iqZWNRcHH+brwv9B9wQPE/oCDFCw=="
+  "signature": "t8XO1aw0AXOS4ub0epQZGMYRDrnqp3AmWXK78bWe+8gUBxMC+nBLnonPlmEGha8M9bgvq9RMSOnHVqPEgeC6Dg=="
 }

@@ -45,7 +45,9 @@ if (args.has('--keygen')) {
 const entries = []
 const files = []
 for (const name of fs.readdirSync(shippedDir).filter((n) => n.endsWith('.json')).sort()) {
-  const raw = fs.readFileSync(path.join(shippedDir, name))
+  // Hashed and published as LF whatever the checkout's line endings: git stores these
+  // files as LF (.gitattributes), and the hash must be of the bytes the site serves.
+  const raw = Buffer.from(fs.readFileSync(path.join(shippedDir, name), 'utf8').replace(/\r\n/g, '\n'))
   let recipe
   try { recipe = JSON.parse(raw.toString('utf8')) } catch { console.error(`${name}: not JSON`); process.exit(1) }
   if (recipe.format !== 1 || !['windows', 'macos'].includes(recipe.platform) || !recipe.app?.id || !recipe.app?.name || !recipe.abilities?.show) {
