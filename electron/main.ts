@@ -335,6 +335,7 @@ import { PassageMatcher } from './engine/passageMatcher'
 import { SemanticMatcher, loadEmbedder, loadJudge } from './engine/semanticMatcher'
 import { semanticRemote, type SemanticRemote } from './engine/semanticRemote'
 import { startHealthLog } from './diagnostics/health'
+import { startLogFile } from './diagnostics/logFile'
 import { AllusionFinder } from './engine/allusionFinder'
 import { correctSearchSpelling } from './engine/searchSpelling'
 import { HeardWindow } from './engine/heardWindow'
@@ -4489,6 +4490,9 @@ registerTriPackages({
 })
 
 app.whenReady().then(() => {
+  // Everything the main process says, kept a day per file under userData/logs (diagnostics/logFile.ts): a packaged app has no terminal.
+  startLogFile({ dir: path.join(app.getPath('userData'), 'logs') })
+  console.log(`📓 Trilorah ${app.getVersion()} starting (${process.platform} ${process.arch}, Electron ${process.versions.electron}); log in ${path.join(app.getPath('userData'), 'logs')}`)
   electronScreen.on('display-added', onDisplaysChanged)
   electronScreen.on('display-removed', onDisplaysChanged)
   electronScreen.on('display-metrics-changed', onDisplaysChanged)
