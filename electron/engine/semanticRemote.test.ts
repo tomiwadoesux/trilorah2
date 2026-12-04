@@ -3,7 +3,7 @@ import { semanticRemote, type HostPort } from './semanticRemote'
 
 /** A fake host: answers from a script, can be told to die. */
 function fakeHost(script: (msg: Record<string, unknown>) => Record<string, unknown> | null) {
-  let onMessage: ((e: { data: unknown }) => void) | null = null
+  let onMessage: ((message: unknown) => void) | null = null
   let onExit: ((code: number) => void) | null = null
   const sent: Record<string, unknown>[] = []
   const port: HostPort = {
@@ -11,7 +11,8 @@ function fakeHost(script: (msg: Record<string, unknown>) => Record<string, unkno
       const m = message as Record<string, unknown>
       sent.push(m)
       const reply = script(m)
-      if (reply) setTimeout(() => onMessage?.({ data: { id: m.id, ...reply } }), 0)
+      // As Electron's UtilityProcess delivers it: the message itself, no event around it.
+      if (reply) setTimeout(() => onMessage?.({ id: m.id, ...reply }), 0)
     },
     on(event, f) { if (event === 'message') onMessage = f as typeof onMessage; else onExit = f as typeof onExit },
     kill() { onExit?.(0) },

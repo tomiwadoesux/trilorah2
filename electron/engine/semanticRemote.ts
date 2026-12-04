@@ -12,7 +12,8 @@ import type { Embedder, Judge } from './semanticModels'
  */
 export interface HostPort {
   postMessage(message: unknown): void
-  on(event: 'message', f: (e: { data: Reply }) => void): void
+  /** Electron's UtilityProcess hands the message itself to the listener; a MessagePort wraps it in an event. Both are taken. */
+  on(event: 'message', f: (message: Reply | { data: Reply }) => void): void
   on(event: 'exit', f: (code: number) => void): void
   kill(): void
 }
@@ -39,12 +40,14 @@ export function semanticRemote(fork: () => HostPort, opts: { timeoutMs?: number;
     for (const [id, w] of waiting) { clearTimeout(w.timer); w.resolve({ id, ok: false, error: why }) }
     waiting.clear()
   }
-  port.on('message', (e) => {
-    const w = waiting.get(e.data.id)
+  port.on('message', (incoming) => {
+    const reply = (incoming && typeof incoming === 'object' && 'data' in incoming ? (incoming as { data: Reply }).data : incoming) as Reply
+    if (!reply || typeof reply !== 'object') return
+    const w = waiting.get(reply.id)
     if (!w) return
     clearTimeout(w.timer)
-    waiting.delete(e.data.id)
-    w.resolve(e.data)
+    waiting.delete(reply.id)
+    w.resolve(reply)
   })
   port.on('exit', (code) => {
     port = null
