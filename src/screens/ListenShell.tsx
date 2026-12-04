@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import ConsoleView from '../design/screens/Console';
 import { SettingsSurface } from '../design/screens/Settings';
 import { MicPicker } from '../components/MicPicker';
@@ -17,6 +17,8 @@ const ACCENT = '#E4D87A';
 
 export function ListenShell() {
   const [settings, setSettings] = useState(false);
+  // The page's own title wins over the window's: say which edition this is in the title bar and the taskbar.
+  useEffect(() => { document.title = 'Trilorah Listen'; }, []);
   return (
     <div style={{ display: 'flex', flexDirection: 'column', height: '100%', minHeight: 0, background: '#010806', color: INK }}>
       <header style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '10px 16px', borderBottom: `1px solid ${LINE}` }}>
