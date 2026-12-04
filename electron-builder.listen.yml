@@ -1,0 +1,24 @@
+# Trilorah Listen — the same engine with no wall of its own, for a church that
+# keeps EasyWorship, ProPresenter or another app on the projector and wants
+# Trilorah only to listen, find the verse and put it there (electron/edition.ts).
+#
+# One code base, one build, one catalogue: this file takes the main app's
+# configuration and changes the name, the id, where the installer lands, and
+# adds the edition.json the app reads at start-up. Build it with
+# `npm run dist:listen` (the same prelude as `npm run dist`).
+extends: ./electron-builder.yml
+
+appId: com.trilorah.listen
+productName: Trilorah Listen
+artifactName: Trilorah-Listen-${version}-${arch}.${ext}
+
+# A Listen install opens no .tri packages: it has no wall to open them on.
+fileAssociations: []
+
+directories:
+  output: release/listen
+  buildResources: build
+
+extraResources:
+  - from: build/edition-listen.json
+    to: edition.json

@@ -48,6 +48,8 @@ export interface SwitchableOptions {
   onHeld?: (target: string, ability: string, window: string, waiting: boolean) => void
   /** A step worked only without one of its cues, during a service (see recipeHost); sound-check heals ride in onVerified's detail. */
   onHealed?: (target: string, ability: string, healed: HealedStep[]) => void
+  /** Whether Trilorah's own wall is offered in the target list (true unless said). Listen has no wall to offer; its own host still listens. */
+  listOwn?: boolean
 }
 
 export const OWN_TARGET = 'trilorah'
@@ -113,7 +115,7 @@ export function switchableHost(opts: SwitchableOptions): ControlHost {
 
     targets: (): ControlTarget[] => {
       const seen = new Set<string>()
-      const out: ControlTarget[] = [{ id: OWN_TARGET, name: 'Trilorah' }]
+      const out: ControlTarget[] = opts.listOwn === false ? [] : [{ id: OWN_TARGET, name: 'Trilorah' }]
       // An app's own API first: when ProPresenter answers, its recipe (if a church taught one) is the fallback, not the list entry.
       for (const d of direct()) {
         seen.add(d.id)

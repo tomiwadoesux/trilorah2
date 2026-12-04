@@ -8,6 +8,7 @@
   "scripts": {
     "dev": "vite",
     "dev:sandbox": "SANDBOX=1 vite",
+    "dev:listen": "TRILORAH_EDITION=listen vite",
     "design": "DESIGN_MODE=1 vite",
     "build": "tsc -b && vite build",
     "typecheck": "tsc -b",
@@ -24,6 +25,8 @@
     "icons:build:cutout": "node --import tsx scripts/build-cutout-icons.mts",
     "dist": "npm run passages:model && node scripts/write-service-defaults.mjs && npm run build && electron-builder; node scripts/write-service-defaults.mjs --restore",
     "dist:dir": "npm run passages:model && npm run build && node scripts/write-service-defaults.mjs && electron-builder --dir; node scripts/write-service-defaults.mjs --restore",
+    "dist:listen": "npm run passages:model && node scripts/write-service-defaults.mjs && npm run build && electron-builder --config electron-builder.listen.yml; node scripts/write-service-defaults.mjs --restore",
+    "dist:listen:dir": "npm run passages:model && npm run build && node scripts/write-service-defaults.mjs && electron-builder --config electron-builder.listen.yml --dir; node scripts/write-service-defaults.mjs --restore",
     "dist:sender": "node scripts/build-sender.mjs",
     "dist:timer": "node scripts/build-timerapp.mjs",
     "dist:cli": "node scripts/build-cli.mjs",

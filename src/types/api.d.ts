@@ -617,6 +617,8 @@ interface WindowApi extends Partial<TriPackageApi> {
 
   /* Settings ---------------------------------------------------------- */
   getSettings(): Promise<AppSettings>;
+  /** 'full' (the whole app) or 'listen' (no wall of its own: the Console first, other apps as the screens). */
+  getEdition?(): Promise<'full' | 'listen'>;
   getSetting(key: string): Promise<unknown>;
   setSetting(key: string, value: unknown): Promise<boolean>;
 

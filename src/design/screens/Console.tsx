@@ -487,10 +487,11 @@ const HELP_LINES = [
  * popup: its own small window (console.html) — buttons first, because not
  * everyone types commands; the prompt is still there, underneath.
  */
-export default function ConsoleView({ variant = 'workspace' }: { variant?: 'workspace' | 'popup' } = {}) {
+/** `wall: false` is Trilorah Listen: no wall of its own, so no black/logo/pop-out, and the prompt speaks of the app, not the wall. */
+export default function ConsoleView({ variant = 'workspace', wall = true }: { variant?: 'workspace' | 'popup'; wall?: boolean } = {}) {
   const api = window.api;
   const [snap, setSnap] = useState<ControlSnapshot | null>(null);
-  const [targets, setTargets] = useState<ControlTarget[]>([{ id: 'trilorah', name: 'Trilorah' }]);
+  const [targets, setTargets] = useState<ControlTarget[]>(wall ? [{ id: 'trilorah', name: 'Trilorah' }] : []);
   const [teaching, setTeaching] = useState(false);
   const [heard, setHeard] = useState<string[]>([]);
   const [partial, setPartial] = useState('');
@@ -836,9 +837,9 @@ export default function ConsoleView({ variant = 'workspace' }: { variant?: 'work
           {button('go live', { kind: 'live.take' }, 'go')}
           {button('♪ song', { kind: 'song.search' })}
           {button('clear', { kind: 'live.clear' })}
-          {button('black', { kind: 'screen.set', state: 'black' })}
-          {button('logo', { kind: 'screen.set', state: 'logo' })}
-          {button('pop out', { kind: 'console.open' })}
+          {wall && button('black', { kind: 'screen.set', state: 'black' })}
+          {wall && button('logo', { kind: 'screen.set', state: 'logo' })}
+          {wall && button('pop out', { kind: 'console.open' })}
         </span>
       </header>
       {screenPicker}
@@ -882,7 +883,7 @@ export default function ConsoleView({ variant = 'workspace' }: { variant?: 'work
           value={prompt}
           onChange={(e) => setPrompt(e.target.value)}
           onKeyDown={onKey}
-          placeholder='a reference stages it — "take" puts it on the wall'
+          placeholder={wall ? 'a reference stages it — "take" puts it on the wall' : 'a reference stages it — "take" sends it to your app'}
           spellCheck={false}
           style={{ flex: 1, background: 'transparent', border: 'none', color: INK, font: 'inherit', fontSize: 13 }}
         />

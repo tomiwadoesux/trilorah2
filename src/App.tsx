@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { useServiceNotifications } from './lib/useServiceNotifications';
 import { useAppStore } from './stores/appStore';
 import { useLiveStore } from './stores/liveStore';
@@ -9,6 +9,7 @@ import { hasEngine } from './components/ui';
 /* The Trilorah LIVE screen. The previous surface is still in
    ./screens/Live — swapping this import back is the whole rollback. */
 import { LiveHost } from './screens/LiveHost';
+import { ListenShell } from './screens/ListenShell';
 import { noteActivePreacher } from './design/screens/dashboard/preachers';
 
 /**
@@ -156,6 +157,15 @@ function useEngineWiring() {
 export default function App() {
   useEngineWiring();
   useServiceNotifications();
+  // Trilorah Listen (electron/edition.ts) shows the Console first and no wall; until the engine has said, nothing is drawn.
+  const [edition, setEdition] = useState<'full' | 'listen' | null>(hasEngine() ? null : 'full');
+  useEffect(() => {
+    let alive = true;
+    void window.api?.getEdition?.().then((e) => { if (alive) setEdition(e === 'listen' ? 'listen' : 'full'); }).catch(() => { if (alive) setEdition('full'); });
+    return () => { alive = false; };
+  }, []);
+  if (edition === null) return <div className="h-screen" style={{ background: '#010806' }} />;
+  if (edition === 'listen') return <div className="h-screen overflow-hidden"><ListenShell /></div>;
 
   return (
     <div className="flex h-screen flex-col overflow-hidden">

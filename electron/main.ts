@@ -336,6 +336,7 @@ import { SemanticMatcher, loadEmbedder, loadJudge } from './engine/semanticMatch
 import { semanticRemote, type SemanticRemote } from './engine/semanticRemote'
 import { startHealthLog } from './diagnostics/health'
 import { startLogFile } from './diagnostics/logFile'
+import { edition, editionName, isListenEdition } from './edition'
 import { AllusionFinder } from './engine/allusionFinder'
 import { correctSearchSpelling } from './engine/searchSpelling'
 import { HeardWindow } from './engine/heardWindow'
@@ -573,10 +574,10 @@ function createTray(): void {
     .createFromPath(path.join(__dirname, isDev ? '../public/tray-icon.png' : '../dist/tray-icon.png'))
     .resize({ width: 18, height: 18 })
   tray = new Tray(icon)
-  tray.setToolTip('Trilorah')
+  tray.setToolTip(editionName())
   tray.setContextMenu(Menu.buildFromTemplate([
     {
-      label: 'Open Trilorah',
+      label: `Open ${editionName()}`,
       click: () => {
         if (process.platform === 'darwin') void app.dock?.show()
         if (mainWindow && !mainWindow.isDestroyed()) { mainWindow.show(); mainWindow.focus() }
@@ -585,7 +586,7 @@ function createTray(): void {
     },
     { label: 'Open console', click: () => createConsoleWindow() },
     { type: 'separator' },
-    { label: 'Quit Trilorah', click: () => app.quit() },
+    { label: `Quit ${editionName()}`, click: () => app.quit() },
   ]))
 }
 
@@ -2224,11 +2225,13 @@ function createOutputWindow(id: string, title: string) {
 
 function createWindow(opts: { hidden?: boolean } = {}) {
   const { workArea } = electronScreen.getDisplayNearestPoint(electronScreen.getCursorScreenPoint())
-  const width = Math.min(1400, workArea.width)
+  // Listen is the Console and a settings drawer: a tall, narrower window beside the presentation app.
+  const width = Math.min(isListenEdition() ? 960 : 1400, workArea.width)
   const height = Math.min(900, workArea.height)
   mainWindow = new BrowserWindow({
     width,
     height,
+    title: editionName(),
     x: workArea.x + Math.round((workArea.width - width) / 2),
     y: workArea.y + Math.round((workArea.height - height) / 2),
     // Invisible mode: the window exists (the engine and mic capture live in
@@ -3724,6 +3727,8 @@ ipcMain.handle('export-sermon-notes-md', async (_event, notes) => {
 })
 
 ipcMain.handle('get-settings', () => getAllSettings())
+// Which Trilorah this is (electron/edition.ts): the window shows the Console first when it is Listen.
+ipcMain.handle('get-edition', () => edition())
 ipcMain.handle('get-setting', (_event, key) => getSetting(key))
 const THEME_KEYS = new Set([
   'scriptureFontPreset',
@@ -4495,7 +4500,7 @@ registerTriPackages({
 app.whenReady().then(() => {
   // Everything the main process says, kept a day per file under userData/logs (diagnostics/logFile.ts): a packaged app has no terminal.
   startLogFile({ dir: path.join(app.getPath('userData'), 'logs') })
-  console.log(`📓 Trilorah ${app.getVersion()} starting (${process.platform} ${process.arch}, Electron ${process.versions.electron}); log in ${path.join(app.getPath('userData'), 'logs')}`)
+  console.log(`📓 ${editionName()} ${app.getVersion()} starting (${process.platform} ${process.arch}, Electron ${process.versions.electron}); log in ${path.join(app.getPath('userData'), 'logs')}`)
   electronScreen.on('display-added', onDisplaysChanged)
   electronScreen.on('display-removed', onDisplaysChanged)
   electronScreen.on('display-metrics-changed', onDisplaysChanged)
@@ -4780,7 +4785,9 @@ app.whenReady().then(() => {
       listening: () => isListening,
       startListening: (device) => {
         if (training.active) return 'finish voice training before starting a service'
-        startASR(device)
+        // No device named (the CLI, the Console's button): the input the audio settings chose, as the window's own button uses.
+        const chosen = (getAllSettings() as Record<string, unknown>).micDeviceLabel
+        startASR(device ?? (typeof chosen === 'string' && chosen ? chosen : undefined))
         return null
       },
       stopListening: () => stopASR(),
@@ -4892,6 +4899,8 @@ app.whenReady().then(() => {
       own: controlHost,
       inspector: sharedInspector,
       recipes: (appVersions) => loadRecipes({ shippedDir, taughtDir, catalogDir, appVersions }),
+      // Listen has no wall of its own to list; Trilorah's own host still does the listening.
+      listOwn: !isListenEdition(),
       direct: () => [...proPresenter.list(), ...openLp.list()],
       words: canonicalReference,
       onDid: (target, ability, ms) => console.log(`🎛️ ${target} did ${ability} in ${(ms / 1000).toFixed(1)} s`),

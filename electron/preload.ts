@@ -192,6 +192,7 @@ contextBridge.exposeInMainWorld('api', {
 
   // Settings
   getSettings: () => invokeObserved('get-settings'),
+  getEdition: () => invokeObserved('get-edition'),
   getSetting: (key: string) => invokeObserved('get-setting', key),
   setSetting: (key: string, value: any) => invokeObserved('set-setting', { key, value }),
 
