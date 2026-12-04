@@ -9,7 +9,7 @@
  * plain Node 18+.
  *
  *   trilorah status [--json]
- *   trilorah listen start|stop
+ *   trilorah listen start [--device "Device audio (computer sound)"] | stop
  *   trilorah scripture "John 3:16" [--version WEB]
  *   trilorah take ["John 3:16"] [--version WEB]
  *   trilorah clear | black | logo | wall
@@ -189,7 +189,7 @@ function followEvents({ json }) {
 const HELP = `trilorah — remote control for the running Trilorah app
 
   trilorah status                     what it is hearing and showing
-  trilorah listen start|stop          start or stop listening
+  trilorah listen start [--device L]  start listening (L: an input's label, as in audio settings) · listen stop
   trilorah scripture "John 3:16"      stage a verse in the preview
   trilorah take ["John 3:16"]        put the preview (or this verse) on the wall
   trilorah next | prev                step the live reading
@@ -221,7 +221,9 @@ function main() {
     case "status":
       return runCommand({ kind: "status" }, { json });
     case "listen":
-      if (rest[0] === "start" || rest[0] === "stop") return runCommand({ kind: `listen.${rest[0]}` }, { json });
+      // --device names the input as the audio settings do ("Device audio (computer sound)", a microphone's label); without it the default microphone.
+      if (rest[0] === "start") { const i = rest.indexOf("--device"); return runCommand({ kind: "listen.start", ...(i >= 0 && rest[i + 1] ? { device: rest[i + 1] } : {}) }, { json }); }
+      if (rest[0] === "stop") return runCommand({ kind: "listen.stop" }, { json });
       return die(`listen start or listen stop — not "${rest[0] ?? ""}"`);
     case "scripture":
       if (!rest[0]) return die('which verse? e.g. trilorah scripture "John 3:16"');

@@ -396,6 +396,7 @@ contextBridge.exposeInMainWorld('api', {
   getAudioCaptureCapabilities: () => invokeObserved('get-audio-capture-capabilities'),
   sendAudioChunk: (chunk: ArrayBuffer) => ipcRenderer.send('audio-chunk', chunk),
   sendAudioLevel: (level: number) => ipcRenderer.send('audio-level', level),
+  sendAudioCaptureMode: (mode: string) => ipcRenderer.send('audio-capture-mode', mode),
   onMicRequest: (callback: (req: { sampleRate: number; deviceLabel?: string }) => void) => {
     const subscription = (_event: IpcRendererEvent, req: any) => callback(req)
     ipcRenderer.on('on-mic-request', subscription)

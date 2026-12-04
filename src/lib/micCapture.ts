@@ -135,6 +135,7 @@ export async function startMicCapture(sampleRate: number, deviceLabel?: string):
     throw error;
   }
   if (!ctx) return;
+  window.api?.sendAudioCaptureMode?.(worklet ? 'worklet (audio thread)' : 'script processor (page thread)');
   if (worklet) {
     let lastLevelAt = 0;
     worklet.port.onmessage = (e: MessageEvent<{ chunk: ArrayBuffer; db: number | null }>) => {

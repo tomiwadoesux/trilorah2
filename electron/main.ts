@@ -2974,6 +2974,9 @@ ipcMain.on('audio-chunk', (_event, chunk: ArrayBuffer) => {
   feedAudioChunk(Buffer.from(chunk))
 })
 
+// How the window is packing the microphone's samples: on the audio thread (worklet) or, as a fallback, on the page's.
+ipcMain.on('audio-capture-mode', (_event, mode: unknown) => { if (typeof mode === 'string' && mode.length < 80) console.log(`🎙️ Audio capture: ${mode}`) })
+
 ipcMain.on('audio-level', (_event, level: number) => {
   emitAudioLevel(level)
 })

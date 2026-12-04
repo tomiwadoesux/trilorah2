@@ -725,6 +725,8 @@ interface WindowApi extends Partial<TriPackageApi> {
   getAudioCaptureCapabilities?(): Promise<{ deviceAudio: boolean }>;
   sendAudioChunk?(chunk: ArrayBuffer): void;
   sendAudioLevel?(level: number): void;
+  /** Which thread packs the microphone samples: "worklet (audio thread)" or the page-thread fallback. */
+  sendAudioCaptureMode?(mode: string): void;
   onMicRequest?(callback: (req: { sampleRate: number; deviceLabel?: string }) => void): Unsubscribe;
   onMicStop?(callback: () => void): Unsubscribe;
   // Sound over the network (NDI®): sender mode and the audio picker's network inputs
