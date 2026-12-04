@@ -68,6 +68,8 @@ export function switchableHost(opts: SwitchableOptions): ControlHost {
    * and a choice made before the answer is re-made when it lands.
    */
   const versions: Record<string, string> = {}
+  /** The apps the inspector last saw open, by id — so a picker can show which taught apps are actually running. */
+  let running: Set<string> | null = null
   let lastLearned = 0
   let learning: Promise<void> | null = null
   const learnVersions = (): Promise<void> => {
@@ -77,10 +79,14 @@ export function switchableHost(opts: SwitchableOptions): ControlHost {
     const inspector = opts.inspector
     learning = inspector.run(['apps'], { background: true }).then((r) => {
       const apps = Array.isArray(r.apps) ? (r.apps as Array<Record<string, unknown>>) : []
+      const seen = new Set<string>()
       for (const a of apps) {
         const id = typeof a.exe === 'string' && a.exe ? a.exe : typeof a.bundle === 'string' ? a.bundle : ''
-        if (id && typeof a.version === 'string' && a.version) versions[id] = a.version
+        if (!id) continue
+        seen.add(id.toLowerCase())
+        if (typeof a.version === 'string' && a.version) versions[id] = a.version
       }
+      if (r.ok) running = seen
       lastLearned = Date.now()
     }).catch(() => undefined).finally(() => { learning = null })
     return learning
@@ -125,7 +131,12 @@ export function switchableHost(opts: SwitchableOptions): ControlHost {
       for (const r of recipes()) {
         if (seen.has(r.id)) continue
         const version = versions[r.recipe.app.id]
-        out.push({ id: r.id, name: r.recipe.app.name, ...(verified.has(r.id) ? { verified: verified.get(r.id)! } : {}), ...(version ? { version } : {}) })
+        out.push({
+          id: r.id, name: r.recipe.app.name,
+          ...(verified.has(r.id) ? { verified: verified.get(r.id)! } : {}),
+          ...(version ? { version } : {}),
+          ...(running ? { running: running.has(r.recipe.app.id.toLowerCase()) } : {}),
+        })
       }
       return out
     },

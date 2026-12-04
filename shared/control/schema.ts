@@ -81,6 +81,8 @@ export interface ControlTarget {
   verified?: boolean
   /** The version the running app reports, when the inspector has looked ("7.4.2.12"). */
   version?: string
+  /** For a taught app: whether it is open on this computer right now, when the inspector has looked. */
+  running?: boolean
 }
 
 export interface ControlSnapshot {

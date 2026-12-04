@@ -438,8 +438,9 @@ function ScreenPicker({ targets, current, onPick, onTeach }: { targets: ControlT
         {targets.map((t) => {
           const on = t.id === current;
           return (
-            <button key={t.id} type="button" onClick={() => onPick(t.id)} aria-pressed={on} title={t.verified === false ? 'has changed since it was taught' : undefined}
-              style={{ font: 'inherit', fontSize: 12, cursor: 'pointer', padding: '7px 12px', border: 'none', borderRight: `1px solid ${LINE}`, color: on ? CANVAS : INK, background: on ? ACCENT : 'transparent' }}>
+            <button key={t.id} type="button" onClick={() => onPick(t.id)} aria-pressed={on}
+              title={t.verified === false ? 'has changed since it was taught' : t.running === false ? `${t.name} is not open on this computer` : t.version ? `${t.name} ${t.version}` : undefined}
+              style={{ font: 'inherit', fontSize: 12, cursor: 'pointer', padding: '7px 12px', border: 'none', borderRight: `1px solid ${LINE}`, color: on ? CANVAS : INK, background: on ? ACCENT : 'transparent', opacity: t.running === false && !on ? 0.45 : 1 }}>
               {t.name}{t.verified === true ? ' ✓' : t.verified === false ? ' !' : ''}
             </button>
           );
