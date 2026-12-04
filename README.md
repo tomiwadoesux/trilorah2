@@ -74,6 +74,25 @@ cloud account can start sharing when listening starts. See the
 [privacy draft and evidence](docs/legal/README.md) and check the intended
 configuration before using real service material.
 
+## Editions
+
+One code base builds two apps (`electron/edition.ts`):
+
+- **Trilorah** — the whole thing: the wall, media, songs, and the part that drives other apps.
+- **Trilorah Listen** — the same engine with no wall of its own, for a church that keeps
+  EasyWorship, ProPresenter or another app on the projector. It opens on the Console, makes
+  no output window, and lists only the taught and API apps as screens. Same recipes, same
+  catalogue, same teaching.
+
+```bash
+npm run dev:listen        # run the dev app as Listen
+npm run dist:listen       # the Listen installer (electron-builder.listen.yml → release/listen)
+```
+
+A packaged Listen reads `edition.json` beside the app; a dev run reads `TRILORAH_EDITION`.
+The smaller companions — Sender (`dist:sender`) and Stage Timer (`dist:timer`) — are their own
+entry points and stay as they were.
+
 ## Portable service files (.tri)
 
 Use **.tri** beside **Run of service** in the desktop app for New, Open, Save,

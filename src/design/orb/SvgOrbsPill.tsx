@@ -374,6 +374,22 @@ function safeStep(r: OrbRunner, now: number): boolean {
   }
 }
 
+/*
+ * Away: the window has not had focus for a few seconds — the operator is in
+ * EasyWorship, a browser, Zoom. The main window never throttles (it keeps
+ * clocks and the phone remote alive), so without this the orb would go on
+ * drawing thirty frames a second into a window nobody is looking at, and on
+ * the owner's PC that was half of a CPU core and half of the GPU's, felt as
+ * lag in the app the operator WAS looking at (2026-12-04). Away, the orb
+ * draws two frames a second: a colour change still shows within the second,
+ * which is what a glance across the booth reads; the motion waits for focus.
+ */
+const AWAY_AFTER_MS = 5000;
+const AWAY_FRAME_MS = 500;
+let away = false;
+let awayTimer: ReturnType<typeof setTimeout> | null = null;
+let slowTimer: ReturnType<typeof setTimeout> | null = null;
+
 function tick(now: number) {
   raf = 0;
   if (document.hidden) return;
@@ -384,7 +400,26 @@ function tick(now: number) {
 }
 
 function schedule() {
-  if (!raf && ticking.size > 0 && !document.hidden) raf = requestAnimationFrame(tick);
+  if (raf || ticking.size === 0 || document.hidden) return;
+  if (away) {
+    if (!slowTimer) slowTimer = setTimeout(() => { slowTimer = null; if (!raf && ticking.size > 0 && !document.hidden) raf = requestAnimationFrame(tick); }, AWAY_FRAME_MS);
+    return;
+  }
+  raf = requestAnimationFrame(tick);
+}
+
+function onBlur() {
+  if (awayTimer) clearTimeout(awayTimer);
+  awayTimer = setTimeout(() => { awayTimer = null; away = true; }, AWAY_AFTER_MS);
+}
+
+function onFocus() {
+  if (awayTimer) { clearTimeout(awayTimer); awayTimer = null; }
+  if (!away) return;
+  away = false;
+  if (slowTimer) { clearTimeout(slowTimer); slowTimer = null; }
+  for (const r of ticking) r.last = -1; // no jump for the time spent at two frames a second
+  schedule();
 }
 
 /** Ask for frames: something changed, or the orb came back into view. */
@@ -425,6 +460,9 @@ function onIntersect(entries: IntersectionObserverEntry[]) {
 function attach(r: OrbRunner) {
   if (mounted.size === 0) {
     document.addEventListener('visibilitychange', onVisibility);
+    window.addEventListener('blur', onBlur);
+    window.addEventListener('focus', onFocus);
+    if (typeof document.hasFocus === 'function' && !document.hasFocus()) onBlur();
     if (typeof window.matchMedia === 'function') {
       motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
       motionQuery.addEventListener('change', onMotion);
@@ -452,6 +490,11 @@ function detach(r: OrbRunner) {
   r.destroy();
   if (mounted.size === 0) {
     document.removeEventListener('visibilitychange', onVisibility);
+    window.removeEventListener('blur', onBlur);
+    window.removeEventListener('focus', onFocus);
+    if (awayTimer) { clearTimeout(awayTimer); awayTimer = null; }
+    if (slowTimer) { clearTimeout(slowTimer); slowTimer = null; }
+    away = false;
     motionQuery?.removeEventListener('change', onMotion);
     motionQuery = null;
     io?.disconnect();

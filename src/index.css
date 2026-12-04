@@ -181,6 +181,19 @@
   }
 }
 
+/* Away (lib/awayState.ts): the window has had no focus for a few seconds. Every CSS animation
+   pauses — the empty-state art, the bell, the listening pulse, Tailwind's pulse and spin, the
+   caret blink — so a window nobody is looking at stops repainting. On the owner's PC these and
+   the orb were most of a CPU core and most of the GPU's, felt as lag in the app the operator
+   WAS using (2026-12-04). An entrance animation that starts while away simply waits, unseen, and
+   finishes within a quarter second of focus. Everything resumes on focus; the orb has its own,
+   finer version (design/orb/SvgOrbsPill.tsx). */
+html[data-away="true"] *,
+html[data-away="true"] *::before,
+html[data-away="true"] *::after {
+  animation-play-state: paused !important;
+}
+
 .trilorah-console-prompt:focus-visible {
   outline: 2px solid #e4d87a;
   outline-offset: 2px;

@@ -5,6 +5,7 @@ import { useLiveStore } from './stores/liveStore';
 import { fetchVerseText, formatRef } from './lib/verse';
 import { startMicCapture, stopMicCapture } from './lib/micCapture';
 import { installPhoneMic } from './lib/phoneMic';
+import { installAwayState } from './lib/awayState';
 import { hasEngine } from './components/ui';
 /* The Trilorah LIVE screen. The previous surface is still in
    ./screens/Live — swapping this import back is the whole rollback. */
@@ -157,6 +158,8 @@ function useEngineWiring() {
 export default function App() {
   useEngineWiring();
   useServiceNotifications();
+  // Decorative loops pause while the operator is in another app (lib/awayState.ts).
+  useEffect(() => installAwayState(), []);
   // Trilorah Listen (electron/edition.ts) shows the Console first and no wall; until the engine has said, nothing is drawn.
   const [edition, setEdition] = useState<'full' | 'listen' | null>(hasEngine() ? null : 'full');
   useEffect(() => {
