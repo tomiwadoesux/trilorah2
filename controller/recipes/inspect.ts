@@ -212,7 +212,7 @@ function served(binary: string, timeoutMs: number): Inspector & { stop(): void }
       const proc = child
       child = null; ready = null
       failAll(`the inspector did not answer within ${Math.round(timeoutMs / 1000)} s`)
-      try { proc?.kill() } catch { /* already gone */ }
+      killTree(proc)
     }, timeoutMs)
     // The next request leaves when this one is answered: the server is one thread, and a
     // budget per request only means something when the clock starts as it is sent.
@@ -249,8 +249,17 @@ function served(binary: string, timeoutMs: number): Inspector & { stop(): void }
       child = null; ready = null
       failAll('the inspector was stopped')
       try { proc?.stdin?.end() } catch { /* already gone */ }
-      setTimeout(() => { try { proc?.kill() } catch { /* already gone */ } }, 500).unref()
+      setTimeout(() => killTree(proc), 500).unref()
     },
+  }
+}
+
+/** Ends the inspector process and anything it started. On Windows `kill` alone can leave the PowerShell behind (four were found running days later, 2026-12-04). */
+function killTree(proc: ChildProcess | null) {
+  if (!proc || proc.exitCode !== null) return
+  try { proc.kill() } catch { /* already gone */ }
+  if (process.platform === 'win32' && proc.pid) {
+    try { execFile('taskkill', ['/PID', String(proc.pid), '/T', '/F'], { windowsHide: true }, () => undefined) } catch { /* already gone */ }
   }
 }
 

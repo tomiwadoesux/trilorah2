@@ -18,6 +18,7 @@ function fallbackNotice(device: string) {
 let ctx: AudioContext | null = null;
 let streams: MediaStream[] = [];
 let processor: ScriptProcessorNode | null = null;
+let worklet: AudioWorkletNode | null = null;
 let generation = 0;
 
 async function resolveDeviceId(deviceLabel?: string): Promise<string | undefined> {
@@ -92,6 +93,10 @@ export async function startMicCapture(sampleRate: number, deviceLabel?: string):
       const desktop = await navigator.mediaDevices.getDisplayMedia({ video: true, audio: true });
       acquired.push(desktop);
       if (!desktop.getAudioTracks().length) throw new Error('No device audio stream was available. Check the computer sound output and try again.');
+      // Chromium only hands over device audio alongside a screen capture. The picture is
+      // never used, and keeping it means capturing the whole screen all service long —
+      // a steady GPU and CPU cost that other apps on the PC feel. Stop it at once.
+      (desktop.getVideoTracks?.() ?? []).forEach((track) => track.stop());
       if (ticket !== generation) { release(); return; }
       if (deviceLabel === DEVICE_AND_MIC) acquired.push(await openMicrophone());
     } else if (deviceLabel === PHONE_MIC_LABEL) {
@@ -108,9 +113,12 @@ export async function startMicCapture(sampleRate: number, deviceLabel?: string):
     streams = acquired;
     useNotificationStore.getState().resolve('audio-input', 'An audio input has opened successfully.');
     ctx = new AudioContext({ sampleRate });
-    processor = ctx.createScriptProcessor(4096, 1, 1);
+    // The packing of samples runs on the audio thread (public/audio/pcm-worklet.js), so a
+    // busy page can no longer delay the sound. The old page-thread processor stays as the
+    // fallback for a build where the worklet file cannot be loaded.
+    const tap = await openWorklet(ctx) ?? (processor = ctx.createScriptProcessor(4096, 1, 1));
     for (const captured of streams) {
-      ctx.createMediaStreamSource(captured).connect(processor);
+      ctx.createMediaStreamSource(captured).connect(tap);
       captured.getAudioTracks().forEach((track) => track.addEventListener('ended', () => {
         if (ticket !== generation) return;
         useNotificationStore.getState().receive({ id: 'audio-input', title: 'Audio input disconnected', detail: `${deviceLabel || 'The selected input'} stopped providing audio. Choose an available input or reconnect the device.`, severity: 'error', target: 'audio', actions: [{ kind: 'navigate', target: 'audio', label: 'Choose audio input' }, { kind: 'navigate', target: 'phone', label: 'Try phone audio' }] });
@@ -126,7 +134,21 @@ export async function startMicCapture(sampleRate: number, deviceLabel?: string):
     stopMicCapture();
     throw error;
   }
-  if (!ctx || !processor) return;
+  if (!ctx) return;
+  if (worklet) {
+    let lastLevelAt = 0;
+    worklet.port.onmessage = (e: MessageEvent<{ chunk: ArrayBuffer; db: number | null }>) => {
+      window.api?.sendAudioChunk?.(e.data.chunk);
+      const now = performance.now();
+      if (e.data.db !== null && now - lastLevelAt > 200) { lastLevelAt = now; window.api?.sendAudioLevel?.(e.data.db); }
+    };
+    const mute = ctx.createGain();
+    mute.gain.value = 0;
+    worklet.connect(mute);
+    mute.connect(ctx.destination);
+    return;
+  }
+  if (!processor) return;
 
   let lastLevelAt = 0;
   processor.onaudioprocess = (e) => {
@@ -157,11 +179,27 @@ export async function startMicCapture(sampleRate: number, deviceLabel?: string):
   mute.connect(ctx.destination);
 }
 
+/** The audio-thread packer, or null when its file is not there (an odd build): the caller falls back. */
+async function openWorklet(context: AudioContext): Promise<AudioWorkletNode | null> {
+  try {
+    await context.audioWorklet.addModule(new URL('audio/pcm-worklet.js', document.baseURI).toString());
+    worklet = new AudioWorkletNode(context, 'trilorah-pcm', { numberOfInputs: 1, numberOfOutputs: 1, outputChannelCount: [1] });
+    return worklet;
+  } catch (error) {
+    console.warn('mic: the audio worklet could not be loaded; packing samples on the page thread instead', error);
+    worklet = null;
+    return null;
+  }
+}
+
 export function stopMicCapture(): void {
   generation++;
   if (processor) processor.onaudioprocess = null;
   processor?.disconnect();
   processor = null;
+  if (worklet) worklet.port.onmessage = null;
+  worklet?.disconnect();
+  worklet = null;
   streams.forEach((s) => s.getTracks().forEach((t) => t.stop()));
   streams = [];
   void ctx?.close().catch(() => undefined);

@@ -37,7 +37,8 @@ export default defineConfig({
     tailwindcss(),
     electron({
       main: {
-        entry: 'electron/main.ts',
+        // main.js, and the allusion models' own process beside it (electron/engine/semanticHost.ts).
+        entry: ['electron/main.ts', 'electron/engine/semanticHost.ts'],
         vite: {
           build: {
             outDir: 'dist-electron',

@@ -4,7 +4,7 @@ import { formatNoteText } from '../shared/noteDisplay'
 
 // `session` is already the ScriptureSession instance in this file, so Electron's
 // comes in aliased rather than renaming an engine object used throughout.
-import { app, BrowserWindow, Menu, Tray, desktopCapturer, dialog, ipcMain, nativeImage, protocol, screen as electronScreen, session as electronSession, shell, systemPreferences } from 'electron'
+import { app, BrowserWindow, Menu, Tray, desktopCapturer, dialog, ipcMain, nativeImage, protocol, screen as electronScreen, session as electronSession, shell, systemPreferences, utilityProcess } from 'electron'
 import path from 'node:path'
 import fs from 'node:fs'
 import Database from 'better-sqlite3'
@@ -333,6 +333,8 @@ import { findNamedPassage } from './engine/namedPassages'
 import { quotesForNamedPassage } from './engine/recognitionPriority'
 import { PassageMatcher } from './engine/passageMatcher'
 import { SemanticMatcher, loadEmbedder, loadJudge } from './engine/semanticMatcher'
+import { semanticRemote, type SemanticRemote } from './engine/semanticRemote'
+import { startHealthLog } from './diagnostics/health'
 import { AllusionFinder } from './engine/allusionFinder'
 import { correctSearchSpelling } from './engine/searchSpelling'
 import { HeardWindow } from './engine/heardWindow'
@@ -1420,6 +1422,7 @@ function resetStoryMemory() {
   storyEpoch++
 }
 
+let semanticHost: SemanticRemote | null = null
 /** Vectors and the two small models ship beside the app; without them allusions are off. */
 async function loadSemanticMatcher() {
   const roots = [process.resourcesPath, path.join(process.cwd(), 'electron', 'data', 'passages'), path.join(process.cwd(), 'data')].filter(Boolean)
@@ -1430,9 +1433,22 @@ async function loadSemanticMatcher() {
   try {
     const matcher = new SemanticMatcher()
     if (!matcher.loadVectors(vectors)) { console.warn('⚠️ Allusion vectors do not match the passage corpus. Run npm run passages:vectors.'); return }
-    matcher.setEmbedder(await loadEmbedder(sentenceModel))
     // The judge is optional: without it the automatic path keeps its stricter thresholds.
     const judgeModel = model('ms-marco-MiniLM-L-6-v2')
+    // The models run in their own process (engine/semanticHost.ts), so turning a sentence
+    // into a vector never blocks the main process — and the microphone audio that crosses
+    // it. The in-process path remains for a build without the host script.
+    const hostScript = path.join(__dirname, 'semanticHost.js')
+    if (fs.existsSync(hostScript)) {
+      semanticHost?.stop()
+      semanticHost = semanticRemote(() => utilityProcess.fork(hostScript, [], { serviceName: 'Trilorah allusion models' }), { say: (line) => console.warn(line) })
+      const { judge } = await semanticHost.load(sentenceModel, judgeModel)
+      matcher.setEmbedder(semanticHost.embedder)
+      allusionFinder.install(matcher, judge ? semanticHost.judge : null)
+      console.log(`🧭 Allusion matching ready in its own process${judge ? '' : ' (judge model not installed)'}`)
+      return
+    }
+    matcher.setEmbedder(await loadEmbedder(sentenceModel))
     const judge = judgeModel ? await loadJudge(judgeModel).catch(() => null) : null
     allusionFinder.install(matcher, judge)
     console.log(`🧭 Allusion matching ready${judge ? '' : ' (judge model not installed)'}`)
@@ -4601,6 +4617,8 @@ app.whenReady().then(() => {
   quoteMatcher.loadIndex()
   passageMatcher = new PassageMatcher()
   void loadSemanticMatcher()
+  // Once a minute, how the app is doing (electron/diagnostics/health.ts): what to read after a service that felt slow.
+  startHealthLog({ doing: () => { const s = controlDispatcher?.snapshot(); return s ? { listening: s.listening, asr: s.asrStatus, target: s.target, screen: s.screen } : {} } })
   displayTimingManager.setAutoDisplayTimeout(getSetting('autoDisplayTimeout'))
   displayTimingManager.setDismissCallback(() => {
     dismissLiveVerse()

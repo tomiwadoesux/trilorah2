@@ -1,7 +1,9 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import corpus from '../data/passages/bsb-sections.json'
-import { WordPiece } from './wordpiece'
+import { VECTOR_DIM, type Embedder, type Judge } from './semanticModels'
+// The models themselves live in semanticModels.ts (and run in their own process, semanticHost.ts); callers keep importing them from here.
+export { loadEmbedder, loadJudge, VECTOR_DIM, type Embedder, type Judge } from './semanticModels'
 
 /**
  * Allusions — "when God told Abraham that his only son should be sacrificed".
@@ -42,7 +44,6 @@ export interface SemanticCandidate {
   confident: boolean
 }
 
-export type Embedder = (text: string) => Promise<Float32Array>
 
 interface Section {
   id: string
@@ -63,7 +64,6 @@ export interface SemanticUnit {
   text: string
 }
 
-export const VECTOR_DIM = 384
 const MAGIC = 0x56495254 // "TRIV"
 const HEADER_BYTES = 16
 /** How much word overlap counts beside meaning. Measured, see the README. */
@@ -108,59 +108,6 @@ export function writeVectorFile(file: string, vectors: Float32Array[]): void {
     for (let d = 0; d < VECTOR_DIM; d++) out.writeInt8(Math.max(-127, Math.min(127, Math.round(vector[d] * 127))), HEADER_BYTES + row * VECTOR_DIM + d)
   })
   fs.writeFileSync(file, out)
-}
-
-/** The sentence model, loaded from a folder holding the two bundled files. */
-export async function loadEmbedder(modelDir: string): Promise<Embedder> {
-  const tokenizer = WordPiece.fromTokenizerJson(fs.readFileSync(path.join(modelDir, 'tokenizer.json'), 'utf8'))
-  // The runtime is CommonJS: bundled, it arrives under `default`.
-  const loaded = await import('onnxruntime-node')
-  const ort = loaded.InferenceSession ? loaded : (loaded as unknown as { default: typeof loaded }).default
-  const session = await ort.InferenceSession.create(path.join(modelDir, 'model_quantized.onnx'), { intraOpNumThreads: 2 })
-  return async (text: string) => {
-    const ids = tokenizer.encode(text)
-    const shape = [1, ids.length]
-    const output = await session.run({
-      input_ids: new ort.Tensor('int64', BigInt64Array.from(ids.map(BigInt)), shape),
-      attention_mask: new ort.Tensor('int64', new BigInt64Array(ids.length).fill(1n), shape),
-      token_type_ids: new ort.Tensor('int64', new BigInt64Array(ids.length), shape),
-    })
-    const hidden = output.last_hidden_state.data as Float32Array
-    // Mean of the token vectors, then unit length, as the model was trained.
-    const vector = new Float32Array(VECTOR_DIM)
-    for (let t = 0; t < ids.length; t++) for (let d = 0; d < VECTOR_DIM; d++) vector[d] += hidden[t * VECTOR_DIM + d]
-    let norm = 0
-    for (let d = 0; d < VECTOR_DIM; d++) norm += vector[d] * vector[d]
-    norm = Math.sqrt(norm) || 1
-    for (let d = 0; d < VECTOR_DIM; d++) vector[d] /= norm
-    return vector
-  }
-}
-
-export type Judge = (said: string, passage: string) => Promise<number>
-
-/**
- * A second, small model that reads the sentence and ONE passage together and
- * scores whether they are about the same thing. Used as the yes/no on the
- * automatic path: it separates an allusion from ordinary talk better than
- * thresholds on the two scores above (see the passages README for numbers).
- * It was no better at choosing between passages, so it does not reorder.
- */
-export async function loadJudge(modelDir: string): Promise<Judge> {
-  const tokenizer = WordPiece.fromTokenizerJson(fs.readFileSync(path.join(modelDir, 'tokenizer.json'), 'utf8'))
-  const loaded = await import('onnxruntime-node')
-  const ort = loaded.InferenceSession ? loaded : (loaded as unknown as { default: typeof loaded }).default
-  const session = await ort.InferenceSession.create(path.join(modelDir, 'model_quantized.onnx'), { intraOpNumThreads: 2 })
-  return async (said: string, passage: string) => {
-    const { ids, types } = tokenizer.encodePair(said, passage)
-    const shape = [1, ids.length]
-    const output = await session.run({
-      input_ids: new ort.Tensor('int64', BigInt64Array.from(ids.map(BigInt)), shape),
-      attention_mask: new ort.Tensor('int64', new BigInt64Array(ids.length).fill(1n), shape),
-      token_type_ids: new ort.Tensor('int64', BigInt64Array.from(types.map(BigInt)), shape),
-    })
-    return (output.logits.data as Float32Array)[0]
-  }
 }
 
 export class SemanticMatcher {
