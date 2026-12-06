@@ -38,5 +38,10 @@ fs.writeFileSync(
     '',
   ].join('\n')
 )
-execFileSync('zip', ['-j', '-q', path.join(root, 'release', `Trilorah-CLI-${version}.zip`), path.join(out, 'trilorah'), path.join(out, 'README.txt')])
+// bsdtar ships with Windows 10+ and macOS alike, and -a writes a real zip from
+// the extension; the `zip` binary this called before exists on neither Windows
+// shell, so the CLI step died there (2026-12-06). Named by full path on
+// Windows, where Git's GNU tar sits first on PATH and reads "C:" as a host.
+const tar = process.platform === 'win32' ? path.join(process.env.SystemRoot ?? 'C:\\Windows', 'System32', 'tar.exe') : 'tar'
+execFileSync(tar, ['-a', '-cf', path.join(root, 'release', `Trilorah-CLI-${version}.zip`), '-C', out, 'trilorah', 'README.txt'])
 console.log(`CLI staged: release/cli/trilorah + release/Trilorah-CLI-${version}.zip`)
