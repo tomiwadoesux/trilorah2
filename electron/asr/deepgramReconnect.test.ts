@@ -37,6 +37,9 @@ vi.mock('./audioBus', () => ({
   setAudioSink: (fn: (chunk: Buffer) => void) => { sink = fn },
   clearAudioSink: () => { sink = null },
   soxAvailable: () => false,
+  // The capture watchdog (captureRoute) is not under test here.
+  watchForAudio: () => undefined,
+  stopWatchingForAudio: () => undefined,
 }))
 
 describe('Deepgram reconnect', () => {

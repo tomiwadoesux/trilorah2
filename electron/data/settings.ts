@@ -120,7 +120,8 @@ export const defaults = {
   // whisper-local is the default: free, on-device, no account or key needed.
   // Deepgram stays available as the low-latency cloud option for churches
   // that bring their own key.
-  asrProvider: 'whisper-local' as 'deepgram' | 'whisper-local',
+  /** 'auto' = Deepgram whenever a key is set, local Whisper when there is none (electron/asr/provider.ts). */
+  asrProvider: 'auto' as 'auto' | 'deepgram' | 'whisper-local',
   notesProvider: 'cloud' as 'cloud' | 'local',
   displayVersion: 'KJV',
   seasonalEnabled: true,

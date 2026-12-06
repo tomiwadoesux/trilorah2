@@ -214,7 +214,12 @@ function main() {
   const json = args.includes("--json");
   const versionAt = args.indexOf("--version");
   const version = versionAt >= 0 ? args[versionAt + 1] : undefined;
-  const words = args.filter((a, i) => !a.startsWith("--") && (versionAt < 0 || i !== versionAt + 1));
+  // --device names the input as the audio settings do. Read here, beside --version: the
+  // word filter below drops every --flag, so looking for it in `rest` found nothing and
+  // listen start always fell back to the saved input (2026-12-06).
+  const deviceAt = args.indexOf("--device");
+  const device = deviceAt >= 0 ? args[deviceAt + 1] : undefined;
+  const words = args.filter((a, i) => !a.startsWith("--") && (versionAt < 0 || i !== versionAt + 1) && (deviceAt < 0 || i !== deviceAt + 1));
   const [verb, ...rest] = words;
 
   switch (verb) {
@@ -222,7 +227,7 @@ function main() {
       return runCommand({ kind: "status" }, { json });
     case "listen":
       // --device names the input as the audio settings do ("Device audio (computer sound)", a microphone's label); without it the default microphone.
-      if (rest[0] === "start") { const i = rest.indexOf("--device"); return runCommand({ kind: "listen.start", ...(i >= 0 && rest[i + 1] ? { device: rest[i + 1] } : {}) }, { json }); }
+      if (rest[0] === "start") return runCommand({ kind: "listen.start", ...(device ? { device } : {}) }, { json });
       if (rest[0] === "stop") return runCommand({ kind: "listen.stop" }, { json });
       return die(`listen start or listen stop — not "${rest[0] ?? ""}"`);
     case "scripture":

@@ -78,8 +78,8 @@ const PAGES: Page[] = [
       /* Sender mode (electron/ndi/networkSound.ts): for the computer the
          soundboard is plugged into, when Trilorah runs on another one. */
       { kind: 'action', key: 'senderMode', label: 'Send this computer’s sound', blurb: 'For the computer the sound desk is plugged into, when Trilorah runs on a different one. This computer turns into a small sender window, and the other Trilorah picks “sound from” this computer under audio. It goes over the network, and Wi-Fi is fine.', button: 'switch to sender mode' },
-      { kind: 'segment', key: 'asrProvider', label: 'Speech engine', blurb: 'whisper-local is free, runs on this computer and needs no account. Deepgram is the faster cloud option for churches that bring their own key. Both stay set up — switching does not forget either.', value: 'whisper-local', options: ['whisper-local', 'deepgram'] },
-      { kind: 'segment', key: 'whisperModelSize', label: 'Whisper model', blurb: 'small is the right pick for strong accents. Larger models are slower to answer.', value: 'base', options: ['base', 'small', 'medium'], when: ['asrProvider', 'whisper-local'] },
+      { kind: 'segment', key: 'asrProvider', label: 'Speech engine', blurb: 'auto uses Deepgram whenever a key is set and local Whisper when there is none. whisper-local is free, runs on this computer and needs no account; Deepgram is the faster cloud option for churches that bring their own key. Both stay set up — switching does not forget either.', value: 'auto', options: ['auto', 'whisper-local', 'deepgram'] },
+      { kind: 'segment', key: 'whisperModelSize', label: 'Whisper model', blurb: 'small is the right pick for strong accents. Larger models are slower to answer.', value: 'base', options: ['base', 'small', 'medium'], when: ['asrProvider', ['auto', 'whisper-local']] },
       {
         kind: 'keys',
         key: 'deepgramApiKeys',
@@ -89,7 +89,7 @@ const PAGES: Page[] = [
           { id: 'k1', name: 'main', prefix: 'HHD', active: true },
           { id: 'k2', name: 'backup', prefix: 'Q2f', active: false },
         ],
-        when: ['asrProvider', 'deepgram'],
+        when: ['asrProvider', ['auto', 'deepgram']],
       },
     ],
   },

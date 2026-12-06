@@ -43,7 +43,8 @@ import { verify as verifyRecipe } from '../controller/recipes/runner'
 import { proPresenterTarget } from '../controller/propresenter/target'
 import { openLpTarget } from '../controller/openlp/target'
 import type { ControlCommand, ControlVerse } from '../shared/control/schema'
-import { feedAudioChunk } from './asr/audioBus'
+import { feedAudioChunk, isWatchingForAudio } from './asr/audioBus'
+import { captureArrived, setCaptureFailureHandler } from './asr/captureRoute'
 import { queueHealth } from './cloud/offlineQueue'
 import { retryPublishing, checkTranscriptDelivery } from './cloud/cloudSync'
 import { currentServiceNotices, observeServiceNotices, observeCloudHealth, publishServiceNotice } from './serviceNotices'
@@ -2874,7 +2875,7 @@ ipcMain.handle('preacher-use-offline', () => {
   return { success: true }
 })
 ipcMain.handle('preacher-training-options', () => ({
-  service: getSetting('asrProvider') === 'deepgram' ? 'deepgram' : 'whisper-local',
+  service: resolveASRProvider(getSetting('asrProvider')).id === 'deepgram' ? 'deepgram' : 'whisper-local',
   online: !!process.env.DEEPGRAM_API_KEY || gateConfigured(),
 }))
 ipcMain.handle('preacher-training-start', (event, { preacherId, engine, books, deviceLabel }) => {
@@ -2974,7 +2975,15 @@ ipcMain.handle('save-voice-command-config', (_event, userConfig) => {
 /* -------- window-mic capture (no SoX dependency) -------- */
 
 ipcMain.on('audio-chunk', (_event, chunk: ArrayBuffer) => {
+  if (isWatchingForAudio()) captureArrived()
   feedAudioChunk(Buffer.from(chunk))
+})
+
+// A window that never answers the request for sound: the engine stops and the pill says why,
+// instead of "Listening..." over silence for the whole service (electron/asr/captureRoute.ts).
+setCaptureFailureHandler((message) => {
+  stopASR()
+  emitASRStatus(`Error: ${message}`)
 })
 
 // How the window is packing the microphone's samples: on the audio thread (worklet) or, as a fallback, on the page's.

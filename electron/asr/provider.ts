@@ -55,18 +55,27 @@ export const practiceSermonProvider: ASRProvider = {
   stop: stopPracticeSermon
 }
 
+/** Cloud speech can run: a key of the build's own, or the service gate standing in for one. */
+export const cloudSpeechAvailable = (): boolean => !!process.env.DEEPGRAM_API_KEY || gateConfigured()
+
 export function resolveASRProvider(requested: string | undefined): ASRProvider {
   if (requested === 'deepgram') {
     // A key of the build's own, or the service gate standing in for one —
     // published installers carry no key and fetch a session token instead
     // (electron/cloud/serviceGate.ts).
-    if (process.env.DEEPGRAM_API_KEY || gateConfigured()) return deepgramProvider
+    if (cloudSpeechAvailable()) return deepgramProvider
     console.log('🎤 Deepgram selected but no key and no cloud project — using local Whisper')
     return whisperProvider
   }
-  // Cloud speech is explicit opt-in, even when a key is bundled/configured.
-  if (requested !== 'whisper-local' && requested !== undefined && requested !== '') {
-    console.warn(`⚠️ Unknown asrProvider "${requested}" — using local Whisper`)
+  if (requested === 'whisper-local') return whisperProvider
+  // 'auto' (the default since 2026-12-06), or nothing chosen: the fast cloud
+  // engine whenever the church's own key is set, local Whisper when there is
+  // none. The owner's rehearsal had a key in place and still ran on Whisper,
+  // which could not keep up ("Offline speech took too long") — the key should
+  // have won. The service gate alone does not switch a church to the cloud:
+  // that stays the church's explicit choice, as it costs the project.
+  if (requested !== 'auto' && requested !== undefined && requested !== '') {
+    console.warn(`⚠️ Unknown asrProvider "${requested}" — choosing automatically`)
   }
-  return whisperProvider
+  return process.env.DEEPGRAM_API_KEY ? deepgramProvider : whisperProvider
 }

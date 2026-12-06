@@ -69,9 +69,11 @@ export function seedValues(rows: Row[]): Record<string, unknown> {
   return out;
 }
 
-/** A row's `when` gate: [key, value] the row waits for. */
+/** A row's `when` gate: [key, value] the row waits for — or [key, [values]] when any of several will do. */
 export function rowVisible(row: Row, values: Record<string, unknown>): boolean {
-  return !row.when || values[row.when[0]] === row.when[1];
+  if (!row.when) return true;
+  const [key, wanted] = row.when;
+  return Array.isArray(wanted) ? wanted.includes(values[key]) : values[key] === wanted;
 }
 
 /* ------------------------------------------------------------------ */

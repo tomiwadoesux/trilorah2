@@ -26,8 +26,38 @@ export function clearAudioSink(): void {
 
 /** Called by main.ts for every 'audio-chunk' IPC message from the window. */
 export function feedAudioChunk(chunk: Buffer): void {
+  if (watch) stopWatchingForAudio()
   sink?.(chunk)
 }
+
+/*
+ * The watch for a capture that never starts.
+ *
+ * Asking the window for sound used to be fire-and-forget: a renderer that
+ * never answered (seen on 2026-12-06 in an app open for 33 hours, and again
+ * in one open for an hour) left the status on "Listening..." with nothing
+ * arriving, for as long as the service lasted. The first chunk ends the
+ * watch; silence past the first mark asks the window again, and past the
+ * second says so, out loud, and lets the engine stop.
+ */
+let watch: { slow: ReturnType<typeof setTimeout>; none: ReturnType<typeof setTimeout> } | null = null
+
+export function watchForAudio(handlers: { onSlow: () => void; onNone: () => void }, slowMs: number, noneMs: number): void {
+  stopWatchingForAudio()
+  const slow = setTimeout(() => handlers.onSlow(), slowMs)
+  const none = setTimeout(() => { watch = null; clearTimeout(slow); handlers.onNone() }, noneMs)
+  watch = { slow, none }
+}
+
+export function stopWatchingForAudio(): void {
+  if (!watch) return
+  clearTimeout(watch.slow)
+  clearTimeout(watch.none)
+  watch = null
+}
+
+/** Whether a capture is still being waited for. */
+export function isWatchingForAudio(): boolean { return watch !== null }
 
 export function hasAudioSink(): boolean {
   return sink !== null
