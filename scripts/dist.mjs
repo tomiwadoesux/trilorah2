@@ -24,7 +24,11 @@ const npm = process.platform === 'win32' ? 'npm.cmd' : 'npm'
 
 function run(file, runArgs, what) {
   console.log(`\n▶ ${what}`)
-  const r = spawnSync(file, runArgs, { cwd: root, stdio: 'inherit', shell: process.platform === 'win32' })
+  // Windows runs these through cmd.exe (npm.cmd and npx.cmd need it), which
+  // concatenates rather than escapes: a node.exe under "C:\Program Files"
+  // became 'C:\Program' and the bake step died before the build (2026-12-06).
+  const shell = process.platform === 'win32'
+  const r = spawnSync(shell && file.includes(' ') ? `"${file}"` : file, runArgs, { cwd: root, stdio: 'inherit', shell })
   if (r.status !== 0) throw new Error(`${what} failed (exit ${r.status ?? r.signal})`)
 }
 
