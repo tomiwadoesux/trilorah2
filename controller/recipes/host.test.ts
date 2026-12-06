@@ -33,8 +33,10 @@ describe('a recipe as a control host', () => {
     expect(staged).toMatchObject({ book: 'John 3:16', version: 'EasyWorship' })
     await tick()
     expect(calls[0]).toEqual(['type', 'EasyWorship.exe', 'path:0/2', 'role:Edit', 'name:Search', '--text', 'John 3:16', '--submit'])
-    expect(host.take('remote')).toMatchObject({ book: 'John 3:16' })
-    await tick()
+    // The take answers once the app has pressed Go Live, not before (2026-12-06: a take said "live" 2.5 s early).
+    const taking = host.take('remote')
+    expect(host.live()).toBeNull()
+    await expect(taking).resolves.toMatchObject({ book: 'John 3:16' })
     expect(calls[1]).toEqual(['press', 'EasyWorship.exe', 'path:0/9', 'role:Button', 'name:Go Live'])
     expect(host.live()?.book).toBe('John 3:16')
   })
@@ -50,8 +52,8 @@ describe('a recipe as a control host', () => {
     const host = recipeHost({ recipe, inspector, own, onProblem })
     host.stageScripture('Psalm 23')
     await tick()
-    host.take('remote')
-    await tick()
+    // The take itself carries the refusal, so a remote or the CLI hears why instead of "live".
+    await expect(host.take('remote')).resolves.toEqual({ error: '"Go Live" is disabled right now' })
     expect(onProblem).toHaveBeenCalledWith('show', '"Go Live" is disabled right now')
     expect(host.live()).toBeNull()
   })
@@ -190,6 +192,58 @@ describe('a window open over the app', () => {
     expect(held).toEqual([true, false])
     expect(problems[0]).toMatch(/still had "Edit Song" open after \d+ s, so the show was dropped/)
     expect(host.live()).toBeNull()
+  })
+
+  /* 2026-12-06: EasyWorship's "About EasyWorship" box, open from start-up, held three
+     verses 46 s each until it was closed by hand. A window the recipe names as the app's
+     own is closed, once, and the step goes straight in; the operator's windows still wait. */
+  const splashy = parseRecipe({ ...recipe, app: { ...recipe.app, mayClose: ['About EasyWorship'] } })!
+  /** An inspector whose app shows its About box until it is asked to close (`closes` true), or forever. */
+  const aboutBox = (calls: string[][], closes = true): Inspector => {
+    let open = true
+    return {
+      run: async (args) => {
+        calls.push(args)
+        if (args[0] === 'close') { if (closes) open = false; return closes ? { ok: true } : { ok: false, error: 'EasyWorship has no window called "About EasyWorship"' } }
+        if (args[0] === 'press' && open) return { ok: false, error: 'a window is open over the app: "About EasyWorship"', busy: true, window: 'About EasyWorship' }
+        return { ok: true }
+      },
+    }
+  }
+
+  it("closes the app's own About box and goes ahead at once, without holding", async () => {
+    const calls: string[][] = []
+    const held: boolean[] = []
+    const closed: [string, string, boolean][] = []
+    const host = recipeHost({ recipe: splashy, inspector: aboutBox(calls), own, holdPollMs: 50, onHeld: (_a, _w, waiting) => held.push(waiting), onClosed: (a, w, ok) => closed.push([a, w, ok]) })
+    host.stageScripture('John 3:16'); host.take('remote')
+    await settle()
+    expect(calls.filter((c) => c[0] === 'close')).toEqual([['close', 'EasyWorship.exe', '--window', 'About EasyWorship']])
+    expect(closed).toEqual([['show', 'About EasyWorship', true]])
+    expect(held).toEqual([])
+    expect(host.live()?.book).toBe('John 3:16')
+  })
+
+  it('asks the About box to close once; if it stays, the step is held for it like any other window', async () => {
+    const calls: string[][] = []
+    const held: [string, boolean][] = []
+    const closed: boolean[] = []
+    const host = recipeHost({ recipe: splashy, inspector: aboutBox(calls, false), own, holdPollMs: 5, holdMs: 30, onHeld: (_a, w, waiting) => held.push([w, waiting]), onClosed: (_a, _w, ok) => closed.push(ok) })
+    host.stageScripture('John 3:16'); host.take('remote')
+    await settle(120)
+    expect(calls.filter((c) => c[0] === 'close').length).toBe(1)
+    expect(closed).toEqual([false])
+    expect(held).toEqual([['About EasyWorship', true], ['About EasyWorship', false]])
+    expect(host.live()).toBeNull()
+  })
+
+  it("the operator's own window is never closed, only waited for", async () => {
+    const calls: string[][] = []
+    const host = recipeHost({ recipe: splashy, inspector: dialogFor(2, calls), own, holdPollMs: 5, holdMs: 500 })
+    host.stageScripture('John 3:16'); host.take('remote')
+    await settle()
+    expect(calls.some((c) => c[0] === 'close')).toBe(false)
+    expect(host.live()?.book).toBe('John 3:16')
   })
 
   it('an ordinary refusal is not held', async () => {

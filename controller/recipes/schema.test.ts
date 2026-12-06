@@ -80,6 +80,13 @@ describe('version ranges', () => {
     expect(parseRange('>= <')).toBeNull()
   })
 
+  it("keeps the titles of the app's own windows that may be closed, and drops what is not a title", () => {
+    const r = parseRecipe({ ...good, app: { ...good.app, mayClose: ['About EasyWorship', '', 7, 'x'.repeat(200)] } })
+    expect(r?.app.mayClose).toEqual(['About EasyWorship'])
+    expect(parseRecipe({ ...good, app: { ...good.app, mayClose: 'About' } })?.app.mayClose).toBeUndefined()
+    expect(parseRecipe(good)?.app.mayClose).toBeUndefined()
+  })
+
   it('a recipe keeps a well-formed range and revision and drops a malformed one', () => {
     const r = parseRecipe({ ...good, app: { ...good.app, versions: '>=7 <8' }, revision: 3 })
     expect(r?.app.versions).toBe('>=7 <8')

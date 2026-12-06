@@ -100,3 +100,26 @@ describe('PassageMatcher — sourced local passages', () => {
     expect(matcher.updateTranscript('welcome everyone to the service', true)).toBeNull()
   })
 })
+
+/* The owner's rehearsal of 2026-12-06: Psalm 91:7 went up as the whole chapter, Psalm 94
+   went up for a line from Psalm 91:8, and the same Psalm 94 was offered again moments
+   later from the same words, flipping the preview back over Psalm 27:1 three times. */
+describe('PassageMatcher — a psalm said from memory', () => {
+  it('narrows to the one verse that carries every detail heard', () => {
+    expect(new PassageMatcher().detect('a thousand shall fall at thy side and ten thousand at thy right hand')).toMatchObject({
+      book: 'Psalms', chapter: 91, verse: 7, endVerse: 7,
+    })
+  })
+
+  it('does not put up a chapter for everyday words scattered across its verses', () => {
+    expect(new PassageMatcher().updateTranscript('with my eye shall i see and behold the reward of the wicked.', true)).toBeNull()
+  })
+
+  it('offers the same passage from the same words once, not again when the sentence\'s final arrives', () => {
+    const engine = new PassageMatcher()
+    expect(engine.updateTranscript('a thousand shall fall at thy side and ten thousand at thy right hand', false)).toMatchObject({ chapter: 91 })
+    expect(engine.updateTranscript('a thousand shall fall at thy side and ten thousand at thy right hand but it shall not come nigh thee', true)).toBeNull()
+    // Other words about it are a new offer.
+    expect(engine.updateTranscript('he that dwelleth in the secret place of the most high shall abide under the shadow of the almighty', true)).toMatchObject({ chapter: 91 })
+  })
+})

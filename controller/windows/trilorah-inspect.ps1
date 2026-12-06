@@ -18,6 +18,7 @@
    type <app> <selector…> --text "…" [--submit] [--keys] [--message]
    menu <app> "File>Open"
    focus <app>
+   close <app> --window "<title>"           close one of the app's own windows (its About box, a splash) by exact title
    key <app> <keys>                         e.g. f5, ctrl+enter, escape
    watch <app> [--count N] [--seconds N]    record which element the operator clicks
 
@@ -75,7 +76,7 @@ function Fail($message, $extra = @{}, $code = 1) {
 # ---------------------------------------------------------------- arguments
 
 $positional = @(); $flags = @{}; $switches = @{}
-$valued = @('depth', 'action', 'text', 'limit', 'children', 'seconds', 'count', 'at', 'patience', 'pace')
+$valued = @('depth', 'action', 'text', 'limit', 'children', 'seconds', 'count', 'at', 'patience', 'pace', 'window')
 function ParseArgs([string[]]$words) {
   $script:positional = @(); $script:flags = @{}; $script:switches = @{}
   for ($i = 0; $i -lt $words.Count; $i++) {
@@ -259,13 +260,18 @@ function RunningApps() {
   foreach ($key in @($byPid.Keys)) {
     $p = Get-Process -Id ([int]$key) -ErrorAction SilentlyContinue
     if (-not $p) { continue }
-    $title = if ($p.MainWindowTitle) { $p.MainWindowTitle } else { $byPid[$key] }
-    # The version the app was built as (its executable's version resource), so a recipe
-    # written for EasyWorship 7 is not used on 6. Blank when Windows will not say (elevated).
-    $version = $(try { $f = $p.MainModule.FileVersionInfo; "$($f.FileMajorPart).$($f.FileMinorPart).$($f.FileBuildPart).$($f.FilePrivatePart)" } catch { '' })
-    $out += [ordered]@{ name = $p.ProcessName; title = $title; exe = $(try { [IO.Path]::GetFileName($p.Path) } catch { '' }); pid = $p.Id; version = $version }
+    $out += AppRecord $p $byPid[$key]
   }
   return ,$out
+}
+
+# One running app as `apps` describes it.
+function AppRecord($p, $fallbackTitle) {
+  $title = if ($p.MainWindowTitle) { $p.MainWindowTitle } else { $fallbackTitle }
+  # The version the app was built as (its executable's version resource), so a recipe
+  # written for EasyWorship 7 is not used on 6. Blank when Windows will not say (elevated).
+  $version = $(try { $f = $p.MainModule.FileVersionInfo; "$($f.FileMajorPart).$($f.FileMinorPart).$($f.FileBuildPart).$($f.FilePrivatePart)" } catch { '' })
+  return [ordered]@{ name = $p.ProcessName; title = $title; exe = $(try { [IO.Path]::GetFileName($p.Path) } catch { '' }); pid = $p.Id; version = $version }
 }
 
 $script:knownApps = @{}
@@ -287,6 +293,15 @@ function FindAppCached($query) {
   return $app
 }
 function FindAppNow($query) {
+  # Asked for by executable name, as every recipe asks (app.id "EasyWorship.exe"), and
+  # running once with a window of its own: that one process, without walking every window
+  # on the desktop and reading every process's version. That walk took 13.5 s of a 16 s
+  # first verse at the owner's rehearsal (2026-12-06), and 30 s on a cold morning.
+  if ($query -notmatch '^\d+$') {
+    $name = $query -replace '\.exe$', ''
+    $direct = @(Get-Process -Name $name -ErrorAction SilentlyContinue | Where-Object { $_.MainWindowHandle -ne [IntPtr]::Zero })
+    if ($direct.Count -eq 1) { return (AppRecord $direct[0] $direct[0].MainWindowTitle) }
+  }
   $apps = RunningApps
   if ($query -match '^\d+$') { $byPid = $apps | Where-Object { $_.pid -eq [int]$query }; if ($byPid) { return $byPid } }
   $q = $query.ToLower()
@@ -550,6 +565,20 @@ public static System.Collections.Generic.List<string> OpenWindows(int pid, IntPt
   }, IntPtr.Zero);
   return found;
 }
+// Ask the app's windows called exactly this (never its main one) to close - WM_CLOSE, what
+// the title bar's X sends. Posted, not sent: the app takes it down in its own time and this
+// never waits inside a window that will not go. How many were asked.
+public static int CloseWindows(int pid, IntPtr main, string title) {
+  int asked = 0;
+  EnumWindows((h, l) => {
+    uint p; GetWindowThreadProcessId(h, out p);
+    if (p != pid || h == main || !IsWindowVisible(h)) return true;
+    var sb = new System.Text.StringBuilder(256); GetWindowTextW(h, sb, 256);
+    if (string.Equals(sb.ToString(), title, System.StringComparison.OrdinalIgnoreCase)) { PostMessage(h, 0x0010, IntPtr.Zero, IntPtr.Zero); asked++; }
+    return true;
+  }, IntPtr.Zero);
+  return asked;
+}
 [DllImport("user32.dll", CharSet = CharSet.Unicode)] public static extern short VkKeyScan(char c);
 [StructLayout(LayoutKind.Sequential)] public struct RECT { public int L, T, R, B; }
 '@
@@ -689,7 +718,7 @@ function ActivateNow($procId) {
 
 function Dispatch([string[]]$words) {
 ParseArgs $words
-if ($positional.Count -eq 0) { Fail 'usage: trilorah-inspect check|apps|see|find|press|type|menu|focus|key|watch|serve …' @{} 2 }
+if ($positional.Count -eq 0) { Fail 'usage: trilorah-inspect check|apps|see|find|press|type|menu|focus|close|key|watch|serve …' @{} 2 }
 $command = $positional[0]
 
 switch ($command) {
@@ -835,6 +864,28 @@ switch ($command) {
     if ($positional.Count -lt 2) { Fail 'focus <app>' @{} 2 }
     $app = FindApp $positional[1]; Activate $app.pid
     return ([ordered]@{ ok = $true; app = $app.name })
+  }
+  # One of the app's own windows, closed by its exact title: the About box EasyWorship opens
+  # at start-up held three verses 46 s each (2026-12-06). The recipe names which titles may be
+  # closed (app.mayClose); the host asks only for those, and the main window is never one.
+  'close' {
+    if ($positional.Count -lt 2 -or -not $flags.ContainsKey('window')) { Fail 'close <app> --window "<title>"' @{} 2 }
+    $app = FindApp $positional[1]
+    $title = [string]$flags['window']
+    Wire
+    $roots = AppRoots $app.pid
+    $main = if ($roots.Count -gt 0) { HandleOf $roots[0] } else { [IntPtr]::Zero }
+    $clock = [Diagnostics.Stopwatch]::StartNew()
+    $asked = [W.X]::CloseWindows([int]$app.pid, $main, $title)
+    if ($asked -lt 1) { Fail "$($app.name) has no window called `"$title`"" @{ windows = @([W.X]::OpenWindows([int]$app.pid, $main)) } }
+    # A moment for the app to take it down, so the step that follows is not refused for a window already going.
+    $gone = $false
+    for ($i = 0; $i -lt 20 -and -not $gone; $i++) {
+      Start-Sleep -Milliseconds 100
+      $gone = -not (@([W.X]::OpenWindows([int]$app.pid, $main)) -contains $title)
+    }
+    Spent 'close' $clock
+    return ([ordered]@{ ok = $true; closed = $title; asked = $asked; gone = $gone })
   }
   'key' {
     if ($positional.Count -lt 3) { Fail 'key <app> <keys>  e.g. ctrl+enter, f5, escape' @{} 2 }

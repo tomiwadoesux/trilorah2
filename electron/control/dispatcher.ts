@@ -18,6 +18,9 @@ import {
  * Honesty rule: a host callback returns what actually happened (the staged
  * verse, the verse now live, an error) — never a bare "the function ran".
  */
+/** What a take came to: the verse now live, null when nothing was staged, or why the screen did not take it. */
+export type TakeOutcome = ControlVerse | null | { error: string }
+
 export interface ControlHost {
   listening(): boolean
   /** Null when listening started (or already was); otherwise why not. */
@@ -25,8 +28,12 @@ export interface ControlHost {
   stopListening(): void
   /** The staged preview, or null when the reference could not be staged. */
   stageScripture(reference: string, version?: string): ControlVerse | null
-  /** The verse now live, or null when nothing was promoted. */
-  take(via: 'operator' | 'remote'): ControlVerse | null
+  /**
+   * The verse now live, or null when nothing was staged to promote. A host that works
+   * through another app answers once the app has shown it (a promise), and with the
+   * app's refusal as `error` when it did not: a `take` says "live" only when it is.
+   */
+  take(via: 'operator' | 'remote'): TakeOutcome | Promise<TakeOutcome>
   clearLive(): void
   next(): void
   previous(): void
@@ -96,18 +103,23 @@ export class ControlDispatcher {
     return () => this.listeners.delete(listener)
   }
 
-  execute(raw: unknown, via: ControlVia): ControlResult {
+  /**
+   * The answer is what actually happened. Most commands know at once; a take into
+   * another app knows when the app has shown the verse (2.5 s in EasyWorship), so
+   * the answer waits for it rather than reporting "live" ahead of the screen.
+   */
+  async execute(raw: unknown, via: ControlVia): Promise<ControlResult> {
     const op = `op_${this.epoch.toString(36)}_${++this.ops}`
     const command = parseControlCommand(raw)
     if (!command) return this.fail(op, 'not a command this protocol knows')
     try {
-      return this.run(op, command, via)
+      return await this.run(op, command, via)
     } catch (e) {
       return this.fail(op, e instanceof Error ? e.message : 'the command failed')
     }
   }
 
-  private run(op: string, command: ControlCommand, via: ControlVia): ControlResult {
+  private run(op: string, command: ControlCommand, via: ControlVia): ControlResult | Promise<ControlResult> {
     switch (command.kind) {
       case 'status':
         return this.done(op)
@@ -127,8 +139,10 @@ export class ControlDispatcher {
           const staged = this.host.stageScripture(command.reference, command.version)
           if (!staged) return this.fail(op, `could not find "${command.reference}"${command.version ? ` in ${command.version}` : ''}`)
         }
-        const live = this.host.take(via === 'console' ? 'operator' : 'remote')
-        return live ? this.done(op, { live }) : this.fail(op, 'nothing is staged to take live')
+        const outcome = this.host.take(via === 'console' ? 'operator' : 'remote')
+        const settled = (live: TakeOutcome): ControlResult =>
+          live && 'book' in live ? this.done(op, { live }) : this.fail(op, live && 'error' in live ? live.error : 'nothing is staged to take live')
+        return outcome instanceof Promise ? outcome.then(settled) : settled(outcome)
       }
       case 'live.clear':
         this.host.clearLive()

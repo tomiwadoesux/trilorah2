@@ -53,22 +53,22 @@ describe('targets', () => {
     const d = new ControlDispatcher(host)
 
     expect(d.snapshot().target).toBe('trilorah')
-    const list = d.execute({ kind: 'target.list' }, 'socket')
+    const list = await d.execute({ kind: 'target.list' }, 'socket')
     expect(list.ok && list.targets?.map((t) => t.id)).toEqual(['trilorah', 'app:com.example.slides'])
 
-    expect(d.execute({ kind: 'target.set', id: 'Slides' }, 'socket').ok).toBe(true)
+    expect((await d.execute({ kind: 'target.set', id: 'Slides' }, 'socket')).ok).toBe(true)
     expect(d.snapshot().target).toBe('app:com.example.slides')
     await tick()
     expect(onVerified).toHaveBeenCalledWith('app:com.example.slides', true, [], { app: { id: 'com.example.slides', name: 'Slides' }, recipe: { source: 'taught', abilities: ['show'] }, broken: [] })
     expect(calls.some((c) => c[0] === 'find')).toBe(true)
 
     // Staging now needs the app's own search, which this recipe never learned.
-    const staged = d.execute({ kind: 'scripture.stage', reference: 'John 3:16' }, 'socket')
+    const staged = await d.execute({ kind: 'scripture.stage', reference: 'John 3:16' }, 'socket')
     expect(staged.ok).toBe(false)
     expect(state.takes).toBe(0)
 
-    expect(d.execute({ kind: 'target.set', id: 'trilorah' }, 'socket').ok).toBe(true)
-    expect(d.execute({ kind: 'live.take', reference: 'John 3:16' }, 'socket').ok).toBe(true)
+    expect((await d.execute({ kind: 'target.set', id: 'trilorah' }, 'socket')).ok).toBe(true)
+    expect((await d.execute({ kind: 'live.take', reference: 'John 3:16' }, 'socket')).ok).toBe(true)
     expect(state.takes).toBe(1)
   })
 

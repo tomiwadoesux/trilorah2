@@ -22,7 +22,7 @@ import { CONTROL_PROTOCOL, type ControlEvent, type ControlResult, type ControlSn
  */
 
 interface DispatcherLike {
-  execute(raw: unknown, via: 'socket'): ControlResult
+  execute(raw: unknown, via: 'socket'): Promise<ControlResult>
   snapshot(): ControlSnapshot
   observe(listener: (event: ControlEvent) => void): () => void
 }
@@ -106,7 +106,8 @@ export function startControlServer(opts: ControlServerOptions): Promise<ControlS
           }
           switch (message.method) {
             case 'command':
-              reply({ result: opts.dispatcher.execute(message.params?.command, 'socket') })
+              // Answered when it has happened: a take into an app comes back once the app has shown it.
+              void opts.dispatcher.execute(message.params?.command, 'socket').then((result) => reply({ result }))
               break
             case 'subscribe':
               unsubscribe?.()

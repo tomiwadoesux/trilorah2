@@ -35,20 +35,22 @@ export interface RemoteActionResult {
   ok: boolean
   error?: string
 }
+/** A handler's answer, at once or once it knows: a take into an app answers when the app has shown the verse. */
+export type RemoteAnswer = void | RemoteActionResult | Promise<void | RemoteActionResult>
 
 export interface RemoteHandlers {
-  startListening: () => void | RemoteActionResult
-  stopListening: () => void | RemoteActionResult
-  clearScreen: () => void | RemoteActionResult
-  blackScreen: () => void | RemoteActionResult
-  showLogo: () => void | RemoteActionResult
-  pushPreview: () => void | RemoteActionResult
-  approvePending: () => void | RemoteActionResult
-  dismissPending: () => void | RemoteActionResult
-  nextVerse: () => void | RemoteActionResult
-  previousVerse: () => void | RemoteActionResult
+  startListening: () => RemoteAnswer
+  stopListening: () => RemoteAnswer
+  clearScreen: () => RemoteAnswer
+  blackScreen: () => RemoteAnswer
+  showLogo: () => RemoteAnswer
+  pushPreview: () => RemoteAnswer
+  approvePending: () => RemoteAnswer
+  dismissPending: () => RemoteAnswer
+  nextVerse: () => RemoteAnswer
+  previousVerse: () => RemoteAnswer
   setAutoMode: (enabled: boolean) => void
-  typeReference: (ref: string) => void | RemoteActionResult
+  typeReference: (ref: string) => RemoteAnswer
   setMode: (mode: RemoteMode) => void
   getState: () => RemoteState
   /** Optional: message alerts (EasyWorship-style "real-time alerts"). */
@@ -241,9 +243,12 @@ function handleCommand(ws: WebSocket, data: any) {
   const command: string | undefined = legacy ? LEGACY_ACTIONS[data.action] : data.type
   const ack = (status: 'success' | 'unknown' | 'invalid' | 'failed', extra: Record<string, unknown> = {}) =>
     send(ws, legacy ? { action: data.action, status, ...extra } : { type: 'ack', command: data.type, status, ...extra })
-  /** Success only when the handler did not say otherwise. */
-  const ackResult = (result: void | RemoteActionResult) =>
-    result && result.ok === false ? ack('failed', result.error ? { message: result.error } : {}) : ack('success')
+  /** Success only when the handler did not say otherwise — and only once it knows (a take into an app answers when the app has shown it). */
+  const ackResult = (answer: RemoteAnswer) =>
+    void Promise.resolve(answer).then(
+      (result) => (result && result.ok === false ? ack('failed', result.error ? { message: result.error } : {}) : ack('success')),
+      (e) => ack('failed', { message: e instanceof Error ? e.message : 'the command failed' }),
+    )
 
   console.log('⚡ Received command via WS:', command ?? data)
   switch (command) {

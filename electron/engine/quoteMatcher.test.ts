@@ -158,3 +158,24 @@ describe('QuoteMatcher — streaming transcript lifecycle', () => {
     expect(results[0].ref).toBe('John 3:16')
   })
 })
+
+/* The owner's rehearsal of 2026-12-06 (a Nigerian preacher praying through Scripture,
+   Deepgram, computer sound): two catches were stock phrases of prayer with one word's
+   error forgiven. They are not quotations of the verse that happens to share the phrase. */
+describe('QuoteMatcher — a prayer is not a quotation', () => {
+  it('does not put up Acts 16:18 for "the name of jesus, i come against you"', () => {
+    expect(hear('anything hurt in my joy today, the name of jesus, i come against you.', true)).toEqual([])
+  })
+
+  it('does not put up 2 Corinthians 11:26 for a blessing "in the city and ... the country"', () => {
+    expect(hear("i'm blessed in the city and blessing the country.", true)).toEqual([])
+  })
+
+  it('the six-word close of a prayer, shared by several verses, is nobody\'s quotation', () => {
+    expect(hear('we pray in the name of jesus christ amen', true)).toEqual([])
+  })
+
+  it('still hears the blessing said in the Bible\'s own words', () => {
+    expect(hear("i'm blessed in the city and blessed in the", true)[0]).toMatchObject({ ref: 'Deuteronomy 28:3' })
+  })
+})

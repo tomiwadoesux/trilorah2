@@ -1,4 +1,4 @@
-import type { ControlHost } from '../../electron/control/dispatcher'
+import type { ControlHost, TakeOutcome } from '../../electron/control/dispatcher'
 import type { ControlVerse } from '../../shared/control/schema'
 import { perform, type HealedStep, type Inspector } from './runner'
 import type { Ability, Recipe } from './schema'
@@ -46,6 +46,12 @@ export interface RecipeHostOptions {
    * done, or given up. Nothing of Trilorah's ever presses anything in that window.
    */
   onHeld?: (ability: string, window: string, waiting: boolean) => void
+  /**
+   * A window the recipe says the app opens by itself (app.mayClose: its About box at
+   * start-up) was in the way and Trilorah asked it to close; `closed` false when the
+   * inspector could not, and the ability is then held for it like any other window.
+   */
+  onClosed?: (ability: string, window: string, closed: boolean) => void
   /** How long a held ability waits for the window to close before it is dropped (45 s unless said: the owner's choice, 2026-11-28). */
   holdMs?: number
   /** How often the held ability is tried again (2 s unless said). */
@@ -79,6 +85,8 @@ export function recipeHost(opts: RecipeHostOptions): ControlHost {
     const started = Date.now()
     const giveUpAt = started + (opts.holdMs ?? 45_000)
     let held: string | null = null
+    const closed = new Set<string>()
+    const mayClose = (window: string) => (recipe.app.mayClose ?? []).some((title) => title.toLowerCase() === window.toLowerCase())
     for (;;) {
       const result = await perform(recipe, ability, inspector, vars)
       if (result.healed?.length) opts.onHealed?.(ability, result.healed)
@@ -93,6 +101,15 @@ export function recipeHost(opts: RecipeHostOptions): ControlHost {
       // grace the close is enough for the verse to go in.
       if (failed?.busy && Date.now() < giveUpAt) {
         const window = failed.window ?? 'a window'
+        // Unless it is one the app opened by itself (its About box at start-up, named in the
+        // recipe): nobody is working in that one, so it is asked to close, once, and the
+        // step tried again at once. If it will not go, it is waited for like any other.
+        if (failed.window && mayClose(failed.window) && !closed.has(failed.window)) {
+          closed.add(failed.window)
+          const answer = await inspector.run(['close', recipe.app.id, '--window', failed.window])
+          opts.onClosed?.(ability, failed.window, answer.ok)
+          continue
+        }
         if (held !== window) { held = window; opts.onHeld?.(ability, window, true) }
         await new Promise((resolve) => setTimeout(resolve, opts.holdPollMs ?? 2000))
         continue
@@ -120,11 +137,12 @@ export function recipeHost(opts: RecipeHostOptions): ControlHost {
     })
   }
 
-  // ControlHost is synchronous; the inspector is a process. The dispatcher's
-  // contract is "what actually happened", so the async work is kicked off and
-  // the synchronous answer is what we asked for, with the failure surfacing
-  // through onProblem (a notice) and the next snapshot. Step 3 of the plan
-  // makes the host async; until then this is the honest shape available.
+  // The inspector is a process, so every ability is async work. A take answers
+  // when the app has shown the verse (the dispatcher's contract is "what
+  // actually happened"; a take that said "live" 2.5 s early misled the owner's
+  // rehearsal, 2026-12-06). The rest kick off their work and answer with what
+  // was asked, a failure surfacing through onProblem (a notice) and the next
+  // snapshot.
   return {
     listening: () => own.listening(),
     startListening: (device) => own.startListening(device),
@@ -141,16 +159,16 @@ export function recipeHost(opts: RecipeHostOptions): ControlHost {
     take: () => {
       if (!staged) return null
       const taking = staged
-      void after(async () => {
+      return after(async (): Promise<TakeOutcome> => {
         // Its search failed meanwhile: nothing of ours is selected to show.
-        if (staged === null) return
+        if (staged === null) return { error: `${recipe.app.name} could not find ${taking.book}, so there was nothing of ours to show` }
         const problem = await run('show')
-        if (problem) return
+        if (problem) return { error: problem }
         live = taking
         // After the show, not before: lifting Clear first would flash the old slide.
         if (cleared && !(await run('clear'))) cleared = false
+        return taking
       })
-      return taking
     },
     stageSong: (title) => {
       // Never the verse box as a stand-in: a song title typed into a scripture

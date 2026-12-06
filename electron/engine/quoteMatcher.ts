@@ -117,6 +117,9 @@ type Evidence = QuoteMatch & { score: number; start: number; end: number; errors
 type Alignment = {
   heard: number; verse: number; exact: number; errors: number; typo: number
   informative: Set<string>
+  /** Where the one tolerated error sits in the heard words: exact matching paused at `pauseAt` and resumed at `resumeAt`. */
+  pauseAt?: number
+  resumeAt?: number
 }
 
 const MAX_CONTEXT_WORDS = 64
@@ -259,17 +262,30 @@ export class QuoteMatcher {
     return verse.rawWords ?? verse.words
   }
 
-  /** Count up to two occurrences across verses, not just the shortlisted candidates. */
-  private phraseFrequency(words: string[]): number {
-    const key = words.join(' ')
+  /**
+   * Count up to two occurrences across verses (or across chapters: two verses of one
+   * passage sharing a phrase, John 3:15 and 3:16, are one place), not just the
+   * shortlisted candidates.
+   */
+  private phraseFrequency(words: string[], across: 'verses' | 'chapters' = 'verses'): number {
+    return this.runsFrequency([words], across)
+  }
+
+  /** In how many verses (or chapters), up to two, every one of these runs of words appears, each in order. */
+  private runsFrequency(runs: string[][], across: 'verses' | 'chapters'): number {
+    const key = `${across}:${runs.map((run) => run.join(' ')).join(' | ')}`
     const cached = this.phraseCounts.get(key)
     if (cached !== undefined) return cached
     const references = new Set<string>()
-    const anchor = words.reduce((best, word) =>
+    const anchor = runs.flat().reduce((best, word) =>
       (this.wordIndex[word]?.length ?? 0) < (this.wordIndex[best]?.length ?? 0) ? word : best)
+    const has = (verse: string[], run: string[]) => verse.some((_, start) => run.every((word, offset) => word === verse[start + offset]))
     for (const index of this.wordIndex[anchor] ?? []) {
       const verse = this.wordsFor(index)
-      if (verse.some((_, start) => words.every((word, offset) => word === verse[start + offset]))) references.add(this.verses[index].ref)
+      if (runs.every((run) => has(verse, run))) {
+        const entry = this.verses[index]
+        references.add(across === 'verses' ? entry.ref : `${entry.bookId}:${entry.chapter}`)
+      }
       if (references.size >= 2) break
     }
     // A bounded cache avoids growing throughout an entire service.
@@ -318,6 +334,22 @@ export class QuoteMatcher {
         // Error tolerance requires more independent evidence than a tiny fragment.
         if (length < 6 || state.exact < 4 || content.length < 2) return
         if (this.verses.length > 100 && information < 5) return
+        if (this.verses.length > 100 && state.errors === 0) {
+          // Six words exactly as several verses have them ("in the name of jesus christ",
+          // a prayer's close) quote none of them in particular.
+          if (length === 6 && this.phraseFrequency(words.slice(start, state.heard)) !== 1) return
+        } else if (this.verses.length > 100 && state.typo === 0 && information < 10) {
+          // A word wrong, missing or extra (not a slip of one letter) and little telling in
+          // the words that did match: the runs of exact words on either side of the error
+          // must then meet in one chapter only. The owner's rehearsal (2026-12-06) had "the
+          // name of jesus, i come against you" put up Acts 16:18, and "blessed in the city
+          // and blessing the country" put up 2 Corinthians 11:26 ("in the city and in the
+          // country", which Deuteronomy 28:3 also has): stock phrases of prayer with one
+          // word's error forgiven. "The heavens [declair] the glory of god" still stands:
+          // only Psalm 19:1 has both runs.
+          const runs = [words.slice(start, state.pauseAt ?? state.heard), words.slice(state.resumeAt ?? state.heard, state.heard)].filter((run) => run.length >= 2)
+          if (!runs.length || this.runsFrequency(runs, 'chapters') !== 1) return
+        }
       }
       const confidence = Math.min(1, (state.exact + state.typo * 0.8) / length)
       if (confidence < 0.72) return
@@ -340,14 +372,15 @@ export class QuoteMatcher {
           continue
         }
         if (state.errors) return
+        const pauseAt = state.heard
         if (similar(heard, expected)) {
-          extend(start, origin, { ...state, heard: state.heard + 1, verse: state.verse + 1, errors: 1, typo: 1,
+          extend(start, origin, { ...state, heard: state.heard + 1, verse: state.verse + 1, errors: 1, typo: 1, pauseAt, resumeAt: state.heard + 1,
             informative: STOPWORDS.has(expected) ? state.informative : new Set([...state.informative, expected]) })
         }
         // One wrong, omitted, or extra ASR word. Further errors stop the alignment.
-        extend(start, origin, { ...state, heard: state.heard + 1, verse: state.verse + 1, errors: 1 })
-        extend(start, origin, { ...state, heard: state.heard + 1, errors: 1 })
-        extend(start, origin, { ...state, verse: state.verse + 1, errors: 1 })
+        extend(start, origin, { ...state, heard: state.heard + 1, verse: state.verse + 1, errors: 1, pauseAt, resumeAt: state.heard + 1 })
+        extend(start, origin, { ...state, heard: state.heard + 1, errors: 1, pauseAt, resumeAt: state.heard + 1 })
+        extend(start, origin, { ...state, verse: state.verse + 1, errors: 1, pauseAt, resumeAt: state.heard })
         return
       }
     }

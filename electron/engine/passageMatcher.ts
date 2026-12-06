@@ -163,11 +163,16 @@ export class PassageMatcher {
   private completed: string[] = []
   private lastFinal = ''
   private lastSpeechAt = 0
+  /** The last passage this matcher put forward, with the words that carried it. */
+  private lastOffered: { ref: string; evidence: string; at: number } | null = null
+  /** How long the same passage, carried by the same words, is not offered again. */
+  static readonly REPEAT_MS = 15_000
 
   reset(): void {
     this.completed = []
     this.lastFinal = ''
     this.lastSpeechAt = 0
+    this.lastOffered = null
   }
 
   /** Interim text replaces the current utterance; only final text is retained. */
@@ -182,6 +187,19 @@ export class PassageMatcher {
       this.completed = [...this.completed, utterance].join(' ').split(' ').slice(-60)
       this.lastFinal = utterance
     }
+    const candidate = this.candidate(utterance, combined)
+    if (!candidate) return null
+    // The same passage from the same words, moments later, is the sentence's final
+    // arriving after its interim (or its words said twice), not a second mention. Offered
+    // again it flips the preview back over whatever was caught in between: the owner's
+    // rehearsal (2026-12-06) saw Psalm 94 and Psalm 27:1 trade places three times in 300 ms.
+    const evidence = [...candidate.evidence].sort().join(' ')
+    if (this.lastOffered && this.lastOffered.ref === candidate.ref && this.lastOffered.evidence === evidence && now - this.lastOffered.at < PassageMatcher.REPEAT_MS) return null
+    this.lastOffered = { ref: candidate.ref, evidence, at: now }
+    return candidate
+  }
+
+  private candidate(utterance: string, combined: string): PassageCandidate | null {
     // Prefer current evidence so a previous story does not mask a new one.
     const direct = this.detect(utterance)
     if (direct) return direct
@@ -243,8 +261,13 @@ export class PassageMatcher {
       const sum = matched.reduce((total, word) => total + weight(word), 0)
       const coverage = sum / queryWeight
       if (coverage < 0.53) continue
+      // A story is known by its names and its title; a passage with neither is known only
+      // by its words, so those must sit close together. Four everyday words spread over
+      // eight verses of Psalm 94 ("eye", "see", "reward", "wicked") put that chapter up for
+      // a line from Psalm 91:8 in the owner's rehearsal (2026-12-06).
+      const span = entity || headingMatches.length > 0 || specificPhrase ? 5 : 3
       const windows = row.verses.map((_, offset) => {
-        const nearby = row.verses.slice(offset, offset + 5)
+        const nearby = row.verses.slice(offset, offset + span)
         return matched.filter(word => nearby.some(verse => verse.words.has(word)))
       })
       const denseWindow = windows.sort((a, b) => b.reduce((s, w) => s + weight(w), 0) - a.reduce((s, w) => s + weight(w), 0))[0]
@@ -273,7 +296,13 @@ export class PassageMatcher {
     // Names identify the story; a specific verse needs a distinctive action
     // or object too and enough separation from the surrounding verses.
     const specificPhrase = firstVerse.matched.some(word => ['five-stones', 'name-of-lord', 'three-days'].includes(word))
-    const narrow = specificPhrase && firstVerse.matched.length >= 2 && verseCoverage >= 0.52 && (!runnerUp || firstVerse.score >= runnerUp.score * 1.22)
+    // Or every detail heard that the passage's verses carry sits in one verse, three or
+    // more of them, well clear of its neighbours: "a thousand shall fall by my side and
+    // ten thousand by my right side" is Psalm 91:7, not Psalm 91 (the whole chapter went
+    // up in the owner's rehearsal, 2026-12-06).
+    const inVerses = best.matched.filter(word => best.row.verses.some(verse => verse.words.has(word)))
+    const oneVerse = firstVerse.matched.length >= 3 && firstVerse.matched.length === inVerses.length && (!runnerUp || firstVerse.score >= runnerUp.score * 1.5)
+    const narrow = oneVerse || (specificPhrase && firstVerse.matched.length >= 2 && verseCoverage >= 0.52 && (!runnerUp || firstVerse.score >= runnerUp.score * 1.22))
     const verse = narrow ? firstVerse.verse : section.verse
     const endVerse = narrow ? verse : section.endVerse
     const evidence = best.matched.slice().sort((a, b) => weight(b) - weight(a)).slice(0, 6)

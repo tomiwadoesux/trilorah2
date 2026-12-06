@@ -4936,6 +4936,11 @@ app.whenReady().then(() => {
         })
         broadcastToWindows('on-control-note', { text, holding: waiting ? text : null })
       },
+      // The app's own About box or splash was in the way (the recipe names which): closed, not waited for.
+      onClosed: (target, ability, window, closed) => {
+        const app = target.replace(/^app:/, '').replace(/\.exe$/i, '')
+        console.log(closed ? `🚪 closed ${app}'s "${window}" window, which was in the way of the ${ability}` : `⚠️ could not close ${app}'s "${window}" window; waiting for it`)
+      },
       // A step found its control only without one stale cue, mid-service: it worked, and the recipe wants re-teaching.
       onHealed: (target, ability, healed) => console.log(`🩹 ${target} did ${ability} by other cues: ${healed.map((h) => `${h.label ?? 'step ' + h.index} without its ${h.dropped}`).join('; ')}`),
       onVerified: (target, ok, broken, detail) => {
@@ -4973,7 +4978,7 @@ app.whenReady().then(() => {
     controlDispatcher = dispatcher
     mirrorToTarget = (what) => {
       if (!appTargeted()) return
-      if (what === 'take') { stageOwnPreviewThere(); targetHost.take('operator') }
+      if (what === 'take') { stageOwnPreviewThere(); void targetHost.take('operator') }
       else if (what === 'clear') targetHost.clearLive()
       else if (what === 'next') targetHost.next()
       else targetHost.previous()
@@ -5113,8 +5118,8 @@ app.whenReady().then(() => {
      * alerts, modes and dismissPending keep their own paths — the command
      * set does not carry them yet.
      */
-    const viaControl = (command: ControlCommand) => () => {
-      const result = controlDispatcher!.execute(command, 'remote')
+    const viaControl = (command: ControlCommand) => async () => {
+      const result = await controlDispatcher!.execute(command, 'remote')
       return result.ok ? { ok: true } : { ok: false, error: result.error }
     }
     const remoteHandlers: RemoteHandlers = {
@@ -5145,8 +5150,8 @@ app.whenReady().then(() => {
         if (!enabled && pid && ledger) ledger.setAutoModeEnabled(pid, false)
         broadcastState()
       },
-      typeReference: (ref) => {
-        const result = controlDispatcher!.execute({ kind: 'scripture.stage', reference: ref }, 'remote')
+      typeReference: async (ref) => {
+        const result = await controlDispatcher!.execute({ kind: 'scripture.stage', reference: ref }, 'remote')
         if (result.ok) emitTranscript(ref)
         return result.ok ? { ok: true } : { ok: false, error: result.error }
       },

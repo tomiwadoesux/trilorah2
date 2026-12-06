@@ -109,6 +109,13 @@ export interface Recipe {
      * spaces and must all hold (`versionMatches`). Absent: any version.
      */
     versions?: string
+    /**
+     * Windows the app opens by itself that Trilorah may close when one is in the way:
+     * its About box or splash at start-up (EasyWorship's "About EasyWorship" held three
+     * verses 46 s each, 2026-12-06). Exact titles. Never a window the operator opened —
+     * those are waited for, not closed (recipes/host.ts).
+     */
+    mayClose?: string[]
   }
   /** Counts up each time we publish a changed recipe for the same app and versions. */
   revision?: number
@@ -275,6 +282,7 @@ export function parseRecipe(raw: unknown): Recipe | null {
     }
   }
   const taught = r.taught as Record<string, unknown> | undefined
+  const mayClose = Array.isArray(app.mayClose) ? (app.mayClose as unknown[]).filter((title): title is string => str(title, 120)).slice(0, 8) : []
   return {
     format: RECIPE_FORMAT,
     platform: r.platform,
@@ -282,6 +290,7 @@ export function parseRecipe(raw: unknown): Recipe | null {
       id: app.id, name: app.name,
       ...(str(app.version, 60) ? { version: app.version } : {}),
       ...(str(app.versions, 120) && parseRange(app.versions) ? { versions: app.versions } : {}),
+      ...(mayClose.length ? { mayClose } : {}),
     },
     ...(typeof r.revision === 'number' && Number.isInteger(r.revision) && r.revision >= 0 ? { revision: r.revision } : {}),
     abilities,

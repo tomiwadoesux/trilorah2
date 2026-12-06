@@ -46,6 +46,8 @@ export interface SwitchableOptions {
   onVerified?: (target: string, ok: boolean, broken: string[], detail: VerifyDetail) => void
   /** An ability is held because the app has a window open over itself (see recipeHost). */
   onHeld?: (target: string, ability: string, window: string, waiting: boolean) => void
+  /** The app's own window (its About box) was in the way and was asked to close; `closed` false when it would not. */
+  onClosed?: (target: string, ability: string, window: string, closed: boolean) => void
   /** A step worked only without one of its cues, during a service (see recipeHost); sound-check heals ride in onVerified's detail. */
   onHealed?: (target: string, ability: string, healed: HealedStep[]) => void
   /** Whether Trilorah's own wall is offered in the target list (true unless said). Listen has no wall to offer; its own host still listens. */
@@ -186,6 +188,7 @@ export function switchableHost(opts: SwitchableOptions): ControlHost {
       onProblem: (ability, problem) => opts.onProblem?.(loaded.id, ability, problem),
       onDid: (ability, ms) => opts.onDid?.(loaded.id, ability, ms),
       onHeld: (ability, window, waiting) => opts.onHeld?.(loaded.id, ability, window, waiting),
+      onClosed: (ability, window, closed) => opts.onClosed?.(loaded.id, ability, window, closed),
       onHealed: (ability, healed) => opts.onHealed?.(loaded.id, ability, healed),
       words: opts.words,
       onBusy: (b) => { busy = b; if (!b) for (const wake of idleWaiters.splice(0)) wake() },
