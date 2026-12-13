@@ -286,21 +286,20 @@ jobs:
             installers/timerapp/*
           generate_release_notes: false
           body: |
-            ## Bolder words on screen
+            ## Import from another app
 
-            Open **Themes → Bold for projection** to compare six fonts on the verse or song you have in Preview. Lexend and Bitter start at 800. Archivo, League Spartan, Nunito and Roboto Condensed start at 900. All six work offline.
+            There’s now an **Import** button beside **Run of Show**, even when the run is empty.
 
-            Adjust **Boldness** to suit the room. Lyrics now follow the heavier settings and stay at 700 or above. Use **Go live** beneath Preview when you’re ready to send the new look. Font changes in **Settings → Appearance** take effect immediately.
+            1. Open **Import**. Under **From another app**, select **Choose files** to browse for an export from EasyWorship, ProPresenter or OpenLP. If your library is on this computer, you can also try **Find on this computer**.
+            2. Review the songs and media. Tick the items you want, then select **Import selected**.
 
-            ## Select and arrange media
+            An EasyWorship `.ewsx` file can bring in songs and packaged media. Arrange the service order in Run of Show after importing.
 
-            - Drag from a gap in Media to select several pictures or videos. You can also use the checkboxes, Shift-click for a range, or Command-click on Mac and Ctrl-click on Windows for individual items.
-            - Right-click for actions in Media and Run of Show. Press Command+F on Mac or Ctrl+F on Windows to search Media.
-            - Drag your selection into a service section or choose **Add to run**. Preview and Live stay as they were. If you picked the wrong group, use **Undo** before making another edit to the run or reloading.
+            To open a Trilorah service, use **Import → A Trilorah file → Open service**.
 
             ## Get the desktop app
 
-            - **Windows** — download `Trilorah.Setup.0.4.20.exe`.
-            - **Mac with Apple silicon** — download `Trilorah-0.4.20-arm64.dmg`.
+            - **Windows** — download `Trilorah.Setup.0.4.21.exe`.
+            - **Mac with Apple silicon** — download `Trilorah-0.4.21-arm64.dmg`.
 
-            [Changes since v0.4.19](https://github.com/tomiwadoesux/trilorah2/compare/v0.4.19...v0.4.20)
+            [Changes since v0.4.20](https://github.com/tomiwadoesux/trilorah2/compare/v0.4.20...v0.4.21)

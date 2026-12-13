@@ -14,7 +14,7 @@ import './run.css';
 
 /*
  * Programme dialogs stay mounted alongside the rail and are opened by the
- * full schedule's service tools.
+ * Import button or the full schedule's service tools.
  */
 export type RunAsk = 'scan' | 'paste' | 'tri' | 'components';
 const RUN_ASK_EVENT = 'trilorah-run-ask';
@@ -93,7 +93,7 @@ export function RunHeaderActions({
 
   return (
     <>
-      <TriPackageActions showTrigger={false} onOpenChange={setTriOpen} />
+      <TriPackageActions onOpenChange={setTriOpen} />
 
       {review && (
         <ScanReview

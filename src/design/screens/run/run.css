@@ -116,6 +116,14 @@
 .run-selection-toolbar button:hover, .run-selection-toolbar button:focus-visible { background: #ffffff10; }
 .run-selection-toolbar .run-selection-remove { color: #f28d88; }
 .run-selection-box { position: absolute; z-index: 6; pointer-events: none; border: 1px solid #a6cdb9; border-radius: 3px; background: #a6cdb91a; }
+.operator-run-panel .tri-panel-header { container: run-header / inline-size; padding-inline: clamp(8px, 1vw, 16px); }
+.run-import-button { flex-shrink: 0; --tri-size: 11px; --tri-control-h: 28px; --tri-control-pad-x: 10px; }
+.run-import-button:focus-visible { outline: 2px solid var(--tri-ink); outline-offset: 2px; }
+@container run-header (max-width: 220px) {
+  .run-import-button { --tri-control-pad-x: 7px; }
+  .run-import-button svg { display: none !important; }
+  .operator-run-panel .tri-panel-title { letter-spacing: .08em; }
+}
 .run-rail-empty { height: clamp(100px, calc(100% - 86px), 265px); }
 .operator-rail .operator-run-panel .run-rail-empty .tri-empty-mark__stage { display: grid; min-height: 32px; }
 .operator-rail .operator-run-panel .run-rail-empty .tri-empty-mark__layout { display: grid; grid-template-rows: minmax(32px, 1fr) auto; gap: 4px; padding: 4px; }

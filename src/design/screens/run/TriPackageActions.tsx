@@ -18,7 +18,7 @@ type View = 'home' | 'save' | 'export' | 'import';
 type ActiveFile = { path?: string; title: string; selection?: TriSelection };
 
 /** File work stays in the operator surface; importing never restarts the app. */
-export function TriPackageActions({ onOpenChange, showTrigger = true }: { onOpenChange?: (open: boolean) => void; showTrigger?: boolean } = {}) {
+export function TriPackageActions({ onOpenChange }: { onOpenChange?: (open: boolean) => void }) {
   const run = useRun();
   const media = useMediaLibrary();
   const [open, setOpen] = useState(false);
@@ -52,7 +52,7 @@ export function TriPackageActions({ onOpenChange, showTrigger = true }: { onOpen
   const busyRef = useRef(false);
   const activeRef = useRef(active);
   activeRef.current = active;
-  const trigger = useRef<HTMLSpanElement>(null);
+  const opener = useRef<HTMLElement | null>(null);
   const body = useRef<HTMLDivElement>(null);
   const desktop = !!triApi()?.triCatalog;
   const dependencies: TriSelection = view === 'import' && foreignImport ? foreignDependencies(catalog, selection) : {};
@@ -84,8 +84,12 @@ export function TriPackageActions({ onOpenChange, showTrigger = true }: { onOpen
       if (status?.pendingOpen) void inspectRef.current(true);
     })().catch(() => setNotice('Could not restore package details. Your local run is still available.'));
     const unsubscribe = operatorRunStore.subscribe(markChanged);
-    /* Service files in the schedule — see askRun in RunHeaderActions. */
-    const openFiles = () => { setOpen(true); setView('home'); void refreshStatus(); };
+    const openFiles = () => {
+      opener.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+      setOpen(true);
+      setView('home');
+      void refreshStatus();
+    };
     window.addEventListener('trilorah-open-tri', openFiles);
     window.addEventListener('trilorah-theme-changed', markChanged);
     window.addEventListener(TRI_DECKS_EVENT, markChanged);
@@ -303,7 +307,11 @@ export function TriPackageActions({ onOpenChange, showTrigger = true }: { onOpen
 
   useEffect(() => {
     if (!open) return;
-    const timer = window.setTimeout(() => body.current?.querySelector<HTMLElement>('input, button')?.focus(), 350);
+    const timer = window.setTimeout(() => {
+      const first = body.current?.querySelector<HTMLElement>('input:enabled, button:enabled:not([aria-disabled="true"])');
+      const closeButton = body.current?.closest('[role="dialog"]')?.querySelector<HTMLElement>('button[aria-label="close"]');
+      (first ?? closeButton)?.focus({ preventScroll: true });
+    }, 350);
     window.addEventListener('keydown', trapFocus);
     return () => { window.clearTimeout(timer); window.removeEventListener('keydown', trapFocus); };
   }, [open, view]);
@@ -312,14 +320,12 @@ export function TriPackageActions({ onOpenChange, showTrigger = true }: { onOpen
   const replacing = view === 'import' && openService && !!selection.service?.length && run.segments.length > 0;
   const reviewing = view !== 'home';
   const packageNotes = warnings.length > 0 && <div className="my-3 rounded-lg border border-amber-300/20 p-3 text-xs"><p className="font-semibold">Import notes</p><ul className="mt-2 list-disc space-y-1 pl-4">{warnings.map((warning, index) => <li key={index}>{warning}</li>)}</ul></div>;
-  const close = () => { if (!busyRef.current) { if (token) void triApi()?.triDiscardPreview?.(token); setToken(undefined); setOpen(false); trigger.current?.querySelector('button')?.focus(); } };
+  const close = () => { if (!busyRef.current) { if (token) void triApi()?.triDiscardPreview?.(token); setToken(undefined); setOpen(false); } };
 
   return <>
-    {showTrigger && <span ref={trigger} className="inline-flex">
-      <Button guideId="tri-package" label=".tri" title={`${active.title}${active.path ? ` · ${saveState || 'saved service'}` : ' · service files'}`} onClick={() => { setOpen(true); setView('home'); void refreshStatus(); }} />
-    </span>}
     <FlightPopup open={open} size={{ w: 680, h: 640 }} label="Trilorah service files" onRequestClose={close}
-      header={<><h2 className="text-lg font-semibold">{view === 'home' ? 'Service files' : view === 'import' ? foreignImport ? 'Review import' : `Import from ${title}` : view === 'export' ? 'Export a .tri package' : 'Save service'}</h2><p className="mt-1 text-xs text-[var(--tri-ink-muted)]">{active.title} {active.path ? `· ${saveState || 'Saved'}` : '· not saved to a .tri file yet'}</p></>}
+      onClosed={() => { opener.current?.focus({ preventScroll: true }); opener.current = null; }}
+      header={<><h2 className="text-lg font-semibold text-[var(--tri-ink)]">{view === 'home' ? 'Import and service files' : view === 'import' ? foreignImport ? 'Review import' : `Import from ${title}` : view === 'export' ? 'Export a .tri package' : 'Save service'}</h2><p className="mt-1 text-xs text-[var(--tri-ink-muted)]">{active.title} {active.path ? `· ${saveState || 'Saved'}` : '· not saved to a .tri file yet'}</p></>}
       footer={reviewing && desktop ? <footer className="flex shrink-0 items-center justify-between gap-3 border-t border-white/10 px-6 py-4">
         <span className="text-xs text-[var(--tri-ink-muted)]">{count} {count === 1 ? 'item' : 'items'} selected</span>
         <div className="flex gap-2"><Button guideId="tri-back" label="back" tone="ash" disabled={busy} onClick={() => setView('home')} /><Button guideId="tri-confirm" label={busy ? 'working…' : view === 'import' ? openService && selection.service?.length ? 'open service' : 'import selected' : view === 'export' ? 'export .tri' : 'save .tri'} disabled={busy || !count || (view === 'import' && unanswered(questions).length > 0) || (replacing && !replaceConsent) || (view !== 'import' && !title.trim()) || (view === 'save' && !selection.service?.length)} onClick={() => view === 'import' ? void importPackage() : void guard(() => savePackage(selection, { exportOnly: view === 'export', saveAs }))} /></div>
@@ -330,13 +336,13 @@ export function TriPackageActions({ onOpenChange, showTrigger = true }: { onOpen
           {view === 'home' ? <>
             <p className="mb-4 text-xs leading-relaxed text-[var(--tri-ink-muted)]">Bring a service from Trilorah or content from another app. Choose what to keep before anything is added.</p>
             <div className="run-file-choices">
-              <section className="run-file-choice"><span className="run-file-symbol"><ImportIcon size={21} /></span><h3>A Trilorah file</h3><p>Open a saved service, or choose content to add to this one.</p><span className="run-file-formats">.tri</span><div className="run-file-buttons">
-                <Button guideId="tri-open" label="open service" disabled={busy || !desktop} onClick={() => void inspect(true)} />
-                <Button guideId="tri-import" label="import content" tone="ash" disabled={busy || !desktop} onClick={() => void inspect(false)} />
-              </div></section>
-              <section className="run-file-choice"><span className="run-file-symbol"><PresentationIcon size={21} /></span><h3>From another app</h3><p>EasyWorship, ProPresenter, and other song or media exports.</p><span className="run-file-formats">.ewsx · .pro · .pro6 · more</span><div className="run-file-buttons">
+              <section className="run-file-choice"><span className="run-file-symbol"><PresentationIcon size={21} /></span><h3>From another app</h3><p>Songs and media from EasyWorship, ProPresenter, OpenLP and other apps.</p><span className="run-file-formats">.ewsx · .pro · .pro6 · .xml · more</span><div className="run-file-buttons">
                 <Button guideId="tri-choose-files" label="choose files" disabled={busy || !triApi()?.triInspectForeign} onClick={() => { setWarnings([]); setNotice(''); void inspectForeign(); }} />
                 <Button guideId="tri-find-libraries" label={finding ? 'looking…' : 'find on this computer'} tone="ash" disabled={busy || finding || !triApi()?.triFindForeign} onClick={() => void findLibraries()} />
+              </div></section>
+              <section className="run-file-choice"><span className="run-file-symbol"><ImportIcon size={21} /></span><h3>A Trilorah file</h3><p>Open a saved service, or choose content to add to this one.</p><span className="run-file-formats">.tri</span><div className="run-file-buttons">
+                <Button guideId="tri-open" label="open service" disabled={busy || !desktop} onClick={() => void inspect(true)} />
+                <Button guideId="tri-import" label="import from .tri" tone="ash" disabled={busy || !desktop} onClick={() => void inspect(false)} />
               </div></section>
             </div>
             {found !== null && <div className="run-found-libraries" data-guide="tri-found-libraries" aria-live="polite">

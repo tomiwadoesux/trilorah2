@@ -452,7 +452,7 @@ export function RunOfService({ fallbackSongs, say }: { fallbackSongs?: readonly 
         </>}
         <button type="button" data-guide="run-layout" className="run-layout-toggle" aria-label={`Switch run of show to ${layout === 'grid' ? 'list' : 'grid'} view`} title={`Switch to ${layout === 'grid' ? 'list' : 'grid'} view`} onClick={toggleLayout}>{layout === 'grid' ? 'List' : 'Grid'}</button>
       </div>}
-      {!run.segments.length && <div className="run-rail-empty"><EmptyMark art={<LayeredProgrammeArt />} plain w={180} h={180} line="nothing in the run yet" hint="Add a section to start your service." /></div>}
+      {!run.segments.length && <div className="run-rail-empty"><EmptyMark art={<LayeredProgrammeArt />} plain w={180} h={180} line="nothing in the run yet" hint="Add a section or import from another app." /></div>}
       <ul className="run-component-grid" data-run-sections data-run-layout={layout} aria-label="Run of show" data-empty={!run.segments.length || undefined}>
         {run.segments.map((seg, index) => <SegmentCard key={seg.key} seg={seg} index={index} layout={layout} selectedKeys={selectedKeys}
           onMenu={() => { if (selectedKeys.length && !selectedKeys.includes(seg.key)) selection.selectOnly(seg.key); }}

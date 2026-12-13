@@ -2,6 +2,14 @@ import { describe, expect, it } from 'vitest';
 import { destinationFor, guideTasks, microphoneCheckComplete, searchGuideTasks } from './productGuide';
 
 describe('guide task discovery', () => {
+  it.each(['EasyWorship', 'import from another app', 'ProPresenter', 'OpenLP'])('finds the file picker for %s', query => {
+    const [task] = searchGuideTasks(query);
+    expect(task.id).toBe('files.import-other-apps');
+    expect(destinationFor(task)).toBe('run');
+    expect(task.lesson?.map(point => point.anchor)).toEqual(['tri-package', 'tri-choose-files']);
+    expect(task.lesson?.at(-1)?.do).toBe('choose');
+  });
+
   it.each(['conect micrphone', 'How do I get Trilorah to hear the pastor?', 'connect my mic'])('finds microphone setup from %s', query => {
     expect(searchGuideTasks(query).slice(0, 3).map(task => task.id)).toContain('audio.choose-input');
   });

@@ -115,6 +115,12 @@ The column uses the shared surface and segmented controls. **On device** shows s
 
 Evidence: `RunRail.tsx`, `run.css`, `drag.tsx`, `Live.tsx`, and `songs.css`; desktop navigation and sample-save checks. Release availability remains unverified.
 
+## Importing from another app · December 13, 2026
+
+Show the desktop app with an empty **Run of Show**. In v0.4.21 the **Import** button beside the heading leads to **From another app → Choose files**. Use an EasyWorship .ewsx example. Show the review step before **Import selected**. Songs and packaged media can come across. The operator arranges the service order. Keep the .tri instructions under **A Trilorah file**. The browser preview cannot choose local files.
+
+Verify the release before publishing. See Live.tsx, TriPackageActions.tsx, electron/packages/triIpc.ts and the service transfer guide.
+
 ## Media selection and Run of Show · December 12, 2026
 
 For the operator preparing a group of announcements, show the **preview** badge on one picture while others are ticked. Clicking a thumbnail stages it. Checking cards, selecting from a gap and adding to the run leave Preview and Live alone. **Add to run** uses the first matching Image or Video section and creates one if needed. Dropping on a section targets it directly. A single card can still change the live background when dropped on Live. A group cannot.

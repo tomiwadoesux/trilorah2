@@ -2,6 +2,15 @@ import { describe, expect, it } from 'vitest';
 import { guideForControl } from './contextGuide';
 
 describe('contextual control help', () => {
+  it('points Import at the other-app picker and explains what EasyWorship brings across', () => {
+    const start = guideForControl({ anchor: 'tri-package', label: 'Import' });
+    expect(start.task?.id).toBe('files.import-other-apps');
+    expect(start.prompt).toContain('From another app');
+    const picker = guideForControl({ anchor: 'tri-choose-files', label: 'Choose files' });
+    expect(picker.prompt).toContain('EasyWorship');
+    expect(picker.prompt).toContain('service order');
+  });
+
   it('distinguishes a staged projection font from an immediate Appearance change', () => {
     const draft = guideForControl({ anchor: 'themes-font-lexend', label: 'Lexend' });
     expect(draft.task?.id).toBe('themes.adjust-text-layout');

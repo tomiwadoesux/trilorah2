@@ -114,6 +114,7 @@ import { ProfileView } from './dashboard/ProfileView';
 import { SettingsSurface } from './Settings';
 import { ViewEnter } from './viewEnter';
 import { RunOfService } from './run/RunRail';
+import { askRun } from './run/RunHeaderActions';
 import { EmptyMark, EqBars } from './emptyArt';
 import { TranscriptFace } from './dashboard/PreachingTile';
 import { ScriptureLibraryEmpty } from './ScriptureLibraryEmpty';
@@ -5621,6 +5622,16 @@ function LiveBody({ state, backgroundDrop }: { state?: string; backgroundDrop?: 
             <div data-guide="run" data-guide-area="run" data-drop-segment="" className="operator-run-panel relative min-h-0 flex-1">
             <Panel
               title={`run of show (${run.segments.length})`}
+              right={
+                <Button
+                  guideId="tri-package"
+                  className="run-import-button"
+                  label="Import"
+                  icon={<ImportIcon size={14} />}
+                  title="Import from EasyWorship, ProPresenter, OpenLP or a Trilorah file"
+                  onClick={() => askRun('tri')}
+                />
+              }
               className="operator-empty absolute inset-0 !bg-transparent"
               style={{ borderRadius: 0, boxShadow: 'none' }}
               bodyStyle={{ padding: 0 }}

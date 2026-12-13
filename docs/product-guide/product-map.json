@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "product": "Trilorah",
   "reviewedOn": "2026-10-18",
-  "packageVersion": "0.4.11",
+  "packageVersion": "0.4.21",
   "baseCommit": "f91b813dc2fa6547d4455d96990baa9863fa3822",
   "includesWorkingTreeChanges": true,
   "scope": "Source-reviewed user task families across the current desktop, phone, and web surfaces. This is the first product map, not an exhaustive control registry or a runtime-certified walkthrough library.",
@@ -2662,14 +2662,92 @@
       "execution": "Companion quick help and supported navigation. Registered library topics offer tab/control orientation; no arbitrary actions are inferred from text."
     },
     {
+      "id": "files.import-other-apps",
+      "title": "Import songs and media from another app",
+      "area": "service files",
+      "entry": "Run of Show → Import → From another app → Choose files",
+      "controls": [
+        "Import",
+        "Choose files",
+        "Find on this computer",
+        "Import selected"
+      ],
+      "preconditions": [
+        "Trilorah desktop app",
+        "A supported export or library"
+      ],
+      "completion": [
+        "The selected resources appear in the library."
+      ],
+      "limitations": [
+        "EasyWorship brings in songs and packaged media. Arrange the service order in Run of Show."
+      ],
+      "status": "wired",
+      "sources": [
+        {
+          "path": "src/design/screens/Live.tsx",
+          "symbol": "tri-package"
+        },
+        {
+          "path": "src/design/screens/run/TriPackageActions.tsx",
+          "symbol": "inspectForeign"
+        },
+        {
+          "path": "electron/packages/triIpc.ts",
+          "symbol": "EasyWorship"
+        }
+      ],
+      "runtimeTested": false,
+      "guideReady": false,
+      "guideAnchors": [
+        "tri-package",
+        "tri-choose-files",
+        "tri-find-libraries"
+      ],
+      "execution": "Show the file choices. The operator chooses the files and confirms the selection.",
+      "since": "0.4.21",
+      "near": [
+        "run",
+        "operator"
+      ],
+      "asks": [
+        "Import EasyWorship files",
+        "Easy Worship",
+        "OpenLP",
+        "ProPresenter",
+        "songs from another app",
+        "import .ewsx"
+      ],
+      "lesson": [
+        {
+          "id": "files-open-import",
+          "say": [
+            "Press Import beside Run of Show."
+          ],
+          "anchor": "tri-package",
+          "do": "click",
+          "done": "tri-choose-files"
+        },
+        {
+          "id": "files-choose-source",
+          "say": [
+            "Under From another app, choose files and review what to keep."
+          ],
+          "anchor": "tri-choose-files",
+          "do": "choose"
+        }
+      ],
+      "consequential": false
+    },
+    {
       "id": "files.save-open-transfer",
       "title": "Save, open, or transfer a service",
       "area": "service files",
-      "entry": "Run header or empty rail → .tri → desired file action",
+      "entry": "Run of Show → Import → desired file action",
       "controls": [
         "save",
         "save as…",
-        "open .tri",
+        "open service",
         "import from .tri",
         "export selected…",
         "resource selection",
@@ -2730,10 +2808,8 @@
         {
           "id": "tri-open",
           "say": [
-            ".tri is your service file.",
-            "Press .tri. That’s save, open and export.",
-            "Service files live behind .tri.",
-            "The .tri button. Everything about files is in there."
+            "Press Import beside Run of Show to open service files.",
+            "Import also holds Save, Open service and Export selected."
           ],
           "anchor": "tri-package",
           "do": "click",
