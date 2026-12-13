@@ -1,0 +1,13 @@
+/* Match brand-system/README.md and ui/tokens.css. Scoped to console hardware and the skin lab. */
+.op-rehearsal, .hw-study, .tc-console {
+  --skin-green: #07271c;
+  --skin-black: #010806;
+  --skin-ash: #282b2d;
+  --skin-text: #e5f3f2;
+  --skin-ink: #06201a;
+  --skin-air: #e4d87a;
+  --skin-go: #8fd3c0;
+  --skin-jade: #48b298;
+  --skin-key: linear-gradient(#ecfff8, #9cdec9 10%, var(--skin-go) 35%, #68c4a8 58%, var(--skin-jade) 82%, #83dbc3);
+  --skin-enamel: linear-gradient(#b9f1e0, #5bb69b 10%, #24745a 32%, #12503d 57%, #0a422f 74%, #246b54);
+}

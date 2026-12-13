@@ -1,0 +1,98 @@
+/* The shell and the independently moving keys are drawn by render-orbit.mjs.
+   Keep the 828 x 412 coordinates inside the scalable .ds-model. */
+.or-case {
+  position: absolute; inset: 0;
+  background: url('./orbit-case.png') center / 100% 100% no-repeat;
+  color: var(--skin-text);
+  font-family: 'Trebuchet MS', 'Segoe UI', sans-serif;
+}
+.or-type {
+  position: absolute; left: 125px; top: 36px; width: 190px; text-align: center;
+  font: italic 800 22px/1.2 Arial, sans-serif; letter-spacing: -.055em;
+  color: #e2e9e5; text-shadow: 0 1px #052117, 0 -1px 1px #00160f, 0 2px 2px #0009;
+}
+.or-lens {
+  position: absolute; left: 105px; top: 104px; width: 359px;
+  text-shadow: 0 1px 2px #000;
+}
+.or-lens :is(.ds-air,.ds-cue) { height: 35px; font-size: 22px; }
+.or-lens .ds-air { color: var(--skin-air); }
+.or-lens .ds-cue { color: var(--skin-go); }
+.or-lens :is(.ds-air,.ds-cue) span {
+  flex: none; width: 85px; font: 700 13px Menlo,monospace;
+  letter-spacing: .04em; text-transform: uppercase;
+}
+.or-lens small { margin-left: auto; font: 700 15px Menlo,monospace; }
+.or-lens .ds-text { height: 68px; padding-top: 6px; font: 16px/20px Arial,sans-serif; }
+.or-lens .ds-search { height: 36px; margin-top: 11px; gap: 6px; font: 14px Arial,sans-serif; }
+.or-lens .ds-field {
+  height: 100%; color: var(--skin-text); background: #0b1a15;
+  border-radius: 7px; box-shadow: inset 0 2px 4px #000, 0 1px 1px #d9fff966, 0 -1px #214134;
+}
+.or-lens :is(.ds-version,.ds-stage) {
+  border-radius: 5px; width: 66px; height: 34px; gap: 4px; font-weight: 700;
+  background: linear-gradient(#808f8b, #4a544f 24%, #232b29 70%, #323c38);
+  box-shadow: inset 0 1px 1px #fff9, inset 0 -2px #000a, 0 1px 3px #000;
+}
+.or-lens .ds-version { width: 76px; }
+.or-lens .ds-stage:enabled { background: var(--skin-enamel); }
+.or-light {
+  position: absolute; left: 336px; top: 336px; width: 74px; height: 4px;
+  background: #24332c; border-radius: 6px;
+}
+.or-case[data-listening=true] .or-light {
+  background: linear-gradient(#c8fff0, #66d6b7);
+  box-shadow: 0 0 5px #77ffc9, 0 0 12px #45ecabcc;
+}
+/* Transparent pixels in adjacent keys share the same atlas. Trim the
+   diagonal hit regions so the sides never intercept the centre action. */
+.or-pad button, .or-case :is(.ds-mic,.ds-exit) {
+  position: absolute;
+  background: url('./orbit-keys.png') no-repeat;
+  background-size: 384px 336px;
+  font-weight: 700; text-shadow: 0 -1px 1px #000, 0 1px 3px #000b;
+}
+.or-pad :is(.ds-undo,.ds-clear) { left: 543px; width: 192px; height: 96px; }
+.or-pad .ds-undo {
+  top: 57px; padding-bottom: 18px; background-position: 0 0;
+  clip-path: polygon(0 0,100% 0,100% 50%,75% 100%,25% 100%,0 50%);
+}
+.or-pad .ds-clear {
+  top: 249px; padding-top: 18px; background-position: 0 -96px;
+  clip-path: polygon(0 50%,25% 0,75% 0,100% 50%,100% 100%,0 100%);
+}
+.or-pad :is(.ds-back,.ds-forward) { top: 105px; width: 96px; height: 192px; }
+.or-pad :is(.ds-back,.ds-forward) svg { width: 32px; height: 32px; }
+.or-pad .ds-back {
+  left: 495px; padding-right: 18px; background-position: -192px 0;
+  clip-path: polygon(0 0,50% 0,100% 25%,100% 75%,50% 100%,0 100%);
+}
+.or-pad .ds-forward {
+  left: 687px; padding-left: 18px; background-position: -288px 0;
+  clip-path: polygon(0 25%,50% 0,100% 0,100% 100%,50% 100%,0 75%);
+}
+.or-pad .ds-send {
+  left: 567px; top: 129px; width: 144px; height: 144px; background-position: 0 -192px;
+  clip-path: circle(44%); flex-direction: column; padding-top: 5px; gap: 3px; font-size: 20px;
+}
+.or-pad .ds-send svg { width: 24px; height: 24px; filter: drop-shadow(0 1px 2px #0009); }
+.or-case .ds-mic {
+  left: 139px; top: 329px; width: 162px; height: 40px; background-position: -148px -199px;
+  border-radius: 20px; font-size: 14px;
+}
+.or-case .ds-mic[data-on=true] { color: #c2f7e5; }
+.or-case .ds-exit {
+  left: 501px; top: 38px; width: 40px; height: 40px; background-position: -320px -199px;
+  border-radius: 50%;
+}
+.ds-model .or-pad button:disabled { opacity: 1; color: #b8c4c0; filter: saturate(.16) brightness(.81); }
+.ds-model .or-case .or-pad button:focus-visible { filter: drop-shadow(0 0 3px var(--skin-air)) brightness(1.25); }
+.ds-model .or-case :is(.or-pad button,.ds-mic,.ds-exit):active:enabled {
+  translate: 0 1.5px; scale: .972; filter: brightness(.8);
+}
+@media (prefers-reduced-motion:no-preference) {
+  .ds-model .or-case :is(.or-pad button,.ds-mic,.ds-exit) {
+    transition: translate 150ms var(--press), scale 150ms var(--press), filter 100ms;
+  }
+  .ds-model .or-case :is(.or-pad button,.ds-mic,.ds-exit):active { transition-duration: 60ms; }
+}

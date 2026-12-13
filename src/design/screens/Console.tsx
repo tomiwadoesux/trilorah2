@@ -1,10 +1,4 @@
-import { useCallback, useEffect, useRef, useState, type CSSProperties, type RefObject } from 'react';
-import { EngineProvider } from './engine';
-import { ProjectorProvider } from './projector';
-import { RunProvider } from './run';
-import { ScriptureSearch } from './ScriptureCatches';
-import { ScriptureTools } from './ScriptureTools';
-import { CatchesPane } from './CatchesPane';
+import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import type { ControlCommand, ControlResult, ControlSnapshot, ControlTarget, ControlVerse } from '../../../shared/control/schema';
 import { RECIPE_FORMAT, type Ability, type Recipe } from '../../../controller/recipes/schema';
 import { QUESTIONS, stepsFromTrail, type WatchRecord } from '../../../controller/recipes/teach';
@@ -24,6 +18,9 @@ import { QUESTIONS, stepsFromTrail, type WatchRecord } from '../../../controller
  * never put a verse on the wall: Enter stages, only Ctrl/⌘Enter or the go-live
  * key takes.
  */
+
+// The floating hardware, artwork and controls load only in console.html.
+const FloatingConsole = lazy(() => import('./FloatingConsole'));
 
 const INK = '#E5F3F2';
 const DIM = 'rgba(229,243,242,0.72)';
@@ -485,8 +482,7 @@ const HELP_LINES = [
 
 /**
  * workspace: the full view behind the console pill in the app.
- * popup: its own small window (console.html) — buttons first, because not
- * everyone types commands; the prompt is still there, underneath.
+ * popup: Orbit or Silver in console.html, sharing this command dispatcher.
  */
 /** `wall: false` is Trilorah Listen: no wall of its own, so no black/logo/pop-out, and the prompt speaks of the app, not the wall. */
 export default function ConsoleView({ variant = 'workspace', wall = true }: { variant?: 'workspace' | 'popup'; wall?: boolean } = {}) {
@@ -498,8 +494,6 @@ export default function ConsoleView({ variant = 'workspace', wall = true }: { va
   const [partial, setPartial] = useState('');
   const [log, setLog] = useState<LogRow[]>([]);
   const [prompt, setPrompt] = useState('');
-  const [songOpen, setSongOpen] = useState(false);
-  const [songTitle, setSongTitle] = useState('');
   // "waiting for EasyWorship's Edit Song window to close": shown while a press is held.
   const [holding, setHolding] = useState<string | null>(null);
   const snapRef = useRef<ControlSnapshot | null>(null);
@@ -571,6 +565,7 @@ export default function ConsoleView({ variant = 'workspace', wall = true }: { va
     if (variant !== 'popup') return;
     let last = 0;
     const onSpace = (e: KeyboardEvent) => {
+      if (document.querySelector('.tc-panel[open]')) { last = 0; return; }
       if (e.code !== 'Space' || e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
       const t = e.target as HTMLElement | null;
       if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || t.isContentEditable)) return;
@@ -601,8 +596,9 @@ export default function ConsoleView({ variant = 'workspace', wall = true }: { va
   const screenPicker = (
     <ScreenPicker targets={targets} current={snap?.target ?? 'trilorah'} onPick={(id) => void pickTarget(id)} onTeach={() => setTeaching(true)} />
   );
+  const closeTeach = () => { setTeaching(false); void refreshTargets(); };
   const teachPanel = teaching ? (
-    <TeachPanel onClose={() => { setTeaching(false); void refreshTargets(); }} onTaught={() => void refreshTargets()} say={say} />
+    <TeachPanel onClose={closeTeach} onTaught={() => void refreshTargets()} say={say} />
   ) : null;
 
   const submit = useCallback((take: boolean) => {
@@ -665,157 +661,11 @@ export default function ConsoleView({ variant = 'workspace', wall = true }: { va
   );
 
   if (variant === 'popup') {
-    /*
-     * The floating console (owner, 2026-11-28): a narrow column that stays on top of the
-     * presentation app and goes wherever it is dragged. Top to bottom - what is live, the
-     * big take, clear and put back, prev and next, a reference box, a song box, then the
-     * same catches card the main window shows (search, auto advance, saved, the catches),
-     * and the last thing heard. No title bar: the header row is the handle.
-     */
-    const noDrag = { WebkitAppRegion: 'no-drag' } as CSSProperties;
-    const appName = targets.find((t) => t.id === snap?.target)?.name ?? snap?.target ?? null;
-    const onApp = !!snap && snap.target !== 'trilorah';
-    const liveRef = refOf(snap?.live);
-    const press = (label: string, command: ControlCommand, opts: { tone?: 'go' | 'ash'; title?: string } = {}) => (
-      <button
-        type="button"
-        title={opts.title}
-        onClick={() => { say('in', `› ${label}`); void run(command); }}
-        style={{
-          ...noDrag, flex: opts.tone === 'go' ? '0 0 auto' : 1, minWidth: 0, font: 'inherit', fontSize: opts.tone === 'go' ? 16 : 13, letterSpacing: '0.1em', textTransform: 'uppercase',
-          cursor: 'pointer', padding: opts.tone === 'go' ? '18px 12px' : '11px 10px', borderRadius: 8,
-          color: opts.tone === 'go' ? CANVAS : INK, background: opts.tone === 'go' ? ACCENT : PANEL,
-          border: `1px solid ${opts.tone === 'go' ? ACCENT : LINE}`, fontWeight: opts.tone === 'go' ? 700 : 400,
-        }}
-      >{label}</button>
-    );
-    const small = (label: string, onClick: () => void, title?: string, ariaLabel?: string) => (
-      <button type="button" onClick={onClick} title={title} aria-label={ariaLabel}
-        style={{ ...noDrag, font: 'inherit', fontSize: 11, letterSpacing: '0.1em', textTransform: 'uppercase', cursor: 'pointer', color: INK, background: PANEL, border: `1px solid ${LINE}`, borderRadius: 8, padding: '0 12px' }}
-      >{label}</button>
-    );
-    const field = (f: { value: string; onChange: (v: string) => void; onEnter: (take: boolean) => void; placeholder: string; label: string; autoFocus?: boolean; inputRef?: RefObject<HTMLInputElement | null> }) => (
-      <input
-        ref={f.inputRef}
-        aria-label={f.label}
-        value={f.value}
-        autoFocus={f.autoFocus}
-        spellCheck={false}
-        placeholder={f.placeholder}
-        onChange={(e) => f.onChange(e.target.value)}
-        onKeyDown={(e) => {
-          if (e.key === 'Enter') { e.preventDefault(); f.onEnter(e.ctrlKey || e.metaKey); }
-          else if (e.key === 'Escape') { f.onChange(''); (e.target as HTMLInputElement).blur(); }
-        }}
-        style={{ ...noDrag, flex: 1, minWidth: 0, background: PANEL, border: `1px solid ${LINE}`, borderRadius: 8, color: INK, font: 'inherit', fontSize: 13, padding: '10px 12px' }}
-      />
-    );
-    // Enter stages the typed reference as a catch; Ctrl/⌘+Enter takes it. Typing never goes live on its own.
-    const stageTyped = (take: boolean) => {
-      const reference = prompt.trim();
-      if (!reference) { if (take) void run({ kind: 'live.take' }); return; }
-      say('in', `› ${take ? 'take' : 'stage'} ${reference}`);
-      void run(take ? { kind: 'live.take', reference } : { kind: 'scripture.stage', reference }).then(() => setPrompt(''));
-    };
-    // A song by title lands on the current target (a taught app types it into its own search); the take is a separate press.
-    const stageSong = () => {
-      const title = songTitle.trim();
-      if (!title) return;
-      say('in', `› song ${title}`);
-      void run({ kind: 'song.stage', title }).then((r) => { if (r?.ok) { setSongTitle(''); setSongOpen(false); } });
-    };
-    return (
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 8, height: '100vh', padding: '0 10px 10px', background: CANVAS, color: INK, fontFamily: 'var(--font-mono)', fontSize: 12, boxSizing: 'border-box', overflow: 'hidden' }}>
-        <header style={{ WebkitAppRegion: 'drag', display: 'flex', alignItems: 'center', gap: 10, padding: '10px 2px 2px', userSelect: 'none' } as CSSProperties}>
-          <span style={{ letterSpacing: '0.18em', fontSize: 11, color: ACCENT }}>TRILORAH</span>
-          <span role="status" aria-live="polite" style={{ color: snap?.listening ? ACCENT : FAINT, fontSize: 11 }}>{snap?.listening ? '● listening' : '○ not listening'}</span>
-          <span style={{ marginLeft: 'auto', color: DIM, fontSize: 11, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{onApp ? appName : 'wall'} · {snap?.screen ?? '—'}</span>
-          <button
-            type="button" aria-label="Close the console" title="Close this window (Trilorah keeps running)" onClick={() => window.close()}
-            style={{ ...noDrag, font: 'inherit', fontSize: 14, color: DIM, background: 'transparent', border: `1px solid ${LINE}`, borderRadius: 6, width: 26, height: 22, cursor: 'pointer', lineHeight: 1, padding: 0 }}
-          >×</button>
-        </header>
-        <div style={noDrag}>{screenPicker}</div>
-
-        {teachPanel ?? (
-          <>
-            {/* What is up, in one line; the catches below say what is staged. */}
-            <div style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '0 2px', fontSize: 11, minHeight: 22 }}>
-              <span style={{ letterSpacing: '0.14em', color: liveRef ? ACCENT : FAINT, textTransform: 'uppercase', flexShrink: 0 }}>live{liveRef ? ' ●' : ''}</span>
-              <span style={{ color: liveRef ? INK : FAINT, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                {liveRef ? `${liveRef}${snap?.live?.version ? ` (${snap.live.version})` : ''}` : 'nothing of ours is up'}
-              </span>
-              {onApp && (
-                <button
-                  type="button"
-                  aria-pressed={!!snap?.follow}
-                  title={`On: spoken references are typed into ${appName} as they are heard (quotes never). Off: nothing is typed there until you take.`}
-                  onClick={() => { const on = !snap?.follow; say('in', `› follow ${on ? 'on' : 'off'}`); void run({ kind: 'target.follow', on }); }}
-                  style={{
-                    ...noDrag, marginLeft: 'auto', flexShrink: 0, font: 'inherit', fontSize: 11, letterSpacing: '0.1em', textTransform: 'uppercase', cursor: 'pointer', padding: '3px 9px', borderRadius: 999,
-                    color: snap?.follow ? CANVAS : DIM, background: snap?.follow ? ACCENT : 'transparent', border: `1px solid ${snap?.follow ? ACCENT : LINE}`,
-                  }}
-                >follow {snap?.follow ? 'on' : 'off'}</button>
-              )}
-            </div>
-
-            {holding && (
-              <div role="status" style={{ fontSize: 11, color: ACCENT, padding: '4px 8px', border: `1px solid ${ACCENT}`, borderRadius: 6, background: 'rgba(228,216,122,0.08)' }}>⏳ {holding}</div>
-            )}
-            {press('go live', { kind: 'live.take' }, { tone: 'go', title: 'Tap space twice to do this' })}
-            <div style={{ display: 'flex', gap: 8 }}>
-              {press('clear', { kind: 'live.clear' }, { title: 'Take our verse off (space twice while it is live)' })}
-              {press('put back', { kind: 'live.restore' }, { title: 'Bring back what was on before our verse: the song, the slide, the previous reading' })}
-            </div>
-            <div style={{ display: 'flex', gap: 8 }}>
-              {press('‹ prev', { kind: 'live.previous' })}
-              {press('next ›', { kind: 'live.next' })}
-            </div>
-
-            <div style={{ display: 'flex', gap: 8 }}>
-              {field({ inputRef: input, value: prompt, onChange: setPrompt, onEnter: stageTyped, placeholder: 'reference — John 3:16', label: 'Scripture reference to stage' })}
-              {small('stage', () => stageTyped(false), 'Stage it as a catch (Enter). Ctrl+Enter takes it.')}
-            </div>
-            <div style={{ display: 'flex', gap: 8 }}>
-              {songOpen ? (
-                <>
-                  {field({ value: songTitle, onChange: setSongTitle, onEnter: () => stageSong(), placeholder: 'song title — Amazing Grace', label: 'Song title to stage', autoFocus: true })}
-                  {small('stage', stageSong, onApp ? `Type it into ${appName}'s song search` : undefined)}
-                  {small('×', () => { setSongOpen(false); setSongTitle(''); }, undefined, 'Close the song box')}
-                </>
-              ) : (
-                <button
-                  type="button"
-                  onClick={() => setSongOpen(true)}
-                  title={onApp ? `Stage a song by title in ${appName}` : "Songs for Trilorah's own wall come from the Songs tab"}
-                  style={{ ...noDrag, flex: 1, font: 'inherit', fontSize: 13, letterSpacing: '0.1em', textTransform: 'uppercase', cursor: 'pointer', padding: '11px 10px', borderRadius: 8, color: INK, background: PANEL, border: `1px solid ${LINE}` }}
-                >♪ song</button>
-              )}
-            </div>
-
-            {/* The catches, as the main window shows them: search, auto advance, saved, each catch with its own live. */}
-            <div style={{ ...noDrag, flex: 1, minHeight: 0, overflow: 'auto', display: 'flex', flexDirection: 'column', gap: 8, borderTop: `1px solid ${LINE}`, paddingTop: 8 }}>
-              <EngineProvider>
-                <ProjectorProvider>
-                  <RunProvider>
-                    <ScriptureSearch />
-                    <ScriptureTools><CatchesPane /></ScriptureTools>
-                  </RunProvider>
-                </ProjectorProvider>
-              </EngineProvider>
-            </div>
-
-            {/* The last thing heard, and the last thing that happened. */}
-            <div role="log" aria-label="Recent console activity" aria-live="polite" style={{ minHeight: 30, display: 'flex', flexDirection: 'column', justifyContent: 'flex-end', gap: 2 }}>
-              {(partial || heard.length > 0) && <div style={{ color: FAINT, fontSize: 11, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>heard · {partial || heard[heard.length - 1]}</div>}
-              {log.slice(-2).map((row) => (
-                <div key={row.id} style={{ fontSize: 11, color: row.kind === 'err' ? '#F0A8A0' : row.kind === 'in' ? DIM : FAINT, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{row.text}</div>
-              ))}
-            </div>
-          </>
-        )}
-      </div>
-    );
+    return <Suspense fallback={null}>
+      <FloatingConsole snap={snap} run={run} say={say} log={log} heard={partial || heard.at(-1)}
+        holding={holding} targets={targets} screenPicker={screenPicker} teachPanel={teachPanel}
+        closeTeach={closeTeach} refOf={refOf} />
+    </Suspense>;
   }
 
   return (

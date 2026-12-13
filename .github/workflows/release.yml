@@ -286,17 +286,19 @@ jobs:
             installers/timerapp/*
           generate_release_notes: false
           body: |
-            ## Phone microphone window
+            ## Orbit and Silver for the floating Console
 
-            Open **Audio → phone (over wi-fi)** beneath Preview, or **Mobile → Microphone** at the top right. The setup window now stays in front of Live and Themes, so you can reach **Connect phone** and the close button. On smaller screens, the close button stays in place while you scroll.
+            Open **Console → pop out**. Orbit puts **On air** and **Next** together above the scripture field. The microphone key shows whether Trilorah is listening. In a narrow window, the wheel sits below the display.
 
-            Press **Esc**, click **×** or click outside the window to return to your workspace. Use **Cancel pairing** to stop a pending code or **Disconnect** to end a phone connection.
+            - Choose the Bible initials beside **Stage** to see translation names. On Trilorah’s own screen you can change the staged passage without changing the verse on the wall.
+            - Type a reference and press **Enter** to stage it. Check **Next**, then press **Go live** when you want the congregation to see it.
+            - Choose **Silver** on the rim to switch finishes. Choose **Orbit** to switch back. Trilorah remembers your choice.
 
-            This update also includes the [EasyWorship database fix from v0.4.22](https://github.com/tomiwadoesux/trilorah2/releases/tag/v0.4.22).
+            The main desk and projected slides keep their existing designs.
 
             ## Get the desktop app
 
-            - **Windows** — download `Trilorah.Setup.0.4.23.exe`.
-            - **Mac with Apple silicon** — download `Trilorah-0.4.23-arm64.dmg`.
+            - **Windows** — download `Trilorah.Setup.0.4.24.exe`.
+            - **Mac with Apple silicon** — download `Trilorah-0.4.24-arm64.dmg`.
 
-            [Changes since v0.4.22](https://github.com/tomiwadoesux/trilorah2/compare/v0.4.22...v0.4.23)
+            [Changes since v0.4.23](https://github.com/tomiwadoesux/trilorah2/compare/v0.4.23...v0.4.24)

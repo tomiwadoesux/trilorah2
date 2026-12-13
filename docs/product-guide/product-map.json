@@ -2496,7 +2496,8 @@
         "Catch live",
         "Auto advance",
         "Previous / next scripture page",
-        "Numbered-book choices"
+        "Numbered-book choices",
+        "Console → pop out → On air, Next, Bible version, Stage, Go live and Catches"
       ],
       "preconditions": [
         "Working transcription",
@@ -2514,7 +2515,8 @@
         "KJV/BSB wording index does not imply identical quotation accuracy for all translations",
         "Prayer following pauses on configured prayer phrases and resumes after amen; this is not general prayer understanding.",
         "Duplicate references wholly within the currently live passage are suppressed.",
-        "Unfinished spoken references retain context for up to 90 seconds; one-chapter shorthand such as Jude 20 means Jude 1:20."
+        "Unfinished spoken references retain context for up to 90 seconds; one-chapter shorthand such as Jude 20 means Jude 1:20.",
+        "In the floating Console with Trilorah selected, Enter stages a typed reference. Ctrl+Enter or ⌘+Enter sends it live. The Bible initials beside Stage change the staged passage or the next typed reference. Orbit and Silver change only the popup finish."
       ],
       "status": "wired",
       "sources": [
@@ -2541,6 +2543,14 @@
         {
           "path": "src/design/screens/ScriptureTools.tsx",
           "symbol": "BookClarification / SaveScriptureButton"
+        },
+        {
+          "path": "src/design/screens/FloatingConsole.tsx",
+          "symbol": "FloatingConsole"
+        },
+        {
+          "path": "src/ui/console/ConsoleFace.tsx",
+          "symbol": "ConsoleFace"
         }
       ],
       "runtimeTested": false,

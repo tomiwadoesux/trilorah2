@@ -48,6 +48,14 @@ If the candidate is wrong, leave it unshown. Look up a known reference, or searc
 
 Phrase-search results need care: selecting a result card sends that passage live. Read the result before choosing it. You can close the results without selecting anything.
 
+## Check a passage in the floating Console
+
+Open **Console → pop out**. With Trilorah selected as the screen, **On air** shows the current passage and **Next** shows the one you’re preparing. The microphone key reads **Listening** or **Mic off**. Open **Catches** to review other passages.
+
+Type a reference and press **Enter** to stage it. Choose the Bible initials beside **Stage** to see the translation names. Changing the staged translation leaves the current passage on the wall. Check **Next** and choose **Go live** when you’re ready. In this field, **Ctrl+Enter** or **⌘+Enter** sends the typed reference straight to the wall.
+
+The popup opens in Orbit. Choose **Silver** on the rim to switch finishes or **Orbit** to switch back. The popup remembers your choice.
+
 ## What this looks like during a sermon
 
 Suppose the preacher says, “Let's turn to John chapter three, verse sixteen,” then begins reading. A candidate appears. The volunteer checks John 3:16 and the displayed translation, then sends it live.

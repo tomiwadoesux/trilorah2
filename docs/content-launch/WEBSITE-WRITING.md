@@ -99,6 +99,8 @@ The current working tree replaces History with individual recent-reference tabs,
 
 Explain the distinction between catching a new passage and following an already-live reading: new catches require an explicit send; Auto advance can follow a full reading and pauses during detected prayer. Prayer detection uses configured phrases, not general understanding of every prayer. Do not promise perfect transcription or recognition.
 
+For the floating Console in v0.4.24, show **Console → pop out** with Trilorah as the selected screen. Show the **On air** and **Next** references, the Bible initials beside **Stage**, and **Catches**. Enter stages in this popup. Ctrl+Enter or ⌘+Enter sends the reference live. Keep this shortcut specific to the popup. Orbit and Silver change only the popup finish.
+
 Theme exploration remains in preview until its Go live action; ordinary scripture sends retain the current live theme. Short ranges stay together, longer ranges page through whole verses. Clear and Restore retain the current page. Focus and Settle are the exposed text transitions. Surrounding panel gradients sample image colors and drift with CSS; do not claim measured low-power performance until tested on release hardware.
 
 Evidence: local desktop checks for ranges, page controls, clear/restore and theme isolation; resolver, navigation, loading and duplicate-suppression tests. Microphone-to-projector rehearsal and release availability remain unverified. These are working-tree updates, not a release announcement.

@@ -532,11 +532,14 @@ function createConsoleWindow(): void {
   const onAScreen = !!kept && electronScreen.getAllDisplays().some((d) =>
     kept.x >= d.bounds.x - 40 && kept.y >= d.bounds.y - 40 && kept.x < d.bounds.x + d.bounds.width && kept.y < d.bounds.y + d.bounds.height)
   consoleWindow = new BrowserWindow({
-    ...(onAScreen ? kept! : { width: 400, height: 780 }),
+    ...(onAScreen ? kept! : { width: 850, height: 530 }),
     minWidth: 340,
     minHeight: 480,
     title: 'Trilorah Console',
-    backgroundColor: '#010806',
+    // The console draws its own curved bezel. Keep the space around it clear.
+    transparent: true,
+    hasShadow: false,
+    backgroundColor: '#00000000',
     // A small window that floats over the presentation app and stays where it is dragged:
     // no title bar (the console draws its own handle), on top of everything, never full screen.
     frame: false,
