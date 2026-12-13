@@ -1,3 +1,4 @@
+import { type ScriptureFace, scriptureFaceById } from '../../../shared/displayFont';
 import { StockCredential } from './StockCredential';
 import { useEffect, useState, type ReactNode } from 'react';
 import { cx, Button, Select, Slider, SegmentedControl, CheckIcon, type SelectOption } from '../../ui';
@@ -37,14 +38,6 @@ export interface DisplayInfo {
   isOperator?: boolean;
 }
 
-export interface FontFace {
-  id: string;
-  family: string;
-  /** The CSS stack, with the fallback that is closest in colour. */
-  stack: string;
-  kind: 'serif' | 'sans';
-}
-
 export type Row =
   | { kind: 'toggle'; key: string; label: string; blurb: string; value: boolean; advanced?: boolean; when?: [string, unknown] }
   | { kind: 'number'; key: string; label: string; blurb: string; value: number; unit?: string; advanced?: boolean; when?: [string, unknown] }
@@ -59,7 +52,7 @@ export type Row =
   | { kind: 'status'; key: string; label: string; blurb: string; state: 'ok' | 'warn' | 'danger' | 'idle'; text: string; advanced?: boolean; when?: [string, unknown] }
   | { kind: 'keys'; key: string; label: string; blurb: string; keys: DeepgramKey[]; advanced?: boolean; when?: [string, unknown] }
   | { kind: 'displays'; key: string; label: string; blurb: string; displays: DisplayInfo[]; advanced?: boolean; when?: [string, unknown] }
-  | { kind: 'fonts'; key: string; label: string; blurb: string; value: string; faces: FontFace[]; advanced?: boolean; when?: [string, unknown] }
+  | { kind: 'fonts'; key: string; label: string; blurb: string; value: string; faces: ScriptureFace[]; weight?: number; advanced?: boolean; when?: [string, unknown] }
   | { kind: 'note'; key: string; text: string; advanced?: boolean; when?: [string, unknown] };
 
 /** Rows with a `value` seed the page's local state. */
@@ -241,18 +234,19 @@ function DisplayMap({ displays }: { displays: DisplayInfo[] }) {
   );
 }
 
-/*
- * Scripture's typeface. Serif or sans is the church's decision — the themes
- * tab lets them pick either per theme — and THIS is where they say which
- * serif and which sans. Six of each, all Google-hosted, all chosen for the
- * back row rather than the screenshot: open counters, a real bold, and
- * nothing that needs a large size to be legible.
- */
-function FontChooser({ value, faces, onChange }: { value: string; faces: FontFace[]; onChange: (next: string) => void }) {
-  const [kind, setKind] = useState<'serif' | 'sans'>(faces.find((f) => f.id === value)?.kind ?? 'serif');
-  const shown = faces.filter((f) => f.kind === kind);
+type FontGroup = 'serif' | 'sans' | 'projection';
+function fontGroup(face?: ScriptureFace): FontGroup {
+  return face?.projectionWeight ? 'projection' : face?.kind ?? 'serif';
+}
+
+function FontChooser({ value, faces, weight, onChange }: { value: string; faces: ScriptureFace[]; weight?: number; onChange: (next: string) => void }) {
+  const selected = scriptureFaceById(value);
+  const [kind, setKind] = useState<FontGroup>(() => fontGroup(selected));
+  // Settings can arrive after the first render.
+  useEffect(() => setKind(fontGroup(selected)), [selected]);
+  const shown = faces.filter((face) => fontGroup(face) === kind);
   return (
-    <div className="flex w-[420px] flex-col gap-3">
+    <div className="flex w-full max-w-[480px] flex-col gap-3">
       <SegmentedControl
         guideId="settings-font-kind"
         size="sm"
@@ -260,9 +254,10 @@ function FontChooser({ value, faces, onChange }: { value: string; faces: FontFac
         options={[
           { id: 'serif', label: 'serif' },
           { id: 'sans', label: 'sans serif' },
+          { id: 'projection', label: 'bold for projection' },
         ]}
-        onChange={(k) => setKind(k as 'serif' | 'sans')}
-        className="w-[200px] self-end"
+        onChange={(k) => setKind(k as FontGroup)}
+        className="w-full"
       />
       <div className="grid grid-cols-3 gap-2">
         {shown.map((f) => {
@@ -272,6 +267,7 @@ function FontChooser({ value, faces, onChange }: { value: string; faces: FontFac
               key={f.id}
               type="button"
               data-guide={`settings-font-${f.id}`}
+              aria-pressed={on}
               onClick={() => onChange(f.id)}
               className={cx(
                 'tri-rounded-control flex flex-col items-start gap-1 px-3 pb-2 pt-2.5 text-left transition-colors',
@@ -279,7 +275,7 @@ function FontChooser({ value, faces, onChange }: { value: string; faces: FontFac
               )}
               style={{ boxShadow: on ? 'inset 0 0 0 1px rgb(143 211 192 / 0.4)' : 'inset 0 0 0 1px rgb(255 255 255 / 0.06)' }}
             >
-              <span className="text-[22px] leading-none text-[var(--tri-ink)]" style={{ fontFamily: f.stack, fontWeight: 600 }}>
+              <span className="text-[22px] leading-none text-[var(--tri-ink)]" style={{ fontFamily: f.stack, fontWeight: f.projectionWeight ?? 600 }}>
                 Aa
               </span>
               <span className="truncate text-[length:var(--tri-size-eyebrow)]" style={{ color: on ? '#8fd3c0' : MUTED }}>
@@ -289,17 +285,11 @@ function FontChooser({ value, faces, onChange }: { value: string; faces: FontFac
           );
         })}
       </div>
-      {/* The proof: a verse, in the face, at something like projector
-          proportion. The card's "Aa" says the letterforms; this says the
-          line. */}
-      {(() => {
-        const face = faces.find((f) => f.id === value);
-        return face ? (
-          <p className="text-[15px] leading-[1.4] text-[rgb(229_243_242_/_0.8)]" style={{ fontFamily: face.stack, fontWeight: 600 }}>
-            For God so loved the world, that he gave his only begotten Son.
-          </p>
-        ) : null;
-      })()}
+      {selected && (
+        <p className="text-[18px] leading-[1.4] text-[rgb(229_243_242_/_0.9)]" style={{ fontFamily: selected.stack, fontWeight: weight ?? 600 }}>
+          For God so loved the world, that he gave his only begotten Son.
+        </p>
+      )}
     </div>
   );
 }
@@ -419,7 +409,7 @@ export function SettingRow({
       wide = true;
       break;
     case 'fonts':
-      control = <FontChooser value={String(value)} faces={row.faces} onChange={onChange} />;
+      control = <FontChooser value={String(value)} faces={row.faces} weight={row.weight} onChange={onChange} />;
       wide = true;
       break;
   }

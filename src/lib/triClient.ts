@@ -10,6 +10,7 @@ import { isTextPosition, resolveTextAlign } from '../../shared/textPosition';
 import { clampTextWidth } from '../../shared/textWidth';
 import { resolveTextCase } from '../../shared/textCase';
 import { resolveTextSpacing } from '../../shared/textSpacing';
+import { scriptureFaceById } from '../../shared/displayFont';
 import { themeFieldsFromSettings } from './backgroundDrop';
 
 export const TRI_THEME_KEY = 'trilorah_theme_layout';
@@ -45,6 +46,7 @@ type PackageTheme = Omit<SlideTheme, 'font' | 'layout'> & { font: FontOption; la
 export function normalizeTriTheme(value: unknown, fallback: PackageTheme): PackageTheme & { textWidth: number; weight: number } {
   if (!value || typeof value !== 'object') return { ...fallback, weight: fallback.weight ?? 600, textWidth: clampTextWidth(fallback.textWidth, 100 - fallback.safeMargin * 2) };
   const input = value as Record<string, unknown>;
+  const face = scriptureFaceById(input.facePreset);
   const number = (key: keyof SlideTheme, min: number, max: number) => typeof input[key] === 'number' && Number.isFinite(input[key]) ? Math.max(min, Math.min(max, input[key] as number)) : fallback[key] as number;
   return {
     backgroundId: typeof input.backgroundId === 'string' && input.backgroundId ? input.backgroundId : fallback.backgroundId,
@@ -54,6 +56,7 @@ export function normalizeTriTheme(value: unknown, fallback: PackageTheme): Packa
     dimness: number('dimness', 0, 100), blur: number('blur', 0, 12), shadow: number('shadow', 0, 100),
     size: number('size', -2, 8), weight: number('weight', 100, 900) ?? 600, verseSize: number('verseSize', -2, 8), refGap: number('refGap', 0, 3), safeMargin: number('safeMargin', 3, 20),
     textWidth: clampTextWidth(input.textWidth, 100 - number('safeMargin', 3, 20) * 2),
+    ...(face ? { facePreset: face.id } : {}),
     font: ['default', 'serif', 'uppercase'].includes(String(input.font)) ? input.font as FontOption : fallback.font,
     textCase: resolveTextCase(input.textCase, typeof input.font === 'string' ? input.font : fallback.font),
     textSpacing: resolveTextSpacing(input.textSpacing),

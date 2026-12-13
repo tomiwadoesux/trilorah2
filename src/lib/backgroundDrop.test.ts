@@ -127,7 +127,7 @@ describe('the live theme off the wall settings', () => {
 
   it('reads a fresh install the way the wall draws it', () => {
     expect(themeFieldsFromSettings({ scriptureFontPreset: 'display-serif', overlayOpacity: 0.3, backgroundBlur: 0, verseLayout: 'center', safeMargin: 10, refScale: 1, refGap: 0.9 }))
-      .toEqual({ font: 'serif', dimness: 30, blur: 0, layout: 'center', safeMargin: 10, verseSize: 0, refGap: 0.9 })
+      .toEqual({ font: 'serif', facePreset: 'display-serif', dimness: 30, blur: 0, layout: 'center', safeMargin: 10, verseSize: 0, refGap: 0.9 })
   })
 
   it('maps the old bottom layout and ignores a malformed one', () => {

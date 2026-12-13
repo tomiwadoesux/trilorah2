@@ -1,9 +1,10 @@
 import { useEffect, useId, useRef, useState, type MouseEvent, type PointerEvent } from 'react';
 import { createPortal } from 'react-dom';
-import { RUN_COMPONENTS, runItemTarget, runSelectionRange, runTarget } from '../../../../shared/runCards';
+import { RUN_COMPONENTS, runItemTarget, runTarget } from '../../../../shared/runCards';
 import { useLibraryNavigation } from '../../../stores/libraryNavigation';
 import { surface } from '../../../ui/lib/surface';
 import { ArrowLeftIcon, ArrowIcon, Button, CheckIcon, ChevronDownIcon, ClipboardIcon, CloseIcon, CopyIcon, GripIcon, ImportIcon, PencilIcon, PlayIcon, PlusIcon, ScanIcon, SearchIcon, StopIcon, TrashIcon } from '../../../ui';
+import { useCollectionSelection } from '../../../ui/primitives/useCollectionSelection';
 import { useDrag } from '../drag';
 import { useProjector } from '../projector';
 import { EmptyMark } from '../emptyArt';
@@ -51,14 +52,15 @@ function ComponentPicker({ onAdded }: { onAdded: () => void }) {
   </div>;
 }
 
-function SegmentCard({ seg, index, layout, selectedKeys, onSelect, onToggle, onOpen, onEditSong }: {
+function SegmentCard({ seg, index, layout, selectedKeys, onSelect, onToggle, onOpen, onEditSong, onMenu }: {
+  onMenu: () => void;
   seg: RunSegment; index: number; layout: 'grid' | 'list'; selectedKeys: string[];
   onSelect: (event: MouseEvent<HTMLButtonElement>) => void; onToggle: () => void; onOpen: (origin: HTMLElement, adding?: boolean) => void;
   onEditSong: (item: QueueItem, origin: HTMLElement | null) => void;
 }) {
   const run = useRun();
   const drag = useDrag();
-  const menu = useContextMenu();
+  const menu = useContextMenu(onMenu);
   const [renaming, setRenaming] = useState(false);
   const [draft, setDraft] = useState(seg.label);
   const [expanded, setExpanded] = useState(true);
@@ -402,75 +404,22 @@ export function RunOfService({ fallbackSongs, say }: { fallbackSongs?: readonly 
   const [picker, setPicker] = useState(false);
   const [selected, setSelected] = useState<string | null>(null);
   const [addingItems, setAddingItems] = useState(false);
-  const [selection, setSelection] = useState<string[]>([]);
-  const selectionAnchor = useRef<string | null>(null);
+  const selection = useCollectionSelection(run.segments.map(segment => segment.key), 'data-run-section');
+  const { selectedKeys, box: selectionBox, toggle } = selection;
   const rail = useRef<HTMLDivElement>(null);
-  const marquee = useRef<{ pointer: number; x: number; y: number; base: string[]; moved: boolean } | null>(null);
-  const [selectionBox, setSelectionBox] = useState<{ left: number; top: number; width: number; height: number } | null>(null);
   const [importing, setImporting] = useState(false);
   const [editing, setEditing] = useState<{ segKey: string; item: QueueItem; origin: HTMLElement | null } | null>(null);
   const origin = useRef<HTMLElement | null>(null);
   const addButton = useRef<HTMLButtonElement>(null);
   const pickerPanel = useRef<HTMLDivElement>(null);
   const section = run.segments.find(s => s.key === selected) ?? (selected ? run.segments[0] : undefined);
-  const selectedKeys = selection.filter(key => run.segments.some(segment => segment.key === key));
   const openSection = (key: string, from: HTMLElement, adding = false) => { origin.current = from; setAddingItems(adding); setSelected(key); };
-  const range = (key: string) => runSelectionRange(run.segments.map(segment => segment.key), selectionAnchor.current, key);
-  const toggle = (key: string) => {
-    selectionAnchor.current = key;
-    setSelection(previous => previous.includes(key) ? previous.filter(item => item !== key) : [...previous, key]);
-  };
   const selectCard = (key: string, event: MouseEvent<HTMLButtonElement>) => {
-    if (event.shiftKey) {
-      const keys = range(key);
-      setSelection(previous => event.metaKey || event.ctrlKey ? [...new Set([...previous, ...keys])] : keys);
-      selectionAnchor.current ??= key;
-    } else if (event.metaKey || event.ctrlKey) toggle(key);
-    else {
-      selectionAnchor.current = key;
-      if (selectedKeys.length) setSelection([key]);
-      else openSection(key, event.currentTarget);
-    }
+    if (selection.modifiedClick(key, event)) return;
+    if (selectedKeys.length) selection.selectOnly(key);
+    else openSection(key, event.currentTarget);
   };
-  const removeSelected = () => { run.removeSegments(selectedKeys); setSelection([]); rail.current?.focus({ preventScroll: true }); };
-  const beginMarquee = (event: PointerEvent<HTMLDivElement>) => {
-    if (event.button !== 0 || !event.isPrimary || event.pointerType === 'touch' || drag.active || (event.target as HTMLElement).closest('button, input, textarea, [data-run-section], [data-run-picker]')) return;
-    const node = event.currentTarget;
-    const rect = node.getBoundingClientRect();
-    const base = event.shiftKey || event.metaKey || event.ctrlKey ? selectedKeys : [];
-    marquee.current = { pointer: event.pointerId, x: event.clientX - rect.left + node.scrollLeft, y: event.clientY - rect.top + node.scrollTop, base, moved: false };
-    node.setPointerCapture(event.pointerId);
-    node.focus({ preventScroll: true });
-    if (!base.length) setSelection([]);
-    event.preventDefault();
-  };
-  const updateMarquee = (event: PointerEvent<HTMLDivElement>) => {
-    const start = marquee.current;
-    if (!start || start.pointer !== event.pointerId) return;
-    const node = event.currentTarget;
-    const rect = node.getBoundingClientRect();
-    if (event.clientY > rect.bottom - 24) node.scrollTop += 10;
-    else if (event.clientY < rect.top + 24) node.scrollTop -= 10;
-    const x = Math.max(0, Math.min(node.scrollWidth, event.clientX - rect.left + node.scrollLeft));
-    const y = Math.max(0, Math.min(node.scrollHeight, event.clientY - rect.top + node.scrollTop));
-    if (!start.moved && Math.hypot(x - start.x, y - start.y) < 4) return;
-    start.moved = true;
-    const box = { left: Math.min(start.x, x), top: Math.min(start.y, y), width: Math.abs(x - start.x), height: Math.abs(y - start.y) };
-    setSelectionBox(box);
-    const keys = [...node.querySelectorAll<HTMLElement>('[data-run-section]')].filter(card => {
-      const cardRect = card.getBoundingClientRect();
-      const left = cardRect.left - rect.left + node.scrollLeft, top = cardRect.top - rect.top + node.scrollTop;
-      return left < box.left + box.width && left + cardRect.width > box.left && top < box.top + box.height && top + cardRect.height > box.top;
-    }).map(card => card.dataset.runSection!);
-    setSelection([...new Set([...start.base, ...keys])]);
-    if (keys.length) selectionAnchor.current = keys[0];
-  };
-  const endMarquee = (event: PointerEvent<HTMLDivElement>) => {
-    if (marquee.current?.pointer !== event.pointerId) return;
-    if (event.currentTarget.hasPointerCapture(event.pointerId)) event.currentTarget.releasePointerCapture(event.pointerId);
-    marquee.current = null;
-    setSelectionBox(null);
-  };
+  const removeSelected = () => { run.removeSegments(selectedKeys); selection.clear(); rail.current?.focus({ preventScroll: true }); };
   const close = () => { setSelected(null); origin.current?.focus({ preventScroll: true }); };
   const closePicker = () => { setPicker(false); addButton.current?.focus({ preventScroll: true }); };
   useEffect(() => {
@@ -482,30 +431,15 @@ export function RunOfService({ fallbackSongs, say }: { fallbackSongs?: readonly 
     return () => window.removeEventListener('trilorah-run-ask', asked);
   }, []);
   return <>
-    <div ref={rail} className="run-cards-scroll" data-run-scroll data-drop-segment="" tabIndex={0} aria-label="Run of show controls" data-selecting={selectionBox ? true : undefined}
-      onPointerDown={beginMarquee} onPointerMove={updateMarquee} onPointerUp={endMarquee} onPointerCancel={endMarquee} onLostPointerCapture={endMarquee}
+    <div ref={rail} className="run-cards-scroll" data-run-scroll data-drop-segment="" data-drop-over={drag.over === '' || undefined} tabIndex={0} aria-label="Run of show controls" data-selecting={selectionBox ? true : undefined}
+      {...selection.marqueeProps}
       onKeyDown={event => {
         if ((event.target as HTMLElement).closest('input, textarea, select, [contenteditable]:not([contenteditable="false"]), [role="textbox"], [role="menu"], [data-run-section-contents]') || picker || drag.active) return;
-        if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'a') {
-          event.preventDefault(); event.stopPropagation(); setSelection(run.segments.map(segment => segment.key)); selectionAnchor.current ??= run.segments[0]?.key ?? null;
-        } else if (event.key === 'Escape' && selectedKeys.length) {
-          event.preventDefault(); event.stopPropagation(); setSelection([]);
-        } else if ((event.key === 'Delete' || event.key === 'Backspace') && selectedKeys.length) {
+        if (selection.handleKey(event, '.run-segment-open', layout === 'list' ? 1 : 3)) return;
+        if ((event.key === 'Delete' || event.key === 'Backspace') && selectedKeys.length) {
           event.preventDefault(); event.stopPropagation(); removeSelected();
         } else if (event.altKey && (event.key === 'ArrowUp' || event.key === 'ArrowDown') && selectedKeys.length) {
           event.preventDefault(); event.stopPropagation(); run.moveSegments(selectedKeys, event.key === 'ArrowUp' ? -1 : 1);
-        } else if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(event.key) && !event.altKey && !event.metaKey && !event.ctrlKey) {
-          const current = (event.target as HTMLElement).closest<HTMLElement>('[data-run-section]');
-          if (!current) return;
-          const index = run.segments.findIndex(segment => segment.key === current.dataset.runSection);
-          const columns = layout === 'list' ? 1 : 3;
-          const delta = event.key === 'ArrowLeft' ? -1 : event.key === 'ArrowRight' ? 1 : event.key === 'ArrowUp' ? -columns : columns;
-          const next = run.segments[index + delta];
-          if (!next) return;
-          event.preventDefault(); event.stopPropagation();
-          if (event.shiftKey) { selectionAnchor.current ??= current.dataset.runSection!; setSelection(range(next.key)); }
-          const card = [...(rail.current?.querySelectorAll<HTMLElement>('[data-run-section]') ?? [])].find(node => node.dataset.runSection === next.key);
-          card?.querySelector<HTMLButtonElement>('.run-segment-open')?.focus();
         }
       }}>
       {!!run.segments.length && <div className="run-selection-toolbar" role={selectedKeys.length ? 'toolbar' : undefined} aria-label={selectedKeys.length ? 'Selected section actions' : undefined}>
@@ -514,13 +448,15 @@ export function RunOfService({ fallbackSongs, say }: { fallbackSongs?: readonly 
         <button type="button" data-guide="run-selected-earlier" aria-label="Move selected sections earlier" title="Move earlier · Alt + ↑" onClick={() => run.moveSegments(selectedKeys, -1)}><ArrowIcon className="-rotate-90" size={13} /></button>
         <button type="button" data-guide="run-selected-later" aria-label="Move selected sections later" title="Move later · Alt + ↓" onClick={() => run.moveSegments(selectedKeys, 1)}><ArrowIcon className="rotate-90" size={13} /></button>
         <button type="button" data-guide="run-selected-remove" className="run-selection-remove" aria-label="Remove selected sections" title="Remove selected · Delete" onClick={removeSelected}><TrashIcon size={13} /></button>
-        <button type="button" data-guide="run-selection-clear" aria-label="Clear selection" title="Clear selection · Esc" onClick={() => setSelection([])}><CloseIcon size={13} /></button>
+        <button type="button" data-guide="run-selection-clear" aria-label="Clear selection" title="Clear selection · Esc" onClick={selection.clear}><CloseIcon size={13} /></button>
         </>}
         <button type="button" data-guide="run-layout" className="run-layout-toggle" aria-label={`Switch run of show to ${layout === 'grid' ? 'list' : 'grid'} view`} title={`Switch to ${layout === 'grid' ? 'list' : 'grid'} view`} onClick={toggleLayout}>{layout === 'grid' ? 'List' : 'Grid'}</button>
       </div>}
       {!run.segments.length && <div className="run-rail-empty"><EmptyMark art={<LayeredProgrammeArt />} plain w={180} h={180} line="nothing in the run yet" hint="Add a section to start your service." /></div>}
       <ul className="run-component-grid" data-run-sections data-run-layout={layout} aria-label="Run of show" data-empty={!run.segments.length || undefined}>
-        {run.segments.map((seg, index) => <SegmentCard key={seg.key} seg={seg} index={index} layout={layout} selectedKeys={selectedKeys} onSelect={event => selectCard(seg.key, event)} onToggle={() => toggle(seg.key)} onOpen={(from, adding) => openSection(seg.key, from, adding)}
+        {run.segments.map((seg, index) => <SegmentCard key={seg.key} seg={seg} index={index} layout={layout} selectedKeys={selectedKeys}
+          onMenu={() => { if (selectedKeys.length && !selectedKeys.includes(seg.key)) selection.selectOnly(seg.key); }}
+          onSelect={event => selectCard(seg.key, event)} onToggle={() => toggle(seg.key)} onOpen={(from, adding) => openSection(seg.key, from, adding)}
           onEditSong={(item, from) => setEditing({ segKey: seg.key, item, origin: from })} />)}
         <li className={!run.segments.length ? 'run-add-empty' : undefined}><button ref={addButton} type="button" data-guide="run-add-section" className="run-add-section-card" aria-label="Add a section" title="Add a section" aria-expanded={picker} onClick={() => setPicker(v => !v)}><PlusIcon size={22} />{(!run.segments.length || layout === 'list') && <span>Add a section</span>}</button></li>
       </ul>

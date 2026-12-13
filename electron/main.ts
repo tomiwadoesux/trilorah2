@@ -1,3 +1,4 @@
+import { installCollectionMenus } from './collectionMenu'
 import { matchesFollowedReading, type ReadAlongGuard } from '../shared/readAlongGuard'
 import { capitalizeScriptureNames } from '../shared/scriptureNames'
 import { formatNoteText } from '../shared/noteDisplay'
@@ -2248,6 +2249,7 @@ function createWindow(opts: { hidden?: boolean } = {}) {
       backgroundThrottling: false
     }
   })
+  installCollectionMenus(mainWindow)
   if (isDev) {
     mainWindow.loadURL('http://localhost:5173')
   } else {

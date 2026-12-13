@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { LEGACY_FACES, SCRIPTURE_FACES, scriptureFaceById } from '../../shared/displayFont';
 import { toDisplayUrl } from '../../shared/mediaUrl';
 import { useAppStore } from '../stores/appStore';
 import { sortVersions, versionLabel } from '../../shared/bibleVersions';
@@ -17,13 +18,11 @@ function save(key: string, value: unknown) {
   useAppStore.getState().patchSetting(key, value);
 }
 
-const FONT_PRESETS: Array<{ id: string; label: string; family: string }> = [
-  { id: 'display-serif', label: 'display serif', family: "Georgia, 'Times New Roman', serif" },
-  { id: 'classic-serif', label: 'classic serif', family: "'Times New Roman', Georgia, serif" },
-  { id: 'modern-sans', label: 'modern sans', family: "system-ui, -apple-system, sans-serif" },
-  { id: 'bold-slab', label: 'bold slab', family: "'Alfa Slab One', Georgia, serif" },
-  { id: 'display-rounded', label: 'rounded display', family: "'Paytone One', system-ui, sans-serif" },
-];
+const LEGACY_LABELS: Record<string, string> = {
+  'display-serif': 'display serif', 'classic-serif': 'classic serif', 'modern-sans': 'modern sans',
+  'bold-slab': 'bold slab', 'display-rounded': 'rounded display',
+};
+const FONT_PRESETS = [...LEGACY_FACES, ...SCRIPTURE_FACES];
 
 function Row({ label, children }: { label: string; children: React.ReactNode }) {
   return (
@@ -71,6 +70,13 @@ export function Themes() {
 
   useEffect(() => {
     let cancelled = false;
+    // Themes and Appearance also write the projector settings. Read their
+    // latest choice on entry, unless the operator already made another edit.
+    const atOpen = useAppStore.getState().settings;
+    void window.api?.getSettings?.().then((current) => {
+      const store = useAppStore.getState();
+      if (!cancelled && store.settings === atOpen) store.setSettings(current);
+    }).catch(() => undefined);
     void window.api?.getAvailableVersions?.()
       .then((v) => {
         if (!cancelled) setVersions(v ?? []);
@@ -120,7 +126,7 @@ export function Themes() {
   const bgFit = typeof settings?.backgroundFit === 'string' ? settings.backgroundFit : 'cover';
   const bgPosition = typeof settings?.backgroundPosition === 'string' ? settings.backgroundPosition : 'center';
   const bgSizeCss = bgFit === 'fill' ? '100% 100%' : bgFit;
-  const family = FONT_PRESETS.find((f) => f.id === preset)?.family ?? FONT_PRESETS[0].family;
+  const family = scriptureFaceById(preset)?.stack ?? LEGACY_FACES[0].stack;
   // Passage layout (BUILD-MAP 2.18) — how a reading is cut into slides.
   const breakOnVerse = settings?.breakOnVerse === true;
   const showVerseNumbers = settings?.showVerseNumbers === true;
@@ -144,10 +150,15 @@ export function Themes() {
           <PanelHeader>scripture display</PanelHeader>
           <div className="space-y-4">
             <Row label="font">
-              <select data-guide="appearance-font" value={preset} onChange={(e) => save('scriptureFontPreset', e.target.value)} className="text-sm">
+              <select data-guide="appearance-font" value={preset} onChange={(e) => {
+                const id = e.target.value;
+                const start = scriptureFaceById(id)?.projectionWeight;
+                save('scriptureFontPreset', id);
+                if (start) save('defaultFontWeight', start);
+              }} className="text-sm">
                 {FONT_PRESETS.map((f) => (
                   <option key={f.id} value={f.id}>
-                    {f.label}
+                    {LEGACY_LABELS[f.id] ?? f.family}{f.projectionWeight ? ` · ${f.projectionWeight}` : ''}
                   </option>
                 ))}
               </select>
@@ -167,7 +178,7 @@ export function Themes() {
             </Row>
             <Row label="weight">
               <select data-guide="appearance-weight" value={String(weight)} onChange={(e) => save('defaultFontWeight', Number(e.target.value))} className="text-sm">
-                {[300, 400, 500, 600, 700].map((w) => (
+                {[100, 200, 300, 400, 500, 600, 700, 800, 900].map((w) => (
                   <option key={w} value={String(w)}>
                     {w}
                   </option>

@@ -2,6 +2,15 @@ import { describe, expect, it } from 'vitest';
 import { guideForControl } from './contextGuide';
 
 describe('contextual control help', () => {
+  it('distinguishes a staged projection font from an immediate Appearance change', () => {
+    const draft = guideForControl({ anchor: 'themes-font-lexend', label: 'Lexend' });
+    expect(draft.task?.id).toBe('themes.adjust-text-layout');
+    expect(draft.prompt).toContain('Go live');
+    const live = guideForControl({ anchor: 'settings-font-lexend', label: 'Lexend' });
+    expect(live.task?.id).toBe('settings.appearance');
+    expect(live.prompt).toContain('immediately');
+  });
+
   it('uses the exact live action instead of a similarly named search result', () => {
     const help = guideForControl({ anchor: 'preview-unstage', label: 'Unstage', area: 'operator' });
     expect(help.task?.id).toBe('output.clear-restore');
@@ -29,6 +38,14 @@ describe('contextual control help', () => {
     expect(help.prompt).toContain('Command/Ctrl-click');
     expect(guideForControl({ anchor: 'run-selected-remove', label: 'Remove selected sections' }).prompt).toContain('remain in the libraries');
     expect(guideForControl({ anchor: 'listen', label: 'Start listening' }).prompt).toContain('Audio, at the preview’s bottom left');
+  });
+
+  it('distinguishes selection from preview and explains the media destination', () => {
+    const select = guideForControl({ anchor: 'media-select', label: 'Select poster' });
+    expect(select.prompt).toContain('Preview and Live stay');
+    const add = guideForControl({ anchor: 'media-add-run', label: 'Add 3 pictures to run' });
+    expect(add.task?.id).toBe('run.queue-content-note');
+    expect(add.prompt).toContain('first Image or Video section');
   });
 
   it('describes an unindexed control without inventing a guide topic', () => {

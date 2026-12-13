@@ -1,7 +1,7 @@
 {
   "name": "ai-preacher-assistant",
   "private": true,
-  "version": "0.4.19",
+  "version": "0.4.20",
   "license": "SEE LICENSE IN LICENSE",
   "description": "Trilorah — church presentation software with an agentic sermon engine. Beautiful, effortless, intelligent.",
   "main": "dist-electron/main.js",
@@ -65,6 +65,12 @@
   },
   "devDependencies": {
     "@electron/rebuild": "3.7.0",
+    "@fontsource-variable/archivo": "5.3.1",
+    "@fontsource-variable/bitter": "5.3.1",
+    "@fontsource-variable/league-spartan": "5.3.1",
+    "@fontsource-variable/lexend": "5.3.1",
+    "@fontsource-variable/nunito": "5.3.1",
+    "@fontsource-variable/roboto-condensed": "5.3.1",
     "@tailwindcss/vite": "4.1.18",
     "@types/better-sqlite3": "7.6.13",
     "@types/node": "24.10.4",

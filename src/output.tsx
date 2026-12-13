@@ -20,7 +20,7 @@ import { clampTransitionMs, isTextTransition, type TextTransition } from '../sha
 import { resolveTextAlign, resolveTextPosition, type TextAlignOption } from '../shared/textPosition';
 import { clampTextWidth, textWidthFrame, TEXT_WIDTH } from '../shared/textWidth';
 import { formatDisplayText, resolveTextCase, type TextCase } from '../shared/textCase';
-import { LYRIC_TYPE, lyricLetterSpacing, resolveTextSpacing, TEXT_SPACING, type TextSpacing } from '../shared/textSpacing';
+import { LYRIC_TYPE, lyricLetterSpacing, lyricWeight, resolveTextSpacing, TEXT_SPACING, type TextSpacing } from '../shared/textSpacing';
 import './output.css';
 import { LEGACY_FACES, SCRIPTURE_FACES, TEXT_OUTLINE, TEXT_SHADOW, clampTextOutline, clampTextShadow, verseTextOutline, verseTextShadow } from '../shared/displayFont';
 import { watchVersionCredits } from './lib/versionCredits';
@@ -109,10 +109,7 @@ interface Theme {
   textTransitionMs: number;
 }
 
-/* Every face a church can pick — the curated Google faces AND the legacy
-   presets older builds wrote. Settings' 'cormorant' used to miss this table
-   and quietly fall back to Georgia on the wall. The faces themselves are
-   loaded with their full weight ranges in output.html. */
+/* The same font registry as Preview, including older saved presets. */
 const FONT_PRESETS: Record<string, string> = Object.fromEntries(
   [...SCRIPTURE_FACES, ...LEGACY_FACES].map((f) => [f.id, f.stack]),
 );
@@ -571,7 +568,7 @@ function OutputSurface() {
     '--text-letter-spacing': textSpacing.letterSpacing,
     '--text-line-spacing': String(textSpacing.lineHeightDelta),
     '--lyric-scale': String(LYRIC_TYPE.scale),
-    '--lyric-weight': String(LYRIC_TYPE.weight),
+    '--lyric-weight': String(lyricWeight(theme.weight)),
     '--lyric-line-height': String(LYRIC_TYPE.lineHeight),
     '--lyric-letter-spacing': lyricLetterSpacing(theme.textCase, theme.textSpacing),
     '--text-left': `${textFrame.left}%`,

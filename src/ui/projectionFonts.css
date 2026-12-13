@@ -1,0 +1,9 @@
+/* Vite bundles the normal variable weights in both windows. Fontsource
+   splits the files by Unicode range so each line loads only what it uses.
+   License texts ship in public/fonts. */
+@import "@fontsource-variable/archivo/index.css";
+@import "@fontsource-variable/lexend/index.css";
+@import "@fontsource-variable/league-spartan/index.css";
+@import "@fontsource-variable/roboto-condensed/index.css";
+@import "@fontsource-variable/nunito/index.css";
+@import "@fontsource-variable/bitter/index.css";

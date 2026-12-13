@@ -4,7 +4,7 @@ import { AutoAdvance } from './AutoAdvance';
 import { BookClarification, ScriptureTools } from './ScriptureTools';
 import { useLibraryNavigation } from '../../stores/libraryNavigation';
 import { mediaPreview } from '../../lib/mediaPreview';
-import { MediaLibraryCard, MediaLibraryGrid } from './MediaLibraryCards';
+import { MediaLibraryGrid } from './MediaLibraryCards';
 import { useOperatorTyping } from '../../lib/useOperatorTyping';
 import { QrProjectionConfirm } from './QrProjectionConfirm';
 import type { ScriptureReferenceInputHandle } from '../../ui/primitives/ScriptureReferenceInput';
@@ -32,6 +32,7 @@ import { toDisplayUrl } from '../../../shared/mediaUrl';
 import { TEXT_WIDTH } from '../../../shared/textWidth';
 import { TEXT_ALIGNMENTS, resolveTextAlign, type TextAlignOption } from '../../../shared/textPosition';
 import { resolveTextCase, type TextCase } from '../../../shared/textCase';
+import { PROJECTION_FACES, scriptureFaceById } from '../../../shared/displayFont';
 import { resolveTextSpacing, type TextSpacing } from '../../../shared/textSpacing';
 import { forgetTriMedia, normalizeTriTheme, readTriLocal, stageTriDisplay, updateStagedTriDisplay, TRI_DISPLAY_EVENT, TRI_DISPLAY_KEY, TRI_THEME_EVENT, TRI_THEME_KEY } from '../../lib/triClient';
 import { arrangeSongCards, editSongCard, playedOrder, songCards } from '../../../shared/songCards';
@@ -383,7 +384,7 @@ interface ThemeSettings {
   blur: number;
   shadow: number;
   font: FontOption;
-  /** Settings → Appearance's face, carried for drawing only (slide.tsx). */
+  /** The selected face stays with the draft until it is published. */
   facePreset?: string;
   textCase?: TextCase;
   textSpacing?: TextSpacing;
@@ -627,12 +628,21 @@ function ThemesEditor({
   const matches = (keywords: string) => terms.every(term => keywords.includes(term));
   const clearSearch = () => { setQuery(''); searchToolbar.current?.querySelector('input')?.focus(); };
   const textGroups = [
-    { id: 'font', keywords: 'text font typeface typography case uppercase lowercase capital spacing letters tracking', content:
+    { id: 'font', keywords: 'text fonts typeface typography case uppercase lowercase capital spacing letters tracking bold for projection heavy back row ' +
+        PROJECTION_FACES.map(face => face.family.toLowerCase()).join(' '), content:
       <DisplayFontPicker
         value={theme.font}
+        facePreset={theme.facePreset}
+        onProjectionChange={(face) => onChange({
+          ...theme,
+          font: face.kind === 'serif' ? 'serif' : 'default',
+          facePreset: face.id,
+          weight: face.projectionWeight,
+          textCase: resolveTextCase(theme.textCase, theme.font),
+        })}
         textCase={resolveTextCase(theme.textCase, theme.font)}
         textSpacing={resolveTextSpacing(theme.textSpacing)}
-        onChange={(font) => onChange({ ...theme, font, textCase: resolveTextCase(theme.textCase, theme.font) })}
+        onChange={(font) => onChange({ ...theme, font, facePreset: undefined, textCase: resolveTextCase(theme.textCase, theme.font) })}
         onTextCaseChange={(textCase) => onChange({ ...theme, font: theme.font === 'uppercase' ? 'default' : theme.font, textCase })}
         onTextSpacingChange={(textSpacing) => onChange({ ...theme, textSpacing })}
       /> },
@@ -1094,6 +1104,11 @@ function MediaBrowser({ selected, live, onChoose, onBackgroundGone, onOpenSettin
     const next = gone.id === selected ? onBackgroundGone?.() : undefined;
     setNotice(next ? `deleted ${gone.label} · the preview is on ${next} now` : `deleted ${gone.label}`);
   };
+  const showGrid = !online && view === 'media' && shown.length > 0;
+  const filters = <MediaKindPicker value={kind} onChange={setKind} />;
+  const dragHint = drag.active?.batch ? 'Drop the selection in Run of Show'
+    : carried ? 'Drop in Run of Show or drag to a screen for a background'
+    : finder.active ? finderPaneHint(view, finder.kinds, finderHere) : '';
   const pill = 'flex h-[var(--tri-field-h)] min-w-0 items-center gap-1 tri-rounded-control border border-white/10 bg-white/[0.035] p-1';
   const button = 'flex h-[calc(var(--tri-field-h)-10px)] shrink-0 items-center justify-center rounded-md px-3 text-xs transition-colors hover:bg-white/10 focus-visible:outline focus-visible:outline-2';
   return (
@@ -1101,7 +1116,16 @@ function MediaBrowser({ selected, live, onChoose, onBackgroundGone, onOpenSettin
       {/* A container, so the add action can drop its words before the row —
           which does not wrap — runs out of room. */}
       <div role="toolbar" aria-label="media library" className="library-toolbar @container/mediabar flex shrink-0 items-center gap-2">
-        <div className="library-toolbar-search"><SearchField guideId="media-search" operatorSearch ariaLabel={`Search ${view}`} placeholder="Start typing to search" value={query} onChange={setQuery} /></div>
+        <div className="library-toolbar-search" onKeyDown={event => {
+          if (event.nativeEvent.isComposing) return;
+          if (event.key === 'Escape' && query) {
+            event.stopPropagation();
+            setQuery('');
+          } else if (event.key === 'ArrowDown' && showGrid) {
+            event.preventDefault();
+            root.current?.querySelector<HTMLButtonElement>('.media-library-card__select')?.focus();
+          }
+        }}><SearchField guideId="media-search" operatorSearch ariaLabel={`Search ${view}`} placeholder="Start typing to search" value={query} onChange={setQuery} /></div>
         <div className={pill} role="group" aria-label="Search source">
           <button type="button" data-guide="media-online" className={`${button} ${online ? 'bg-white/10' : ''}`} aria-label="search online" title="search online" aria-pressed={online} onClick={() => { setOnline(true); }}><GlobeIcon selected={online} size={15} /></button>
           {/* A filter, not an add: it shows what is already on this laptop's
@@ -1130,17 +1154,16 @@ function MediaBrowser({ selected, live, onChoose, onBackgroundGone, onOpenSettin
             aria-pressed={view === value} onClick={() => { setView(value); setQuery(''); setNotice(''); }}>{value}</button>)}
         </div>
       </div>
-      <MediaKindPicker value={kind} onChange={setKind} />
+      {!showGrid && filters}
       {online ? (
         <div className="min-h-0 flex-1">
           <StockSearch searchQuery={query} searchMode={view} mediaKind={kind} onPick={store} onOpenSettings={onOpenSettings} />
         </div>
       ) : <>
-      <div role="status" className="media-browser__notice shrink-0 text-xs text-[var(--tri-ink-muted)]">{carried
-        ? 'drop on themes, the preview or the live screen to use it as a background'
-        : finder.active ? finderPaneHint(view, finder.kinds, finderHere)
-        : notice || (view === 'media' && folder && !shown.length ? 'nothing in this folder yet · under all, choose this folder in the menu under a picture'
-        : view === 'themes' ? 'click to preview a background · double-click to put it on the wall now' : 'select to preview · drag to themes or into the service')}</div>
+      {!showGrid && <div role="status" className="media-browser__notice shrink-0 text-xs text-[var(--tri-ink-muted)]">
+        {dragHint || notice || (view === 'media' && folder && !shown.length ? 'nothing in this folder yet · under all, choose this folder in the menu under a picture'
+          : view === 'themes' ? 'click to preview a background · double-click to put it on the wall now' : '')}
+      </div>}
       {view === 'media' && !online && <div className="media-folders shrink-0" role="group" aria-label="media folders">
         <button type="button" data-guide="media-folder-all" className="media-folder-chip" aria-pressed={folder === null} onClick={() => setFolder(null)}>all<small>{library.filter(onShelf).length}</small></button>
         {folderState.folders.map(f => <button key={f.id} type="button" data-guide="media-folder" className="media-folder-chip" aria-pressed={folder === f.id} onClick={() => { setFolder(f.id); setFolderEdit(null); }}>
@@ -1161,29 +1184,20 @@ function MediaBrowser({ selected, live, onChoose, onBackgroundGone, onOpenSettin
               </span>}
             </>}
       </div>}
-      {shown.length ? view === 'media' ? <MediaLibraryGrid key={`${view}-${kind}`}>
-        {shown.map(media => <MediaLibraryCard key={media.id} src={mediaSrc(media)} label={media.label} detail={media.detail}
-          kind={media.kind ?? 'photo'} hasPoster={!!media.poster}
-          selected={projector.preview?.source === 'media' && projector.preview.id === media.id}
-          live={live === media.id || (projector.screen === 'live' && projector.live?.source === 'media' && projector.live.id === media.id)}
-          dragProps={media.url ? drag.bind(() => ({ source: 'media', mediaId: media.id, label: media.label, preview: mediaSrc(media), path: media.url, mediaKind: media.kind ?? 'photo', ...(media.playback ? { playback: media.playback } : {}) })) : undefined}
-          onSelect={() => press(media)}
-          onBackground={canBeBackground(media) ? () => {
-            /* A COPY goes to themes; the card stays in media. Moving it used
-               to turn a clip into a silent looping background that could no
-               longer be staged as content with its sound — and the operator
-               could not tell where it had gone. */
-            const copy = { ...media, id: `${media.id}::bg`, collection: 'themes' as const };
-            addMedia(copy);
-            void onChoose(copy.id, 'preview', 'pick').then(said => setNotice(`copied to themes · ${said}`));
-          } : undefined}
-          onRemove={media.url ? () => remove(media) : undefined}
-          folderControl={media.url && folderState.folders.length ? <select aria-label={`Folder for ${media.label}`} data-guide="media-card-folder" value={folderState.items[media.id] ?? ''} onChange={e => void moveMediaToFolder(media.id, e.target.value || null)}>
+      {shown.length ? view === 'media' ? <MediaLibraryGrid key={JSON.stringify([folder, kind, query])} items={shown} filters={filters}
+        folderControl={media => media.url && folderState.folders.length ? <select aria-label={`Folder for ${media.label}`} data-guide="media-card-folder" value={folderState.items[media.id] ?? ''} onChange={e => void moveMediaToFolder(media.id, e.target.value || null)}>
             <option value="">no folder</option>
             {folderState.folders.map(f => <option key={f.id} value={f.id}>{f.name}</option>)}
           </select> : undefined}
-        />)}
-      </MediaLibraryGrid> : <MediaGrid key={`${view}-${kind}-${query}`}>{shown.map(media => <div key={media.id} className="group/media relative min-w-0" {...(media.url ? drag.bind(() => ({ source: 'media', mediaId: media.id, label: media.label, preview: mediaSrc(media), path: media.url, mediaKind: media.kind ?? 'photo', ...(media.playback ? { playback: media.playback } : {}) })) : {})}
+        previewId={projector.preview?.source === 'media' ? projector.preview.id : undefined}
+        liveId={projector.screen === 'live' && projector.live?.source === 'media' ? projector.live.id : undefined}
+        backgroundId={live} notice={notice} dragHint={dragHint} onDismissNotice={() => setNotice('')}
+        onPreview={press} onRemove={remove} onBackground={media => {
+          // Keep the standalone original, including a video's sound.
+          const copy = { ...media, id: `${media.id}::bg`, collection: 'themes' as const };
+          addMedia(copy);
+          void onChoose(copy.id, 'preview', 'pick').then(said => setNotice(`copied to themes · ${said}`));
+        }} /> : <MediaGrid key={`${view}-${kind}-${query}`}>{shown.map(media => <div key={media.id} className="group/media relative min-w-0" {...(media.url ? drag.bind(() => ({ source: 'media', mediaId: media.id, label: media.label, preview: mediaSrc(media), path: media.url, mediaKind: media.kind ?? 'photo', ...(media.playback ? { playback: media.playback } : {}) })) : {})}
         onClick={() => press(media)} onDoubleClick={() => pressTwice(media)}>
         <MediaCard src={mediaSrc(media)} label={media.label} detail={media.detail} selected={view === 'themes' && selected === media.id} badge={media.kind === 'video' ? 'video' : null}
           live={live === media.id} />
@@ -4858,12 +4872,10 @@ function LiveBody({ state, backgroundDrop }: { state?: string; backgroundDrop?: 
   const [liveTheme, setLiveTheme] = useState<ThemeSettings>(DEFAULT_THEME);
   const liveThemeNow = useRef(liveTheme);
   liveThemeNow.current = liveTheme;
-  /* Settings → Appearance's scripture face. The theme says serif or sans;
-     this says WHICH serif or sans, so the preview draws the letters the wall
-     will use and a push stops flattening them back to Georgia/Roboto. */
-  const [facePreset, setFacePreset] = useState<string | undefined>(undefined);
-  const facePresetNow = useRef(facePreset);
-  facePresetNow.current = facePreset;
+  /* Older layouts only chose a kind. Let them inherit Appearance's regular
+     face, but keep a bold choice explicit so Reset can leave it behind. */
+  const appearanceFace = scriptureFaceById(liveTheme.facePreset);
+  const fallbackFace = appearanceFace?.projectionWeight ? undefined : appearanceFace?.id;
   /* The wall's background as this window last wrote or read it (display
      form). A change that arrives with any other URL was made somewhere else.
      Null until the first read. */
@@ -4893,14 +4905,15 @@ function LiveBody({ state, backgroundDrop }: { state?: string; backgroundDrop?: 
        which could be an announcement photo or a video's poster. */
     const url = chosen === NO_BACKGROUND ? '' : media ? backgroundSrc(media, mediaSrc) : null;
     const appearance = readTriLocal<Record<string, unknown>>(TRI_DISPLAY_KEY, {});
-    const settings: Record<string, unknown> = { ...appearance, ...outputThemeSettings(previewTheme, url ?? '', facePresetNow.current),
+    const projected = outputThemeSettings(previewTheme, url ?? '', fallbackFace);
+    const settings: Record<string, unknown> = { ...appearance, ...projected,
       ...(typeof appearance.backgroundFit === 'string' ? { backgroundFit: appearance.backgroundFit } : {}),
       ...(typeof appearance.backgroundPosition === 'string' ? { backgroundPosition: appearance.backgroundPosition } : {}),
     };
     if (url === null) delete settings.defaultBackgroundUrl;
     else wallBg.current = toDisplayUrl(url);
     landing.current = {
-      theme: url === null ? { ...previewTheme, backgroundId: liveThemeNow.current.backgroundId } : previewTheme,
+      theme: { ...previewTheme, facePreset: projected.scriptureFontPreset, backgroundId: url === null ? liveThemeNow.current.backgroundId : chosen },
       at: Date.now(),
     };
     if (window.api) {
@@ -4910,7 +4923,7 @@ function LiveBody({ state, backgroundDrop }: { state?: string; backgroundDrop?: 
         localStorage.removeItem(TRI_DISPLAY_KEY);
       }
     }
-  }), [projector.beforeSend, previewTheme, themeLibrary]);
+  }), [projector.beforeSend, previewTheme, themeLibrary, fallbackFace]);
 
   /* The pushed theme goes on with the pushed item — before the browser
      paints the frame the item arrives in, so the box changes once. */
@@ -4961,7 +4974,6 @@ function LiveBody({ state, backgroundDrop }: { state?: string; backgroundDrop?: 
         return;
       }
       landing.current = null;
-      setFacePreset(typeof settings.scriptureFontPreset === 'string' ? settings.scriptureFontPreset : undefined);
       const raw = typeof settings.defaultBackgroundUrl === 'string' ? settings.defaultBackgroundUrl : '';
       const url = toDisplayUrl(raw);
       let backgroundId = wallUrlToMediaId(url, getMediaLibrary(), mediaSrc, liveThemeNow.current.backgroundId);
@@ -4972,13 +4984,24 @@ function LiveBody({ state, backgroundDrop }: { state?: string; backgroundDrop?: 
       }
       const id = backgroundId;
       const elsewhere = !first && url !== wallBg.current;
+      const previous = liveThemeNow.current;
+      const next = liveThemeFromSettings(settings, previous, id);
+      // Settings also edits the projector directly. Adopt only changes from
+      // outside the draft, never an unrelated refresh or our own delivery.
+      const initialFace = first && !restoredTheme.current && !!scriptureFaceById(next.facePreset)?.projectionWeight;
+      const faceChanged = initialFace || (!first && next.facePreset !== previous.facePreset);
+      const weightChanged = initialFace || (!first && next.weight !== previous.weight);
       first = false;
       wallBg.current = url;
-      setLiveTheme((current) => {
-        const next = liveThemeFromSettings(settings, current, id);
-        return sameTheme(next, current) ? current : next;
-      });
-      if (elsewhere) setPreviewTheme((prev) => (prev.backgroundId === id ? prev : { ...prev, backgroundId: id }));
+      if (!sameTheme(next, previous)) setLiveTheme(next);
+      if (elsewhere || faceChanged || weightChanged) {
+        setPreviewTheme((prev) => ({
+          ...prev,
+          ...(elsewhere ? { backgroundId: id } : {}),
+          ...(faceChanged ? { font: next.font, facePreset: next.facePreset } : {}),
+          ...(weightChanged ? { weight: next.weight } : {}),
+        }));
+      }
     };
     resyncWall.current = () => soon();
     void sync();
@@ -5647,8 +5670,8 @@ function LiveBody({ state, backgroundDrop }: { state?: string; backgroundDrop?: 
               say={say}
               editingTheme={TABS[tab]?.id === 'themes'}
               onThemeChange={setPreviewTheme}
-              previewTheme={facePreset ? { ...previewTheme, facePreset } : previewTheme}
-              liveTheme={facePreset ? { ...liveTheme, facePreset } : liveTheme}
+              previewTheme={previewTheme.facePreset || !fallbackFace ? previewTheme : { ...previewTheme, facePreset: fallbackFace }}
+              liveTheme={liveTheme}
               onFiles={dropFiles}
 
             />

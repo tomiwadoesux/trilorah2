@@ -1,5 +1,13 @@
 # Third-party notices
 
+## Projector fonts
+
+The desktop and output windows bundle the variable fonts Archivo, Bitter,
+League Spartan, Lexend, Nunito and Roboto Condensed from
+[Fontsource](https://fontsource.org/). Each font's copyright notice and
+SIL Open Font License 1.1 are included in `public/fonts/*-LICENSE.txt`
+and shipped in the app's `fonts` directory.
+
 ## Solar icon artwork
 
 Earlier UI versions used the Bold (filled) style of **Solar**, created by

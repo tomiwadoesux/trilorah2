@@ -6,6 +6,60 @@
   transform: scale(0.97);
 }
 
+.tri-projection-fonts {
+  container-type: inline-size;
+  margin-top: 0.65rem;
+}
+
+.tri-projection-options {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.tri-projection-face {
+  position: relative;
+  min-height: 44px;
+  padding: 7px 5px;
+  border-radius: var(--tri-radius-control, 7px);
+  background: rgb(0 0 0 / 0.18);
+  box-shadow: inset 0 0 0 var(--tri-border) rgb(255 255 255 / 0.15);
+  font-size: clamp(14px, 3.45cqw, 19px);
+  text-transform: none;
+  line-height: 1.15;
+  color: var(--tri-ink);
+  cursor: pointer;
+}
+
+.tri-projection-face:hover {
+  background: rgb(255 255 255 / 0.05);
+}
+
+.tri-projection-face[aria-pressed='true'] {
+  color: var(--tri-accent-yellow, #e4d87a);
+  background: rgb(228 216 122 / 0.07);
+  box-shadow: inset 0 0 0 var(--tri-border) currentColor;
+}
+
+.tri-projection-face[aria-pressed='true']::after {
+  content: '';
+  position: absolute;
+  inset: auto calc(50% - 10px) 4px;
+  height: 3px;
+  border-radius: 2px;
+  background: currentColor;
+}
+
+.tri-projection-face:focus-visible {
+  outline: 2px solid var(--tri-ink);
+  outline-offset: 2px;
+}
+
+@container (width < 415px) {
+  .tri-projection-options { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
 .tri-case-sample {
   display: grid;
   text-transform: none;

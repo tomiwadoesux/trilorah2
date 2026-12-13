@@ -7,21 +7,25 @@ export function displayFontFamily(font: string): string {
   return font === 'serif' ? DISPLAY_FONTS.serif : DISPLAY_FONTS.default;
 }
 
-/**
- * The curated scripture faces — Google Fonts, loaded with their FULL weight
- * range in design.html and output.html so the boldness slider has real thick
- * and thin to work with, not a synthetic bold smeared over one weight.
- *
- * One list, shared by Settings (the picker), the preview renderer and the
- * projector window, so a face chosen in one place resolves to the same
- * letters everywhere.
- */
+/** Shared by the theme and settings pickers, preview, and output. */
 export interface ScriptureFace {
   id: string;
   family: string;
   stack: string;
   kind: 'serif' | 'sans';
+  /** A suggested starting weight only. The operator can still use Boldness. */
+  projectionWeight?: 800 | 900;
 }
+
+/** Locally bundled faces with genuine extra-bold and black weights. */
+export const PROJECTION_FACES = [
+  { id: 'lexend', family: 'Lexend', stack: '"Lexend Variable", system-ui, sans-serif', kind: 'sans', projectionWeight: 800 },
+  { id: 'archivo', family: 'Archivo', stack: '"Archivo Variable", Arial, sans-serif', kind: 'sans', projectionWeight: 900 },
+  { id: 'league-spartan', family: 'League Spartan', stack: '"League Spartan Variable", system-ui, sans-serif', kind: 'sans', projectionWeight: 900 },
+  { id: 'nunito', family: 'Nunito', stack: '"Nunito Variable", system-ui, sans-serif', kind: 'sans', projectionWeight: 900 },
+  { id: 'bitter', family: 'Bitter', stack: '"Bitter Variable", Georgia, serif', kind: 'serif', projectionWeight: 800 },
+  { id: 'roboto-condensed', family: 'Roboto Condensed', stack: '"Roboto Condensed Variable", Arial, sans-serif', kind: 'sans', projectionWeight: 900 },
+] satisfies ScriptureFace[];
 
 export const SCRIPTURE_FACES: ScriptureFace[] = [
   { id: 'cormorant', family: 'Cormorant Garamond', stack: '"Cormorant Garamond", Georgia, serif', kind: 'serif' },
@@ -36,6 +40,7 @@ export const SCRIPTURE_FACES: ScriptureFace[] = [
   { id: 'outfit', family: 'Outfit', stack: '"Outfit", system-ui, sans-serif', kind: 'sans' },
   { id: 'jakarta', family: 'Plus Jakarta Sans', stack: '"Plus Jakarta Sans", system-ui, sans-serif', kind: 'sans' },
   { id: 'figtree', family: 'Figtree', stack: '"Figtree", system-ui, sans-serif', kind: 'sans' },
+  ...PROJECTION_FACES,
 ];
 
 /** The presets older builds wrote; kept so a saved church file still resolves. */

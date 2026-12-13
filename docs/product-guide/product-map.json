@@ -1071,6 +1071,8 @@
         "media shelf",
         "media card",
         "picture/video thumbnail cards with visible names and type labels",
+        "card checkboxes, Shift-click, Command/Ctrl-click and drag selection",
+        "Add to run, right-click menu, Clear selection and Undo",
         "use as a background",
         "remove from library"
       ],
@@ -1081,14 +1083,17 @@
       "completion": [
         "Imported cards appear",
         "Import progress resolves with result notice",
-        "Single imported or selected media item is staged",
+        "A single imported file or a clicked thumbnail is staged",
         "The shelf switches to pictures or videos to match what was added",
-        "Selected standalone media has a preview badge; selecting it does not send it live"
+        "The preview badge and ticked cards show independent states",
+        "Adding ticked cards to Run of Show keeps Preview and Live unchanged"
       ],
       "limitations": [
         "Cancellation is not success.",
         "A mixed import shows whichever kind came in more; the status line says how many of the others are under pictures or videos.",
-        "Theme-shelf clicks stage backgrounds instead of standalone content."
+        "Theme-shelf clicks stage backgrounds instead of standalone content.",
+        "Selection is local to the current set of picture or video results. Only a single card can be dropped onto a screen or Themes.",
+        "Undo applies to consecutive media additions until another run edit or reload."
       ],
       "status": "wired",
       "sources": [
@@ -1098,7 +1103,19 @@
         },
         {
           "path": "src/design/screens/MediaLibraryCards.tsx",
-          "symbol": "MediaLibraryCard"
+          "symbol": "MediaLibraryGrid"
+        },
+        {
+          "path": "src/ui/primitives/useCollectionSelection.ts",
+          "symbol": "useCollectionSelection"
+        },
+        {
+          "path": "src/design/screens/drag.tsx",
+          "symbol": "DragProvider"
+        },
+        {
+          "path": "electron/collectionMenu.ts",
+          "symbol": "installCollectionMenus"
         },
         {
           "path": "src/design/screens/mediaLibrary.ts",
@@ -1117,7 +1134,12 @@
       "guideReady": false,
       "guideAnchors": [
         "library-media",
-        "media-import"
+        "media-import",
+        "media-card",
+        "media-select",
+        "media-add-run",
+        "media-clear-selection",
+        "media-undo"
       ],
       "execution": "Opens Media and local filter; points at Add from laptop and prompts for user file choice.",
       "since": "0.4.6",
@@ -1173,8 +1195,9 @@
         {
           "id": "media-preview",
           "say": [
-            "Choose a thumbnail to preview it. The name stays beneath the picture.",
-            "Picture and video cards show their type. Select one to preview."
+            "Click a thumbnail to preview. Tick cards to queue them together.",
+            "Preview one picture or tick several and choose Add to run.",
+            "Drag across cards from a gap. Right-click to add the selection."
           ],
           "anchor": "media-card",
           "do": "choose"
@@ -2034,7 +2057,9 @@
         "remove",
         "default order of service",
         "List / Grid view",
-        "expand / collapse section in List view"
+        "expand / collapse section in List view",
+        "select sections from a gap, Shift-click a range or Command/Ctrl-click individual sections",
+        "right-click or Shift+F10 for section actions"
       ],
       "preconditions": [
         "Operator surface",
@@ -2247,6 +2272,7 @@
       ],
       "completion": [
         "run.segments[].items contains queued content or edited note",
+        "Add to run queues selected media in library order in the first matching section, creating one if needed. Dropping on a section queues the selection there.",
         "Expanded List sections show image, song, and presentation cards two per row, with preview and available live controls"
       ],
       "limitations": [
@@ -2261,7 +2287,11 @@
         },
         {
           "path": "src/design/screens/Live.tsx",
-          "symbol": "SegmentAdd"
+          "symbol": "RunDragBridge"
+        },
+        {
+          "path": "src/lib/runAdditions.ts",
+          "symbol": "createRunAdditions"
         },
         {
           "path": "src/design/screens/run/RunRail.tsx",
@@ -2815,8 +2845,9 @@
       "controls": [
         "App colour swatches",
         "Colour mode",
-        "Scripture font",
-        "Advanced default weight / text colour"
+        "Scripture font including Bold for projection",
+        "Boldness",
+        "Advanced text colour"
       ],
       "preconditions": [
         "Desktop required for persisted engine settings"
@@ -2829,7 +2860,8 @@
       "limitations": [
         "App colour follows a separate local-storage path",
         "Advanced reset button has no handler",
-        "Rendered scripture font effect not runtime-tested"
+        "Font changes here affect live output immediately. Use Themes for a preview first.",
+        "Physical projection remains unverified."
       ],
       "status": "wired",
       "sources": [
@@ -3533,6 +3565,8 @@
       "entry": "Themes library tab",
       "controls": [
         "DisplayFontPicker",
+        "Bold for projection",
+        "Boldness",
         "text size",
         "reference size",
         "shadow strength",
@@ -3550,7 +3584,9 @@
       ],
       "completion": [
         "Updated previewTheme",
-        "Rendered preview reflects requested settings"
+        "Rendered preview reflects requested settings",
+        "Lexend and Bitter start at 800. Archivo, League Spartan, Nunito and Roboto Condensed start at 900.",
+        "The six projection fonts load offline. Lyrics use at least 700."
       ],
       "limitations": [
         "Draft theme changes publish through preview Go live. Ordinary scripture sends and navigation retain the current live theme.",
@@ -3561,6 +3597,14 @@
         {
           "path": "src/design/screens/Live.tsx",
           "symbol": "ThemesEditor"
+        },
+        {
+          "path": "shared/displayFont.ts",
+          "symbol": "PROJECTION_FACES"
+        },
+        {
+          "path": "src/lib/outputTheme.ts",
+          "symbol": "outputThemeSettings"
         }
       ],
       "runtimeTested": false,

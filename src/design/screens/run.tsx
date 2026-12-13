@@ -10,7 +10,8 @@ import {
   type ReactNode,
 } from 'react';
 import { defaultSegments, type PlannedSegment } from '../../../shared/runPlan';
-import { applyRunDrop, moveRunSegments, type RunCarry } from '../../../shared/runCards';
+import { createRunAdditions } from '../../lib/runAdditions';
+import { moveRunSegments, type RunCarry } from '../../../shared/runCards';
 
 /*
  * The run of service — segments, and what is queued inside each.
@@ -61,6 +62,8 @@ interface RunValue {
   /** A drop from the drag layer. A null segment means "nowhere in
       particular" — see dropInto: it makes the segment the carry belongs in. */
   dropInto: (segmentKey: string | null, items: RunCarry[]) => void;
+  lastMediaCount: number;
+  undoMediaAddition: () => void;
   remove: (segmentKey: string, itemKey: string) => void;
   /** Rewrite one item's label — how a note is edited in place. */
   updateItem: (segmentKey: string, itemKey: string, label: string) => void;
@@ -217,9 +220,12 @@ export function RunProvider({ children }: { children: ReactNode }) {
     setOpen((prev) => (prev.includes(segmentKey) ? prev : [...prev, segmentKey]));
   }, []);
 
+  const [additions] = useState(createRunAdditions);
+  const lastMediaCount = additions.count(segments);
+  const undoMediaAddition = useCallback(() => setSegments(additions.undo), [additions, setSegments]);
   const dropInto = useCallback((target: string | null, items: RunCarry[]) => {
-    setSegments(previous => applyRunDrop(previous, target, items, () => `run-${++seq.current}`));
-  }, []);
+    setSegments(previous => additions.drop(previous, target, items, () => `run-${++seq.current}`));
+  }, [additions, setSegments]);
 
   const remove = useCallback((segmentKey: string, itemKey: string) => {
     setSegments((prev) =>
@@ -294,6 +300,8 @@ export function RunProvider({ children }: { children: ReactNode }) {
       queue,
       queueMany,
       dropInto,
+      lastMediaCount,
+      undoMediaAddition,
       remove,
       updateItem,
       loadSundayTemplate,
@@ -317,6 +325,8 @@ export function RunProvider({ children }: { children: ReactNode }) {
       queue,
       queueMany,
       dropInto,
+      lastMediaCount,
+      undoMediaAddition,
       remove,
       updateItem,
       loadSundayTemplate,

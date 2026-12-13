@@ -1,3 +1,4 @@
+import { scriptureFaceById } from '../../../shared/displayFont';
 import { GradientLab } from './GradientLab';
 import { useEffect, useState, type ReactNode } from 'react';
 import { cx, surface, Button, SearchField, SettingsIcon, MicIcon, BookIcon, SparkleIcon, MediaIcon, PencilIcon, CheckIcon, ResetIcon, TrashIcon, ChevronRightIcon, IconCredits, type SelectOption } from '../../ui';
@@ -169,7 +170,7 @@ const PAGES: Page[] = [
     rows: [
       { kind: 'segment', key: 'appAurora', label: 'App colour', blurb: 'The colour behind your workspace. Buttons take on its tint.', value: 'fern', options: ['fern', 'iris', 'tide', 'ember', 'rose'] },
       { kind: 'segment', key: 'colorMode', label: 'Colour mode', blurb: 'The booth is dark. So is the default.', value: 'dark', options: ['dark', 'light'] },
-      { kind: 'fonts', key: 'scriptureFontPreset', label: 'Scripture font', blurb: 'The face the congregation reads. Themes choose serif or sans serif; this is which serif and which sans they get.', value: 'cormorant', faces: SCRIPTURE_FACES },
+      { kind: 'fonts', key: 'scriptureFontPreset', label: 'Scripture font', blurb: 'Changes here reach the projector immediately. To try a font in preview, open Themes.', value: 'cormorant', faces: SCRIPTURE_FACES },
       { kind: 'slider', key: 'defaultFontWeight', label: 'Boldness', blurb: 'How heavy the scripture text is drawn, from thin to black.', value: 600, min: 100, max: 900, step: 100 },
       { kind: 'slider', key: 'textShadow', label: 'Text shadow', blurb: 'The dark glow behind the words, so they stay readable over a bright picture.', value: 65, min: 0, max: 100, step: 5 },
       { kind: 'text', key: 'defaultTextColor', label: 'Default text colour', blurb: '', value: '#ffffff', advanced: true },
@@ -328,6 +329,7 @@ function PageBody({ page }: { page: Page }) {
      rather than show a projector that is not plugged in. */
   const outputs = useOutputsStatus(page.rows.some((r) => r.kind === 'displays'));
   const withLiveOptions = (r: Row): Row => {
+    if (r.kind === 'fonts') return { ...r, weight: Number(values.defaultFontWeight) };
     if (r.key === 'displayVersion' && versions && r.kind === 'select') {
       const installed: SelectOption[] = sortVersions(versions).map((v) => {
         const row = bibleRows?.versions.find((entry) => entry.code === v && entry.available);
@@ -372,7 +374,9 @@ function PageBody({ page }: { page: Page }) {
   const set = (key: string) => (next: unknown) => {
     /* Local first: the operator's own input is never yanked back while a
        write is in flight. */
-    setValues((v) => ({ ...v, [key]: next }));
+    const weight = key === 'scriptureFontPreset' ? scriptureFaceById(next)?.projectionWeight : undefined;
+    const changes = { [key]: next, ...(weight ? { defaultFontWeight: weight } : {}) };
+    setValues((v) => ({ ...v, ...changes }));
     if (key === 'appAurora') {
       document.documentElement.dataset.aurora = String(next);
       try { localStorage.setItem('trilorah.aurora', String(next)); } catch { /* session only */ }
@@ -381,9 +385,8 @@ function PageBody({ page }: { page: Page }) {
     }
     const api = window.api;
     if (!api?.setSetting) return;
-    void api
-      .setSetting(key, next)
-      .then((ok) => setSaved({ key, ok: ok !== false }))
+    void Promise.all(Object.entries(changes).map(([field, value]) => api.setSetting(field, value)))
+      .then((results) => setSaved({ key, ok: results.every((ok) => ok !== false) }))
       .catch(() => setSaved({ key, ok: false }));
   };
   const n = PAGES.indexOf(page) + 1;
@@ -491,7 +494,8 @@ export function SettingsSurface({ pageId }: { pageId: string }) {
     ? PAGES.filter(
         (p) =>
           p.title.toLowerCase().includes(q) ||
-          p.rows.some((r) => 'label' in r && (r.label.toLowerCase().includes(q) || r.key.toLowerCase().includes(q))),
+          p.rows.some((r) => 'label' in r && (r.label.toLowerCase().includes(q) || r.key.toLowerCase().includes(q) ||
+            (r.kind === 'fonts' && ('bold for projection'.includes(q) || r.faces.some(face => face.family.toLowerCase().includes(q)))))),
       ).map((p) => p.id)
     : null;
 

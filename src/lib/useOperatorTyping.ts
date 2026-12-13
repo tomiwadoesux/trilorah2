@@ -51,6 +51,19 @@ export function useOperatorTyping({ enabled, root, search, revealSearch, activeL
       const target = path[0] ?? null;
       const active = document.activeElement;
       const controls = [...path, ...(active ? [active] : [])];
+      // Find stays in the visible library. Leave editors, dialogs and other
+      // surfaces to their own shortcuts.
+      if ((event.metaKey || event.ctrlKey) && !event.altKey && !event.shiftKey &&
+        event.key.toLowerCase() === 'f' && !event.defaultPrevented && !event.isComposing &&
+        (target === document.body || (target && root.current?.contains(target))) && !hasOpenTypingInteraction(document)) {
+        const input = libraryInput();
+        if (input && (input === active || !controls.some(ownsTextInput))) {
+          event.preventDefault();
+          input.focus({ preventScroll: true });
+          input.select();
+          return;
+        }
+      }
       if (!shouldRouteOperatorTyping(event, {
         enabled,
         withinOperator: target === document.body || target === document.documentElement || !!(target && root.current?.contains(target)),

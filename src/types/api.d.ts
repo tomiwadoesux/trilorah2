@@ -528,6 +528,7 @@ interface SongsApi {
 
 type TriPackageApi = import('../../shared/triBridge').TriApi;
 interface WindowApi extends Partial<TriPackageApi> {
+  popupCollectionMenu?(request: import('../../shared/collectionMenu').CollectionMenuRequest): Promise<string | null>;
   getServiceNotices?(): Promise<import('../../shared/serviceNotice').ServiceNotice[]>;
   onServiceNotice?(callback: (notice: import('../../shared/serviceNotice').ServiceNotice) => void): Unsubscribe;
   retryPublishing?(): Promise<{ pending: number; lastError: string | null }>;

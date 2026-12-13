@@ -5,6 +5,7 @@ import type { LiveContent } from '../shared/liveContent'
 import type { MediaPlayback } from '../shared/mediaPlayback'
 import type { ImportedSong } from './songs/import'
 import type { RecognitionWithdrawal } from '../shared/recognitionWithdrawal'
+import type { CollectionMenuRequest } from '../shared/collectionMenu'
 import type { TriApi } from '../shared/triBridge'
 import { operationNotice, operationNoticeKey } from '../shared/notificationOperations'
 import type { ServiceNotice } from '../shared/serviceNotice'
@@ -55,6 +56,7 @@ const triApi: TriApi = {
 }
 
 contextBridge.exposeInMainWorld('api', {
+  popupCollectionMenu: (request: CollectionMenuRequest) => ipcRenderer.invoke('collection-menu', request),
   ...triApi,
   getServiceNotices: () => invokeObserved('service-notices'),
   retryPublishing: () => invokeObserved('retry-publishing'),

@@ -1,4 +1,7 @@
 import { describe, expect, it } from 'vitest'
+import { PROJECTION_FACES } from '../../shared/displayFont'
+import { lyricWeight } from '../../shared/textSpacing'
+import { liveThemeFromSettings } from './backgroundDrop'
 import { outputThemeSettings } from './outputTheme'
 
 const theme = { backgroundId: 'selected-photo', dimness: 48, blur: 3, shadow: 65, font: 'default', size: 0, verseSize: 0, refGap: 0.45, layout: 'top', safeMargin: 7 }
@@ -18,6 +21,24 @@ describe('preview theme delivery', () => {
       scriptureFontPreset: 'modern-sans', defaultFontFamily: 'Roboto, Arial, sans-serif',
     })
   })
+  it.each(PROJECTION_FACES)('delivers $family, even when Appearance had another face', (face) => {
+    const font = face.kind === 'serif' ? 'serif' : 'default'
+    const preview = { ...theme, font, facePreset: face.id, weight: face.projectionWeight }
+    const output = outputThemeSettings(preview, '', 'inter')
+    expect(output).toMatchObject({
+      scriptureFontPreset: face.id, defaultFontFamily: face.stack, defaultFontWeight: face.projectionWeight,
+    })
+    // An external change within the same font kind still has to reach Live.
+    const live = liveThemeFromSettings(output, { ...theme, font, facePreset: font === 'serif' ? 'playfair' : 'inter' }, theme.backgroundId)
+    expect(live).toMatchObject({ font, facePreset: face.id, weight: face.projectionWeight })
+    expect(outputThemeSettings({ ...preview, weight: 700 }, '').defaultFontWeight).toBe(700)
+  })
+
+  it('keeps the Appearance fallback on older themes and the 700 minimum for lyrics', () => {
+    expect(outputThemeSettings(theme, '', 'inter').scriptureFontPreset).toBe('inter')
+    expect([undefined, 400, 600, 700, 800, 900].map(lyricWeight)).toEqual([700, 700, 700, 700, 800, 900])
+  })
+
   it('transfers the actual selected picture, dimness and blur to the output', () => {
     expect(outputThemeSettings(theme, 'local-media://file/photos/sanctuary.jpg')).toMatchObject({
       defaultBackgroundUrl: 'local-media://file/photos/sanctuary.jpg', overlayOpacity: 0.48, backgroundBlur: 3,

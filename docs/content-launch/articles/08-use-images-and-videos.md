@@ -6,8 +6,8 @@ question: "How do I import media, find online visuals, and decide how they shoul
 proposed_publication_date: "2026-04-17"
 schedule_note: "Planning date requested for March–July 2026; not a publication record"
 status: "draft — source reviewed; online-provider and media playback walkthrough pending"
-reviewed_on: "2026-10-26"
-task_ids: [media.import-preview-local, media.find-online, themes.change-background, output.publish-preview]
+reviewed_on: "2026-12-12"
+task_ids: [media.import-preview-local, run.queue-content-note, media.find-online, themes.change-background, output.publish-preview]
 ---
 
 # Add images and videos to Trilorah
@@ -20,9 +20,19 @@ Trilorah supports both, but the controls have different effects. Use the media p
 
 Open **Media** and choose **add from laptop**, or drop the file into the media library. Select the intended picture or video and wait for the import result.
 
-Find the imported item by its thumbnail and name. Picture and video cards keep their names and type labels visible beneath the image. Select a card to stage it; a **preview** badge marks your choice. If you selected several files, check which ones actually arrived. A canceled picker or failed import does not add usable content.
+Find the imported item by its thumbnail and name. Picture and video cards keep their names and type labels visible beneath the image. Click a thumbnail to stage it. A **preview** badge marks your choice. If you selected several files, check which ones actually arrived. A canceled picker or failed import does not add usable content.
 
 For video, rehearse the opening, playback, and ending on the equipment you will use. The thumbnail only shows one frame. (An extremely short rehearsal.)
+
+## Queue several pictures or videos
+
+Open **Media** and choose **pictures** or **videos**. To find a file, press Command+F on Mac or Ctrl+F on Windows. Down Arrow takes you from the search field to the first result.
+
+Tick the cards you need or drag a box from a gap between them. Shift-click selects a range. Command-click on Mac or Ctrl-click on Windows adds or removes individual cards. With the grid focused, Space toggles a card, Command+A or Ctrl+A selects all visible results, and Escape clears the selection.
+
+Choose **Add to run** above the cards or right-click a selected card and choose the command showing the count. Trilorah adds the files in library order to the first **Image** or **Video** section, creating one if needed. For a particular section, drag the group onto that section. Preview and Live stay where they are.
+
+Use **Undo** in Media to take back the last addition. Command+Z or Ctrl+Z works with the grid focused. Editing the run another way or reloading the app ends this undo history.
 
 ## Find something online
 
@@ -34,13 +44,13 @@ Select a result and wait for the download to finish. Confirm the item appears be
 
 ## Show a visual as the main content
 
-Select an item on Media's **media** shelf to stage it in preview. Check the image, crop, and intended output, then use **Go live** when it should appear.
+Click a thumbnail on the **media** shelf to stage it in preview. Check the image, crop, and intended output, then use **Go live** when it should appear.
 
 The separate **Online** tab also stages its selected material as standalone media. Use that for an event poster or a visual the speaker wants the room to see on its own.
 
 ## Put an image behind the words
 
-Use **Use as a background** beneath a Media card to move it to the **themes** shelf and prepare it in preview. You can also choose a theme from that shelf or drag suitable media onto preview. Check it with the actual scripture or lyrics.
+Use **Use as a background** beneath a Media card to copy it to the **themes** shelf and prepare it in preview. You can also choose a theme from that shelf or drag suitable media onto preview. Check it with the actual scripture or lyrics.
 
 Keep these actions distinct:
 

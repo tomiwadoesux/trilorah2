@@ -6,7 +6,7 @@ question: "Which Trilorah controls help projected words remain clear in the actu
 proposed_publication_date: "2026-06-09"
 schedule_note: "Planning date requested for March–July 2026; not a publication record"
 status: "draft — source reviewed; in-room readability check and visuals pending"
-reviewed_on: "2026-10-18"
+reviewed_on: "2026-12-12"
 task_ids: [themes.adjust-text-layout, themes.change-background, songs.create-edit-slides, output.publish-preview]
 ---
 
@@ -27,6 +27,14 @@ Open **Themes** and adjust while the words are visible. A layout that fits two l
 Use **text size** for the main words and **reference size** for the scripture reference. Keep both readable. If you keep reducing the font to fit a song, return to the song editor and split the section at a sensible phrase boundary.
 
 The congregation needs time to read and sing. Fitting every word on one slide is not the whole job.
+
+## Try heavier letters
+
+Open **Themes → Bold for projection**. Start with **Lexend** at 800. If a long line wraps too soon, compare **Roboto Condensed** at 900 on the same slide. You can also try **Archivo**, **League Spartan**, **Nunito** and **Bitter**. All six fonts work offline.
+
+Each choice sets **Boldness** to 800 or 900. Adjust it while looking at the words in Preview. Lyrics stay at 700 or above. If letters start to run together, move down one step and read the line again.
+
+Press **Go live** beneath Preview when you want the room to see your choice. Choosing a font in **Settings → Appearance** changes the live output immediately.
 
 ## Give the text space
 

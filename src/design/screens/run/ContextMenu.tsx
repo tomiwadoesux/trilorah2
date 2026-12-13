@@ -1,3 +1,4 @@
+import type { CollectionMenuEntry } from '../../../../shared/collectionMenu';
 import { popupPlacement } from '../../../lib/popupPlacement';
 import { popupBounds } from '../../../ui/primitives/usePopupPlacement';
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
@@ -36,6 +37,7 @@ export interface ContextMenuState {
   y: number;
   /** What to refocus on close. */
   from: HTMLElement | null;
+  desktop?: boolean;
   /** The precise control under the pointer, which can differ from the focusable row. */
   guideTarget?: HTMLElement | null;
 }
@@ -54,20 +56,22 @@ const OPENED = 'tri-context-menu-opened';
  * Right-click, the context-menu key and Shift+F10, as props for the row.
  * A keyboard open has no pointer, so it opens at the row's own lower-left.
  */
-export function useContextMenu() {
+export function useContextMenu(onOpen?: () => void) {
   const [at, setAt] = useState<ContextMenuState | null>(null);
   /* Two halves, because they do not always land on the same element: a
      segment header takes the right-click on the whole strip and the keys on
      the button inside it that actually holds focus. */
   const pointer = {
     onContextMenu: (e: React.MouseEvent<HTMLElement>) => {
+      if ((e.target as Element).closest('input, textarea, [contenteditable="true"]')) return;
       e.preventDefault();
       e.stopPropagation();
+      onOpen?.();
       const focusable = e.currentTarget.matches('button, [tabindex]')
         ? e.currentTarget
         : e.currentTarget.querySelector<HTMLElement>('button, [tabindex]');
       const guideTarget = e.target instanceof Element ? e.target.closest<HTMLElement>(GUIDE_ACTION_SELECTOR) : null;
-      setAt({ x: e.clientX, y: e.clientY, from: focusable, guideTarget: guideTarget ?? e.currentTarget });
+      setAt({ desktop: true, x: e.clientX, y: e.clientY, from: focusable, guideTarget: guideTarget ?? e.currentTarget });
     },
   };
   const keys = {
@@ -78,26 +82,65 @@ export function useContextMenu() {
       if (!asked || e.target !== e.currentTarget) return;
       e.preventDefault();
       e.stopPropagation();
+      onOpen?.();
       const r = e.currentTarget.getBoundingClientRect();
-      setAt({ x: r.left + 12, y: r.bottom - 2, from: e.currentTarget });
+      setAt({ desktop: true, x: r.left + 12, y: r.bottom - 2, from: e.currentTarget });
     },
   };
   return { at, pointer, keys, bind: { ...pointer, ...keys }, close: () => setAt(null) };
 }
 
-export function ContextMenu({
-  at,
-  items,
-  label,
-  onSelect,
-  onClose,
-}: {
+interface MenuProps {
   at: ContextMenuState | null;
   items: ContextMenuItem[];
   label: string;
   onSelect: (item: ContextMenuItem) => void;
   onClose: () => void;
-}) {
+}
+
+function desktopEntries(items: ContextMenuItem[]): CollectionMenuEntry[] {
+  return items.map(({ id, label, checked, danger, items: submenu }, i) => ({
+    id, label, checked,
+    separatorBefore: danger && !items[i - 1]?.danger,
+    items: submenu && desktopEntries(submenu),
+  }));
+}
+
+export function ContextMenu(props: MenuProps) {
+  const { at, items, onClose, onSelect } = props;
+  const [fallback, setFallback] = useState<ContextMenuState | null>(null);
+  const popup = at?.desktop && at !== fallback ? window.api?.popupCollectionMenu : undefined;
+  useEffect(() => {
+    if (!at || !popup) return;
+    let cancelled = false;
+    const target = at.guideTarget ?? at.from;
+    const entries = desktopEntries(items);
+    if (target) entries.push({ id: 'guide', label: 'Guide to use', separatorBefore: true });
+    // Keep exactly the commands shown at open, even if the run re-renders
+    // while the OS is tracking the pointer. Ignore replies after unmount.
+    void popup({ x: at.x, y: at.y, entries }).then(id => {
+      if (cancelled) return;
+      onClose();
+      at.from?.focus({ preventScroll: true });
+      if (id === 'guide' && target) requestControlGuide(target);
+      else if (id) {
+        const choice = items.flatMap(item => item.items ?? [item]).find(item => item.id === id);
+        if (choice) onSelect(choice);
+      }
+    }, () => { if (!cancelled) setFallback(at); });
+    return () => { cancelled = true; };
+  }, [at, popup]);
+  if (!at || popup) return null;
+  return <InWindowMenu {...props} />;
+}
+
+function InWindowMenu({
+  at,
+  items,
+  label,
+  onSelect,
+  onClose,
+}: MenuProps) {
   const menu = useRef<HTMLDivElement>(null);
   const [path, setPath] = useState<string[]>([]);
   const [pos, setPos] = useState<{ left: number; top: number } | null>(null);
@@ -223,7 +266,7 @@ export function ContextMenu({
           {item.danger && !list[index - 1]?.danger && <span aria-hidden className="mx-1 my-0.5 h-px shrink-0 bg-[rgb(255_255_255_/_0.08)]" />}
           <button
             type="button"
-            data-guide={`run-menu-${item.id}`}
+            data-guide={`${at.from?.closest('[data-media-id]') ? 'media' : 'run'}-menu-${item.id}`}
             role={item.checked !== undefined ? 'menuitemradio' : 'menuitem'}
             aria-checked={item.checked}
             aria-haspopup={item.items ? 'menu' : undefined}

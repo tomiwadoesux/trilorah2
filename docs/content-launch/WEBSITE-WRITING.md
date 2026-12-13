@@ -99,6 +99,12 @@ Theme exploration remains in preview until its Go live action; ordinary scriptur
 
 Evidence: local desktop checks for ranges, page controls, clear/restore and theme isolation; resolver, navigation, loading and duplicate-suppression tests. Microphone-to-projector rehearsal and release availability remain unverified. These are working-tree updates, not a release announcement.
 
+## Projection fonts · December 12, 2026
+
+For the volunteer checking a long verse or chorus, show **Themes → Bold for projection**. Lexend and Bitter start at 800. Archivo, League Spartan, Nunito and Roboto Condensed start at 900. The six bundled fonts work offline. The Boldness slider adjusts scripture weight, and lyrics use at least 700. Compare the same line in two fonts and check from the back row.
+
+Keep the two routes clear. Themes stages the choice until **Go live** beneath Preview. Settings → Appearance and Projector text change the live output directly. Local browser checks covered Preview and the built projector renderer with external font requests blocked. Physical projection and release availability still need verification.
+
 ## Run and song navigation · October 25, 2026
 
 The current working tree adds **List** / **Grid** to Run of Show and remembers the view on the computer. As of October 26, List view lets each section expand and collapse independently from its heading. Images, song sections, and presentation slides appear inline as cards, two per row. **Add items** opens the picker; **Open section** opens the larger editing view. Selection and reordering use the same service contents in either view.
@@ -108,6 +114,14 @@ An open song now keeps a searchable song column on the left. Choosing another so
 The column uses the shared surface and segmented controls. **On device** shows saved songs; **Scheduled** shows unique songs queued in the current run, in first-use order. Missing device songs remain visible with an unavailable label.
 
 Evidence: `RunRail.tsx`, `run.css`, `drag.tsx`, `Live.tsx`, and `songs.css`; desktop navigation and sample-save checks. Release availability remains unverified.
+
+## Media selection and Run of Show · December 12, 2026
+
+For the operator preparing a group of announcements, show the **preview** badge on one picture while others are ticked. Clicking a thumbnail stages it. Checking cards, selecting from a gap and adding to the run leave Preview and Live alone. **Add to run** uses the first matching Image or Video section and creates one if needed. Dropping on a section targets it directly. A single card can still change the live background when dropped on Live. A group cannot.
+
+Show **Undo** immediately after adding. It covers consecutive media additions during the session and stops after another run edit. Keep search shortcuts scoped to a visible library search field. The desktop uses Electron menus on Media cards and Run of Show. Browser examples use the in-window menu.
+
+Evidence in the working tree includes `MediaLibraryCards.tsx`, `useCollectionSelection.ts`, `runAdditions.ts`, `drag.tsx`, `electron/collectionMenu.ts` and `artifacts/slides-media-review`. Browser checks use sample media. The Electron check exercised menu commands in isolation. Release availability, video decoding and physical output remain separate checks.
 
 ## Slides preview and Media cards · October 26, 2026
 
