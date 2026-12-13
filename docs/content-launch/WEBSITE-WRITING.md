@@ -119,6 +119,8 @@ Evidence: `RunRail.tsx`, `run.css`, `drag.tsx`, `Live.tsx`, and `songs.css`; des
 
 Show the desktop app with an empty **Run of Show**. In v0.4.21 the **Import** button beside the heading leads to **From another app → Choose files**. Use an EasyWorship .ewsx example. Show the review step before **Import selected**. Songs and packaged media can come across. The operator arranges the service order. Keep the .tri instructions under **A Trilorah file**. The browser preview cannot choose local files.
 
+For the v0.4.22 desktop guide, show the two database pairs separately. EasyWorship 2007 and 2009 use Songs.DB with Songs.MB. EasyWorship 6 and 7 use Songs.db with SongWords.db. Include the prompt for a missing Songs.MB and the song review step. SongKeys.DB alone cannot supply lyrics.
+
 Verify the release before publishing. See Live.tsx, TriPackageActions.tsx, electron/packages/triIpc.ts and the service transfer guide.
 
 ## Media selection and Run of Show · December 12, 2026

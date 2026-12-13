@@ -71,3 +71,36 @@ export function zipFixture(files: Array<{ name: string; data: Buffer; mode?: num
   end.writeUInt32LE(0x06054b50); end.writeUInt16LE(files.length, 8); end.writeUInt16LE(files.length, 10); end.writeUInt32LE(directory.length, 12); end.writeUInt32LE(offset, 16)
   return Buffer.concat([...bodies, directory, end])
 }
+
+/** Two original songs in a Paradox table, one whole-page memo and one shared-page memo. */
+export function legacyEasyWorshipFixture() {
+  const db = Buffer.alloc(2048 + 4096), mb = Buffer.alloc(3 * 4096)
+  db.writeUInt16LE(112, 0)
+  db.writeUInt16LE(2048, 2)
+  db[5] = 4
+  db.writeUInt32LE(2, 6)
+  db.writeUInt16LE(1, 14)
+  db.writeUInt16LE(3, 33)
+  db.writeUInt16LE(1252, 106)
+  db.set([1, 50, 1, 32, 12, 30], 120)
+  db.write('Title\0Author\0Words\0', 403)
+  db.writeUInt16LE(112, 2052)
+  const lyrics = Buffer.from('{\\rtf1\\ansi Verse 1\\par First line\\par\\par Chorus\\par Last line}')
+  const second = Buffer.from('{\\rtf1\\ansi Another line}')
+  const row = (offset: number, title: string, text: Buffer, pointer: number) => {
+    db.write(title, offset, 'latin1')
+    db.write('A. Writer', offset + 50)
+    text.copy(db, offset + 82, 0, 20)
+    db.writeUInt32LE(pointer, offset + 102)
+    db.writeUInt32LE(text.length, offset + 106)
+    db.writeUInt16LE(1, offset + 110)
+  }
+  row(2054, 'Lumière', lyrics, 4096 + 255)
+  row(2166, 'Second', second, 8192 + 63)
+  mb.set([2, 1, 0, lyrics.length, 0, 0, 0, 1, 0], 4096)
+  lyrics.copy(mb, 4105)
+  mb.set([3, 1, 0], 8192)
+  mb.set([24, Math.ceil(second.length / 16), 1, 0, second.length % 16 || 16], 8192 + 12 + 63 * 5)
+  second.copy(mb, 8192 + 24 * 16)
+  return { db, mb }
+}

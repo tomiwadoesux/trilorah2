@@ -1,4 +1,5 @@
 import Database from 'better-sqlite3'
+import { legacySongRows } from './easyworshipLegacy'
 import fs from 'node:fs'
 import type { ForeignPresentation } from './propresenter'
 import { rtfText } from './text'
@@ -116,6 +117,21 @@ export function parseEasyWorshipMedia(file: string): Map<string, EasyWorshipMedi
   } finally { db.close() }
 }
 
+function appendLyrics(slides: ForeignPresentation['slides'], value: unknown) {
+  for (const block of lyrics(value).split(/\n[ \t]*\n(?:[ \t]*\n)*/).filter(value => value.trim())) {
+    if (slides.length >= MAX_SLIDES) throw new Error('An EasyWorship song contains too many slides.')
+    slides.push(slide(block, slides.length, 'Verse'))
+  }
+}
+
+export function parseLegacyEasyWorship(songsFile: string, memoFile: string): ForeignPresentation[] {
+  return Array.from(legacySongRows(songsFile, memoFile), row => readSong(row, () => {
+    const slides: ForeignPresentation['slides'] = []
+    appendLyrics(slides, row.words)
+    return slides
+  }))
+}
+
 export function parseEasyWorshipLibrary(songsFile: string, wordsFile: string): ForeignPresentation[] {
   const songs = database(songsFile)
   let words: Database.Database | undefined
@@ -131,10 +147,7 @@ export function parseEasyWorshipLibrary(songsFile: string, wordsFile: string): F
       let records = 0
       for (const part of read.iterate(row.rowid) as Iterable<{ words: unknown }>) {
         if (++records > MAX_SLIDES) throw new Error('An EasyWorship song contains too many lyric records.')
-        for (const block of lyrics(part.words).split(/\n[ \t]*\n(?:[ \t]*\n)*/).filter(value => value.trim())) {
-          if (slides.length >= MAX_SLIDES) throw new Error('An EasyWorship song contains too many slides.')
-          slides.push(slide(block, slides.length, 'Verse'))
-        }
+        appendLyrics(slides, part.words)
       }
       return slides
     }))

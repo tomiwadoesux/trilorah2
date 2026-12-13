@@ -7,6 +7,7 @@ import type { TriApi, TriRendererState } from '../../shared/triBridge'
 import { writeTri, inspectTri, extractTri } from './triArchive'
 import { buildTriCatalog, selectTriContent } from './triCatalog'
 import { planTriImport, commitTriImport } from './triImport'
+import { isLegacySongTable } from '../importers/easyworshipLegacy'
 import { convertForeign, type ConvertedImport } from '../importers/foreignImport'
 import { readRecipes, writeRecipes } from '../importers/recipes'
 import { knownRoots, scanLibraries } from '../importers/finder'
@@ -132,7 +133,7 @@ export function registerTriPackages(hooks: Hooks) {
          sees that app's files and nothing else; the first shows everything. */
       const filters = [
         { name: 'Exports, databases, songs and media', extensions: ['*'] },
-        { name: 'EasyWorship (.ewsx, .ews, Songs.db, SongWords.db)', extensions: ['ewsx', 'ews', 'db'] },
+        { name: 'EasyWorship (Songs.DB + Songs.MB, Songs.db + SongWords.db, .ewsx, .ews)', extensions: ['db', 'mb', 'ewsx', 'ews'] },
         { name: 'ProPresenter (.pro, .pro6, .proPlaylist, .proBundle)', extensions: ['pro', 'pro6', 'pro6x', 'proplaylist', 'probundle'] },
         { name: 'OpenLP (songs.sqlite, OpenLyrics .xml)', extensions: ['sqlite', 'xml'] },
         { name: 'MediaShout (.ssc, .sc7, .json)', extensions: ['ssc', 'sc7', 'ssc7', 'json'] },
@@ -143,8 +144,25 @@ export function registerTriPackages(hooks: Hooks) {
       const window = hooks.window()
       const picked = window ? await dialog.showOpenDialog(window, options) : await dialog.showOpenDialog(options)
       if (picked.canceled || !picked.filePaths.length) return { canceled: true }
-      const converted = await convertForeign(picked.filePaths, { recipes: readRecipes(app.getPath('userData')) })
-      return stage(converted, picked.filePaths, {}, randomUUID())
+      const paths = [...picked.filePaths]
+      // A lone legacy table needs its memo file. Ask for it explicitly, even when
+      // the operator picked the search index too. Never read unselected siblings.
+      const data = paths.filter(file => path.basename(file).toLowerCase() !== 'songkeys.db')
+      if (data.length === 1 && path.basename(data[0]).toLowerCase() === 'songs.db' && fs.lstatSync(data[0]).isFile()) {
+        const header = Buffer.alloc(2048)
+        const fd = fs.openSync(data[0], 'r')
+        try { fs.readSync(fd, header, 0, header.length, 0) } finally { fs.closeSync(fd) }
+        if (isLegacySongTable(header)) {
+          const request = { title: 'Choose Songs.MB for the EasyWorship lyrics', defaultPath: path.join(path.dirname(data[0]), 'Songs.MB'),
+            filters: [{ name: 'EasyWorship lyrics (Songs.MB)', extensions: ['mb'] }] }
+          const lyrics = window ? await dialog.showOpenDialog(window, request) : await dialog.showOpenDialog(request)
+          if (lyrics.canceled || !lyrics.filePaths.length) return { canceled: true }
+          if (path.basename(lyrics.filePaths[0]).toLowerCase() !== 'songs.mb') throw new Error('Choose Songs.MB from the same folder as Songs.DB.')
+          paths.push(lyrics.filePaths[0])
+        }
+      }
+      const converted = await convertForeign(paths, { recipes: readRecipes(app.getPath('userData')) })
+      return stage(converted, paths, {}, randomUUID())
     }),
     triFindForeign: async () => {
       // A cheap, read-only row count; the finder itself never opens a database.

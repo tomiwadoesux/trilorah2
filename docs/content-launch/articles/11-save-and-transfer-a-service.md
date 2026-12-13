@@ -48,6 +48,11 @@ Imported layouts wait in preview for your next **go live**. Importing a file doe
 
 In the desktop app, choose **Import** beside **Run of Show**, even if the run is empty. Under **From another app**, select **Choose files** and open your export, such as an EasyWorship **.ewsx** file. If the library is already on this computer, you can also try **Find on this computer**.
 
+For a song library, open the EasyWorship **Databases → Data** folder. On Windows, hold **Ctrl** while selecting the matching files from one folder.
+
+- **EasyWorship 2007 or 2009** uses **Songs.DB** and **Songs.MB**. The lyrics are in **Songs.MB**. If you select only **Songs.DB**, Trilorah asks for **Songs.MB**. You can skip **SongKeys.DB**, the search index.
+- **EasyWorship 6 or 7** uses **Songs.db** and **SongWords.db**.
+
 Review the songs and media, then choose **Import selected**. For EasyWorship, arrange the service order in **Run of Show** after importing the songs and packaged media.
 
 ## Check the receiving computer

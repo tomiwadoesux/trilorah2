@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { destinationFor, guideTasks, microphoneCheckComplete, searchGuideTasks } from './productGuide';
 
 describe('guide task discovery', () => {
-  it.each(['EasyWorship', 'import from another app', 'ProPresenter', 'OpenLP'])('finds the file picker for %s', query => {
+  it.each(['EasyWorship', 'import from another app', 'ProPresenter', 'OpenLP', 'Songs.MB', 'SongKeys.DB'])('finds the file picker for %s', query => {
     const [task] = searchGuideTasks(query);
     expect(task.id).toBe('files.import-other-apps');
     expect(destinationFor(task)).toBe('run');

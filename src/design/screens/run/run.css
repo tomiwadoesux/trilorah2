@@ -344,6 +344,12 @@
 .run-file-choice p { margin: 0; font-size: 11px; line-height: 1.7; color: var(--tri-ink-muted); }
 .run-file-formats { display: block; padding: 14px 0; margin-top: auto; font-size: 10px; color: var(--tri-ink-muted); }
 .run-file-buttons { display: flex; flex-wrap: wrap; gap: 7px; --tri-size: 11px; --tri-control-pad-x: 9px; }
+.run-import-error { margin-top: 12px; padding: 10px 12px; background: #fbbf2410; color: #ffda9d; border-radius: var(--tri-radius-control); font-size: 12px; line-height: 1.5; white-space: pre-line; overflow-wrap: anywhere; }
+.run-db-guide { margin: 14px 0 20px; font-size: 11px; line-height: 1.6; color: var(--tri-ink-muted); }
+.run-db-guide h3 { display: inline; margin-right: 8px; font-size: 12px; font-weight: 500; color: var(--tri-ink); }
+.run-db-guide dl { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 4px 12px; margin: 5px 0 0; }
+.run-db-guide dl div { display: flex; gap: 10px; }
+.run-db-guide dd { margin: 0; color: var(--tri-ink); }
 .run-file-note { margin: 12px 0 22px; font-size: 10px; line-height: 1.7; color: var(--tri-ink-muted); }
 .run-files-heading { margin: 0 0 12px; font-size: 12px; font-weight: 500; text-transform: lowercase; }
 .run-content-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); align-content: start; gap: 12px; list-style: none; padding: 0; margin: 0; }

@@ -286,20 +286,19 @@ jobs:
             installers/timerapp/*
           generate_release_notes: false
           body: |
-            ## Import from another app
+            ## Bring your EasyWorship songs into Trilorah
 
-            There’s now an **Import** button beside **Run of Show**, even when the run is empty.
+            Trilorah now reads older EasyWorship song libraries that previously appeared as unrecognised binary files.
 
-            1. Open **Import**. Under **From another app**, select **Choose files** to browse for an export from EasyWorship, ProPresenter or OpenLP. If your library is on this computer, you can also try **Find on this computer**.
-            2. Review the songs and media. Tick the items you want, then select **Import selected**.
+            1. Beside **Run of Show**, select **Import → From another app → Choose files**.
+            2. For **EasyWorship 2007 or 2009**, select `Songs.DB` and `Songs.MB` together from the same **Databases → Data** folder. Hold **Ctrl** on Windows to select both. If you choose just `Songs.DB`, Trilorah asks for `Songs.MB`. You can skip `SongKeys.DB`.
+            3. Review the songs and lyrics, then choose **Import selected**.
 
-            An EasyWorship `.ewsx` file can bring in songs and packaged media. Arrange the service order in Run of Show after importing.
-
-            To open a Trilorah service, use **Import → A Trilorah file → Open service**.
+            **EasyWorship 6 or 7** uses `Songs.db` and `SongWords.db`. On Windows, **Find on this computer** also checks the usual folders for older EasyWorship libraries.
 
             ## Get the desktop app
 
-            - **Windows** — download `Trilorah.Setup.0.4.21.exe`.
-            - **Mac with Apple silicon** — download `Trilorah-0.4.21-arm64.dmg`.
+            - **Windows** — download `Trilorah.Setup.0.4.22.exe`.
+            - **Mac with Apple silicon** — download `Trilorah-0.4.22-arm64.dmg`.
 
-            [Changes since v0.4.20](https://github.com/tomiwadoesux/trilorah2/compare/v0.4.20...v0.4.21)
+            [Changes since v0.4.21](https://github.com/tomiwadoesux/trilorah2/compare/v0.4.21...v0.4.22)

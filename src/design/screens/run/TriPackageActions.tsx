@@ -43,6 +43,7 @@ export function TriPackageActions({ onOpenChange }: { onOpenChange?: (open: bool
   const [confirmNew, setConfirmNew] = useState(false);
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState('');
+  const [importError, setImportError] = useState('');
   const [warnings, setWarnings] = useState<string[]>([]);
   const [saveState, setSaveState] = useState('');
   const [revision, setRevision] = useState(0);
@@ -85,6 +86,7 @@ export function TriPackageActions({ onOpenChange }: { onOpenChange?: (open: bool
     })().catch(() => setNotice('Could not restore package details. Your local run is still available.'));
     const unsubscribe = operatorRunStore.subscribe(markChanged);
     const openFiles = () => {
+      setImportError('');
       opener.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
       setOpen(true);
       setView('home');
@@ -112,13 +114,14 @@ export function TriPackageActions({ onOpenChange }: { onOpenChange?: (open: bool
     if (previousMedia.current !== media) { previousMedia.current = media; markChanged(); }
   }, [media]);
 
-  async function guard(action: () => Promise<void>) {
+  async function guard(action: () => Promise<void>, onError: (message: string) => void = setNotice) {
     if (busyRef.current) return;
     busyRef.current = true;
     setBusy(true);
+    setImportError('');
     setNotice('');
     try { await action(); }
-    catch (error) { setNotice(error instanceof Error ? error.message : 'The package operation failed. Try again.'); }
+    catch (error) { onError(error instanceof Error ? error.message : 'The package operation failed. Try again.'); }
     finally { busyRef.current = false; setBusy(false); }
   }
 
@@ -208,13 +211,14 @@ export function TriPackageActions({ onOpenChange }: { onOpenChange?: (open: bool
   }
 
   async function inspectForeign() {
+    setFound(null);
     await guard(async () => {
       const result = await triApi()?.triInspectForeign?.();
       if (!result || result.canceled) return;
       if (result.error) throw new Error(result.error);
       if (token) await triApi()?.triDiscardPreview?.(token);
       stageForeign(result);
-    });
+    }, setImportError);
   }
 
   /* The finder: the other apps' libraries in their usual folders on this
@@ -222,7 +226,7 @@ export function TriPackageActions({ onOpenChange }: { onOpenChange?: (open: bool
   const [found, setFound] = useState<FoundLibrary[] | null>(null);
   const [finding, setFinding] = useState(false);
   async function findLibraries() {
-    setFinding(true); setNotice(''); setWarnings([]);
+    setFinding(true); setImportError(''); setNotice(''); setWarnings([]);
     try {
       const result = await triApi()?.triFindForeign?.();
       if (result?.error) throw new Error(result.error);
@@ -237,7 +241,7 @@ export function TriPackageActions({ onOpenChange }: { onOpenChange?: (open: bool
       if (result.error) throw new Error(result.error);
       if (token) await triApi()?.triDiscardPreview?.(token);
       stageForeign(result);
-    });
+    }, setImportError);
   }
 
   /** Each answer re-reads the files, so the checklist shows exactly what the answer adds. */
@@ -336,8 +340,8 @@ export function TriPackageActions({ onOpenChange }: { onOpenChange?: (open: bool
           {view === 'home' ? <>
             <p className="mb-4 text-xs leading-relaxed text-[var(--tri-ink-muted)]">Bring a service from Trilorah or content from another app. Choose what to keep before anything is added.</p>
             <div className="run-file-choices">
-              <section className="run-file-choice"><span className="run-file-symbol"><PresentationIcon size={21} /></span><h3>From another app</h3><p>Songs and media from EasyWorship, ProPresenter, OpenLP and other apps.</p><span className="run-file-formats">.ewsx · .pro · .pro6 · .xml · more</span><div className="run-file-buttons">
-                <Button guideId="tri-choose-files" label="choose files" disabled={busy || !triApi()?.triInspectForeign} onClick={() => { setWarnings([]); setNotice(''); void inspectForeign(); }} />
+              <section className="run-file-choice"><span className="run-file-symbol"><PresentationIcon size={21} /></span><h3>From another app</h3><p>Songs and media from EasyWorship, ProPresenter, OpenLP and other apps.</p><span className="run-file-formats">.db · .mb · .ewsx · .pro · .pro6 · .xml · more</span><div className="run-file-buttons">
+                <Button guideId="tri-choose-files" label="choose files" disabled={busy || finding || !triApi()?.triInspectForeign} onClick={() => { setWarnings([]); setNotice(''); void inspectForeign(); }} />
                 <Button guideId="tri-find-libraries" label={finding ? 'looking…' : 'find on this computer'} tone="ash" disabled={busy || finding || !triApi()?.triFindForeign} onClick={() => void findLibraries()} />
               </div></section>
               <section className="run-file-choice"><span className="run-file-symbol"><ImportIcon size={21} /></span><h3>A Trilorah file</h3><p>Open a saved service, or choose content to add to this one.</p><span className="run-file-formats">.tri</span><div className="run-file-buttons">
@@ -345,15 +349,23 @@ export function TriPackageActions({ onOpenChange }: { onOpenChange?: (open: bool
                 <Button guideId="tri-import" label="import from .tri" tone="ash" disabled={busy || !desktop} onClick={() => void inspect(false)} />
               </div></section>
             </div>
+            {importError && <p role="alert" className="run-import-error">{importError}</p>}
+            <div className="run-db-guide">
+              <h3>EasyWorship songs</h3>
+              <span>Select both files from the same folder.</span>
+              <dl>
+                <div><dt>2007 / 2009</dt><dd>Songs.DB + Songs.MB</dd></div>
+                <div><dt>6 / 7</dt><dd>Songs.db + SongWords.db</dd></div>
+              </dl>
+            </div>
             {found !== null && <div className="run-found-libraries" data-guide="tri-found-libraries" aria-live="polite">
               {found.length === 0
-                ? <p className="run-file-note">Nothing was found in the usual folders of EasyWorship, ProPresenter, OpenLP, MediaShout, VideoPsalm, SongBeamer or OpenSong on this computer. Use “choose files” to point at an export instead.</p>
+                ? <p className="run-file-note">No libraries found in the usual folders. Use “choose files” to select a database or export.</p>
                 : <ul className="mt-3 space-y-2">{found.map(library => <li key={library.id} className="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-lg border border-white/10 px-3 py-2">
                   <span className="min-w-0 flex-1"><span className="block"><strong>{library.name}</strong> — {library.summary}</span><span className="block truncate text-xs text-[var(--tri-ink-muted)]" title={library.location}>{library.location}</span></span>
                   <Button guideId={`tri-import-found-${library.app}`} label="review and import" disabled={busy} onClick={() => void inspectFound(library)} />
                 </li>)}</ul>}
             </div>}
-            <p className="run-file-note">EasyWorship imports songs and packaged media. Arrange its service order here after importing.</p>
             <h3 className="run-files-heading">Keep this service</h3>
             <div className="flex flex-wrap gap-2">
               <Button guideId="tri-save" label="save" disabled={busy || !desktop} onClick={() => active.path && active.selection ? void guard(() => { setTitle(active.title); return savePackage(active.selection!, { automatic: true }); }) : void prepareSave(false)} />

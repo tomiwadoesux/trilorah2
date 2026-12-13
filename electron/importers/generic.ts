@@ -5,6 +5,7 @@
  * for the operator instead of a guess. Structure signatures never include content.
  */
 import Database from 'better-sqlite3'
+import { isLegacySongTable } from './easyworshipLegacy'
 import fs from 'node:fs'
 import path from 'node:path'
 import { createHash } from 'node:crypto'
@@ -15,7 +16,7 @@ import { IMPORT_LIMITS, readSmall, type SourceFile } from './archive'
 import type { ForeignPresentation, ForeignSlide } from './propresenter'
 import { descendants, readXml, rtfText, type XmlNode } from './text'
 
-export type Kind = 'media' | 'other-media' | 'pro' | 'pro6' | 'proplaylist' | 'ew-main' | 'ew-songs' | 'ew-words' | 'ew-media' | 'openlp' | 'sqlite' | 'theme' | 'json' | 'songxml' | 'xml' | 'text' | 'docx' | 'skip'
+export type Kind = 'media' | 'other-media' | 'pro' | 'pro6' | 'proplaylist' | 'ew-legacy' | 'ew-memo' | 'ew-index' | 'ew-main' | 'ew-songs' | 'ew-words' | 'ew-media' | 'openlp' | 'sqlite' | 'theme' | 'json' | 'songxml' | 'xml' | 'text' | 'docx' | 'skip'
 export interface Detected { kind: Kind; reason?: string }
 
 const MAX_ROWS = 10_000
@@ -59,6 +60,9 @@ export function themeShaped(data: unknown): boolean {
 /** Decide by content first, extension second. Archives are expanded before this runs. */
 export async function detect(source: SourceFile): Promise<Detected> {
   const extension = ext(source.name)
+  const filename = path.posix.basename(source.name.replace(/\\/g, '/')).toLowerCase()
+  if (filename === 'songkeys.db') return { kind: 'ew-index' }
+  if (filename === 'songs.mb') return { kind: 'ew-memo' }
   if ((MEDIA_TYPES.photo as readonly string[]).includes(extension) || (MEDIA_TYPES.video as readonly string[]).includes(extension)) return { kind: 'media' }
   if (/\.(pp[ts][xm]?|pot[xm]?|odp)$/i.test(source.name)) return { kind: 'other-media', reason: 'PowerPoint slides are not converted here. Bring them in from slides → import slides.' }
   if (/\.(mp3|wav|ogg|m4a|aac|flac|wmv|avi|mkv|pdf|key|heic)$/i.test(source.name)) return { kind: 'other-media', reason: 'this resource type is not converted by this importer. Import or convert it separately.' }
@@ -88,6 +92,8 @@ export async function detect(source: SourceFile): Promise<Detected> {
     } catch (error) { return { kind: 'skip', reason: error instanceof Error ? error.message : 'the database could not be opened.' } }
   }
   if (/[%]PDF-|^\x7fELF|^MZ|^\xca\xfe\xba\xbe/.test(head.subarray(0, 4).toString('latin1'))) return { kind: 'skip', reason: 'this is a program or document type the importer does not read.' }
+  if (isLegacySongTable(head)) return { kind: 'ew-legacy' }
+  if (filename === 'songs.db') return { kind: 'skip', reason: 'could not read the song database. Check the original EasyWorship Data folder for a complete copy of Songs.DB.' }
   if (info.size > IMPORT_LIMITS.textBytes) return { kind: 'skip', reason: 'this file is larger than 16 MiB and is not a known export.' }
   const sample = head.toString('utf8').replace(/^﻿/, '')
   const control = [...sample].filter(char => char < ' ' && !'\t\n\r'.includes(char)).length

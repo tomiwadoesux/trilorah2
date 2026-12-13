@@ -8,6 +8,8 @@ describe('contextual control help', () => {
     expect(start.prompt).toContain('From another app');
     const picker = guideForControl({ anchor: 'tri-choose-files', label: 'Choose files' });
     expect(picker.prompt).toContain('EasyWorship');
+    expect(picker.prompt).toContain('Songs.DB and Songs.MB');
+    expect(picker.prompt).toContain('SongWords.db');
     expect(picker.prompt).toContain('service order');
   });
 

@@ -8,7 +8,7 @@ import { Proto, readXml, rtfText } from './text'
 import { IMPORT_LIMITS, unpack } from './archive'
 import { extractTri, inspectTri } from '../packages/triArchive'
 import { localPathFromUrl } from '../media/mediaImport'
-import { playlistFixture, pro6Fixture, proFixture, zipFixture } from './fixtures'
+import { legacyEasyWorshipFixture, playlistFixture, pro6Fixture, proFixture, zipFixture } from './fixtures'
 import { foreignDependencies, unanswered } from '../../shared/foreignImport'
 import { createRequire } from 'node:module'
 import { detect, lyricShaped, textSong } from './generic'
@@ -172,6 +172,54 @@ describe('archive boundaries', () => {
     bad.writeUInt32LE(0, bad.indexOf(Buffer.from('504b0102', 'hex')) + 16)
     const corrupt = await file('corrupt.zip', zipFixture([{ name: 'Sunday.pro6x', data: bad }]))
     await expect(convertForeign([corrupt])).rejects.toThrow('checksum')
+  })
+})
+
+describe('older EasyWorship libraries', () => {
+  it('imports both types of memo and ignores SongKeys.DB regardless of selection order', async () => {
+    const { db, mb } = legacyEasyWorshipFixture()
+    const songs = await file('Songs.DB', db), words = await file('Songs.MB', mb)
+    const result = await convertForeign([await file('SongKeys.db', Buffer.alloc(1024)), words, songs])
+    converted.push(result.directory)
+    expect(result.warnings).toEqual([])
+    expect(result.manifest.categories.songs?.map(item => item.data.title)).toEqual(['Lumière', 'Second'])
+    expect(result.manifest.categories.songs?.[0].data).toMatchObject({
+      authors: ['A. Writer'], sections: [{ label: 'Verse 1', lines: ['First line'] }, { label: 'Chorus', lines: ['Last line'] }],
+    })
+    expect(result.manifest.categories.songs?.[1].data.sections[0].lines).toEqual(['Another line'])
+    expect(await fs.readFile(songs)).toEqual(db)
+    expect(await fs.readFile(words)).toEqual(mb)
+  })
+  it('explains missing companion files without reading a sibling that was not chosen', async () => {
+    const { db, mb } = legacyEasyWorshipFixture()
+    const songs = await file('songs.db', db), memo = await file('songs.mb', mb)
+    const keys = await file('SongKeys.DB', Buffer.alloc(16))
+    await expect(convertForeign([songs, keys])).rejects.toThrow('Songs.MB contains the lyrics')
+    await expect(convertForeign([keys])).rejects.toThrow('search index')
+    await expect(convertForeign([memo])).rejects.toThrow('Songs.DB')
+  })
+  it('matches names within an archive but refuses to cross profile folders', async () => {
+    const { db, mb } = legacyEasyWorshipFixture()
+    const first = { name: 'First/Songs.DB', data: db }
+    const one = await file('first.zip', zipFixture([first, { name: 'First/SONGS.mb', data: mb }]))
+    const result = await convertForeign([one])
+    converted.push(result.directory)
+    expect(result.manifest.categories.songs).toHaveLength(2)
+    const mixed = await file('mixed.zip', zipFixture([first, { name: 'Other/Songs.MB', data: mb }]))
+    await expect(convertForeign([mixed])).rejects.toThrow('same EasyWorship Data folder')
+  })
+  it('rejects a cycle, a truncated table, a mismatched memo and a deleted memo slot', async () => {
+    const { db, mb } = legacyEasyWorshipFixture()
+    const files = async (table: Buffer, memo: Buffer) => convertForeign([await file('Songs.DB', table), await file('Songs.MB', memo)])
+    const loop = Buffer.from(db)
+    loop.writeUInt16LE(1, 2048)
+    await expect(files(loop, mb)).rejects.toThrow('complete file')
+    await expect(files(db.subarray(0, 3000), mb)).rejects.toThrow('complete file')
+    const other = Buffer.from(mb)
+    other[4105] = 0
+    await expect(files(db, other)).rejects.toThrow('do not match')
+    mb[8192 + 12 + 63 * 5] = 0
+    await expect(files(db, mb)).rejects.toThrow('do not match')
   })
 })
 

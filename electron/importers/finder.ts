@@ -91,6 +91,15 @@ export function scanLibraries(roots: FinderRoots, countSongs?: (file: string, ta
   // EasyWorship: a profile folder holds the databases and the Resources beside them.
   for (const root of roots.easyworship) {
     for (const profile of list(root).filter(entry => entry.isDirectory())) {
+      const location = path.join(root, profile.name)
+      const legacy = path.join(location, 'Databases', 'Data')
+      const files = list(legacy).filter(entry => entry.isFile())
+      const table = files.find(entry => entry.name.toLowerCase() === 'songs.db')
+      const memo = files.find(entry => entry.name.toLowerCase() === 'songs.mb')
+      if (table && memo) {
+        found.push({ id: 'easyworship-legacy:' + location, app: 'easyworship', name: 'EasyWorship 2007 / 2009',
+          location: legacy, summary: 'a song library', files: [path.join(legacy, table.name), path.join(legacy, memo.name)], media: [] })
+      }
       const data = path.join(root, profile.name, 'v6.1', 'Databases', 'Data')
       const songs = path.join(data, 'Songs.db'), words = path.join(data, 'SongWords.db')
       if (!exists(songs) || !exists(words)) continue

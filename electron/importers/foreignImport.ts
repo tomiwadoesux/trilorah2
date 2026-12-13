@@ -10,7 +10,7 @@ import { writeTri } from '../packages/triArchive'
 import { MEDIA_TYPES } from '../media/mediaImport'
 import { IMPORT_LIMITS, isZip, readSmall, unpack, type SourceFile } from './archive'
 import { parsePro, parsePro6, parseProPlaylist, type ForeignPresentation } from './propresenter'
-import { parseEasyWorshipLibrary, parseEasyWorshipMedia, parseEwsxDatabase } from './easyworship'
+import { parseLegacyEasyWorship, parseEasyWorshipLibrary, parseEasyWorshipMedia, parseEwsxDatabase } from './easyworship'
 import { parseOpenLpLibrary } from './openlp'
 import { playedOrder } from '../../shared/songCards'
 import { descendants, readXml, rtfText, type XmlNode } from './text'
@@ -186,6 +186,18 @@ async function proPresenter(content: Content, files: Detected[]) {
 }
 
 async function easyWorship(content: Content, files: Detected[]) {
+  const tables = files.filter(source => source.kind === 'ew-legacy')
+  const memos = files.filter(source => source.kind === 'ew-memo')
+  if (tables.length || memos.length) {
+    const table = tables[0], memo = memos[0]
+    if (tables.length !== 1 || memos.length !== 1 || path.dirname(table.file) !== path.dirname(memo.file) ||
+        path.posix.dirname(table.name) !== path.posix.dirname(memo.name)) {
+      content.warn('Select Songs.DB and Songs.MB together from the same EasyWorship Data folder. Songs.MB contains the lyrics. SongKeys.DB is only a search index.')
+    } else {
+      try { parseLegacyEasyWorship(table.file, memo.file).forEach(song => content.presentation(song)) }
+      catch (error) { content.warn(message(error)) }
+    }
+  }
   const main = files.filter(source => source.kind === 'ew-main')
   const songs = files.filter(source => source.kind === 'ew-songs')
   const words = files.filter(source => source.kind === 'ew-words')
@@ -225,7 +237,7 @@ async function easyWorship(content: Content, files: Detected[]) {
   }
   if (dressed) content.warn(`${dressed} clip(s) keep EasyWorship's repeat, trim and volume settings.`)
   if (tagged || folderOf.size) content.warn(`${tagged} media file(s) keep EasyWorship's tags${folderOf.size ? `, and ${folderOf.size} EasyWorship folder(s) come along` : ''}.`)
-  content.warn('EasyWorship songs and packaged images/videos are imported. Service order, non-song presentations, media-to-slide links, and layouts are not converted; rebuild those in Trilorah.')
+  if (main.length) content.warn('EasyWorship songs and packaged images/videos are imported. Service order, non-song presentations, media-to-slide links, and layouts are not converted; rebuild those in Trilorah.')
 }
 
 function wordText(node: XmlNode): string {
@@ -417,7 +429,9 @@ export async function convertForeign(paths: string[], options: ConvertOptions = 
     }
     const of = (...kinds: Kind[]) => detected.filter(entry => kinds.includes(entry.kind))
     if (of('pro', 'pro6', 'proplaylist').length) await proPresenter(content, of('pro', 'pro6', 'proplaylist'))
-    if (of('ew-main', 'ew-songs', 'ew-words', 'ew-media').length) await easyWorship(content, of('ew-main', 'ew-songs', 'ew-words', 'ew-media'))
+    const ew = of('ew-legacy', 'ew-memo', 'ew-main', 'ew-songs', 'ew-words', 'ew-media')
+    if (ew.length) await easyWorship(content, ew)
+    else if (of('ew-index').length) content.warn('SongKeys.DB is a search index. Choose Songs.DB with Songs.MB for older EasyWorship, or Songs.db with SongWords.db for EasyWorship 6 or 7.')
     if (of('openlp').length) await openLp(content, of('openlp'))
     if (of('theme').length) await themeFiles(content, of('theme'), directory)
     if (of('text', 'docx').length) await textFiles(content, of('text', 'docx'), directory)
@@ -426,7 +440,11 @@ export async function convertForeign(paths: string[], options: ConvertOptions = 
     const services = content.snapshot.categories.service
     if (services && services.length > 1) content.snapshot.categories.service = [{ id: 'current', label: 'Imported run of service', data: { segments: services.flatMap(service => service.data.segments) } }]
     const pending = content.questions.filter(question => question.answer === undefined)
-    if (!Object.values(content.snapshot.categories).some(items => items?.length) && !pending.length) throw new Error([...content.warnings, 'No supported content was found.'].join('\n'))
+    if (!Object.values(content.snapshot.categories).some(items => items?.length) && !pending.length) {
+      const messages = [...content.warnings]
+      if (!messages.length || !of('ew-legacy', 'ew-memo', 'ew-index').length) messages.push('No supported content was found.')
+      throw new Error(messages.join('\n'))
+    }
     const title = (paths.length === 1 ? titleOf(paths[0]) : 'Imported from another app').slice(0, 200)
     const file = path.join(directory, 'converted.tri')
     const manifest = await writeTri(file, content.snapshot, title)
