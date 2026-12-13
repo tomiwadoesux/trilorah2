@@ -2,6 +2,13 @@ import { describe, expect, it } from 'vitest';
 import { guideForControl } from './contextGuide';
 
 describe('contextual control help', () => {
+  it('distinguishes closing the phone window from disconnecting the microphone', () => {
+    const close = guideForControl({ anchor: 'phone-close', label: 'Close phone microphone' });
+    expect(close.task?.id).toBe('audio.phone-microphone');
+    expect(close.prompt).toContain('Esc');
+    expect(close.prompt).toContain('Disconnect');
+  });
+
   it('points Import at the other-app picker and explains what EasyWorship brings across', () => {
     const start = guideForControl({ anchor: 'tri-package', label: 'Import' });
     expect(start.task?.id).toBe('files.import-other-apps');

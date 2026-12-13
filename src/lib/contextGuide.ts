@@ -11,6 +11,7 @@ type ControlInfo = { anchor?: string; label: string; description?: string; area?
 export type ControlGuide = { title: string; prompt: string; task: GuideTask | null };
 
 const controlHelp: Record<string, { task: string; prompt: string }> = {
+  'phone-close': { task: 'audio.phone-microphone', prompt: 'Close setup with × or Esc. Pairing and connected audio stay active. To stop them, choose Cancel pairing or Disconnect.' },
   listen: { task: 'audio.start-stop-listening', prompt: 'Start listening transcribes the selected microphone. Press it again to stop. Choose your input from Audio, at the preview’s bottom left.' },
   'themes-font': { task: 'themes.adjust-text-layout', prompt: 'Try the font in Preview. Adjust Boldness, then press Go live beneath the preview to send the new look with your verse or song.' },
   'themes-weight': { task: 'themes.adjust-text-layout', prompt: 'Try 800 or 900 for heavier letters. Lyrics stay at 700 or above. Check your longest line in Preview.' },

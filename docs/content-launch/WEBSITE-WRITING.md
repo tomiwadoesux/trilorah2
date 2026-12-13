@@ -76,6 +76,10 @@ Write homepage, feature-section and FAQ copy as those pages are implemented from
 
 This gives the coding agent enough direction to write responsibly while building. The same pattern works for a download page, settings flow, help article or onboarding email.
 
+## Phone microphone setup · December 13, 2026
+
+Show **Mobile → Microphone** and **Audio → phone (over wi-fi)** over the Themes tab. Keep the close button visible while showing the pairing code. Explain how closing the window differs from canceling pairing or disconnecting the phone. The window fix targets v0.4.23. Confirm release availability and physical phone audio separately.
+
 ## Congregation and operator phone experiences · October 17, 2026
 
 The current working tree separates /home#companion (reading and personal study) from /home#remote (paired presentation control). Do not use an operator remote screenshot as the congregation companion. The companion section uses captures from /live/preview, with sample content identified.

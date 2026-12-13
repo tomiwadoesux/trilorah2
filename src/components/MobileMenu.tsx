@@ -101,8 +101,8 @@ export function MobileMenu({ preview = false }: { preview?: boolean }) {
         <Icon size={19} /><span><strong>{label}</strong><small>{description}</small></span><ChevronRightIcon size={12} />
       </button>)}
     </div>, document.body)}
-    {active && createPortal(<div ref={panel} onKeyDownCapture={panelKey}>
-      {active === 'microphone' && <PhoneMicPanel open onClose={closePanel} preview={preview} />}
+    {active === 'microphone' && <PhoneMicPanel open onClose={closePanel} preview={preview} />}
+    {active && active !== 'microphone' && createPortal(<div ref={panel} onKeyDownCapture={panelKey}>
       {active === 'remote' && <MobileRemotePanel open onClose={closePanel} preview={preview} />}
       {active === 'stream' && <MobileStreamPanel onClose={closePanel} preview={preview} />}
     </div>, document.body)}

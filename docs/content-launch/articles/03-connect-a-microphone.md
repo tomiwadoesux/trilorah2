@@ -47,7 +47,7 @@ The listening control can change before the speech engine finishes starting. Rea
 
 ## A phone can supply the microphone
 
-Choose **phone (over wi-fi)** in Audio. Keep the phone and computer on the same suitable Wi-Fi network, with internet available to establish the connection.
+Open **Mobile → Microphone** at the top right, or choose **Audio → phone (over wi-fi)** beneath Preview. Keep the phone and computer on the same Wi-Fi network, with internet available to establish the connection.
 
 1. Choose **connect phone** and scan the code.
 2. Allow microphone access on the phone.
@@ -55,6 +55,8 @@ Choose **phone (over wi-fi)** in Audio. Keep the phone and computer on the same 
 4. Once connected, select **Use phone audio**.
 
 That final step selects phone audio and starts listening. Pairing alone does not complete the setup. Run the same level-and-transcript check, and keep the phone's microphone page open.
+
+Press **Esc**, click **×** or click outside the window to close setup. Closing the window keeps a connected phone available. Choose **Cancel pairing** to stop a pending code or **Disconnect** to end a connection.
 
 Phone audio supplies sound. The mobile presentation remote is a separate feature.
 
