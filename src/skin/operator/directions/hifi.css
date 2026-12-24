@@ -1,0 +1,100 @@
+.hf-case {
+  position: absolute; inset: 8px 2px 10px;
+  padding: 9px 26px; border-radius: 12px;
+  color: var(--skin-green);
+  background:
+    linear-gradient(90deg,#04100a99,transparent 1%,#aff3d344 2%,#02100cbf 3%,transparent 4% 96%,#02140b77 97%,#b4f1d833 98.5%,#06120daa),
+    repeating-linear-gradient(90deg, #0002 0 1px, #fff2 2px, transparent 3px 5px),
+    linear-gradient(#87bdac, #205943 4%, var(--skin-green) 36%, #103626 80%, #31634a 95%, #09150e);
+  box-shadow: inset 0 2px 2px #dafff599,inset 0 -3px 4px #081510,0 5px 0 #0d241b,0 9px 12px #000b;
+}
+.hf-front {
+  height: 100%; padding: 0 23px;
+  background: var(--ch-brush), linear-gradient(100deg,#8e9895,#e2e9e6 19%,#bfc7c4 52%,#a5aeac 72%,#dce1e0 97%,#a7b1ae);
+  background-blend-mode: multiply,normal;
+  border-radius: 3px;
+  box-shadow: 0 0 0 2px #13221d,0 1px 5px 3px #050a09, inset 0 2px 1px #f4fffe,inset 0 -3px 2px #4e5c58;
+}
+.hf-front header { display:flex; align-items: center; gap: 19px; height: 56px; text-shadow: 0 1px 1px #fff; }
+.hf-front header strong { font: bold italic 29px Georgia,serif; letter-spacing: -1.4px; }
+.hf-front header span { font-size: 11px; font-weight: bold; letter-spacing: .32em; }
+.hf-front header i { flex:1; height: 5px; border-block:1px solid #4a5451; }
+.hf-front .ds-exit {
+  color:#153229; width:30px; height:30px; border-radius:50%; background:linear-gradient(#a7afac,#f2f7f5);
+  box-shadow: inset 0 2px 3px #243632b3,0 1px 0 #fff;
+}
+.hf-bank {
+  display:grid; grid-template-columns:200px 1fr; gap:17px; padding:12px;
+  background:linear-gradient(110deg,#16211c,#07100e); border-radius: 6px;
+  box-shadow: 0 1px 0 2px #f0f7f3,0 -1px 1px 2px #33453e,inset 0 0 6px 3px black;
+  height:166px;
+}
+.hf-bank .ds-mic {
+  flex-direction:column; gap:0; border-radius: 4px;
+  color:var(--skin-go); overflow:hidden; background:var(--skin-ash);
+  box-shadow: 0 1px 1px #4b635c,0 -1px #000;
+}
+.hf-gauge { width:100%; display:block; box-shadow:0 1px 1px 1px var(--skin-black); }
+.hf-bank .ds-mic span {
+  height:29px; justify-content:center; width:100%; font:bold 12px Arial;
+  background:linear-gradient(#394342,#15201d 70%,#25312d); text-transform:uppercase; letter-spacing:.14em;
+  border-top: 1px solid #74857d;
+}
+.hf-bank .ds-mic span:before { content:''; width:7px;height:7px;border-radius:50%; background:#91f7c5; box-shadow:0 0 7px 1px #23ce91; }
+.hf-bank .ds-mic[data-on=false] span:before { background:var(--skin-black); box-shadow:none; }
+.hf-bank .ds-mic[data-on=false] .hf-gauge { filter:brightness(.6); }
+.hf-needle { filter: drop-shadow(2px 1px 1px #15332863); }
+.hf-fluor {
+  padding:10px 15px; height:142px; color:var(--skin-go); text-shadow:0 0 7px #25d5998a;
+  background: linear-gradient(163deg,#ffffff0d 33%,transparent 34%), repeating-linear-gradient(0deg,#0001 0 1px,transparent 1px 3px),
+    linear-gradient(#0a3326,var(--skin-green) 62%,var(--skin-black));
+  border-radius:3px; box-shadow:inset 0 3px 9px 1px #000,0 1px 0 #aac7ca78;
+}
+.hf-fluor :is(.ds-air,.ds-cue) { height:36px; gap:17px; font: bold 25px Menlo,monospace; }
+.hf-fluor :is(.ds-air,.ds-cue) span { width:102px; flex:none; text-transform:uppercase; font-size:14px; letter-spacing:.07em; }
+.hf-fluor .ds-air { color:var(--skin-air); text-shadow:0 0 8px #e4d87a66; }
+.hf-fluor small { margin-left:auto; font-size:17px; letter-spacing:.1em; }
+.hf-tuning { height:7px; margin:4px 0 5px; background:repeating-linear-gradient(90deg,#8fd3c092 0 1px,transparent 1px 9px); border-top:1px solid #8fd3c082; }
+.hf-fluor .ds-search { height:36px; }
+.hf-fluor .ds-field { height:100%; padding-left:0; font: 16px Menlo,monospace; }
+.hf-fluor .ds-stage { padding: 4px 18px; font:bold 14px Menlo,monospace; border:1px solid; border-radius: 3px; }
+.hf-fluor .ds-stage:enabled { background:var(--skin-go); color:var(--skin-ink); }
+.hf-deck { height:108px; display:flex; align-items:center; justify-content:space-between; gap:22px; }
+.hf-deck .ds-version {
+  gap:8px; width:202px; padding: 22px 0 0 91px;
+  font: bold 19px Menlo,monospace; letter-spacing:.04em; height:87px;
+  text-shadow:0 1px #fff;
+}
+.hf-deck .ds-version:before { content:"BIBLE VERSION"; font:bold 11px Arial; letter-spacing:.1em; position:absolute; top:20px; left:94px; }
+.hf-deck .ds-version i {
+  position:absolute; top:8px;left:6px; width:72px;height:72px;border-radius:50%;
+  background:repeating-radial-gradient(circle,#0001 0 1px,transparent 1px 2px),conic-gradient(#9aa7a4,#f3f6f5,#717e79,#fff,#788780,#e0ebe6,#9aa7a4);
+  box-shadow:0 0 0 1px #41524a, inset 0 0 0 2px #c0d0cb, 0 0 0 3px #14201a,0 0 6px 5px #0007;
+}
+.hf-deck .ds-version i { pointer-events:none; }
+/* The pointer turns with the dial. The light on the brushed metal stays put. */
+.hf-deck .ds-version i:after {
+  content:"";position:absolute;left:34px;top:3px;height:23px;width:4px;
+  background:var(--skin-green);box-shadow:1px 0 #fff;
+  transform-origin:50% 33px;transform:rotate(var(--angle));
+}
+.hf-deck .ds-version:after {
+  content:"";position:absolute; left:-3px;top:-1px; width:90px; height:90px; border-radius:50%;
+  background:repeating-conic-gradient(var(--skin-green) 0 1deg,transparent 1.7deg 12deg);
+  mask:radial-gradient(transparent 63%,#000 64%);clip-path:polygon(0 0,100% 0,100% 72%,0 72%);pointer-events:none;
+}
+.hf-buttons { display:flex; gap:3px; padding:3px; background:#15201c; border-radius:5px; box-shadow:0 1px 1px #fffd; }
+.hf-deck button {
+  color:var(--skin-ink); background:linear-gradient(#f6fffb,#b8bfbd 13%,#d3dedb 23%,#a8b3ae 78%,#89908f 82%,#c7d3ce);
+  height:48px; min-width:82px; border-radius:2px; font-weight:bold;
+  box-shadow:inset 1px 0 #fff8,inset -2px 0 #0003,0 3px 3px #0007;
+  text-shadow:0 1px #fffb;
+}
+.hf-deck .ds-send {
+  height:54px; width:145px; border-radius:4px; background:linear-gradient(#e3fff5,var(--skin-go) 18%,#60c9a8 70%,#2a8268 82%,#81d8b8);
+  color:var(--skin-ink); font:bold 19px Arial; box-shadow:0 0 0 3px #12241c,inset 1px 1px 2px #fff,0 4px 5px #0d151199;
+  text-shadow:0 1px #ffffff55;
+}
+@media (prefers-reduced-motion:no-preference) {
+  .hf-needle, .hf-deck .ds-version i:after { transition:transform 260ms cubic-bezier(.18,1.18,.38,1); }
+}

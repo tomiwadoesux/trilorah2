@@ -22,6 +22,11 @@ export const LYRIC_TYPE = {
   floor: 0.625,
 } as const;
 
+/** Keep the original lyric weight as a floor, and honor heavier themes. */
+export function lyricWeight(weight?: number): number {
+  return Math.max(LYRIC_TYPE.weight, weight ?? LYRIC_TYPE.weight);
+}
+
 /**
  * Big bold letters look loose at their default spacing, so mixed case closes
  * up. Capitals are the opposite: they crowd, and want a little air. The

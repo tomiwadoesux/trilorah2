@@ -1,0 +1,140 @@
+/* Keep the 5:4 and 4:5 drawings intact. The stock fills the whole window. */
+.field-paper,
+.field-paper__art > div {
+  position: absolute;
+  inset: 0;
+  background: #f2ede5;
+}
+.field-paper {
+  position: fixed;
+  overflow: hidden;
+  isolation: isolate;
+  user-select: none;
+  color-scheme: light;
+  font: 520 14px/1 'Geist', system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  --ink: #0e3227;
+  --paper: #fffbea;
+  --hover: #1a4538;
+  --menu: #faf7ee;
+}
+.field-paper[data-paper="dark"],
+.field-paper__art > [data-paper="dark"] {
+  background-color: #121918;
+  color-scheme: dark;
+  --ink: #f2ecdc;
+  --paper: #0b2a20;
+  --hover: #fffbea;
+  --menu: #202b29;
+}
+
+/* A neutral 2x swatch of the generator's paper grain stays still on top of
+   both plates. No need to recompute or encode millions of flecks per press. */
+.field-paper::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  mix-blend-mode: overlay;
+  background: url('./field-paper.png') repeat center / clamp(155px, 26.67vmin, 350px);
+}
+.field-paper::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: 38px;
+  z-index: 3;
+  -webkit-app-region: drag;
+}
+.field-paper__art { pointer-events: none; }
+.field-paper__art img {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  height: auto;
+  --edge: transparent, #0001 2%, #0006 5%, #000d 9%, black 13%,
+          black 87%, #000d 91%, #0006 95%, #0001 98%, transparent;
+  mask-image: linear-gradient(to right, var(--edge)), linear-gradient(to bottom, var(--edge));
+  mask-composite: intersect;
+}
+.field-paper__art .wide { width: min(100vw, 125vh); }
+.field-paper__art .tall { width: min(100vw, 80vh); }
+
+.field-paper button {
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font: inherit;
+  letter-spacing: -.015em;
+  -webkit-app-region: no-drag;
+  cursor: pointer;
+}
+.field-paper__roll {
+  --inset: clamp(18px, 3.5vmin, 38px);
+  position: absolute;
+  z-index: 2;
+  right: var(--inset);
+  bottom: var(--inset);
+  gap: 9px;
+  height: 42px;
+  padding: 0 17px 0 15px;
+  border: 1px solid #07271c24;
+  border-radius: 11px;
+  background: var(--ink);
+  color: var(--paper);
+  box-shadow: inset 0 1px 0 #ffffff20, 0 1px 2px #07271c24, 0 4px 10px #07271c12;
+  transition: background-color 140ms ease, transform 130ms ease;
+}
+.field-paper button:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 3px;
+}
+
+.field-paper__menu {
+  position: fixed;
+  inset: auto;
+  padding: 5px;
+  margin: 0;
+  width: 138px;
+  border-radius: 12px;
+  border: 1px solid color-mix(in srgb, var(--ink) 15%, transparent);
+  color: var(--ink);
+  background: var(--menu);
+  box-shadow: 0 6px 24px #03171225, 0 1px 3px #03171212;
+}
+.field-paper__menu button {
+  display: flex;
+  justify-content: space-between;
+  width: 100%;
+  height: 32px;
+  padding: 0 10px;
+  background: transparent;
+  color: inherit;
+  border: 0;
+  border-radius: 7px;
+  font-size: 13px;
+}
+.field-paper__menu button[aria-pressed="true"]::after {
+  content: '';
+  width: 9px;
+  height: 5px;
+  border: solid currentColor;
+  border-width: 0 0 1.5px 1.5px;
+  transform: translateY(-1px) rotate(-45deg);
+}
+.field-paper__menu button:hover,
+.field-paper__menu button:focus-visible {
+  outline: none;
+  background: color-mix(in srgb, var(--ink) 10%, transparent);
+}
+
+@media (hover: hover) {
+  .field-paper__roll:hover { background: var(--hover); }
+}
+.field-paper__roll:active { transform: scale(.97); }
+@media (prefers-reduced-motion: reduce) {
+  .field-paper__roll { transition: none; }
+  .field-paper__roll:active { transform: none; }
+}

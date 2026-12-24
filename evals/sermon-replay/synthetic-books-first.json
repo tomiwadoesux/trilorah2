@@ -1,0 +1,106 @@
+{
+  "synthetic": true,
+  "model": "moonshine-small",
+  "recordings": [
+    {
+      "wavSha256": "4ad969913e1ca0b02e4d779706203125234a5b745e21737fd6cd131bff78c4c9",
+      "seconds": 323.67,
+      "frameMs": 256,
+      "peakOutstandingMs": 1024
+    }
+  ],
+  "previews": {
+    "calls": 66,
+    "exactWithin8s": 65,
+    "under2s": 65,
+    "cleanUnder2s": 64,
+    "medianMatchedMs": 601,
+    "misses": [
+      "Nehemiah 8:10"
+    ],
+    "controls": 8,
+    "controlsWithUnmatched": 0,
+    "unmatched": [
+      {
+        "ms": 315715,
+        "suggested": "James 2:1",
+        "during": "Matthew 5:44"
+      }
+    ],
+    "repeated": [],
+    "firstDelayMs": {
+      "Numbers 6:24": 690,
+      "Haggai 2:9": 538,
+      "Habakkuk 2:3": 341,
+      "2 Chronicles 7:14": 917,
+      "James 1:5": 688,
+      "1 Thessalonians 5:18": 441,
+      "Job 19:25": 638,
+      "Philemon 1:6": 647,
+      "Hosea 6:3": 566,
+      "2 Corinthians 12:9": 1008,
+      "Jude 1:24": 546,
+      "Hebrews 11:1": 497,
+      "1 Chronicles 16:11": 270,
+      "Joshua 1:9": 689,
+      "2 Timothy 3:16": 657,
+      "Zechariah 4:6": 554,
+      "2 John 1:9": 677,
+      "Leviticus 19:18": 639,
+      "Ecclesiastes 3:11": 341,
+      "Ezekiel 34:26": 487,
+      "Revelation 21:4": 608,
+      "1 John 4:19": 420,
+      "John 3:16": 451,
+      "Acts 17:28": 557,
+      "Song of Solomon 8:7": 758,
+      "Luke 2:42": 724,
+      "Proverbs 3:5": 819,
+      "Ezra 7:10": 860,
+      "Obadiah 1:17": 478,
+      "1 Timothy 4:12": 951,
+      "Isaiah 40:29": 381,
+      "Genesis 1:3": 441,
+      "Malachi 3:10": 797,
+      "Romans 8:31": 402,
+      "2 Thessalonians 3:3": 697,
+      "Lamentations 3:23": 606,
+      "Ruth 1:16": 260,
+      "Ephesians 6:11": 373,
+      "Exodus 14:14": 629,
+      "Micah 6:8": 650,
+      "Mark 5:25": 343,
+      "Philippians 4:13": 454,
+      "Daniel 6:22": 369,
+      "1 Kings 18:21": 758,
+      "Jeremiah 33:6": 665,
+      "Deuteronomy 31:8": 806,
+      "1 Corinthians 13:4": 881,
+      "1 Samuel 16:7": 451,
+      "Nahum 1:7": 758,
+      "Amos 5:24": 647,
+      "2 Kings 6:17": 653,
+      "Jonah 2:9": 710,
+      "Galatians 5:22": 406,
+      "Judges 6:12": 453,
+      "Zephaniah 3:17": 739,
+      "2 Peter 1:20": 811,
+      "3 John 1:4": 663,
+      "Esther 4:14": 601,
+      "Psalms 119:105": 447,
+      "Joel 2:28": 482,
+      "Colossians 3:15": 285,
+      "1 Peter 5:7": 577,
+      "Titus 2:11": 542,
+      "Matthew 5:44": 451,
+      "2 Samuel 7:22": 539
+    }
+  },
+  "internalOnly": {
+    "exactInWindow": 65,
+    "missing": [
+      "Malachi 3:10"
+    ],
+    "otherHypotheses": []
+  }
+}

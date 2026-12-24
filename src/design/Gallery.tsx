@@ -170,7 +170,8 @@ export function Gallery() {
    *   fit     the whole screen at once, for judging the composition.
    *   manual  whatever you last zoomed to.
    */
-  const [zoomMode, setZoomMode] = useState<ZoomMode>('width');
+  const [zoomOverride, setZoomMode] = useState<ZoomMode>();
+  const zoomMode = zoomOverride ?? screen.defaultZoom ?? 'width';
 
   /*
    * The window the app is pretending to be. Computed once — `allSizes`
@@ -347,7 +348,7 @@ export function Gallery() {
 
   const go = (next: Surface) => {
     window.location.hash = next === 'screens' ? lastScreen.current : lastSheet.current;
-    setZoomMode(next === 'screens' ? 'width' : 'manual');
+    setZoomMode(next === 'screens' ? undefined : 'manual');
     if (next === 'sheets') setZoom(1);
   };
 
@@ -438,7 +439,7 @@ export function Gallery() {
         >
         <header
           data-gallery-chrome
-          className={`${screens ? 'shrink-0' : 'sticky top-0 z-10'} flex items-center gap-x-6 border-b border-hairline bg-surface px-6 py-2`}
+          className={`${screens ? 'shrink-0 overflow-x-auto' : 'sticky top-0 z-10'} flex items-center gap-x-6 border-b border-hairline bg-surface px-6 py-2`}
         >
           <SurfaceSwitch surface={surface} onChange={go} />
 

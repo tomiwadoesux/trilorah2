@@ -81,6 +81,25 @@ export interface ControlTarget {
   verified?: boolean
 }
 
+/** A display-only copy of the operator's monitor. No media paths or whole decks. */
+export interface ConsoleItem {
+  name: string
+  text: string
+  version?: string
+  credit?: string
+  reference?: string
+}
+
+export interface ConsoleDesk {
+  revision: string
+  live: ConsoleItem | null
+  ready: ConsoleItem | null
+  canUndo?: boolean
+  /** Local popup only. These can change without changing the item being reviewed. */
+  transcript?: string
+  catches?: { reference: string; text: string; version: string }[]
+}
+
 export interface ControlSnapshot {
   epoch: number
   seq: number
@@ -92,6 +111,11 @@ export interface ControlSnapshot {
   preview: ControlVerse | null
   live: ControlVerse | null
   screen: string
+  /** Only supplied to the local popup when the Trilorah desk is mounted. */
+  desk?: ConsoleDesk
+  /** Local console only. Device labels must stay off remote clients. */
+  consoleInput?: string
+  canRestore?: boolean
   /** Spoken references are typed into the target app as they are heard (see target.follow). */
   follow?: boolean
 }

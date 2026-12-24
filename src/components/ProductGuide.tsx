@@ -209,6 +209,10 @@ export function ProductGuide({ onNavigate }: { onNavigate: (destination: GuideDe
         }
       }
       const actionable = ['click', 'focus', 'write'].includes(current.action) && !serviceOn;
+      if (current.action === 'point') {
+        // Expanding the folder list can move the next control below the window.
+        document.querySelector<HTMLElement>(current.target)?.scrollIntoView({ block: 'nearest', behavior: 'instant' });
+      }
       const success = await run({ ...current, prompt: lineFor(current, phrase) }, perform && actionable);
       if (generation.current !== token || !success) return;
       if (perform && actionable) advance();
@@ -301,10 +305,15 @@ export function ProductGuide({ onNavigate }: { onNavigate: (destination: GuideDe
   const begin = (isDemo: boolean, byHand = false) => {
     stop(); setSetup(null); setFollowupOpen(false); setDemo(isDemo); setStep(0); setPaused(false); setError(''); setManual(byHand); setSignal(false); setFreshText(false); pickedInput.current = false;
     setDemoMenu(false); setDemoInput(false); setDemoListening(false); setDemoSpoken(false); setWaiting(false); setWalking(true); setWalkSession(n => n + 1);
-    if (!isDemo) onNavigate(selected && ['outputs', 'run'].includes(destinationFor(selected) ?? '') ? destinationFor(selected)! : 'audio');
+    const destination = selected && destinationFor(selected);
+    if (!isDemo) onNavigate(destination === 'outputs' || destination === 'run' || destination === 'files' ? destination : 'audio');
   };
   // The mode choice starts the first step; subsequent steps ask again.
   useEffect(() => { if (walking && !demo && current && !paused) void showStep(!manual); }, [walkSession]);
+  // Next on a sequence of read-only steps moves the pointer without pressing a control.
+  useEffect(() => {
+    if (walking && !demo && !paused && current?.action === 'point' && steps[step - 1]?.action === 'point') void showStep(false);
+  }, [step]);
   const back = () => { stop(); setSetup(null); setFollowupOpen(false); setSelected(null); setWalking(false); setPaused(false); setError(''); };
   const resumeGuide = () => {
     // A click may have landed just before pause. Observe its result instead of
@@ -426,10 +435,13 @@ export function ProductGuide({ onNavigate }: { onNavigate: (destination: GuideDe
               {!demo && microphoneTask(selected) && !bridge && <p className="product-guide-note">Open the desktop app to use a real microphone.</p>}
               {!demo && microphoneTask(selected) && practice && <p className="product-guide-note">Choose a real input to check your microphone.</p>}
               {!demo && microphoneTask(selected) && status === 'error' && <p role="alert" className="product-guide-note">{detail || 'Check your microphone permission and speech service.'}</p>}
-              {paused ? <div className="product-guide-choices"><button type="button" className="product-guide-primary" onClick={resumeGuide}>Continue <ChevronRightIcon size={14} /></button></div> : !demo && <div className="product-guide-choices">
+              {paused ? <div className="product-guide-choices"><button type="button" className="product-guide-primary" onClick={resumeGuide}>Continue <ChevronRightIcon size={14} /></button></div> : !demo && current.action === 'point' ? <div className="product-guide-choices">
+                <button type="button" className="product-guide-primary" disabled={cursor.busy} onClick={fieldDone}>{step + 1 === steps.length ? 'Finish' : 'Next'} <ChevronRightIcon size={14} /></button>
+                <button type="button" disabled={cursor.busy} onClick={() => void showStep(false)}>{waiting ? 'Point again' : 'Point me there'}</button>
+              </div> : !demo && <div className="product-guide-choices">
                 {['click', 'focus', 'write'].includes(current.action) ? serviceOn ? <><button type="button" className="product-guide-primary" disabled={cursor.busy} onClick={() => void showStep(false)}>{cursor.busy ? 'Pointing…' : 'Point me there'} <Triangle small /></button>{current.action === 'write' && <button type="button" onClick={fieldDone} disabled={cursor.busy}>I’ve entered it</button>}</> : <><button type="button" className="product-guide-primary" disabled={cursor.busy} onClick={() => void showStep(true)}>{cursor.busy ? 'Showing you…' : current.action === 'write' ? 'Type this for me' : manual ? 'Do it for me' : 'Show me'} <Triangle small /></button><button type="button" disabled={cursor.busy} onClick={() => void showStep(false)}>{manual ? 'Point again' : 'I’ll do it'}</button>{current.action === 'write' && <button type="button" onClick={fieldDone} disabled={cursor.busy}>I’ve entered it</button>}</> : current.action === 'choose' ? <><button type="button" className="product-guide-primary" onClick={() => void showStep(false)} disabled={cursor.busy}>Show me where <Triangle small /></button><button type="button" onClick={fieldDone}>I’m ready to continue</button></> : current.action === 'input' ? <><button type="button" className="product-guide-primary" disabled={practice || !bridge} onClick={() => { pickedInput.current = false; advance(); }}>Use this input <ChevronRightIcon size={14} /></button><button type="button" onClick={() => { stop(); setStep(0); }}>Choose another</button></> : current.action === 'listen' ? <button type="button" onClick={() => void showStep(false)} disabled={cursor.busy}>Point me there <Triangle small /></button> : <button type="button" onClick={() => { stop(); setStep(0); setPaused(false); }}>Check my input</button>}
               </div>}
-              {manual && !cursor.busy && !error && <p className="product-guide-note">Your click. I’ll follow along.</p>}
+              {manual && current.action !== 'point' && !cursor.busy && !error && <p className="product-guide-note">Your click. I’ll follow along.</p>}
             </>}
             {!setup && <div className="product-guide-followup"><button type="button" className="product-guide-browse" onClick={() => setFollowupOpen(!followupOpen)}>{followupOpen ? 'Close follow-up' : 'Something else? Ask me'} <span><ArrowUpRightIcon size={12} /></span></button>{followupOpen && <><input aria-label="Guide follow-up" placeholder="e.g. connect a screen…" value={followup} onChange={event => setFollowup(event.target.value)} /><div className="product-guide-results">{followupResults.map(task => <button type="button" className="product-guide-result" key={task.id} onClick={() => choose(task)}>{shortTitle(task)}<ChevronRightIcon size={12} /></button>)}</div>{followup && !followupResults.length && <p className="product-guide-note">Try naming what you want to do: find an image, add a song, or prepare a service.</p>}</>}</div>}
             {error && <div role="alert" className="product-guide-note">{error}{demo && <button type="button" className="product-guide-retry" onClick={resumeGuide}>Try again</button>}</div>}

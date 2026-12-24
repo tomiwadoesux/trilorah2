@@ -1,0 +1,377 @@
+{
+  "model": "moonshine-small",
+  "frameMs": 256,
+  "frames": 2586,
+  "backlog": {
+    "sent": 21184512,
+    "consumed": 21184512,
+    "peakMs": 6144,
+    "batches": 1681
+  },
+  "numberListener": {
+    "ready": true,
+    "errors": 0,
+    "cues": [
+      [
+        11557,
+        74,
+        "single"
+      ],
+      [
+        16394,
+        4,
+        "single"
+      ],
+      [
+        112928,
+        4,
+        "single"
+      ],
+      [
+        164629,
+        25,
+        "single"
+      ],
+      [
+        268128,
+        28,
+        "single"
+      ],
+      [
+        269167,
+        28,
+        "isolated"
+      ],
+      [
+        296733,
+        9,
+        "single"
+      ],
+      [
+        342797,
+        29,
+        "single"
+      ],
+      [
+        343580,
+        29,
+        "repeat"
+      ],
+      [
+        344343,
+        29,
+        "pair"
+      ],
+      [
+        388616,
+        30,
+        "repeat"
+      ],
+      [
+        389383,
+        30,
+        "pair"
+      ],
+      [
+        423441,
+        31,
+        "single"
+      ],
+      [
+        423951,
+        31,
+        "repeat"
+      ],
+      [
+        425040,
+        31,
+        "pair"
+      ],
+      [
+        449029,
+        28,
+        "single"
+      ],
+      [
+        456455,
+        28,
+        "single"
+      ],
+      [
+        507662,
+        30,
+        "single"
+      ],
+      [
+        643335,
+        6,
+        "single"
+      ],
+      [
+        643592,
+        6,
+        "repeat"
+      ],
+      [
+        645129,
+        6,
+        "pair"
+      ]
+    ]
+  },
+  "p99LagMs": 362,
+  "maxLagMs": 1845,
+  "previews": [
+    [
+      14024,
+      "Psalms 30:4",
+      4,
+      "reference"
+    ],
+    [
+      14406,
+      "Psalms 30:4",
+      5,
+      "reference"
+    ],
+    [
+      16398,
+      "Psalms 30:4",
+      4,
+      "reference"
+    ],
+    [
+      17692,
+      "Psalms 30:4",
+      5,
+      "reference"
+    ],
+    [
+      20413,
+      "Psalms 30:4",
+      4,
+      "quote"
+    ],
+    [
+      36690,
+      "Psalms 30:5",
+      5,
+      "quote"
+    ],
+    [
+      39169,
+      "Psalms 30:5",
+      5,
+      "quote"
+    ],
+    [
+      92428,
+      "Psalms 30:5",
+      5,
+      "quote"
+    ],
+    [
+      165755,
+      "John 11:25",
+      25,
+      "reference"
+    ],
+    [
+      170686,
+      "John 11:25",
+      25,
+      "quote"
+    ],
+    [
+      182787,
+      "John 11:39",
+      45,
+      "reference"
+    ],
+    [
+      220006,
+      "John 11:38",
+      44,
+      "named"
+    ],
+    [
+      246960,
+      "Mark 5:25",
+      34,
+      "reference"
+    ],
+    [
+      269374,
+      "Isaiah 40:28",
+      28,
+      "reference"
+    ],
+    [
+      292227,
+      "Isaiah 40:28",
+      28,
+      "quote"
+    ],
+    [
+      343639,
+      "Isaiah 40:29",
+      29,
+      "reference"
+    ],
+    [
+      388620,
+      "Isaiah 40:30",
+      30,
+      "reference"
+    ],
+    [
+      399845,
+      "Isaiah 40:30",
+      30,
+      "quote"
+    ],
+    [
+      423969,
+      "Isaiah 40:31",
+      31,
+      "reference"
+    ],
+    [
+      467181,
+      "Isaiah 40:31",
+      31,
+      "quote"
+    ],
+    [
+      507614,
+      "Jeremiah 33:3",
+      3,
+      "reference"
+    ],
+    [
+      610579,
+      "Jeremiah 33:3",
+      3,
+      "quote"
+    ],
+    [
+      637934,
+      "Jeremiah 33:3",
+      3,
+      "quote"
+    ],
+    [
+      645078,
+      "Jeremiah 33:6",
+      6,
+      "reference"
+    ]
+  ],
+  "named": 6,
+  "followUps": 4,
+  "under2s": 6,
+  "ranges": 3,
+  "medianMs": 1264.5,
+  "results": [
+    {
+      "speaker": "Adeboye",
+      "kind": "named",
+      "ref": "Psalms 30:4",
+      "delayMs": 2924,
+      "under2s": false,
+      "source": "reference",
+      "completeRange": true,
+      "rangeFromStartMs": 3306
+    },
+    {
+      "speaker": "Adeboye",
+      "kind": "named",
+      "ref": "John 11:25",
+      "delayMs": 1255,
+      "under2s": true,
+      "source": "reference",
+      "completeRange": null,
+      "rangeFromStartMs": null
+    },
+    {
+      "speaker": "Adeboye",
+      "kind": "named",
+      "ref": "John 11:39",
+      "delayMs": 3987,
+      "under2s": false,
+      "source": "reference",
+      "completeRange": true,
+      "rangeFromStartMs": 3987
+    },
+    {
+      "speaker": "Adeboye",
+      "kind": "named",
+      "ref": "Mark 5:25",
+      "delayMs": 5260,
+      "under2s": false,
+      "source": "reference",
+      "completeRange": true,
+      "rangeFromStartMs": 5260
+    },
+    {
+      "speaker": "Kumuyi",
+      "kind": "named",
+      "ref": "Isaiah 40:28",
+      "delayMs": 1274,
+      "under2s": true,
+      "source": "reference",
+      "completeRange": null,
+      "rangeFromStartMs": null
+    },
+    {
+      "speaker": "Kumuyi",
+      "kind": "context",
+      "ref": "Isaiah 40:29",
+      "delayMs": 1139,
+      "under2s": true,
+      "source": "reference",
+      "completeRange": null,
+      "rangeFromStartMs": null
+    },
+    {
+      "speaker": "Kumuyi",
+      "kind": "context",
+      "ref": "Isaiah 40:30",
+      "delayMs": 1020,
+      "under2s": true,
+      "source": "reference",
+      "completeRange": null,
+      "rangeFromStartMs": null
+    },
+    {
+      "speaker": "Kumuyi",
+      "kind": "context",
+      "ref": "Isaiah 40:31",
+      "delayMs": 669,
+      "under2s": true,
+      "source": "reference",
+      "completeRange": null,
+      "rangeFromStartMs": null
+    },
+    {
+      "speaker": "Kumuyi",
+      "kind": "named",
+      "ref": "Jeremiah 33:3",
+      "delayMs": 914,
+      "under2s": true,
+      "source": "reference",
+      "completeRange": null,
+      "rangeFromStartMs": null
+    },
+    {
+      "speaker": "Kumuyi",
+      "kind": "context",
+      "ref": "Jeremiah 33:6",
+      "delayMs": 2478,
+      "under2s": false,
+      "source": "reference",
+      "completeRange": null,
+      "rangeFromStartMs": null
+    }
+  ]
+}

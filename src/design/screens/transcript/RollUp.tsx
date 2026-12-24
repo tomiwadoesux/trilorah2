@@ -44,12 +44,12 @@ import { useLineMeasure, wrap } from './measure';
 /** Two showing, and the one rolling out above them. */
 const KEEP_LINES = 3;
 /** Committed words from earlier utterances. */
-const OLDER_A = 0.55;
+const OLDER_A = 0.72;
 /** Spaces before a new utterance. */
 const UTTERANCE_GAP = 2;
 const ROLL_MS = 280;
 /** Between words that arrived in the same update; at most STAGGER_MAX steps. */
-const STAGGER_MS = 45;
+const STAGGER_MS = 30;
 const STAGGER_MAX = 4;
 
 function reducedMotion() {
@@ -62,7 +62,7 @@ export function RollUpTranscript({ spoken, asr, onOpenDashboard }: TranscriptStr
   const words = useMemo(() => wordsOf(spoken, 400), [spoken]);
 
   /* Each word's place in the queue it arrived in: the first new word of
-     an update has no delay, the next 45ms, and so on. Assigned ONCE and
+     an update has no delay, the next 30ms, and so on. Assigned ONCE and
      kept, so a later render cannot reset a word's delay mid-fade. */
   const delays = useRef(new Map<string, number>());
   let queued = 0;
@@ -125,7 +125,7 @@ export function RollUpTranscript({ spoken, asr, onOpenDashboard }: TranscriptStr
     >
       <span
         ref={setBox}
-        className="relative block min-w-0 flex-1 self-stretch overflow-hidden text-left font-medium"
+        className="relative block min-w-0 flex-1 self-stretch overflow-hidden text-left font-[550]"
         style={{
           fontSize: D27_FONT,
           lineHeight: D27_LEADING,
@@ -133,7 +133,7 @@ export function RollUpTranscript({ spoken, asr, onOpenDashboard }: TranscriptStr
           /* A soft top edge, so the line rolling out fades as it leaves
              rather than being guillotined. Shallow: the top line is still
              there to be read. */
-          maskImage: 'linear-gradient(to bottom, transparent 0, #000 5px)',
+          maskImage: 'linear-gradient(to bottom, transparent 0, #000 3px)',
         }}
       >
         <span ref={stack} className="absolute inset-x-0 bottom-0 block">

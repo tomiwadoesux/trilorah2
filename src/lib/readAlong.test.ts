@@ -1,7 +1,8 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { ReadAlong, readingWords, type FollowReading, type FollowVerse } from './readAlong';
 
 const JOHN_3: Record<number, string> = {
+  15: 'That whosoever believeth in him should not perish, but have eternal life.',
   16: 'For God so loved the world, that he gave his only begotten Son, that whosoever believeth in him should not perish, but have everlasting life.',
   17: 'For God sent not his Son into the world to condemn the world; but that the world through him might be saved.',
   18: 'He that believeth on him is not condemned: but he that believeth not is condemned already, because he hath not believed in the name of the only begotten Son of God.',
@@ -63,15 +64,15 @@ describe('ReadAlong — moving on as he reads', () => {
   it('follows the next existing verse when a translation omits a number', () => {
     const follower = onWall(16);
     follower.setAfter(verse(JOHN_3, 18), 17);
-    expect(speak(follower, `${JOHN_3[16]} He that believeth on him`)).toEqual([{ at: 'life.', step: { kind: 'verse', verse: 18 } }]);
+    expect(speak(follower, `${JOHN_3[16]} He that believeth on him`)).toEqual([{ at: 'believeth', step: { kind: 'verse', verse: 18 } }]);
     const commanded = onWall(16);
     commanded.setAfter(verse(JOHN_3, 18), 17);
     expect(commanded.nav('next')).toEqual({ kind: 'verse', verse: 18 });
   });
-  it('moves at the end of the verse when he reads straight through', () => {
+  it('moves on the next opening when he reads straight through', () => {
     const follower = onWall(16);
     const steps = speak(follower, `${JOHN_3[16]} For God sent not his Son`);
-    expect(steps).toEqual([{ at: 'life.', step: { kind: 'verse', verse: 17 } }]);
+    expect(steps).toEqual([{ at: 'sent', step: { kind: 'verse', verse: 17 } }]);
   });
 
   it('does not move while he quotes the ending in his own words', () => {
@@ -80,10 +81,11 @@ describe('ReadAlong — moving on as he reads', () => {
     expect(speak(follower, 'they shall have everlasting life for god sent his love')).toEqual([]);
   });
 
-  it('moves once when the whole verse has been read, without waiting for the next opening', () => {
+  it('leaves the whole verse visible through discussion until a command', () => {
     const follower = onWall(16);
-    expect(speak(follower, JOHN_3[16])).toEqual([{ at: 'life.', step: { kind: 'verse', verse: 17 } }]);
+    expect(speak(follower, JOHN_3[16])).toEqual([]);
     expect(speak(follower, 'now church notice the word whosoever it means you and me')).toEqual([]);
+    expect(follower.nav('next')).toEqual({ kind: 'verse', verse: 17 });
   });
 
   it('moves five words into the next verse when he goes back to the text after preaching', () => {
@@ -103,11 +105,11 @@ describe('ReadAlong — moving on as he reads', () => {
 
   it('follows one verse after another, each on its own reading', () => {
     const follower = onWall(16);
-    expect(speak(follower, `${JOHN_3[16]} For God sent not`)).toEqual([{ at: 'life.', step: { kind: 'verse', verse: 17 } }]);
+    expect(speak(follower, `${JOHN_3[16]} For God sent not`)).toEqual([{ at: 'sent', step: { kind: 'verse', verse: 17 } }]);
     follower.load(reading('John', 3, JOHN_3, 17));
     follower.setAfter(verse(JOHN_3, 18), 18);
     const steps = speak(follower, `his Son into the world to condemn the world; but that the world through him might be saved. He that believeth on him`);
-    expect(steps).toEqual([{ at: 'saved.', step: { kind: 'verse', verse: 18 } }]);
+    expect(steps).toEqual([{ at: 'believeth', step: { kind: 'verse', verse: 18 } }]);
   });
 
   it('does not count words said before the verse went up', () => {
@@ -133,7 +135,7 @@ describe('ReadAlong — moving on as he reads', () => {
   it('ignores a late answer for another reading', () => {
     const follower = onWall(16);
     follower.setAfter(verse(JOHN_3, 19), 19);
-    expect(speak(follower, `${JOHN_3[16]} For God sent not`)).toEqual([{ at: 'life.', step: { kind: 'verse', verse: 17 } }]);
+    expect(speak(follower, `${JOHN_3[16]} For God sent not`)).toEqual([{ at: 'sent', step: { kind: 'verse', verse: 17 } }]);
   });
 });
 
@@ -143,11 +145,11 @@ describe('ReadAlong — a psalm that repeats itself', () => {
     follower.load(reading('Psalms', 136, PSALM_136, 1));
     follower.setAfter(verse(PSALM_136, 2), 2);
     expect(speak(follower, 'O give thanks unto the LORD; for he is good')).toEqual([]);
-    expect(speak(follower, 'for his mercy endureth for ever. O give thanks')).toEqual([{ at: 'ever.', step: { kind: 'verse', verse: 2 } }]);
+    expect(speak(follower, 'for his mercy endureth for ever. O give thanks')).toEqual([{ at: 'thanks', step: { kind: 'verse', verse: 2 } }]);
     follower.load(reading('Psalms', 136, PSALM_136, 2));
     follower.setAfter(verse(PSALM_136, 3), 3);
-    expect(speak(follower, 'unto the God of gods: for his mercy endureth for ever.')).toEqual([{ at: 'ever.', step: { kind: 'verse', verse: 3 } }]);
-    expect(speak(follower, 'O give thanks to the Lord')).toEqual([]);
+    expect(speak(follower, 'unto the God of gods: for his mercy endureth for ever.')).toEqual([]);
+    expect(speak(follower, 'O give thanks to the Lord')).toEqual([{ at: 'thanks', step: { kind: 'verse', verse: 3 } }]);
   });
 });
 
@@ -159,17 +161,17 @@ describe('ReadAlong — a reading in pages', () => {
   });
   it('turns the page when he reads into a verse on the next one, then puts up the verse after', () => {
     const follower = onWall(16, 18, [[16, 17], [18, 18]]);
-    expect(speak(follower, `${JOHN_3[16]} ${JOHN_3[17]}`)).toEqual([{ at: 'saved.', step: { kind: 'page', page: 1 } }]);
-    expect(speak(follower, 'He that believeth on him')).toEqual([]);
+    expect(speak(follower, `${JOHN_3[16]} ${JOHN_3[17]}`)).toEqual([]);
+    expect(speak(follower, 'He that believeth on him')).toEqual([{ at: 'believeth', step: { kind: 'page', page: 1 } }]);
     expect(speak(follower, `is not condemned: but he that believeth not is condemned already, because he hath not believed in the name of the only begotten Son of God. And this is the`)).toEqual([
-      { at: 'God.', step: { kind: 'verse', verse: 19 } },
+      { at: 'is', step: { kind: 'verse', verse: 19 } },
     ]);
   });
 
   it('starts from the page the operator turns to', () => {
     const follower = onWall(16, 18, [[16, 17], [18, 18]]);
     follower.setPage(1);
-    expect(speak(follower, `${JOHN_3[18]} And this is the condemnation`)).toEqual([{ at: 'God.', step: { kind: 'verse', verse: 19 } }]);
+    expect(speak(follower, `${JOHN_3[18]} And this is the condemnation`)).toEqual([{ at: 'is', step: { kind: 'verse', verse: 19 } }]);
   });
 });
 
@@ -201,6 +203,18 @@ describe('ReadAlong — "next verse" and auto advance are one step', () => {
     expect(follower.nav('next')).toEqual({ kind: 'verse', verse: 18 });
   });
 
+  it('does not swallow the next instruction after pausing to discuss a verse', () => {
+    vi.useFakeTimers();
+    try {
+      const follower = onWall(16);
+      speak(follower, JOHN_3[16] + ' For God sent');
+      follower.load(reading('John', 3, JOHN_3, 17));
+      follower.setAfter(verse(JOHN_3, 18), 18);
+      vi.advanceTimersByTime(4000);
+      expect(follower.nav('next')).toEqual({ kind: 'verse', verse: 18 });
+    } finally { vi.useRealTimers(); }
+  });
+
   it('absorbs it while the wall is still on its way to the next verse', () => {
     const follower = onWall(16);
     speak(follower, `${JOHN_3[16]} For God sent not`);
@@ -226,9 +240,40 @@ describe('ReadAlong — "next verse" and auto advance are one step', () => {
     expect(follower.nav('next')).toEqual({ kind: 'verse', verse: 18 });
   });
 
-  it('pages a reading with "next verse", then goes on past it', () => {
+  it('focuses verse 16 when verses 15–17 share one page', () => {
+    expect(onWall(15, 17).nav('next')).toEqual({ kind: 'verse', verse: 16 });
+    const finished = onWall(15, 17);
+    speak(finished, JOHN_3[15]);
+    expect(finished.nav('next')).toEqual({ kind: 'verse', verse: 16 });
+    const reading16 = onWall(15, 17);
+    speak(reading16, 'For God so loved the world');
+    expect(reading16.nav('next')).toEqual({ kind: 'verse', verse: 17 });
+    const previous = onWall(15, 17);
+    speak(previous, 'For God so loved the world');
+    expect(previous.nav('previous')).toEqual({ kind: 'verse', verse: 15 });
+  });
+  it('can locate a fragment on the visible page with Auto advance off, without moving it', () => {
+    const f = onWall(15, 17);
+    f.locate('he gave us his only son');
+    f.locate('look at that word, church');
+    expect(f.nav('next')).toEqual({ kind: 'verse', verse: 17 });
+    const otherPage = onWall(15, 17, [[15, 15], [16, 17]]);
+    otherPage.locate('he gave us his only son');
+    expect(otherPage.nav('next')).toEqual({ kind: 'page', page: 1 });
+  });
+
+  it('does not skip a verse from the common words of two adjacent verses', () => {
+    const f = onWall(15, 17);
+    f.locate('whosoever believeth in him should not perish');
+    expect(f.nav('next')).toEqual({ kind: 'verse', verse: 16 });
+  });
+
+  it('moves one verse at a time, even with two verses on the first page', () => {
     const follower = onWall(16, 18, [[16, 17], [18, 18]]);
-    expect(follower.nav('next')).toEqual({ kind: 'page', page: 1 });
+    expect(follower.nav('next')).toEqual({ kind: 'verse', verse: 17 });
+    follower.load(reading('John', 3, JOHN_3, 17));
+    follower.setAfter(verse(JOHN_3, 18), 18);
+    expect(follower.nav('next')).toEqual({ kind: 'verse', verse: 18 });
     expect(follower.nav('next')).toEqual({ kind: 'verse', verse: 19 });
   });
 
@@ -251,10 +296,11 @@ describe('ReadAlong — "next verse" and auto advance are one step', () => {
 describe('completion safeguards', () => {
   it('cannot advance again from the same cumulative partial or final', () => {
     const f = onWall(16);
-    expect(f.hear(JOHN_3[16], false)).toEqual({ kind: 'verse', verse: 17 });
+    const through = JOHN_3[16] + ' For God sent';
+    expect(f.hear(through, false)).toEqual({ kind: 'verse', verse: 17 });
     f.load(reading('John', 3, JOHN_3, 17)); f.setAfter(verse(JOHN_3, 18), 18);
-    expect(f.hear(JOHN_3[16], true)).toBeNull();
-    expect(f.hear(JOHN_3[17], true)).toEqual({ kind: 'verse', verse: 18 });
+    expect(f.hear(through, true)).toBeNull();
+    expect(f.hear(JOHN_3[17] + ' He that believeth', true)).toEqual({ kind: 'verse', verse: 18 });
   });
   it('does not count speech from while following was paused', () => {
     const f = onWall(16); f.skip(JOHN_3[16], false);

@@ -9,7 +9,7 @@ export type GuideTask = {
 const tasks = (map as { tasks: GuideTask[] }).tasks;
 export const mapVersion = (map as { packageVersion: string }).packageVersion;
 /** Only lessons the Messenger can actually walk through in the app. */
-export const lessons: GuideTask[] = tasks.filter(task => task.lesson?.length && task.status === 'wired');
+export const lessons: GuideTask[] = tasks.filter(task => task.lesson?.length && task.status === 'wired' && task.since !== 'unreleased');
 export const lessonById = (id: string) => lessons.find(task => task.id === id);
 export const areaTitles: Record<string, string> = {
   audio: 'Hearing the preacher', output: 'The wall', scripture: 'Scripture', songs: 'Songs', media: 'Pictures and video',

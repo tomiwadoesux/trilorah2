@@ -17,19 +17,10 @@ let currentDeviceLabel: string | undefined
 let currentOnStatus: ((message: string) => void) | undefined
 const SAMPLE_RATE = 48000
 
-/** Vocabulary boosts ("Ayotomiwa:2") — see preachers/vocabulary.ts. */
-let deepgramKeywordList: string[] = []
-
-/**
- * Set the keyword boosts for the NEXT connection (Deepgram takes repeated
- * `keywords=` query params; the SDK appends one per array item). Call
- * before startDeepgram(), or restart the ASR for a change to apply.
- */
-export function setDeepgramKeywords(list: string[]): void {
-  deepgramKeywordList = [...new Set(list.map((k) => k.trim()).filter(Boolean))]
-  if (deepgramKeywordList.length) {
-    console.log(`📚 Deepgram keywords: ${deepgramKeywordList.length} boosted`)
-  }
+// Nova-3 takes whole terms, without the Nova-2 :weight suffix.
+let deepgramKeyterms: string[] = []
+export function setDeepgramKeyterms(terms: string[]): void {
+  deepgramKeyterms = terms
 }
 
 /*
@@ -82,7 +73,7 @@ export function startDeepgram(
     if (!accessToken) {
       stopping = true
       currentOnError?.(new Error(
-        'cloud speech could not be reached — check the internet, or switch the speech engine to whisper-local'
+        'cloud speech could not be reached — check the internet, or choose Offline under Audio & speech'
       ))
       return
     }
@@ -99,7 +90,7 @@ function openConnection(auth: DeepgramAuth): void {
     ? createClient(auth.apiKey)
     : createClient({ accessToken: auth.accessToken })
   const connection = deepgram.listen.live({
-    model: 'nova-2',
+    model: 'nova-3',
     language: getSetting('asrLanguage') || 'en-US',
     smart_format: true,
     // Smart formatting otherwise holds unfinished number/entity phrases for
@@ -109,7 +100,6 @@ function openConnection(auth: DeepgramAuth): void {
     punctuate: true,
     // Per-word start/end times. The companion page lights the word being
     // spoken from these; without them a phone can only fade paragraphs.
-    // Costs nothing extra — it is the same transcription either way.
     words: true,
     diarize: true,
     /* Milliseconds of silence before Deepgram closes a sentence. Quotes and
@@ -120,7 +110,7 @@ function openConnection(auth: DeepgramAuth): void {
     sample_rate: SAMPLE_RATE,
     encoding: 'linear16',
     channels: 1,
-    ...(deepgramKeywordList.length ? { keywords: deepgramKeywordList } : {})
+    ...(deepgramKeyterms.length ? { keyterm: deepgramKeyterms, redact_usage: true } : {})
   })
   deepgramConnection = connection
   connection.on(LiveTranscriptionEvents.Open, () => {
@@ -143,8 +133,7 @@ function openConnection(auth: DeepgramAuth): void {
     const alternative = data.channel?.alternatives?.[0]
     const transcript = alternative?.transcript
     if (!transcript) return
-    const isFinal = data.is_final || data.speech_final
-    console.log(`📝 ${isFinal ? 'Final' : 'Partial'}: ${transcript}`)
+    const isFinal = !!(data.is_final || data.speech_final)
     // Finals only: a partial's words are re-sent, re-timed and sometimes
     // re-worded on the next packet, and a phone highlighting those would
     // stutter backwards mid-sentence.

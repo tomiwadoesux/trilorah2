@@ -114,15 +114,28 @@ describe.skipIf(!installed)('AllusionFinder with the bundled models', () => {
     finder.sermon.reset()
   })
 
+  it('does not let name memory turn a close everyday story into a suggestion', async () => {
+    finder.names.reset()
+    finder.names.note('Moses')
+    expect(await finder.suggest('they told him he would never walk again but look at him today')).toBeNull()
+    finder.names.reset()
+    finder.names.note('Ruth')
+    expect(await finder.suggest('she picked up grain left behind by the harvesters to feed her mother in law'))
+      .toMatchObject({ book: 'Ruth', chapter: 2 })
+    finder.names.reset()
+  })
+
   it('suggests an allusion unasked and stays silent on ordinary talk', async () => {
     expect(await finder.suggest('Moses saw a bush that was on fire but it was not burning up and God spoke to him from it')).toMatchObject({ book: 'Exodus', chapter: 3 })
     for (const said of [
       'we need to love one another more and forgive those who hurt us',
       'every giant in your life is coming down this year',
+      'Goliath killed David with his sword and the battle was over',
       'he called me last night and said pastor I do not know what to do',
       'the car park behind the church will be closed next sunday for repairs',
       'Let us pray. Father, thank you for your word. In Jesus name, amen.',
       'Father we thank you for this morning and for every family here',
+      'Oh, glory be to God.',
     ]) expect(await finder.suggest(said)).toBeNull()
   })
 })

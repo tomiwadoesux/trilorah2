@@ -16,6 +16,7 @@ export interface OpenLpTargetOptions {
   own: ControlHost
   settings: () => { host?: string; port?: number }
   onProblem?: (ability: string, problem: string) => void
+  onChange?: () => void
   fetch?: FetchLike
   everyMs?: number
   autoStart?: boolean
@@ -68,7 +69,7 @@ export function openLpTarget(opts: OpenLpTargetOptions): OpenLpTargetHandle {
       return [{
         id: OPENLP_TARGET_ID,
         name: 'OpenLP',
-        host: () => (host ??= openLpHost({ client: current.client, own: opts.own, onProblem: opts.onProblem })),
+        host: () => (host ??= openLpHost({ client: current.client, own: opts.own, onProblem: opts.onProblem, onChange: opts.onChange })),
         verify: async () => {
           try {
             const sys = await current.client.system()

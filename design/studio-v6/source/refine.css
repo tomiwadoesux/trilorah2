@@ -1,0 +1,39 @@
+/* The selected tool is a pressed key. All other positions stay fixed. */
+.toolbar{position:relative;isolation:isolate;box-shadow:inset 0 1px var(--lip)}
+.toolbar:before{content:'';position:absolute;left:0;top:0;bottom:0;width:308px;z-index:-1;pointer-events:none;background-image:var(--grain),var(--strip);background-size:152px,311px auto;background-position:0 0,53% 43%;background-blend-mode:overlay;opacity:.25;mask-image:linear-gradient(90deg,black,transparent 93%)}
+:root[data-tone=Light] .toolbar:before{background-image:var(--grain),var(--strip-light);opacity:.32}
+.identity{position:relative}
+.dest.current:before{content:'';position:absolute;inset:6px 5px;z-index:-1;box-shadow:var(--well);border-radius:3px;background:var(--deep)}
+.dest.current:after{left:calc(50% - 19px);right:calc(50% - 19px);bottom:6px}
+.dest.current{isolation:isolate;font-weight:530}
+.dest{min-width:max-content}
+#display span{margin-left:1px}
+.sk-results small{font-size:13px}
+#pause,#clearReady,#back,#forth{height:27px;width:26px}
+.sk-deck .sk-cut button{color:var(--ink);font-weight:460}
+.sk-cut button svg{color:var(--muted)}
+.sk-transcript{line-height:1.57;font-size:15px}
+.cuebar strong,.sk-results b{font-size:15px}
+.dock header h3,.panel-head h2{letter-spacing:-.025em}
+.ready .ready-body{align-items:stretch}
+.ready-controls{align-self:center}
+#peek{align-self:center}
+#example{width:min(calc(100% - 572px), (100cqh - 104px) * var(--aspect,16/9))}
+#example .crop{color:#e3e4dd}
+.themebar .draft-controls input[type=range]{appearance:none;height:20px;background:var(--deep);box-shadow:var(--well);border-radius:2px;cursor:ew-resize}
+.draft-controls input[type=range]::-webkit-slider-thumb{appearance:none;background:var(--ink);height:16px;width:12px;border-radius:2px;box-shadow:0 1px 3px #0003}
+.draft-controls input[type=range]::-moz-range-thumb{background:var(--ink);height:16px;width:12px;border:0;border-radius:2px}
+#example .caption{cursor:text}
+#example .caption:hover{outline:1px dashed #fff8;outline-offset:8px}
+#example.picked .caption{outline:1px solid #fff9;outline-offset:8px}
+#example.picked .caption::after,#example.picked .caption::before{content:'';position:absolute;top:-12px;left:-12px;width:7px;height:7px;box-shadow:0 0 0 1px #0c392c;background:var(--mint)}
+#example.picked .caption::after{top:auto;left:auto;bottom:-12px;right:-12px}
+.deck-cell .pg0 .slide-copy b{font-size:21px}
+.asset-tile.picked .asset-img{outline:0}
+.asset-tile.picked .asset-img:after{content:'';position:absolute;inset:0;box-shadow:inset 0 0 0 2px var(--ready)}
+#peek .print:after{background-size:70px}
+.print:after{opacity:.72}
+#peek .caption{font-size:5.7cqw}
+#peek .caption small{font-size:2.4cqw}
+#peek .caption span{text-wrap:balance}
+#pause .tri-icon{font-size:16px!important}

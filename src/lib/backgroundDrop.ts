@@ -124,7 +124,10 @@ const isNumber = (v: unknown): v is number => typeof v === 'number' && Number.is
 export function themeFieldsFromSettings(s: Record<string, unknown>): Partial<SlideTheme> {
   const out: Partial<SlideTheme> = {}
   const face = scriptureFaceById(s.scriptureFontPreset)
-  if (face) out.font = face.kind === 'serif' ? 'serif' : 'default'
+  if (face) {
+    out.font = face.kind === 'serif' ? 'serif' : 'default'
+    out.facePreset = face.id
+  }
   if (isNumber(s.defaultFontWeight)) out.weight = s.defaultFontWeight
   if (isNumber(s.defaultFontSize)) out.size = sizeFromScale(s.defaultFontSize)
   if (isNumber(s.textShadow)) out.shadow = s.textShadow
@@ -148,6 +151,7 @@ export function themeFieldsFromSettings(s: Record<string, unknown>): Partial<Sli
 /* Which theme field each stored setting is, for the comparison below. */
 const WALL_FIELDS: ReadonlyArray<readonly [string, keyof SlideTheme]> = [
   ['scriptureFontPreset', 'font'],
+  ['scriptureFontPreset', 'facePreset'],
   ['defaultFontWeight', 'weight'],
   ['defaultFontSize', 'size'],
   ['textShadow', 'shadow'],

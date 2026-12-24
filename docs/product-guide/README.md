@@ -26,7 +26,7 @@ Built 13 October 2026 on top of the map. Design notes and the open questions are
 - **Troubles.** `troubles` maps a notice id (then `target:<destination>`) to a line and a task. When a warning or error notice arrives and no walkthrough is running, the Messenger says one line near the trigger with **show me**. Nothing unprompted otherwise.
 - **Progress.** Completed lessons are remembered per computer (`trilorah-messenger` in localStorage) and drop out of the starters. `since` marks the version a lesson arrived in; after an update the panel opens on "New since last time."
 - **Mid-service.** While listening is on, every step is point-only: no clicks, no typing. `consequential: true` marks tasks that put something on the wall; their publishing steps are always `choose`, and the never-click list in `guideWalkthroughs.ts` and the checker refuse them regardless.
-- **Site.** `web/src/app/guide` renders the same map: lessons grouped by area, the same search, the same rephrase button. Nothing is duplicated.
+- **Site.** `web/src/app/guide` renders the same map: lessons grouped by area, the same search, the same rephrase button. Lessons marked `since: "unreleased"` stay in the desktop guide until a verified version replaces that marker.
 - **Checks.** `node scripts/check-product-map.mjs --anchors` fails when a lesson names an anchor that is not in the code, when a click has no done signal or names a never-click control, or when the map's `packageVersion` disagrees with package.json. It lists controls that no lesson teaches yet, so a new feature cannot ship unnoticed. The full check still does the source-drift review.
 - **Dev hook.** In development, `window.__trilorahNotice({...})` raises a notice from the devtools console to see how the app and the Messenger answer it.
 
@@ -214,7 +214,8 @@ The entry points below summarize the map. Read each full JSON record before impl
 
 | Task | Status | Entry point |
 | --- | --- | --- |
-| Save, open, or transfer a service | wired | Run header or empty rail → .tri → desired file action |
+| Save, open, or transfer a service | wired | Run of Show → Import → desired file action |
+| Find Trilorah files and check large images and services | wired | Settings → Storage, Media → Storage or Run of Show → Import → Review storage |
 
 ### Settings
 
@@ -245,9 +246,11 @@ The entry points below summarize the map. Read each full JSON record before impl
 
 ### Speech
 
+The 0.4.18 working tree adds the speech lesson. The December 21 review covered the speech picker, offline recognition and voice training on Apple Silicon with synthetic audio. Other records keep their earlier review status. The guide points out the controls and leaves every download, change of provider and key entry to the operator.
+
 | Task | Status | Entry point |
 | --- | --- | --- |
-| Choose and configure speech recognition | partial | Settings -> Audio & speech; existing destination speech -> S-10b |
+| Choose and check a speech model | wired | Settings → Audio & speech → Download, Check and Use. Deepgram is optional under Cloud speech. |
 | Set the spoken language and default Bible | wired | Settings -> Language; existing destination language -> S-10c |
 
 ### Themes
@@ -275,6 +278,11 @@ The entry points below summarize the map. Read each full JSON record before impl
 | Task | Status | Entry point |
 | --- | --- | --- |
 | Explore the website product examples | unverified | /home > example workflow prompts; root / has account links |
+| Find a page on the Trilorah website | wired | /links |
+
+Open `/links` (formerly `/link`) to see the most recently edited pages first. Search for a title or address, or choose a type to narrow the list. Select a row to open it or use the copy button to get the full address for the current site.
+
+Keep the directory open during development. It checks for saves every four seconds while visible. A shared component edit can move several pages up together. On the deployed site, the directory reflects the latest deployed build and omits drafts.
 
 
 ## Congregation companion update · October 17, 2026

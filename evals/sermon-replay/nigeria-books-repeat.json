@@ -1,0 +1,1252 @@
+{
+  "wavSha256": "9c30dd5bd10c561551092fb177075903be9dc7208dbbf57c37d23e05a31f3c53",
+  "toleranceMs": 350,
+  "before": {
+    "model": "moonshine-small",
+    "frameMs": 256,
+    "frames": 875,
+    "backlog": {
+      "sent": 7168000,
+      "consumed": 7168000,
+      "peakMs": 2816,
+      "batches": 808
+    },
+    "p99LagMs": 926,
+    "maxLagMs": 1938,
+    "numberListenerReady": true,
+    "numberListenerErrors": 0,
+    "first": {
+      "targets": 19,
+      "under2s": 8,
+      "within8s": 13,
+      "medianMs": 972
+    },
+    "complete": {
+      "targets": 19,
+      "under2s": 9,
+      "within8s": 12,
+      "medianMs": 976.5
+    },
+    "ranges": {
+      "targets": 5,
+      "under2s": 2,
+      "within8s": 4,
+      "medianMs": 3226.5
+    },
+    "followUps": {
+      "targets": 4,
+      "under2s": 0,
+      "within8s": 0,
+      "medianMs": null
+    },
+    "cleanUnder2s": 8,
+    "incorrectPreviews": 3,
+    "duplicates": 1,
+    "counts": {
+      "start": 10,
+      "range": 4,
+      "other-reference": 3,
+      "duplicate": 1
+    },
+    "controls": [
+      {
+        "control": "Commentary on Lazarus in the reading just called",
+        "startMs": 33650,
+        "endMs": 41250,
+        "previewCount": 0
+      },
+      {
+        "control": "The speaker mentions the year 2026 during commentary.",
+        "startMs": 127000,
+        "endMs": 134100,
+        "previewCount": 0
+      },
+      {
+        "control": "A series number, four, precedes the first Scripture call.",
+        "startMs": 167650,
+        "endMs": 173000,
+        "previewCount": 0
+      },
+      {
+        "control": "The speaker describes the next verse while reading Genesis 25:29–30. No new numbered reference or standalone command.",
+        "startMs": 213250,
+        "endMs": 217850,
+        "previewCount": 0
+      }
+    ],
+    "results": [
+      {
+        "speaker": "Adeboye",
+        "kind": "named",
+        "ref": "Psalms 30:4",
+        "endVerse": 5,
+        "firstMs": 5100,
+        "lastMs": 6650,
+        "firstDelayMs": 900,
+        "completeDelayMs": 4871
+      },
+      {
+        "speaker": "Adeboye",
+        "kind": "named",
+        "ref": "John 11:25",
+        "endVerse": null,
+        "firstMs": 17750,
+        "lastMs": 17750,
+        "firstDelayMs": 669,
+        "completeDelayMs": 669
+      },
+      {
+        "speaker": "Adeboye",
+        "kind": "named",
+        "ref": "John 11:39",
+        "endVerse": 45,
+        "firstMs": 26850,
+        "lastMs": 27750,
+        "firstDelayMs": 2261,
+        "completeDelayMs": 1361
+      },
+      {
+        "speaker": "Adeboye",
+        "kind": "named",
+        "ref": "Mark 5:25",
+        "endVerse": 34,
+        "firstMs": 45950,
+        "lastMs": 47050,
+        "firstDelayMs": 2682,
+        "completeDelayMs": 1582
+      },
+      {
+        "speaker": "Kumuyi",
+        "kind": "named",
+        "ref": "Isaiah 40:28",
+        "endVerse": null,
+        "firstMs": 59650,
+        "lastMs": 59650,
+        "firstDelayMs": null,
+        "completeDelayMs": null
+      },
+      {
+        "speaker": "Kumuyi",
+        "kind": "context",
+        "ref": "Isaiah 40:29",
+        "endVerse": null,
+        "firstMs": 69000,
+        "lastMs": 69000,
+        "firstDelayMs": null,
+        "completeDelayMs": null
+      },
+      {
+        "speaker": "Kumuyi",
+        "kind": "context",
+        "ref": "Isaiah 40:30",
+        "endVerse": null,
+        "firstMs": 78300,
+        "lastMs": 78300,
+        "firstDelayMs": null,
+        "completeDelayMs": null
+      },
+      {
+        "speaker": "Kumuyi",
+        "kind": "context",
+        "ref": "Isaiah 40:31",
+        "endVerse": null,
+        "firstMs": 88200,
+        "lastMs": 88200,
+        "firstDelayMs": null,
+        "completeDelayMs": null
+      },
+      {
+        "speaker": "Kumuyi",
+        "kind": "named",
+        "ref": "Jeremiah 33:3",
+        "endVerse": null,
+        "firstMs": 100200,
+        "lastMs": 100200,
+        "firstDelayMs": null,
+        "completeDelayMs": null
+      },
+      {
+        "speaker": "Kumuyi",
+        "kind": "context",
+        "ref": "Jeremiah 33:6",
+        "endVerse": null,
+        "firstMs": 110100,
+        "lastMs": 110100,
+        "firstDelayMs": null,
+        "completeDelayMs": null
+      },
+      {
+        "speaker": "David Oyedepo",
+        "kind": "named",
+        "ref": "Ecclesiastes 10:5",
+        "endVerse": null,
+        "firstMs": 121350,
+        "lastMs": 121350,
+        "firstDelayMs": 834,
+        "completeDelayMs": 834
+      },
+      {
+        "speaker": "Paul Enenche",
+        "kind": "named",
+        "ref": "Psalms 32:7",
+        "endVerse": null,
+        "firstMs": 139000,
+        "lastMs": 139000,
+        "firstDelayMs": 972,
+        "completeDelayMs": 972
+      },
+      {
+        "speaker": "Paul Enenche",
+        "kind": "named",
+        "ref": "Psalms 36:1",
+        "endVerse": null,
+        "firstMs": 147650,
+        "lastMs": 147650,
+        "firstDelayMs": 920,
+        "completeDelayMs": 920
+      },
+      {
+        "speaker": "Paul Enenche",
+        "kind": "correction",
+        "ref": "Psalms 34:1",
+        "endVerse": null,
+        "firstMs": 151450,
+        "lastMs": 151450,
+        "firstDelayMs": 0,
+        "completeDelayMs": 0
+      },
+      {
+        "speaker": "Paul Enenche",
+        "kind": "named",
+        "ref": "2 Corinthians 11:21",
+        "endVerse": null,
+        "firstMs": 162000,
+        "lastMs": 162000,
+        "firstDelayMs": 793,
+        "completeDelayMs": 793
+      },
+      {
+        "speaker": "Sam Adeyemi",
+        "kind": "named",
+        "ref": "1 Kings 18:41",
+        "endVerse": 46,
+        "firstMs": 175700,
+        "lastMs": 176450,
+        "firstDelayMs": 5982,
+        "completeDelayMs": 5232
+      },
+      {
+        "speaker": "Sam Adeyemi",
+        "kind": "named",
+        "ref": "Acts 5:42",
+        "endVerse": null,
+        "firstMs": 184230,
+        "lastMs": 184230,
+        "firstDelayMs": 981,
+        "completeDelayMs": 981
+      },
+      {
+        "speaker": "Poju Oyemade",
+        "kind": "named",
+        "ref": "Mark 6:31",
+        "endVerse": null,
+        "firstMs": 194920,
+        "lastMs": 194920,
+        "firstDelayMs": 2046,
+        "completeDelayMs": 2046
+      },
+      {
+        "speaker": "Poju Oyemade",
+        "kind": "named",
+        "ref": "Genesis 25:29",
+        "endVerse": 30,
+        "firstMs": 205180,
+        "lastMs": 205900,
+        "firstDelayMs": 3037,
+        "completeDelayMs": null
+      }
+    ],
+    "events": [
+      {
+        "time": 6000,
+        "ref": "Psalms 30:4",
+        "endVerse": null,
+        "source": "reference",
+        "status": "start"
+      },
+      {
+        "time": 11521,
+        "ref": "Psalms 30:4",
+        "endVerse": 5,
+        "source": "reference",
+        "status": "range"
+      },
+      {
+        "time": 18419,
+        "ref": "John 11:25",
+        "endVerse": null,
+        "source": "reference",
+        "status": "start"
+      },
+      {
+        "time": 29111,
+        "ref": "John 11:39",
+        "endVerse": 45,
+        "source": "reference",
+        "status": "range"
+      },
+      {
+        "time": 48632,
+        "ref": "Mark 5:25",
+        "endVerse": 34,
+        "source": "reference",
+        "status": "range"
+      },
+      {
+        "time": 75795,
+        "ref": "1 John 2:29",
+        "endVerse": null,
+        "source": "reference",
+        "status": "other-reference"
+      },
+      {
+        "time": 122184,
+        "ref": "Ecclesiastes 10:5",
+        "endVerse": null,
+        "source": "reference",
+        "status": "start"
+      },
+      {
+        "time": 139972,
+        "ref": "Psalms 32:7",
+        "endVerse": null,
+        "source": "reference",
+        "status": "start"
+      },
+      {
+        "time": 148570,
+        "ref": "Psalms 36:1",
+        "endVerse": null,
+        "source": "reference",
+        "status": "start"
+      },
+      {
+        "time": 151353,
+        "ref": "Psalms 34:1",
+        "endVerse": null,
+        "source": "quote",
+        "status": "start"
+      },
+      {
+        "time": 154452,
+        "ref": "Psalms 36:1",
+        "endVerse": null,
+        "source": "reference",
+        "status": "other-reference"
+      },
+      {
+        "time": 157348,
+        "ref": "Psalms 34:1",
+        "endVerse": null,
+        "source": "quote",
+        "status": "duplicate"
+      },
+      {
+        "time": 162793,
+        "ref": "2 Corinthians 11:21",
+        "endVerse": null,
+        "source": "reference",
+        "status": "start"
+      },
+      {
+        "time": 178679,
+        "ref": "2 Corinthians 11:21",
+        "endVerse": null,
+        "source": "reference",
+        "status": "other-reference"
+      },
+      {
+        "time": 181682,
+        "ref": "1 Kings 18:41",
+        "endVerse": 46,
+        "source": "reference",
+        "status": "range"
+      },
+      {
+        "time": 185211,
+        "ref": "Acts 5:42",
+        "endVerse": null,
+        "source": "reference",
+        "status": "start"
+      },
+      {
+        "time": 196966,
+        "ref": "Mark 6:31",
+        "endVerse": null,
+        "source": "reference",
+        "status": "start"
+      },
+      {
+        "time": 208217,
+        "ref": "Genesis 25:29",
+        "endVerse": null,
+        "source": "reference",
+        "status": "start"
+      }
+    ]
+  },
+  "after": {
+    "model": "moonshine-small",
+    "frameMs": 256,
+    "frames": 875,
+    "backlog": {
+      "sent": 7168000,
+      "consumed": 7168000,
+      "peakMs": 2048,
+      "batches": 832
+    },
+    "p99LagMs": 43,
+    "maxLagMs": 221,
+    "bookListener": {
+      "errors": 0,
+      "hints": [
+        {
+          "ms": 10509,
+          "book": "Psalms",
+          "chapter": 34,
+          "verse": 4,
+          "evidence": "corroborate"
+        },
+        {
+          "ms": 18184,
+          "book": "John",
+          "chapter": 11,
+          "verse": 25,
+          "evidence": "corroborate"
+        },
+        {
+          "ms": 20487,
+          "book": "John",
+          "chapter": 11,
+          "verse": 25,
+          "evidence": "repeat"
+        },
+        {
+          "ms": 25866,
+          "book": "John",
+          "chapter": 11
+        },
+        {
+          "ms": 27148,
+          "book": "John",
+          "chapter": 11,
+          "verse": 39,
+          "evidence": "corroborate"
+        },
+        {
+          "ms": 28170,
+          "book": "John",
+          "chapter": 11,
+          "verse": 39,
+          "endVerse": 45,
+          "evidence": "corroborate"
+        },
+        {
+          "ms": 29710,
+          "book": "John",
+          "chapter": 11,
+          "verse": 39,
+          "evidence": "corroborate"
+        },
+        {
+          "ms": 30471,
+          "book": "John",
+          "chapter": 11,
+          "verse": 39,
+          "endVerse": 45,
+          "evidence": "repeat"
+        },
+        {
+          "ms": 45324,
+          "book": "Amos",
+          "chapter": 5
+        },
+        {
+          "ms": 46604,
+          "book": "Amos",
+          "chapter": 5,
+          "verse": 25,
+          "evidence": "corroborate"
+        },
+        {
+          "ms": 47373,
+          "book": "Amos",
+          "chapter": 5,
+          "verse": 25,
+          "endVerse": 34,
+          "evidence": "corroborate"
+        },
+        {
+          "ms": 49168,
+          "book": "Mark",
+          "chapter": 5,
+          "verse": 25,
+          "evidence": "corroborate"
+        },
+        {
+          "ms": 49936,
+          "book": "Mark",
+          "chapter": 5,
+          "verse": 25,
+          "endVerse": 34,
+          "evidence": "corroborate"
+        },
+        {
+          "ms": 59660,
+          "book": "Isaiah",
+          "chapter": 40,
+          "verse": 28,
+          "evidence": "corroborate",
+          "crossLine": true
+        },
+        {
+          "ms": 60434,
+          "book": "Psalms",
+          "chapter": 18,
+          "verse": 28,
+          "evidence": "corroborate"
+        },
+        {
+          "ms": 91405,
+          "book": "Isaiah",
+          "chapter": 1,
+          "verse": 5,
+          "evidence": "corroborate"
+        },
+        {
+          "ms": 98322,
+          "book": "Jeremiah",
+          "chapter": 33
+        },
+        {
+          "ms": 100640,
+          "book": "Luke",
+          "chapter": 18,
+          "verse": 3,
+          "evidence": "corroborate"
+        },
+        {
+          "ms": 101901,
+          "book": "Luke",
+          "chapter": 18,
+          "verse": 3,
+          "evidence": "corroborate"
+        },
+        {
+          "ms": 148240,
+          "book": "Psalms",
+          "chapter": 36,
+          "verse": 1,
+          "evidence": "corroborate"
+        },
+        {
+          "ms": 161542,
+          "book": "2 Corinthians",
+          "chapter": 11
+        },
+        {
+          "ms": 162570,
+          "book": "2 Corinthians",
+          "chapter": 11,
+          "verse": 21,
+          "evidence": "corroborate"
+        },
+        {
+          "ms": 167435,
+          "book": "2 Corinthians",
+          "chapter": 11,
+          "verse": 21,
+          "evidence": "explicit"
+        },
+        {
+          "ms": 184585,
+          "book": "Acts",
+          "chapter": 5,
+          "verse": 42,
+          "evidence": "corroborate"
+        },
+        {
+          "ms": 204292,
+          "book": "Genesis",
+          "chapter": 25
+        },
+        {
+          "ms": 205580,
+          "book": "Genesis",
+          "chapter": 25,
+          "verse": 29,
+          "evidence": "corroborate"
+        },
+        {
+          "ms": 206860,
+          "book": "Genesis",
+          "chapter": 25,
+          "verse": 29,
+          "endVerse": 30,
+          "evidence": "corroborate"
+        },
+        {
+          "ms": 217358,
+          "book": "Song of Solomon",
+          "chapter": 7,
+          "verse": 2,
+          "evidence": "corroborate"
+        }
+      ]
+    },
+    "numberListenerReady": true,
+    "numberListenerErrors": 0,
+    "first": {
+      "targets": 19,
+      "under2s": 15,
+      "within8s": 19,
+      "medianMs": 1101
+    },
+    "complete": {
+      "targets": 19,
+      "under2s": 17,
+      "within8s": 18,
+      "medianMs": 1107.5
+    },
+    "ranges": {
+      "targets": 5,
+      "under2s": 4,
+      "within8s": 4,
+      "medianMs": 1365.5
+    },
+    "followUps": {
+      "targets": 4,
+      "under2s": 4,
+      "within8s": 4,
+      "medianMs": 1186
+    },
+    "cleanUnder2s": 16,
+    "incorrectPreviews": 1,
+    "duplicates": 1,
+    "counts": {
+      "start": 17,
+      "range": 4,
+      "premature": 1,
+      "duplicate": 1
+    },
+    "controls": [
+      {
+        "control": "Commentary on Lazarus in the reading just called",
+        "startMs": 33650,
+        "endMs": 41250,
+        "previewCount": 0
+      },
+      {
+        "control": "The speaker mentions the year 2026 during commentary.",
+        "startMs": 127000,
+        "endMs": 134100,
+        "previewCount": 0
+      },
+      {
+        "control": "A series number, four, precedes the first Scripture call.",
+        "startMs": 167650,
+        "endMs": 173000,
+        "previewCount": 0
+      },
+      {
+        "control": "The speaker describes the next verse while reading Genesis 25:29–30. No new numbered reference or standalone command.",
+        "startMs": 213250,
+        "endMs": 217850,
+        "previewCount": 0
+      }
+    ],
+    "results": [
+      {
+        "speaker": "Adeboye",
+        "kind": "named",
+        "ref": "Psalms 30:4",
+        "endVerse": 5,
+        "firstMs": 5100,
+        "lastMs": 6650,
+        "firstDelayMs": 937,
+        "completeDelayMs": 1779
+      },
+      {
+        "speaker": "Adeboye",
+        "kind": "named",
+        "ref": "John 11:25",
+        "endVerse": null,
+        "firstMs": 17750,
+        "lastMs": 17750,
+        "firstDelayMs": 479,
+        "completeDelayMs": 479
+      },
+      {
+        "speaker": "Adeboye",
+        "kind": "named",
+        "ref": "John 11:39",
+        "endVerse": 45,
+        "firstMs": 26850,
+        "lastMs": 27750,
+        "firstDelayMs": 631,
+        "completeDelayMs": 422
+      },
+      {
+        "speaker": "Adeboye",
+        "kind": "named",
+        "ref": "Mark 5:25",
+        "endVerse": 34,
+        "firstMs": 45950,
+        "lastMs": 47050,
+        "firstDelayMs": 2214,
+        "completeDelayMs": 1114
+      },
+      {
+        "speaker": "Kumuyi",
+        "kind": "named",
+        "ref": "Isaiah 40:28",
+        "endVerse": null,
+        "firstMs": 59650,
+        "lastMs": 59650,
+        "firstDelayMs": 22,
+        "completeDelayMs": 22
+      },
+      {
+        "speaker": "Kumuyi",
+        "kind": "context",
+        "ref": "Isaiah 40:29",
+        "endVerse": null,
+        "firstMs": 69000,
+        "lastMs": 69000,
+        "firstDelayMs": 1177,
+        "completeDelayMs": 1177
+      },
+      {
+        "speaker": "Kumuyi",
+        "kind": "context",
+        "ref": "Isaiah 40:30",
+        "endVerse": null,
+        "firstMs": 78300,
+        "lastMs": 78300,
+        "firstDelayMs": 1101,
+        "completeDelayMs": 1101
+      },
+      {
+        "speaker": "Kumuyi",
+        "kind": "context",
+        "ref": "Isaiah 40:31",
+        "endVerse": null,
+        "firstMs": 88200,
+        "lastMs": 88200,
+        "firstDelayMs": 1946,
+        "completeDelayMs": 1946
+      },
+      {
+        "speaker": "Kumuyi",
+        "kind": "named",
+        "ref": "Jeremiah 33:3",
+        "endVerse": null,
+        "firstMs": 100200,
+        "lastMs": 100200,
+        "firstDelayMs": 1310,
+        "completeDelayMs": 1310
+      },
+      {
+        "speaker": "Kumuyi",
+        "kind": "context",
+        "ref": "Jeremiah 33:6",
+        "endVerse": null,
+        "firstMs": 110100,
+        "lastMs": 110100,
+        "firstDelayMs": 1195,
+        "completeDelayMs": 1195
+      },
+      {
+        "speaker": "David Oyedepo",
+        "kind": "named",
+        "ref": "Ecclesiastes 10:5",
+        "endVerse": null,
+        "firstMs": 121350,
+        "lastMs": 121350,
+        "firstDelayMs": 786,
+        "completeDelayMs": 786
+      },
+      {
+        "speaker": "Paul Enenche",
+        "kind": "named",
+        "ref": "Psalms 32:7",
+        "endVerse": null,
+        "firstMs": 139000,
+        "lastMs": 139000,
+        "firstDelayMs": 847,
+        "completeDelayMs": 847
+      },
+      {
+        "speaker": "Paul Enenche",
+        "kind": "named",
+        "ref": "Psalms 36:1",
+        "endVerse": null,
+        "firstMs": 147650,
+        "lastMs": 147650,
+        "firstDelayMs": 600,
+        "completeDelayMs": 600
+      },
+      {
+        "speaker": "Paul Enenche",
+        "kind": "correction",
+        "ref": "Psalms 34:1",
+        "endVerse": null,
+        "firstMs": 151450,
+        "lastMs": 151450,
+        "firstDelayMs": 2711,
+        "completeDelayMs": 2711
+      },
+      {
+        "speaker": "Paul Enenche",
+        "kind": "named",
+        "ref": "2 Corinthians 11:21",
+        "endVerse": null,
+        "firstMs": 162000,
+        "lastMs": 162000,
+        "firstDelayMs": 892,
+        "completeDelayMs": 892
+      },
+      {
+        "speaker": "Sam Adeyemi",
+        "kind": "named",
+        "ref": "1 Kings 18:41",
+        "endVerse": 46,
+        "firstMs": 175700,
+        "lastMs": 176450,
+        "firstDelayMs": 2367,
+        "completeDelayMs": 1617
+      },
+      {
+        "speaker": "Sam Adeyemi",
+        "kind": "named",
+        "ref": "Acts 5:42",
+        "endVerse": null,
+        "firstMs": 184230,
+        "lastMs": 184230,
+        "firstDelayMs": 510,
+        "completeDelayMs": 510
+      },
+      {
+        "speaker": "Poju Oyemade",
+        "kind": "named",
+        "ref": "Mark 6:31",
+        "endVerse": null,
+        "firstMs": 194920,
+        "lastMs": 194920,
+        "firstDelayMs": 1955,
+        "completeDelayMs": 1955
+      },
+      {
+        "speaker": "Poju Oyemade",
+        "kind": "named",
+        "ref": "Genesis 25:29",
+        "endVerse": 30,
+        "firstMs": 205180,
+        "lastMs": 205900,
+        "firstDelayMs": 3047,
+        "completeDelayMs": null
+      }
+    ],
+    "events": [
+      {
+        "time": 6037,
+        "ref": "Psalms 30:4",
+        "endVerse": null,
+        "source": "reference",
+        "status": "start"
+      },
+      {
+        "time": 8429,
+        "ref": "Psalms 30:4",
+        "endVerse": 5,
+        "source": "reference",
+        "status": "range"
+      },
+      {
+        "time": 18229,
+        "ref": "John 11:25",
+        "endVerse": null,
+        "source": "reference",
+        "status": "start"
+      },
+      {
+        "time": 27481,
+        "ref": "John 11:39",
+        "endVerse": null,
+        "source": "reference",
+        "status": "start"
+      },
+      {
+        "time": 28172,
+        "ref": "John 11:39",
+        "endVerse": 45,
+        "source": "reference",
+        "status": "range"
+      },
+      {
+        "time": 48164,
+        "ref": "Mark 5:25",
+        "endVerse": 34,
+        "source": "reference",
+        "status": "range"
+      },
+      {
+        "time": 59672,
+        "ref": "Isaiah 40:28",
+        "endVerse": null,
+        "source": "reference",
+        "status": "start"
+      },
+      {
+        "time": 70177,
+        "ref": "Isaiah 40:29",
+        "endVerse": null,
+        "source": "reference",
+        "status": "start"
+      },
+      {
+        "time": 79401,
+        "ref": "Isaiah 40:30",
+        "endVerse": null,
+        "source": "reference",
+        "status": "start"
+      },
+      {
+        "time": 90146,
+        "ref": "Isaiah 40:31",
+        "endVerse": null,
+        "source": "reference",
+        "status": "start"
+      },
+      {
+        "time": 101510,
+        "ref": "Jeremiah 33:3",
+        "endVerse": null,
+        "source": "reference",
+        "status": "start"
+      },
+      {
+        "time": 111295,
+        "ref": "Jeremiah 33:6",
+        "endVerse": null,
+        "source": "reference",
+        "status": "start"
+      },
+      {
+        "time": 122136,
+        "ref": "Ecclesiastes 10:5",
+        "endVerse": null,
+        "source": "reference",
+        "status": "start"
+      },
+      {
+        "time": 139847,
+        "ref": "Psalms 32:7",
+        "endVerse": null,
+        "source": "reference",
+        "status": "start"
+      },
+      {
+        "time": 148250,
+        "ref": "Psalms 36:1",
+        "endVerse": null,
+        "source": "reference",
+        "status": "start"
+      },
+      {
+        "time": 151078,
+        "ref": "Psalms 34:1",
+        "endVerse": null,
+        "source": "quote",
+        "status": "premature"
+      },
+      {
+        "time": 154161,
+        "ref": "Psalms 34:1",
+        "endVerse": null,
+        "source": "quote",
+        "status": "start"
+      },
+      {
+        "time": 162892,
+        "ref": "2 Corinthians 11:21",
+        "endVerse": null,
+        "source": "reference",
+        "status": "start"
+      },
+      {
+        "time": 178067,
+        "ref": "1 Kings 18:41",
+        "endVerse": 46,
+        "source": "reference",
+        "status": "range"
+      },
+      {
+        "time": 178898,
+        "ref": "1 Kings 18:41",
+        "endVerse": 46,
+        "source": "reference",
+        "status": "duplicate"
+      },
+      {
+        "time": 184740,
+        "ref": "Acts 5:42",
+        "endVerse": null,
+        "source": "reference",
+        "status": "start"
+      },
+      {
+        "time": 196875,
+        "ref": "Mark 6:31",
+        "endVerse": null,
+        "source": "reference",
+        "status": "start"
+      },
+      {
+        "time": 208227,
+        "ref": "Genesis 25:29",
+        "endVerse": null,
+        "source": "reference",
+        "status": "start"
+      }
+    ]
+  },
+  "comparison": {
+    "first": {
+      "commonHits": 13,
+      "beforeMedianMs": 972,
+      "afterMedianMs": 892,
+      "faster": 9,
+      "slower": 4,
+      "lost": [],
+      "gained": [
+        "Isaiah 40:28",
+        "Isaiah 40:29",
+        "Isaiah 40:30",
+        "Isaiah 40:31",
+        "Jeremiah 33:3",
+        "Jeremiah 33:6"
+      ],
+      "changes": [
+        {
+          "ref": "Psalms 30:4",
+          "beforeMs": 900,
+          "afterMs": 937
+        },
+        {
+          "ref": "John 11:25",
+          "beforeMs": 669,
+          "afterMs": 479
+        },
+        {
+          "ref": "John 11:39",
+          "beforeMs": 2261,
+          "afterMs": 631
+        },
+        {
+          "ref": "Mark 5:25",
+          "beforeMs": 2682,
+          "afterMs": 2214
+        },
+        {
+          "ref": "Isaiah 40:28",
+          "beforeMs": null,
+          "afterMs": 22
+        },
+        {
+          "ref": "Isaiah 40:29",
+          "beforeMs": null,
+          "afterMs": 1177
+        },
+        {
+          "ref": "Isaiah 40:30",
+          "beforeMs": null,
+          "afterMs": 1101
+        },
+        {
+          "ref": "Isaiah 40:31",
+          "beforeMs": null,
+          "afterMs": 1946
+        },
+        {
+          "ref": "Jeremiah 33:3",
+          "beforeMs": null,
+          "afterMs": 1310
+        },
+        {
+          "ref": "Jeremiah 33:6",
+          "beforeMs": null,
+          "afterMs": 1195
+        },
+        {
+          "ref": "Ecclesiastes 10:5",
+          "beforeMs": 834,
+          "afterMs": 786
+        },
+        {
+          "ref": "Psalms 32:7",
+          "beforeMs": 972,
+          "afterMs": 847
+        },
+        {
+          "ref": "Psalms 36:1",
+          "beforeMs": 920,
+          "afterMs": 600
+        },
+        {
+          "ref": "Psalms 34:1",
+          "beforeMs": 0,
+          "afterMs": 2711
+        },
+        {
+          "ref": "2 Corinthians 11:21",
+          "beforeMs": 793,
+          "afterMs": 892
+        },
+        {
+          "ref": "1 Kings 18:41",
+          "beforeMs": 5982,
+          "afterMs": 2367
+        },
+        {
+          "ref": "Acts 5:42",
+          "beforeMs": 981,
+          "afterMs": 510
+        },
+        {
+          "ref": "Mark 6:31",
+          "beforeMs": 2046,
+          "afterMs": 1955
+        },
+        {
+          "ref": "Genesis 25:29",
+          "beforeMs": 3037,
+          "afterMs": 3047
+        }
+      ]
+    },
+    "complete": {
+      "commonHits": 12,
+      "beforeMedianMs": 976.5,
+      "afterMedianMs": 869.5,
+      "faster": 10,
+      "slower": 2,
+      "lost": [],
+      "gained": [
+        "Isaiah 40:28",
+        "Isaiah 40:29",
+        "Isaiah 40:30",
+        "Isaiah 40:31",
+        "Jeremiah 33:3",
+        "Jeremiah 33:6"
+      ],
+      "changes": [
+        {
+          "ref": "Psalms 30:4",
+          "beforeMs": 4871,
+          "afterMs": 1779
+        },
+        {
+          "ref": "John 11:25",
+          "beforeMs": 669,
+          "afterMs": 479
+        },
+        {
+          "ref": "John 11:39",
+          "beforeMs": 1361,
+          "afterMs": 422
+        },
+        {
+          "ref": "Mark 5:25",
+          "beforeMs": 1582,
+          "afterMs": 1114
+        },
+        {
+          "ref": "Isaiah 40:28",
+          "beforeMs": null,
+          "afterMs": 22
+        },
+        {
+          "ref": "Isaiah 40:29",
+          "beforeMs": null,
+          "afterMs": 1177
+        },
+        {
+          "ref": "Isaiah 40:30",
+          "beforeMs": null,
+          "afterMs": 1101
+        },
+        {
+          "ref": "Isaiah 40:31",
+          "beforeMs": null,
+          "afterMs": 1946
+        },
+        {
+          "ref": "Jeremiah 33:3",
+          "beforeMs": null,
+          "afterMs": 1310
+        },
+        {
+          "ref": "Jeremiah 33:6",
+          "beforeMs": null,
+          "afterMs": 1195
+        },
+        {
+          "ref": "Ecclesiastes 10:5",
+          "beforeMs": 834,
+          "afterMs": 786
+        },
+        {
+          "ref": "Psalms 32:7",
+          "beforeMs": 972,
+          "afterMs": 847
+        },
+        {
+          "ref": "Psalms 36:1",
+          "beforeMs": 920,
+          "afterMs": 600
+        },
+        {
+          "ref": "Psalms 34:1",
+          "beforeMs": 0,
+          "afterMs": 2711
+        },
+        {
+          "ref": "2 Corinthians 11:21",
+          "beforeMs": 793,
+          "afterMs": 892
+        },
+        {
+          "ref": "1 Kings 18:41",
+          "beforeMs": 5232,
+          "afterMs": 1617
+        },
+        {
+          "ref": "Acts 5:42",
+          "beforeMs": 981,
+          "afterMs": 510
+        },
+        {
+          "ref": "Mark 6:31",
+          "beforeMs": 2046,
+          "afterMs": 1955
+        },
+        {
+          "ref": "Genesis 25:29",
+          "beforeMs": null,
+          "afterMs": null
+        }
+      ]
+    }
+  }
+}

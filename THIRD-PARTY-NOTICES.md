@@ -1,5 +1,29 @@
 # Third-party notices
 
+## Offline presentation rendering
+
+The desktop application distributes the unmodified WebAssembly build in
+[@matbee/libreoffice-converter 2.7.2](https://github.com/matbeedotcom/libreoffice-document-converter/tree/b72a3d584bc28c5111afafcf25def7a24fb5fcb0)
+under the [Mozilla Public License 2.0](https://www.mozilla.org/MPL/2.0/).
+The linked source repository contains the build scripts for that release.
+See also the [LibreOffice sources](https://www.libreoffice.org/download/source-code/)
+and [LibreOffice third-party licensing information](https://www.libreoffice.org/licenses/).
+These components retain their respective licenses.
+
+The slide worker uses [@hyzyla/pdfium 3.0.1](https://github.com/hyzyla/pdfium)
+and [pngjs 7.0.0](https://github.com/pngjs/pngjs), both under the MIT license.
+Their licenses ship alongside each module in `app.asar.unpacked/node_modules`.
+The PDFium engine and its dependencies are covered by the additional licenses
+in `@hyzyla/pdfium/THIRD_PARTY_NOTICES.md`.
+
+## Projector fonts
+
+The desktop and output windows bundle the variable fonts Archivo, Bitter,
+League Spartan, Lexend, Nunito and Roboto Condensed from
+[Fontsource](https://fontsource.org/). Each font's copyright notice and
+SIL Open Font License 1.1 are included in `public/fonts/*-LICENSE.txt`
+and shipped in the app's `fonts` directory.
+
 ## Solar icon artwork
 
 Earlier UI versions used the Bold (filled) style of **Solar**, created by
@@ -145,3 +169,14 @@ Node.js bindings for NDI, used to send and receive sound.
 
 Copyright (c) 2026 Grandi contributors. Portions Copyright (c) 2018 Streampunk
 Media Ltd.
+
+## Offline speech
+
+- [Moonshine Voice](https://github.com/moonshine-ai/moonshine) 0.1.6 and its English streaming models use the [MIT license](https://github.com/moonshine-ai/moonshine/blob/main/docs/license.md). Copyright (c) 2025 Moonshine AI. The upstream license ships with the native libraries under `moonshine-runtime`.
+- The offline verse number recognizer uses the [Vosk API](https://github.com/alphacep/vosk-api) from the [0.3.44 distributions](https://pypi.org/project/vosk/0.3.44/#files) and the [vosk-model-small-en-us-0.15 English model](https://alphacephei.com/vosk/models). Both use the Apache License 2.0. See `dist/licenses/Apache-2.0.txt`. The model credits Alpha Cephei Inc, copyright 2020, in `moonshine-runtime/vosk-model-small-en-us-0.15/README`.
+- The Windows Vosk distribution includes [MinGW-w64 winpthreads](https://github.com/mingw-w64/mingw-w64/blob/master/mingw-w64-libraries/winpthreads/COPYING) and the GCC support libraries libgcc and libstdc++ under [GPLv3](https://github.com/gcc-mirror/gcc/blob/master/COPYING3) with the [GCC Runtime Library Exception](https://github.com/gcc-mirror/gcc/blob/master/COPYING.RUNTIME).
+- [Koffi](https://koffi.dev/) uses the MIT license. See `dist/licenses/Koffi.txt`.
+- [ONNX Runtime](https://github.com/microsoft/onnxruntime) uses the MIT license. See `dist/licenses/ONNX-Runtime.txt`.
+- [sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx) uses the Apache License 2.0. See `dist/licenses/Apache-2.0.txt`.
+- The optional [Nemotron 3.5 streaming ASR weights](https://huggingface.co/nvidia/nemotron-3.5-asr-streaming-0.6b) are from NVIDIA under OpenMDW 1.1. Trilorah downloads the [560 ms INT8 conversion](https://huggingface.co/csukuangfj2/sherpa-onnx-nemotron-3.5-asr-streaming-0.6b-560ms-int8-2026-06-11) for sherpa-onnx.
+- The optional [Whisper weights](https://github.com/openai/whisper) and [whisper.cpp](https://github.com/ggml-org/whisper.cpp) use the MIT license. Downloads come from the [whisper.cpp model repository](https://huggingface.co/ggerganov/whisper.cpp).

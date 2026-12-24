@@ -1,4 +1,5 @@
 import { beforeAll, describe, expect, it } from 'vitest'
+import { loadLocalIndex } from '../../evals/reference-precision/local-index'
 import { QuoteMatcher } from './quoteMatcher'
 import { PassageMatcher } from './passageMatcher'
 import { SuggestionTracker, type RecognitionCandidate } from './suggestionTracker'
@@ -12,7 +13,7 @@ import { quotesForNamedPassage } from './recognitionPriority'
  * a microphone, ASR provider, IPC, or browser rendering. */
 describe('streaming recognition component integration', () => {
   const quotes = new QuoteMatcher()
-  beforeAll(() => { expect(quotes.loadIndex()).toBe(true) })
+  beforeAll(() => { expect(loadLocalIndex(quotes)).toBe(true) }, 30_000)
 
   function flow() {
     quotes.reset()

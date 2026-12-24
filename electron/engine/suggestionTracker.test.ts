@@ -1,5 +1,16 @@
 import { describe, expect, it } from 'vitest'
-import { SuggestionTracker, type RecognitionCandidate } from './suggestionTracker'
+import { SuggestionTracker, protectsReading, type RecognitionCandidate } from './suggestionTracker'
+
+it('protects a fresh reading from unrelated stories and weak quotations only', () => {
+  const recent = { book: 'Mark', chapter: 6, displayedAt: 10_000 }
+  const weak = { book: 'Revelation', chapter: 6, matchedWords: 5 }
+  expect(protectsReading(recent, undefined, 12_000)).toBe(true)
+  expect(protectsReading(recent, weak, 12_000)).toBe(true)
+  expect(protectsReading(recent, { ...weak, book: 'Mark' }, 12_000)).toBe(false)
+  expect(protectsReading(recent, { ...weak, matchedWords: 9 }, 12_000)).toBe(false)
+  expect(protectsReading(recent, weak, 22_000)).toBe(false)
+  expect(protectsReading(null, weak, 12_000)).toBe(false)
+})
 
 const story: RecognitionCandidate = { book: '1 Samuel', chapter: 17, verse: 41, endVerse: 50, source: 'passage', passageId: 'david-goliath' }
 describe('growing scripture suggestions', () => {

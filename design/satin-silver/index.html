@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Satin silver · CSS study</title>
+<link rel="stylesheet" href="silver.css">
+<style>
+  * { box-sizing: border-box }
+  body {
+    margin: 0; min-height: 100svh; padding: 40px 24px;
+    display: grid; place-items: center;
+    background: #d9d9d9; color: #181818;
+    font: 16px/1.45 system-ui, sans-serif;
+  }
+  main {
+    display: grid; grid-template-columns: 1fr 1fr;
+    align-items: center; gap: clamp(32px, 7vw, 80px);
+    width: min(100%, 830px);
+  }
+  button, a, label, input { cursor: pointer }
+  button, a { display: grid; place-items: center; color: inherit; border: 0; padding: 0 }
+  button, a, .fader, input { outline-offset: 4px }
+  .silver-arc button, .fader, h1 {
+    position: absolute; font: 500 3cqw Arial, sans-serif;
+    text-decoration: none; text-transform: uppercase; letter-spacing: .06em;
+  }
+  .silver-arc { aspect-ratio: 363/545; border-radius: 10.5% / 7% }
+  h1 { top: 6.7cqw; left: 7cqw; margin: 0; font-size: 5.7cqw; line-height: 1.18; letter-spacing: .015em }
+  h1 span { display: block; color: #676767 }
+  #reset, #sun {
+    width: max(44px, 14.4cqw); aspect-ratio: 1; border-radius: 50%;
+    background: var(--silver-paper);
+    box-shadow: inset 0 2px 2px #fff, 0 1px 2px #0003;
+  }
+  button:hover { background: #f5f5f5 }
+  button:active, button[aria-pressed="false"] {
+    background: #d5d5d5; box-shadow: inset 0 2px 3px #0003, 0 1px 1px #fff;
+  }
+  svg { width: 36%; height: auto; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round }
+  #sun { right: 5cqw; top: 5cqw }
+  .fader { top: 12.5cqw; left: 35cqw; width: 30cqw; text-align: center; font-size: max(11px, 2.8cqw); color: #585858 }
+  .ridges {
+    display: grid; gap: 1.5cqw; padding: 3.5cqw; margin: 0 4cqw 2.6cqw;
+    border-radius: 5cqw; box-shadow: inset 0 1px 2px #0002, 0 1px 1px #fff;
+  }
+  .ridges i {
+    height: 3.5cqw; border-radius: 9cqw;
+    box-shadow: inset 0 2px 1px #fff, 0 1px 1px #0003;
+  }
+  .ridges i.active { background: #ccc; box-shadow: inset 0 1px 2px #0003, 0 1px 1px white }
+  #shift {
+    position: absolute; top: calc(5.25cqw - 8px); left: 0; margin: 0;
+    width: 100%; height: calc(30cqw + 16px);
+    writing-mode: vertical-lr; direction: rtl; opacity: 0; cursor: ns-resize;
+  }
+  .fader:has(:focus-visible) .ridges { outline: 2px solid; outline-offset: 4px }
+  .fader:has(:disabled), #shift:disabled { cursor: default }
+  .fader:has(:disabled) { opacity: .55 }
+  #reset { left: 6.1cqw; bottom: 6cqw; box-shadow: inset 0 2px 2px #fff, 0 1px 2px #0003, 0 0 0 1cqw #ececec }
+  #use {
+    right: 6.3cqw; bottom: 6cqw; width: 71cqw; height: max(44px, 14.4cqw);
+    background: #0d0d0d; color: white; border-radius: 50cqw;
+    box-shadow: 0 0 0 1cqw #ececec; font-size: max(11px, 3.1cqw);
+  }
+  #use:hover { background: #303030 }
+  h2 { font-size: 20px; letter-spacing: -.02em; font-weight: 550; margin: 0 0 10px }
+  p, small { font-size: 14px; color: #494949; margin: 0 }
+  .layer {
+    display: grid; grid-template-columns: 1fr auto; align-items: center;
+    padding: 14px 0; column-gap: 24px; border-bottom: 1px solid #0002;
+  }
+  .layer input { grid-column: 2; grid-row: 1 / 3; width: 20px; height: 20px; accent-color: #222 }
+  .layer small { margin-top: 2px }
+  .palette { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-top: 14px }
+  .palette span { font: 13px ui-monospace, monospace; user-select: all }
+  .palette span::before {
+    content: ""; display: block; background: var(--sample);
+    margin-bottom: 6px; height: 32px; border-radius: 9px;
+  }
+  h2:last-of-type { margin-top: 24px }
+  dialog { width: min(94%, 480px); padding: 24px; border: 0; border-radius: 24px; background: #ececec }
+  dialog::backdrop { background: #0005 }
+  dialog h2:last-of-type { margin-top: 0 }
+  pre {
+    background: #fff; padding: 16px; border-radius: 12px; white-space: pre-wrap;
+    max-height: 42svh; overflow: auto;
+    overflow-wrap: anywhere; font: 13px/1.6 ui-monospace, monospace; user-select: all;
+  }
+  dialog form { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; margin-top: 16px }
+  dialog a, dialog button { font: inherit; min-height: 44px; padding: 0 16px; border-radius: 30px }
+  dialog a { color: white; background: #181818; text-decoration: none }
+  dialog a:hover { background: #333 }
+  dialog button { background: #ddd }
+  @media (max-width: 710px) {
+    body { padding: 20px 12px }
+    main { grid-template-columns: 1fr; max-width: 380px }
+    section { padding-inline: 8px }
+  }
+  @media (max-width: 400px), (max-height: 540px) {
+    dialog { padding: 16px }
+    pre { padding: 10px; font-size: 12px; line-height: 1.4 }
+  }
+</style>
+<main>
+  <div class="silver-arc">
+    <div class="satin-silver" aria-hidden="true"></div>
+    <h1><span>Satin</span> Silver</h1>
+    <button id="sun" type="button" aria-label="White highlights" aria-pressed="true" title="Toggle highlights">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <circle cx="12" cy="12" r="4"/>
+        <path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/>
+      </svg>
+    </button>
+    <label class="fader">
+      <span class="ridges" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
+      <input id="shift" type="range" min="-3" max="3" value="0">
+      Light shift
+    </label>
+    <button id="reset" type="button" aria-label="Restore the original finish" title="Restore the original finish">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4v6h6M4 10a8 8 0 1 1 1.7 7"/></svg>
+    </button>
+    <button id="use" type="button" aria-haspopup="dialog">Use this finish ↗</button>
+  </div>
+  <section>
+    <h2>Surface layers</h2>
+    <p>Move the ridged slider to shift the light. Tap the sun to see the metal without the white highlights.</p>
+    <label class="layer">Corner reflections
+      <small>Two radial gradients curve around opposite corners.</small>
+      <input type="checkbox" id="corners" checked>
+    </label>
+    <label class="layer">Colour
+      <small>Champagne warms the narrow band beside the blue-grey.</small>
+      <input type="checkbox" id="colour" checked>
+    </label>
+    <label class="layer">Grain
+      <small>SVG noise adds texture where the reflections darken.</small>
+      <input type="checkbox" id="grain" checked>
+    </label>
+    <label class="layer">Bevel
+      <small>A white inner edge and a darker seam lift the curve.</small>
+      <input type="checkbox" id="rim" checked>
+    </label>
+    <h2>Sampled colours</h2>
+    <div class="palette">
+      <span style="--sample:#505144">#505144</span>
+      <span style="--sample:#81949F">#81949F</span>
+      <span style="--sample:#C7BAA5">#C7BAA5</span>
+      <span style="--sample:#958D80">#958D80</span>
+      <span style="--sample:#C6C7C9">#C6C7C9</span>
+      <span style="--sample:#FFFFFF">#FFFFFF</span>
+    </div>
+  </section>
+</main>
+<dialog aria-labelledby="use-title">
+  <h2 id="use-title">Use this finish</h2>
+  <p>Save <code>silver.css</code> beside your HTML file. This snippet includes your current settings.</p>
+  <pre id="snippet"></pre>
+  <p>For a flat surface, apply <code>satin-silver</code> directly to an element that already has a width and height.</p>
+  <form method="dialog">
+    <a href="silver.css" download>Save silver.css</a>
+    <button>Close</button>
+  </form>
+</dialog>
+<script>
+  const panel = document.querySelector('.silver-arc')
+  const metal = panel.querySelector('.satin-silver')
+  const ridges = panel.querySelectorAll('.ridges i')
+  const shift = document.getElementById('shift')
+  const sun = document.getElementById('sun')
+  function render() {
+    shift.disabled = sun.getAttribute('aria-pressed') === 'false'
+    ridges.forEach((ridge, index) => ridge.classList.toggle('active', index === 3 - shift.valueAsNumber))
+    const settings = []
+    if (shift.disabled) settings.push('--silver-key: none', '--silver-bounce: none')
+    else if (shift.valueAsNumber) settings.push('--silver-shift: ' + shift.valueAsNumber * 9 + '%')
+    if (!document.getElementById('corners').checked) settings.push('--silver-left: none', '--silver-right: none')
+    if (!document.getElementById('colour').checked) settings.push('filter: grayscale(1)')
+    if (!document.getElementById('grain').checked) settings.push('--silver-grain: 0')
+    if (!document.getElementById('rim').checked) settings.push('--silver-rim: 0')
+    if (settings.length) metal.style.cssText = settings.join('; ')
+    else metal.removeAttribute('style')
+  }
+  document.querySelector('main').addEventListener('input', render)
+  sun.addEventListener('click', () => {
+    sun.setAttribute('aria-pressed', String(sun.getAttribute('aria-pressed') !== 'true'))
+    render()
+  })
+  document.getElementById('reset').addEventListener('click', () => {
+    document.querySelectorAll('.layer input').forEach(input => { input.checked = true })
+    shift.value = '0'
+    sun.setAttribute('aria-pressed', 'true')
+    render()
+  })
+  document.getElementById('use').addEventListener('click', () => {
+    document.getElementById('snippet').textContent = [
+      '<link rel="stylesheet" href="silver.css">',
+      '',
+      '<div class="silver-arc">',
+      '  ' + metal.outerHTML,
+      '</div>'
+    ].join('\n')
+    document.querySelector('dialog').showModal()
+  })
+  render()
+</script>
+</html>

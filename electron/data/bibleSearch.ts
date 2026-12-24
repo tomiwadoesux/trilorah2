@@ -12,6 +12,7 @@
 
 import { bookNames } from './books'
 import { capitalizeScriptureNames } from '../../shared/scriptureNames'
+import { separateHan } from '../../shared/serviceLanguage'
 
 export interface SearchableDb {
   prepare(sql: string): { all(...params: unknown[]): unknown[]; get(...params: unknown[]): unknown }
@@ -61,14 +62,17 @@ export function ensureFts(db: SearchableDb & { exec(sql: string): void }): void 
   db.exec(`INSERT INTO ${FTS_TABLE}(${FTS_TABLE}) VALUES('rebuild')`)
 }
 
+// CUV separates characters with spaces. Keep single Han characters when
+// checking a phrase, including the words shared with a possible song.
+function searchWords(input: string): string[] {
+  return separateHan(input.toLowerCase())
+    .split(/\s+/)
+    .filter((w) => w.length > 1 || /\p{Script=Han}/u.test(w))
+}
+
 /** Turn free text into a safe FTS5 MATCH expression: quoted words, AND-ed. */
 export function toFtsQuery(input: string): string {
-  const words = input
-    .toLowerCase()
-    .replace(/["'*^:()]/g, ' ')
-    .split(/\s+/)
-    .filter((w) => w.length > 1)
-  return words.map((w) => `"${w}"`).join(' ')
+  return searchWords(input.replace(/["'*^:()]/g, ' ')).map((w) => `"${w}"`).join(' ')
 }
 
 export function searchBible(db: SearchableDb, query: string, opts: BibleSearchOptions = {}): BibleSearchHit[] {
@@ -96,7 +100,7 @@ function searchFts(db: SearchableDb, q: string, version: string, limit: number):
 }
 
 function searchLike(db: SearchableDb, q: string, version: string, limit: number): BibleSearchHit[] {
-  const words = q.toLowerCase().split(/\s+/).filter((w) => w.length > 1)
+  const words = searchWords(q)
   if (words.length === 0) return []
   const where = words.map(() => 'LOWER(verse) LIKE ?').join(' AND ')
   const rows = db

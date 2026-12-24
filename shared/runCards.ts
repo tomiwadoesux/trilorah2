@@ -67,12 +67,7 @@ export function moveRunSegments(previous: RunSegment[], keys: readonly string[],
   return changed ? next : previous;
 }
 
-export function runSelectionRange(keys: readonly string[], anchor: string | null, target: string): string[] {
-  const end = keys.indexOf(target);
-  if (end < 0) return [];
-  const start = anchor ? keys.indexOf(anchor) : -1;
-  return start < 0 ? [target] : keys.slice(Math.min(start, end), Math.max(start, end) + 1);
-}
+export { selectionRange as runSelectionRange } from './collectionSelection';
 
 export function applyRunDrop(previous: RunSegment[], target: string | null, carried: RunCarry[], key: () => string): RunSegment[] {
   const { segmentKey, before, sectionPosition } = runTarget(target);

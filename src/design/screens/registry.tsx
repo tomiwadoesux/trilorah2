@@ -32,6 +32,7 @@ export interface Screen {
   title: string;
   blurb: string;
   states: ScreenState[];
+  defaultZoom?: 'fit' | 'width';
   Component: ComponentType<{ state: string }>;
 }
 
@@ -71,10 +72,48 @@ export const SCREENS: Screen[] = [
     states: POPUP_STATES,
     Component: PopupsScreen,
   },
+  {
+    id: 'S-19',
+    title: 'ACTION',
+    blurb: 'Rehearse a live service. The main monitor follows Live while a separate thumbnail holds Ready.',
+    states: [
+      { id: 'S-19', label: 'Independent', note: 'Tap + twice to move to Psalm 23:3. John 3:16 stays ready. Shift + Enter sends it.' },
+      { id: 'S-19b', label: 'Adjacent', note: 'Step Live to the prepared verse. Ready empties when the same slide is on screen.' },
+      { id: 'S-19c', label: 'Passage', note: 'Check a multi-slide reading. Hold Space to see each page before sending.' },
+    ],
+    // Isolate operator keys from the gallery shortcuts and match its artboard viewport.
+    Component: ({ state }) => <iframe key={state} title="Action rehearsal" allowFullScreen
+      onLoad={event => event.currentTarget.contentWindow?.focus()}
+      className="block h-full w-full border-0" src={`design.html?action-rehearsal=${state}`} />,
+  },
+  {
+    id: 'S-20',
+    title: 'PAPER',
+    defaultZoom: 'fit',
+    blurb: 'An empty window with a print from Field Studies.',
+    states: [
+      { id: 'S-20', label: 'Empty', note: 'Randomize draws a new print. Press D or right-click the paper to change its appearance.' },
+    ],
+    Component: () => <iframe title="Paper screen" className="block h-full w-full border-0"
+      onLoad={event => event.currentTarget.contentWindow?.focus()} src="design.html?paper" />,
+  },
+  {
+    id: 'S-21',
+    title: 'STUDIO',
+    defaultZoom: 'fit',
+    blurb: 'Run a service, plan the order, or edit a theme while watching Live.',
+    states: [
+      { id: 'S-21', label: 'Live', note: 'Click a verse to prepare it. Shift + Enter sends it. Use Themes to edit the projection separately.' },
+      { id: 'S-21c', label: 'Schedule', note: 'Arrange the service and choose an item for Ready. Sending it to Live is a separate step.' },
+      { id: 'S-21b', label: 'Themes', note: 'Select or drag layers in Preview. Apply to Live updates the theme without changing the reading.' },
+    ],
+    Component: ({ state }) => <iframe key={state} title="Trilorah studio" allowFullScreen className="block h-full w-full border-0"
+      onLoad={event => event.currentTarget.contentWindow?.focus()} src={`design.html?field-desk=${state === 'S-21b' ? 'themes' : state === 'S-21c' ? 'schedule' : 'live'}`} />,
+  },
 ];
 
-/** From the inventory: S-01 … S-17. */
-export const SCREEN_TOTAL = 18;
+/** From the inventory, including the Action, Paper and Studio prototypes. */
+export const SCREEN_TOTAL = 21;
 
 /** The id itself carries the surface, so no separate route scheme is needed. */
 export function isScreenId(id: string): boolean {

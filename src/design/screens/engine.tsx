@@ -96,6 +96,7 @@ export interface EngineValue {
   bookQuestion: BookQuestion | null;
   dismissBookQuestion: () => void;
   caps: EngineCaps;
+  serviceLanguage: string;
   asr: AsrStatus;
   /** The engine's own sentence behind `asr` — "Error: add a Deepgram key…",
       "Downloading speech model — 40%". The state says THAT something is
@@ -170,6 +171,8 @@ export interface Proposal {
   /** The database had no such verse. Shown, but never offered to the room. */
   missing: boolean;
   recognition?: ScriptureRecognition;
+  /** More of an existing reading heard after the catch first arrived. */
+  readingEvidence?: string[];
   /** How it was caught: said, read out, a named passage, or a story. */
   kind: CatchKind;
   /** Not named by the preacher: the session moved on by itself — the end of
@@ -258,14 +261,29 @@ export function EngineProvider({ children }: { children: ReactNode }) {
     outputs: !!api && typeof api.setScreenState === 'function',
     resolver: 'unknown',
   });
+  const [serviceLanguage, setServiceLanguage] = useState('en');
+  useEffect(() => {
+    if (!api) return;
+    let pending = true;
+    const receive = (code: unknown) => { if (typeof code === 'string') setServiceLanguage(code); };
+    const off = api.onEngineEvent?.('on-service-language-changed', code => { pending = false; receive(code); });
+    void api.getSetting?.('engineLanguage').then(code => { if (pending) receive(code); }).catch(() => undefined);
+    return () => { pending = false; off?.(); };
+  }, [api]);
   const [asr, setAsr] = useState<AsrStatus>('idle');
   const [asrMessage, setAsrMessage] = useState('');
   const [level, setLevel] = useState(0);
-  const [transcript, setTranscript] = useState<string[]>([]);
   const [spoken, setSpoken] = useState<Spoken>({
     lines: [],
     partial: '',
   });
+  // All surfaces read the same drafts. The legacy string event has no
+  // final flag, so subscribing to both appended every revision to history.
+  const transcript = useMemo(() => {
+    const lines = spoken.lines.slice(spoken.partial ? 1 - TRANSCRIPT_CAP : -TRANSCRIPT_CAP).map(line => line.text);
+    if (spoken.partial) lines.push(spoken.partial);
+    return lines;
+  }, [spoken]);
   /* The latest words, readable from the event handlers below without
      resubscribing them every time a word arrives. */
   const spokenRef = useRef(spoken);
@@ -396,22 +414,14 @@ export function EngineProvider({ children }: { children: ReactNode }) {
 
     off.push(api.onAudioLevel?.((n: number) => setLevel(n)));
 
-    off.push(
-      api.onTranscriptUpdate?.((text: string) => {
-        const line = capitalizeScriptureNames(String(text || '').trim());
-        if (!line) return;
-        setTranscript((t) => (t.length < TRANSCRIPT_CAP ? [...t, line] : [...t.slice(1), line]));
-        setCaps((c) => (c.resolver === 'yes' ? c : { ...c, resolver: 'yes' }));
-      }),
-    );
-
-    off.push(
-      api.onTranscriptLine?.((line) => {
-        const text = String(line?.text || '').trim();
-        if (!text) return;
-        setSpoken((s) => recordTranscriptLine(s, { text, isFinal: line.isFinal }));
-      }),
-    );
+    const receiveLine = (line: { text: string; isFinal: boolean; caption?: string }) => {
+      const text = String(line?.text || '').trim();
+      if (!text) return;
+      setSpoken((s) => recordTranscriptLine(s, { text, isFinal: line.isFinal, caption: line.caption }));
+      setCaps((c) => (c.resolver === 'yes' ? c : { ...c, resolver: 'yes' }));
+    };
+    off.push(api.onTranscriptLine ? api.onTranscriptLine(receiveLine)
+      : api.onTranscriptUpdate?.((text: string) => receiveLine({ text: capitalizeScriptureNames(text), isFinal: true })));
 
     off.push(api.onVoiceCommand?.((event) => setSpoken((s) => confirmTranscriptCommand(s, event))));
 
@@ -458,12 +468,28 @@ export function EngineProvider({ children }: { children: ReactNode }) {
            the chapter is here): its card turns into it — same place, same
            clock running — rather than a second card with a fresh one. Gone
            already (sent, dismissed, timed out): nothing is put back. */
-        const replaced = d.replaces ? proposalsNow.current.find((x) => x.reference === reference && x.version === d.replaces) : undefined;
+        const replaced = d.replaces ? proposalsNow.current.find((x) => x.reference === reference && x.version === d.replaces)
+          : !d.recognition && d.verse && d.endVerse && d.endVerse > d.verse
+            ? proposalsNow.current.find((x) => x.kind === 'said' && x.version === version && !x.stepped &&
+              x.reference === `${d.book} ${d.chapter}:${d.verse}` && Date.now() - x.arrivedAt <= 12_000)
+            : undefined;
         if (d.replaces && !replaced) return;
         /* Heard again while it waits: same place in its set, fresh clock
            (startProposalClock below). Without this, a reference repeated in
            the sentence's final moved to the end of its set. */
         const again = replaced ?? proposalsNow.current.find((x) => x.reference === reference && x.version === version && x.kind === kind);
+        // A repeat during the same reading should keep the card and its
+        // highlights. Returning after a different reference must also bring
+        // this tab back to the front, without creating a second copy.
+        if (again && !replaced && kind === 'said' && !again.stepped && !d.stepped && !missing && again.text === text) {
+          if (again.arrivedAt < lastArrival.current) {
+            const arrivedAt = Math.max(Date.now(), lastArrival.current + 1);
+            lastArrival.current = arrivedAt;
+            updateProposals(list => [{ ...again, arrivedAt }, ...list.filter(p => p.id !== again.id)]);
+          }
+          startProposalClock(again.id);
+          return;
+        }
         /* Strictly increasing, so references that land in the same instant
            — the end of one spoken list — keep the order they were said. */
         const arrivedAt = again?.arrivedAt ?? Math.max(Date.now(), lastArrival.current + 1);
@@ -491,7 +517,9 @@ export function EngineProvider({ children }: { children: ReactNode }) {
           heard: replaced ? replaced.heard : lastWords(spokenRef.current) || undefined,
         };
         if (replaced) {
-          updateProposals((p) => p.map((x) => (x.id === replaced.id ? proposal : x)));
+          updateProposals((p) => p.filter(x => x.id === replaced.id || x.reference !== reference || x.version !== version)
+            .map((x) => (x.id === replaced.id ? proposal : x)));
+          if (!d.replaces) startProposalClock(proposal.id);
           return;
         }
         updateProposals((p) => [proposal, ...p.filter((x) => x.id !== proposal.id &&
@@ -504,6 +532,14 @@ export function EngineProvider({ children }: { children: ReactNode }) {
 
     off.push(api.onRecognitionWithdrawn?.(({ suggestionId }) => {
       updateProposals(proposals => removeWithdrawnProposals(proposals, suggestionId));
+    }));
+    off.push(api.onEngineEvent?.('on-reading-evidence', payload => {
+      const { reference, version, evidence } = payload as { reference: string; version: string; evidence: string[] };
+      updateProposals(proposals => {
+        const current = proposals.find(p => p.reference === reference && p.version === version);
+        if (!current) return proposals;
+        return proposals.map(p => p === current ? { ...p, readingEvidence: evidence } : p);
+      });
     }));
 
     /*
@@ -730,6 +766,7 @@ export function EngineProvider({ children }: { children: ReactNode }) {
     () => ({
       bookQuestion, dismissBookQuestion,
       caps,
+      serviceLanguage,
       asr,
       asrMessage,
       level,
@@ -756,6 +793,7 @@ export function EngineProvider({ children }: { children: ReactNode }) {
     [
       bookQuestion, dismissBookQuestion,
       caps,
+      serviceLanguage,
       asr,
       asrMessage,
       level,
@@ -796,6 +834,7 @@ export function EngineProvider({ children }: { children: ReactNode }) {
 const DEAD: EngineValue = {
   bookQuestion: null, dismissBookQuestion: () => undefined,
   caps: { bridge: false, db: false, outputs: false, resolver: 'no' },
+  serviceLanguage: 'en',
   asr: 'idle',
   asrMessage: '',
   level: 0,

@@ -14,7 +14,7 @@ const labels: Record<NoticeTarget, string> = {
   cloud: 'Check publishing', language: 'Check Bible version', recognition: 'Review recognition',
   media: 'Check media', songs: 'Check songs', slides: 'Check slides', run: 'Review service',
   notes: 'Review notes', connections: 'Check connections', remote: 'Connect remote',
-  storage: 'Check storage', timers: 'Check timer',
+  storage: 'Check storage', files: 'Review storage', timers: 'Check timer',
 };
 
 /** Recommendations only navigate; sending content or starting audio stays at its control. */

@@ -1,0 +1,53 @@
+{
+  "win32-x64": {
+    "url": "https://files.pythonhosted.org/packages/73/11/4c967c41f482bb081d1b8c1e578ed5f28ae17939422de313ceb42d2523a4/vosk-0.3.44-py3-none-win_amd64.whl",
+    "sha256": "45b1b1136a5cba6066c51da9f852dca7a855744db4ab72b23750c681d36f3202",
+    "files": {
+      "vosk/libgcc_s_seh-1.dll": "e16de83d48247cde2581ec36279102dda00b7d7b36558cad72164e3c4caae0a4",
+      "vosk/libstdc++-6.dll": "1766f6e252410086c26400ab085e017e7ad5e8993f3d19dda87a13a1e978f0a2",
+      "vosk/libvosk.dll": "0fc6d8894f6d9d066088fe8485d02571d4cfeaaadabbceeb6b3dae71737454bf",
+      "vosk/libwinpthread-1.dll": "5b60907df42009f1ba437e7f2a6278651be97f4993869105d8a31086138e4570"
+    }
+  },
+  "linux-x64": {
+    "url": "https://files.pythonhosted.org/packages/26/c7/ed8a6ee755e18708770335a6d38b1e86f4838cdeaa85e92748a4e7431816/vosk-0.3.44-py3-none-manylinux_2_12_x86_64.manylinux2010_x86_64.whl",
+    "sha256": "2652ef213c4c7807dc40af1e7aa578dcccfc4dc4192822a26bc45a9591bcbf76",
+    "files": {
+      "vosk/libvosk.so": "0f6e82ed2757ca422975d22f811dd79b577932a97711eafa1d6e89d79d46d4a4"
+    }
+  },
+  "linux-arm64": {
+    "url": "https://files.pythonhosted.org/packages/b6/80/7170893ae9d0616a16fa9637fb07f5bc5e5e4d954f280fff7a8f9b72b863/vosk-0.3.44-py3-none-manylinux2014_aarch64.whl",
+    "sha256": "9995b7fa5434b134b4bd09897e2490dbc56115c2ad2943c030621e10c7037b34",
+    "files": {
+      "vosk/libvosk.so": "bdac5fb482566c59ab604259af050e1d6cfdbfbaa52ae24307c32dd78c9fd598"
+    }
+  },
+  "darwin-arm64": {
+    "url": "https://files.pythonhosted.org/packages/44/19/5e8299237bc2005c3d155d3b48adba6fd6484465ad5c970302fc1d37947d/vosk-0.3.44-py3-none-macosx_10_6_universal2.whl",
+    "sha256": "029d0b3d6a5cff874c575b8a5814a4cccfb37608cff52e846c02a8c67a882801",
+    "files": {
+      "vosk/libvosk.dyld": "82fdfba0dde392a7dbba70f9c1a17f6e3da27a50444a9f53939508525a1e6fdf"
+    }
+  },
+  "model": {
+    "url": "https://alphacephei.com/vosk/models/vosk-model-small-en-us-0.15.zip",
+    "sha256": "30f26242c4eb449f948e42cb302dd7a686cb29a3423a8367f99ff41780942498",
+    "files": {
+      "vosk-model-small-en-us-0.15/am/final.mdl": "75370a0137f9daf8f469dedd7daa4513ae7a621f03240c6e512e2b50b656a7b6",
+      "vosk-model-small-en-us-0.15/graph/disambig_tid.int": "9ad87cc166d0998f08f758f47a6223a120dfffcbee805c4849c3aa5e6bb3c0fc",
+      "vosk-model-small-en-us-0.15/graph/HCLr.fst": "5caafba3081e1646545ac6bff0dd7a318e53dcbdc86f237909ce1d2ac1293d34",
+      "vosk-model-small-en-us-0.15/graph/Gr.fst": "023c8b7e30704a9e37765c635c252e608a02f361235bf94abdcf2a5225d85b20",
+      "vosk-model-small-en-us-0.15/graph/phones/word_boundary.int": "da199d9c991e0e84681ddbb34627b915b26302d50a8fdaa23c51e2bc3a50b5c3",
+      "vosk-model-small-en-us-0.15/conf/model.conf": "8f14cb1eeb07c762c371db648c6be688d347236155ca0f64fb13b6567a8ce81f",
+      "vosk-model-small-en-us-0.15/conf/mfcc.conf": "1e2228006d01d805ad1c267fee9f79709ca87ac51bd82b0e3f5c69ba543f0fc4",
+      "vosk-model-small-en-us-0.15/ivector/splice.conf": "9f0c5f7c82d18eaf25d8bce470efa9f7741f88411fe428774bc0a9bb69a24756",
+      "vosk-model-small-en-us-0.15/ivector/final.dubm": "8c5d7dd69d2122313baaf19f61f35dd3fa18b70c62ac0687e311e1c46e6daca7",
+      "vosk-model-small-en-us-0.15/ivector/global_cmvn.stats": "33be09afcc80059847a275c3d043b51f1ab954c7c2438ddbbf4745e8ba144ff9",
+      "vosk-model-small-en-us-0.15/ivector/final.ie": "3f37faf90c375b9e4740b569398b5829ed9cc07d19be6d441f72c3b71d7efcc6",
+      "vosk-model-small-en-us-0.15/ivector/online_cmvn.conf": "a2f3571754b64297cb7efb2e7ca3df61995c5a45fcbb97188f90613552bb2dfe",
+      "vosk-model-small-en-us-0.15/ivector/final.mat": "ddd83586dc5f928cda8738b922c85ffe38fc789cb5f9151a712ca12f37265382",
+      "vosk-model-small-en-us-0.15/README": "c0cf286e4f7783306c5f6469b37db69228fb16803b03cae661edb2d7bba64ebb"
+    }
+  }
+}

@@ -29,7 +29,7 @@ export function useSongMatches(library?: readonly MatchableSong[]) {
   }, [active, library]);
   const heard = recentSongWords(engine.spoken);
   const songs = library ?? stored;
-  const incoming = useMemo(() => active ? matchSongs(heard, songs) : [], [active, heard, songs]);
+  const incoming = useMemo(() => active ? matchSongs(heard, songs, undefined, engine.serviceLanguage) : [], [active, heard, songs, engine.serviceLanguage]);
   useEffect(() => { if (active) remember(incoming, heard); }, [active, incoming, heard, remember]);
   return retained;
 }

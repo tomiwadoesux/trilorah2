@@ -27,7 +27,7 @@ Local Whisper transcribes on your computer without a speech-provider account or 
 <!-- F04 -->
 ## Can we bring our existing songs, presentations and media?
 
-Trilorah imports song files in ChordPro, OpenLyrics XML and plain text, as well as supported images and videos. PowerPoint and OpenDocument presentations become static slide images using LibreOffice and Poppler; animations and editable slide objects do not carry over. Imports from EasyWorship and ProPresenter can bring across supported content, with different limits for each format—EasyWorship service order and layouts need rebuilding, for example. Review the import warnings and rehearse the result before presenting it; see the [song guide](../articles/07-prepare-song-lyrics.md) and [slide guide](../articles/10-create-announcements-and-import-slides.md).
+Trilorah imports song files in ChordPro, OpenLyrics XML and plain text, as well as supported images and videos. PowerPoint, OpenDocument and PDF files become still slides on your computer. You can import offline without installing a converter. Animations and editable objects stay in the original file. Imports from EasyWorship and ProPresenter can bring across supported content, with different limits for each format—EasyWorship service order and layouts need rebuilding, for example. Review the import warnings and rehearse the result before presenting it; see the [song guide](../articles/07-prepare-song-lyrics.md) and [slide guide](../articles/10-create-announcements-and-import-slides.md).
 
 <!-- F05 -->
 ## Can Trilorah find a passage when the preacher quotes it without naming the reference?

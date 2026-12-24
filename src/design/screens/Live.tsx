@@ -4,7 +4,7 @@ import { AutoAdvance } from './AutoAdvance';
 import { BookClarification, ScriptureTools } from './ScriptureTools';
 import { useLibraryNavigation } from '../../stores/libraryNavigation';
 import { mediaPreview } from '../../lib/mediaPreview';
-import { MediaLibraryCard, MediaLibraryGrid } from './MediaLibraryCards';
+import { MediaLibraryGrid } from './MediaLibraryCards';
 import { useOperatorTyping } from '../../lib/useOperatorTyping';
 import { QrProjectionConfirm } from './QrProjectionConfirm';
 import type { ScriptureReferenceInputHandle } from '../../ui/primitives/ScriptureReferenceInput';
@@ -32,6 +32,7 @@ import { toDisplayUrl } from '../../../shared/mediaUrl';
 import { TEXT_WIDTH } from '../../../shared/textWidth';
 import { TEXT_ALIGNMENTS, resolveTextAlign, type TextAlignOption } from '../../../shared/textPosition';
 import { resolveTextCase, type TextCase } from '../../../shared/textCase';
+import { PROJECTION_FACES, scriptureFaceById } from '../../../shared/displayFont';
 import { resolveTextSpacing, type TextSpacing } from '../../../shared/textSpacing';
 import { forgetTriMedia, normalizeTriTheme, readTriLocal, stageTriDisplay, updateStagedTriDisplay, TRI_DISPLAY_EVENT, TRI_DISPLAY_KEY, TRI_THEME_EVENT, TRI_THEME_KEY } from '../../lib/triClient';
 import { arrangeSongCards, editSongCard, songCards } from '../../../shared/songCards';
@@ -80,6 +81,7 @@ import {
   LaptopIcon,
   PlusIcon,
   ImportIcon,
+  FolderIcon,
   PlayIcon,
   Slider,
   TextPositionPicker,
@@ -112,6 +114,7 @@ import { ProfileView } from './dashboard/ProfileView';
 import { SettingsSurface } from './Settings';
 import { ViewEnter } from './viewEnter';
 import { RunOfService } from './run/RunRail';
+import { askRun } from './run/RunHeaderActions';
 import { EmptyMark, EqBars } from './emptyArt';
 import { TranscriptFace } from './dashboard/PreachingTile';
 import { ScriptureLibraryEmpty } from './ScriptureLibraryEmpty';
@@ -126,6 +129,8 @@ import { useCatchStore } from '../../stores/catchStore';
 import { useLiveStore } from '../../stores/liveStore';
 import { versionOptions, versionRowOptions, type BibleVersionRow } from '../../../shared/bibleVersions';
 import { CatchPeek, CatchesPane } from './CatchesPane';
+import { ScriptureHint } from './ScriptureScope';
+import type { ScriptureScope } from '../../../shared/scriptureScope';
 import { CatchSignals } from './CatchSignals';
 import { ScriptureTravel } from './ScriptureTravel';
 import { chapterOrdinal, liveSpan, passingRows, spanReference, travelShape, type LiveSpan, type ReelRow } from '../../lib/scriptureReel';
@@ -381,7 +386,7 @@ interface ThemeSettings {
   blur: number;
   shadow: number;
   font: FontOption;
-  /** Settings → Appearance's face, carried for drawing only (slide.tsx). */
+  /** The selected face stays with the draft until it is published. */
   facePreset?: string;
   textCase?: TextCase;
   textSpacing?: TextSpacing;
@@ -625,12 +630,21 @@ function ThemesEditor({
   const matches = (keywords: string) => terms.every(term => keywords.includes(term));
   const clearSearch = () => { setQuery(''); searchToolbar.current?.querySelector('input')?.focus(); };
   const textGroups = [
-    { id: 'font', keywords: 'text font typeface typography case uppercase lowercase capital spacing letters tracking', content:
+    { id: 'font', keywords: 'text fonts typeface typography case uppercase lowercase capital spacing letters tracking bold for projection heavy back row ' +
+        PROJECTION_FACES.map(face => face.family.toLowerCase()).join(' '), content:
       <DisplayFontPicker
         value={theme.font}
+        facePreset={theme.facePreset}
+        onProjectionChange={(face) => onChange({
+          ...theme,
+          font: face.kind === 'serif' ? 'serif' : 'default',
+          facePreset: face.id,
+          weight: face.projectionWeight,
+          textCase: resolveTextCase(theme.textCase, theme.font),
+        })}
         textCase={resolveTextCase(theme.textCase, theme.font)}
         textSpacing={resolveTextSpacing(theme.textSpacing)}
-        onChange={(font) => onChange({ ...theme, font, textCase: resolveTextCase(theme.textCase, theme.font) })}
+        onChange={(font) => onChange({ ...theme, font, facePreset: undefined, textCase: resolveTextCase(theme.textCase, theme.font) })}
         onTextCaseChange={(textCase) => onChange({ ...theme, font: theme.font === 'uppercase' ? 'default' : theme.font, textCase })}
         onTextSpacingChange={(textSpacing) => onChange({ ...theme, textSpacing })}
       /> },
@@ -1063,8 +1077,14 @@ function MediaBrowser({ selected, live, onChoose, onBackgroundGone, onOpenSettin
     void forgetTriMedia(gone.id);
     window.dispatchEvent(new Event('trilorah-library-changed'));
     const next = gone.id === selected ? onBackgroundGone?.() : undefined;
-    setNotice(next ? `deleted ${gone.label} · the preview is on ${next} now` : `deleted ${gone.label}`);
+    const kept = gone.url ? ' · file kept on this computer' : '';
+    setNotice(`Removed ${gone.label} from the library${kept}${next ? ' · preview now shows ' + next : ''}`);
   };
+  const showGrid = !online && view === 'media' && shown.length > 0;
+  const filters = <MediaKindPicker value={kind} onChange={setKind} />;
+  const dragHint = drag.active?.batch ? 'Drop the selection in Run of Show'
+    : carried ? 'Drop in Run of Show or drag to a screen for a background'
+    : finder.active ? finderPaneHint(view, finder.kinds, finderHere) : '';
   const pill = 'flex h-[var(--tri-field-h)] min-w-0 items-center gap-1 tri-rounded-control border border-white/10 bg-white/[0.035] p-1';
   const button = 'flex h-[calc(var(--tri-field-h)-10px)] shrink-0 items-center justify-center rounded-md px-3 text-xs transition-colors hover:bg-white/10 focus-visible:outline focus-visible:outline-2';
   return (
@@ -1072,7 +1092,16 @@ function MediaBrowser({ selected, live, onChoose, onBackgroundGone, onOpenSettin
       {/* A container, so the add action can drop its words before the row —
           which does not wrap — runs out of room. */}
       <div role="toolbar" aria-label="media library" className="library-toolbar @container/mediabar flex shrink-0 items-center gap-2">
-        <div className="library-toolbar-search"><SearchField guideId="media-search" operatorSearch ariaLabel={`Search ${view}`} placeholder="Start typing to search" value={query} onChange={setQuery} /></div>
+        <div className="library-toolbar-search" onKeyDown={event => {
+          if (event.nativeEvent.isComposing) return;
+          if (event.key === 'Escape' && query) {
+            event.stopPropagation();
+            setQuery('');
+          } else if (event.key === 'ArrowDown' && showGrid) {
+            event.preventDefault();
+            root.current?.querySelector<HTMLButtonElement>('.media-library-card__select')?.focus();
+          }
+        }}><SearchField guideId="media-search" operatorSearch ariaLabel={`Search ${view}`} placeholder="Start typing to search" value={query} onChange={setQuery} /></div>
         <div className={pill} role="group" aria-label="Search source">
           <button type="button" data-guide="media-online" className={`${button} ${online ? 'bg-white/10' : ''}`} aria-label="search online" title="search online" aria-pressed={online} onClick={() => { setOnline(true); }}><GlobeIcon selected={online} size={15} /></button>
           {/* A filter, not an add: it shows what is already on this laptop's
@@ -1094,6 +1123,9 @@ function MediaBrowser({ selected, live, onChoose, onBackgroundGone, onOpenSettin
             onClick: () => void addHere(),
           }}
         />
+        {window.api?.triStorage && <LibraryAction guideId="media-storage" textClassName="hidden @min-[41rem]/mediabar:inline"
+          action={{ id: 'storage', label: 'Review file sizes and locations in Storage', text: 'storage', icon: <FolderIcon size={14} />,
+            onClick: () => useNoticeNavigation.getState().open('files') }} />}
         <div className={`${pill} ml-auto`} role="group" aria-label="library collection">
           {/* Only the carried media is used as a background; parked run items stay put. */}
           {(['themes','media'] as const).map(value => <button key={value} type="button" data-guide={`media-view-${value}`} {...(value === 'themes' && carried ? drag.dropProps('media-themes', { solo: true }) : {})}
@@ -1101,35 +1133,25 @@ function MediaBrowser({ selected, live, onChoose, onBackgroundGone, onOpenSettin
             aria-pressed={view === value} onClick={() => { setView(value); setQuery(''); setNotice(''); }}>{value}</button>)}
         </div>
       </div>
-      <MediaKindPicker value={kind} onChange={setKind} />
+      {!showGrid && filters}
       {online ? (
         <div className="min-h-0 flex-1">
           <StockSearch searchQuery={query} searchMode={view} mediaKind={kind} onPick={store} onOpenSettings={onOpenSettings} />
         </div>
       ) : <>
-      <div role="status" className="media-browser__notice shrink-0 text-xs text-[var(--tri-ink-muted)]">{carried
-        ? 'drop on themes, the preview or the live screen to use it as a background'
-        : finder.active ? finderPaneHint(view, finder.kinds, finderHere)
-        : notice || (view === 'themes' ? 'click to preview a background · double-click to put it on the wall now' : 'select to preview · drag to themes or into the service')}</div>
-      {shown.length ? view === 'media' ? <MediaLibraryGrid key={`${view}-${kind}`}>
-        {shown.map(media => <MediaLibraryCard key={media.id} src={mediaSrc(media)} label={media.label} detail={media.detail}
-          kind={media.kind ?? 'photo'} hasPoster={!!media.poster}
-          selected={projector.preview?.source === 'media' && projector.preview.id === media.id}
-          live={live === media.id || (projector.screen === 'live' && projector.live?.source === 'media' && projector.live.id === media.id)}
-          dragProps={media.url ? drag.bind(() => ({ source: 'media', mediaId: media.id, label: media.label, preview: mediaSrc(media), path: media.url, mediaKind: media.kind ?? 'photo' })) : undefined}
-          onSelect={() => press(media)}
-          onBackground={canBeBackground(media) ? () => {
-            /* A COPY goes to themes; the card stays in media. Moving it used
-               to turn a clip into a silent looping background that could no
-               longer be staged as content with its sound — and the operator
-               could not tell where it had gone. */
-            const copy = { ...media, id: `${media.id}::bg`, collection: 'themes' as const };
-            addMedia(copy);
-            void onChoose(copy.id, 'preview', 'pick').then(said => setNotice(`copied to themes · ${said}`));
-          } : undefined}
-          onRemove={media.url ? () => remove(media) : undefined}
-        />)}
-      </MediaLibraryGrid> : <MediaGrid key={`${view}-${kind}-${query}`}>{shown.map(media => <div key={media.id} className="group/media relative min-w-0" {...(media.url ? drag.bind(() => ({ source: 'media', mediaId: media.id, label: media.label, preview: mediaSrc(media), path: media.url, mediaKind: media.kind ?? 'photo' })) : {})}
+      {!showGrid && <div role="status" className="media-browser__notice shrink-0 text-xs text-[var(--tri-ink-muted)]">
+        {dragHint || notice || (view === 'themes' ? 'click to preview a background · double-click to put it on the wall now' : '')}
+      </div>}
+      {shown.length ? view === 'media' ? <MediaLibraryGrid key={`${kind}-${query}`} items={shown} filters={filters}
+        previewId={projector.preview?.source === 'media' ? projector.preview.id : undefined}
+        liveId={projector.screen === 'live' && projector.live?.source === 'media' ? projector.live.id : undefined}
+        backgroundId={live} notice={notice} dragHint={dragHint} onDismissNotice={() => setNotice('')}
+        onPreview={press} onRemove={remove} onBackground={media => {
+          // Keep the standalone original, including a video's sound.
+          const copy = { ...media, id: `${media.id}::bg`, collection: 'themes' as const };
+          addMedia(copy);
+          void onChoose(copy.id, 'preview', 'pick').then(said => setNotice(`copied to themes · ${said}`));
+        }} /> : <MediaGrid key={`${view}-${kind}-${query}`}>{shown.map(media => <div key={media.id} className="group/media relative min-w-0" {...(media.url ? drag.bind(() => ({ source: 'media', mediaId: media.id, label: media.label, preview: mediaSrc(media), path: media.url, mediaKind: media.kind ?? 'photo' })) : {})}
         onClick={() => press(media)} onDoubleClick={() => pressTwice(media)}>
         <MediaCard src={mediaSrc(media)} label={media.label} detail={media.detail} selected={view === 'themes' && selected === media.id} badge={media.kind === 'video' ? 'video' : null}
           live={live === media.id} />
@@ -1149,7 +1171,7 @@ function MediaBrowser({ selected, live, onChoose, onBackgroundGone, onOpenSettin
           {view === 'themes' && media.url ? <button type="button" data-guide="media-to-media" title={media.kind === 'video' ? 'send to media — stage it as content, played with its sound' : 'send to media — stage it as content'} aria-label={`send ${media.label} to media`}
             className={cx(surface({ tone: 'ash', shape: 'control', interactive: true }), toneClass('ash'), 'grid size-7 place-items-center')}
             onClick={(e) => { e.stopPropagation(); addMedia({ ...media, collection: 'media' }); setNotice(`${media.label} is under media now${media.kind === 'video' ? ' — staged from there it plays with its sound' : ''}`); }}><PresentationIcon size={12} /></button> : null}
-          {media.url ? <button type="button" data-guide="media-delete" title={`delete ${media.label}`} aria-label={`delete ${media.label}`}
+          {media.url ? <button type="button" data-guide="media-delete" title="Remove from library and keep the file" aria-label={`Remove ${media.label} from library`}
             className={cx(surface({ tone: 'danger', shape: 'control', interactive: true }), toneClass('danger'), 'grid size-7 place-items-center')}
             onClick={(e) => { e.stopPropagation(); remove(media); }}><TrashIcon size={12} /></button> : null}
         </div> : null}
@@ -1491,6 +1513,9 @@ function ScripturesBrowser({ searchRef }: { searchRef: React.RefObject<Scripture
     useLibraryNavigation.getState().consume();
   }, [libraryRequest]);
   const [ref, setRef] = useState<ResolvedReference | null>(null);
+  const browsing = useScriptureFindStore(s => s.browsing);
+  const [browsed, setBrowsed] = useState<string | null>(null);
+  const browseOnly = !!browsing || query === browsed;
   const [rows, setRows] = useState<VerseRow[]>([]);
   /* Which chapter `rows` holds. Naming another leaves the old rows up for a
      render or two while the new ones load. */
@@ -1591,6 +1616,7 @@ function ScripturesBrowser({ searchRef }: { searchRef: React.RefObject<Scripture
   const sel = useLibrarySelection({
     items: rows,
     source: 'scripture',
+    selectFirst: !browseOnly,
     idOf: (r) => r.ref,
     labelOf: (r) => r.ref,
     /* The field follows the selection. Arrowing to a verse and typing its
@@ -1786,9 +1812,23 @@ function ScripturesBrowser({ searchRef }: { searchRef: React.RefObject<Scripture
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [ref?.verse, rows]);
 
+  // Entering a chapter from a suggestion only changes the library. No
+  // preview or implicit first verse, including if Enter is pressed again.
+  useEffect(() => {
+    if (!browsing) return;
+    followed.current = null;
+    landing.current = null;
+    setJourney(null);
+    const chapter = `${browsing.book} ${browsing.chapter}:`;
+    setBrowsed(chapter);
+    setQuery(chapter);
+    useScriptureFindStore.getState().consumed();
+    searchRef.current?.focus();
+  }, [browsing, searchRef]);
+
   /* In sandbox mode or when rows is empty, stage typed reference so preview shows it immediately */
   useEffect(() => {
-    if (engine.caps.bridge || !ref || !ref.book || !ref.chapter) return;
+    if (engine.caps.bridge || !ref || !ref.book || !ref.chapter || browseOnly) return;
     if (rows.length === 0) {
       const first = ref.verse ?? 1;
       const last = Math.max(first, ref.rangeEnd ?? first);
@@ -1809,7 +1849,7 @@ function ScripturesBrowser({ searchRef }: { searchRef: React.RefObject<Scripture
         origin: 'operator',
       });
     }
-  }, [ref?.book, ref?.chapter, ref?.verse, ref?.rangeEnd, rows.length, version, projector]);
+  }, [ref?.book, ref?.chapter, ref?.verse, ref?.rangeEnd, rows.length, version, projector, browseOnly]);
 
   return (
     /* A box-less wrapper: lets the list tell whether the field the operator
@@ -1841,6 +1881,7 @@ function ScripturesBrowser({ searchRef }: { searchRef: React.RefObject<Scripture
             value={query}
             onChange={(next) => {
               /* The operator has taken the list back. */
+              setBrowsed(null);
               followed.current = null;
               landing.current = null;
               setJourney(null);
@@ -1848,6 +1889,7 @@ function ScripturesBrowser({ searchRef }: { searchRef: React.RefObject<Scripture
             }}
             onReferenceChange={setRef}
             onSubmit={async (r) => {
+              if (browseOnly && !r.verse) return;
               /*
                * A typed range is a READING, not a verse: "5-9" stages all
                * five, on one slide that the screen shrinks to fit (see
@@ -1889,7 +1931,10 @@ function ScripturesBrowser({ searchRef }: { searchRef: React.RefObject<Scripture
               projector.stage(item);
               await projector.send(item);
             }}
-            onNavigate={sel.navigate}
+            onNavigate={delta => {
+              if (browseOnly && rows.length && sel.preview === null) sel.setPreview(0);
+              else sel.navigate(delta);
+            }}
             onActivate={sel.activate}
           />
           </LibrarySearch>
@@ -4797,12 +4842,10 @@ function LiveBody({ state, backgroundDrop }: { state?: string; backgroundDrop?: 
   const [liveTheme, setLiveTheme] = useState<ThemeSettings>(DEFAULT_THEME);
   const liveThemeNow = useRef(liveTheme);
   liveThemeNow.current = liveTheme;
-  /* Settings → Appearance's scripture face. The theme says serif or sans;
-     this says WHICH serif or sans, so the preview draws the letters the wall
-     will use and a push stops flattening them back to Georgia/Roboto. */
-  const [facePreset, setFacePreset] = useState<string | undefined>(undefined);
-  const facePresetNow = useRef(facePreset);
-  facePresetNow.current = facePreset;
+  /* Older layouts only chose a kind. Let them inherit Appearance's regular
+     face, but keep a bold choice explicit so Reset can leave it behind. */
+  const appearanceFace = scriptureFaceById(liveTheme.facePreset);
+  const fallbackFace = appearanceFace?.projectionWeight ? undefined : appearanceFace?.id;
   /* The wall's background as this window last wrote or read it (display
      form). A change that arrives with any other URL was made somewhere else.
      Null until the first read. */
@@ -4832,14 +4875,15 @@ function LiveBody({ state, backgroundDrop }: { state?: string; backgroundDrop?: 
        which could be an announcement photo or a video's poster. */
     const url = chosen === NO_BACKGROUND ? '' : media ? backgroundSrc(media, mediaSrc) : null;
     const appearance = readTriLocal<Record<string, unknown>>(TRI_DISPLAY_KEY, {});
-    const settings: Record<string, unknown> = { ...appearance, ...outputThemeSettings(previewTheme, url ?? '', facePresetNow.current),
+    const projected = outputThemeSettings(previewTheme, url ?? '', fallbackFace);
+    const settings: Record<string, unknown> = { ...appearance, ...projected,
       ...(typeof appearance.backgroundFit === 'string' ? { backgroundFit: appearance.backgroundFit } : {}),
       ...(typeof appearance.backgroundPosition === 'string' ? { backgroundPosition: appearance.backgroundPosition } : {}),
     };
     if (url === null) delete settings.defaultBackgroundUrl;
     else wallBg.current = toDisplayUrl(url);
     landing.current = {
-      theme: url === null ? { ...previewTheme, backgroundId: liveThemeNow.current.backgroundId } : previewTheme,
+      theme: { ...previewTheme, facePreset: projected.scriptureFontPreset, backgroundId: url === null ? liveThemeNow.current.backgroundId : chosen },
       at: Date.now(),
     };
     if (window.api) {
@@ -4849,7 +4893,7 @@ function LiveBody({ state, backgroundDrop }: { state?: string; backgroundDrop?: 
         localStorage.removeItem(TRI_DISPLAY_KEY);
       }
     }
-  }), [projector.beforeSend, previewTheme, themeLibrary]);
+  }), [projector.beforeSend, previewTheme, themeLibrary, fallbackFace]);
 
   /* The pushed theme goes on with the pushed item — before the browser
      paints the frame the item arrives in, so the box changes once. */
@@ -4900,7 +4944,6 @@ function LiveBody({ state, backgroundDrop }: { state?: string; backgroundDrop?: 
         return;
       }
       landing.current = null;
-      setFacePreset(typeof settings.scriptureFontPreset === 'string' ? settings.scriptureFontPreset : undefined);
       const raw = typeof settings.defaultBackgroundUrl === 'string' ? settings.defaultBackgroundUrl : '';
       const url = toDisplayUrl(raw);
       let backgroundId = wallUrlToMediaId(url, getMediaLibrary(), mediaSrc, liveThemeNow.current.backgroundId);
@@ -4911,13 +4954,24 @@ function LiveBody({ state, backgroundDrop }: { state?: string; backgroundDrop?: 
       }
       const id = backgroundId;
       const elsewhere = !first && url !== wallBg.current;
+      const previous = liveThemeNow.current;
+      const next = liveThemeFromSettings(settings, previous, id);
+      // Settings also edits the projector directly. Adopt only changes from
+      // outside the draft, never an unrelated refresh or our own delivery.
+      const initialFace = first && !restoredTheme.current && !!scriptureFaceById(next.facePreset)?.projectionWeight;
+      const faceChanged = initialFace || (!first && next.facePreset !== previous.facePreset);
+      const weightChanged = initialFace || (!first && next.weight !== previous.weight);
       first = false;
       wallBg.current = url;
-      setLiveTheme((current) => {
-        const next = liveThemeFromSettings(settings, current, id);
-        return sameTheme(next, current) ? current : next;
-      });
-      if (elsewhere) setPreviewTheme((prev) => (prev.backgroundId === id ? prev : { ...prev, backgroundId: id }));
+      if (!sameTheme(next, previous)) setLiveTheme(next);
+      if (elsewhere || faceChanged || weightChanged) {
+        setPreviewTheme((prev) => ({
+          ...prev,
+          ...(elsewhere ? { backgroundId: id } : {}),
+          ...(faceChanged ? { font: next.font, facePreset: next.facePreset } : {}),
+          ...(weightChanged ? { weight: next.weight } : {}),
+        }));
+      }
     };
     resyncWall.current = () => soon();
     void sync();
@@ -5102,6 +5156,21 @@ function LiveBody({ state, backgroundDrop }: { state?: string; backgroundDrop?: 
   const operatorRoot = useRef<HTMLDivElement>(null);
   const [orbSuggestion, setOrbSuggestion] = useState<OrbSuggestion | null>(null);
   const scriptureSearch = useRef<ScriptureReferenceInputHandle>(null);
+  const browsing = useScriptureFindStore(s => s.browsing);
+  const scopeHint = useScriptureFindStore(s => s.hint);
+  useEffect(() => {
+    const { setHint } = useScriptureFindStore.getState();
+    const unsubscribe = window.api?.onEngineEvent?.('on-scripture-scope', payload => setHint(payload as ScriptureScope | null));
+    return () => { unsubscribe?.(); setHint(null); };
+  }, []);
+  useEffect(() => {
+    if (!scopeHint) return;
+    const timer = window.setTimeout(() => useScriptureFindStore.getState().setHint(null), 12_000);
+    return () => window.clearTimeout(timer);
+  }, [scopeHint]);
+  useEffect(() => {
+    if (browsing) setTab(SCRIPTURES_TAB);
+  }, [browsing]);
   const skipOperatorEntryFocus = useRef(false);
   useOperatorTyping({ enabled: view === 'operator', root: operatorRoot, search: scriptureSearch, activeLibrary: TABS[tab]?.id, revealSearch: () => setTab(SCRIPTURES_TAB), skipNextEntryFocus: skipOperatorEntryFocus });
   const [settingsPage, setSettingsPage] = useState('S-10a');
@@ -5135,7 +5204,7 @@ function LiveBody({ state, backgroundDrop }: { state?: string; backgroundDrop?: 
   useEffect(() => {
     const target = useNoticeNavigation.getState().target;
     if (!target) return;
-    const settings: Record<string, string> = { keys: 'S-10k', speech: 'S-10b', displays: 'S-10f', cloud: 'S-10l', language: 'S-10c', recognition: 'S-10d', storage: 'S-10m' };
+    const settings: Record<string, string> = { keys: 'S-10k', speech: 'S-10b', displays: 'S-10f', cloud: 'S-10l', language: 'S-10c', recognition: 'S-10d', storage: 'S-10m', files: 'S-10o' };
     if (settings[target]) { setSettingsPage(settings[target]); setView('settings'); useNoticeNavigation.getState().clear(); }
     else if (target === 'connections' || target === 'notes' || target === 'timers') setView('dashboard');
     else if (target === 'audio' || target === 'phone') {
@@ -5175,7 +5244,7 @@ function LiveBody({ state, backgroundDrop }: { state?: string; backgroundDrop?: 
     skipOperatorEntryFocus.current = true;
     if (destination === 'notifications') return '[data-guide="notifications"]';
     if (destination === 'mobile') return '[data-guide="mobile-tools"]';
-    const pages: Partial<Record<GuideDestination, string>> = { speech: 'S-10b', language: 'S-10c', cloud: 'S-10l', appearance: 'S-10g', church: 'S-10a', settings: 'S-10a' };
+    const pages: Partial<Record<GuideDestination, string>> = { files: 'S-10o', speech: 'S-10b', language: 'S-10c', cloud: 'S-10l', appearance: 'S-10g', church: 'S-10a', settings: 'S-10a' };
     if (pages[destination]) {
       setSettingsPage(pages[destination]!); setView('settings');
       return '[data-guide="settings-content"]';
@@ -5537,6 +5606,16 @@ function LiveBody({ state, backgroundDrop }: { state?: string; backgroundDrop?: 
             <div data-guide="run" data-guide-area="run" data-drop-segment="" className="operator-run-panel relative min-h-0 flex-1">
             <Panel
               title={`run of show (${run.segments.length})`}
+              right={
+                <Button
+                  guideId="tri-package"
+                  className="run-import-button"
+                  label="Import"
+                  icon={<ImportIcon size={14} />}
+                  title="Import from EasyWorship, ProPresenter, OpenLP or a Trilorah file"
+                  onClick={() => askRun('tri')}
+                />
+              }
               className="operator-empty absolute inset-0 !bg-transparent"
               style={{ borderRadius: 0, boxShadow: 'none' }}
               bodyStyle={{ padding: 0 }}
@@ -5556,6 +5635,7 @@ function LiveBody({ state, backgroundDrop }: { state?: string; backgroundDrop?: 
               bodyStyle={{ padding: 'var(--tri-card-gap)' }}
             >
               <div className="operator-empty min-h-0 flex-1 overflow-y-auto">
+                {TABS[tab]?.id !== 'scriptures' && <ScriptureHint />}
                 {/* Away from the verses card, a catch comes here instead,
                     and the transcript rises along the foot of the window
                     until it has gone — see CatchPeek and the strip below. */}
@@ -5586,8 +5666,8 @@ function LiveBody({ state, backgroundDrop }: { state?: string; backgroundDrop?: 
               say={say}
               editingTheme={TABS[tab]?.id === 'themes'}
               onThemeChange={setPreviewTheme}
-              previewTheme={facePreset ? { ...previewTheme, facePreset } : previewTheme}
-              liveTheme={facePreset ? { ...liveTheme, facePreset } : liveTheme}
+              previewTheme={previewTheme.facePreset || !fallbackFace ? previewTheme : { ...previewTheme, facePreset: fallbackFace }}
+              liveTheme={liveTheme}
               onFiles={dropFiles}
 
             />

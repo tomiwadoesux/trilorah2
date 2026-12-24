@@ -6,7 +6,7 @@ question: "How can I search by a phrase, person, event, or recent speech?"
 proposed_publication_date: "2026-04-29"
 schedule_note: "Planning date requested for March–July 2026; not a publication record"
 status: "draft — source reviewed; search examples and visuals pending"
-reviewed_on: "2026-10-18"
+reviewed_on: "2026-12-23"
 task_ids: [scripture.phrase-topic-search, scripture.recent-speech-search, bible.lookup-preview-reference, bible.change-session-version]
 ---
 
@@ -23,9 +23,11 @@ Trilorah can search for a phrase, person, event or topic. You can also ask it to
 3. Read the suggested passages and their supporting text.
 4. Check the reference, wording and translation before choosing one.
 
-The results may match a named passage, details of a story or a possible meaning. A plausible result still needs your judgment: similar events can appear in more than one passage.
+Results can match a named passage, story details or a possible meaning. Similar events can appear in more than one account, so check which one the preacher is describing.
 
-**Selecting a search result sends it live.** Read the card before clicking. If none fits, close the results or use the pencil button to edit your search.
+In the development build, a description can lead to a whole book or chapter. Choose a chapter number or select **browse verses** to open the list in **Verses**. This leaves Preview and Live unchanged. Click a verse once to preview it.
+
+**Selecting a passage card on the desk sends it live.** Read the card before clicking. If none fits, close the results or use the pencil button to edit your search.
 
 For example, suppose the preacher mentions frightened disciples, a boat and Jesus speaking to the wind. Those details give you a useful starting point. If the preacher later names the passage, use that reference to confirm your choice.
 
@@ -35,15 +37,21 @@ Shared wording is highlighted inside each result. Those highlights identify matc
 
 If Trilorah corrects a spelling and changes what you meant, choose **use original**. You can also add a person, place or distinctive phrase and search again.
 
-Meaning search may not be ready on your computer. When that happens, Trilorah says it is checking names and wording instead. Try a more specific clue; a broad word such as “faith” may not narrow the search enough.
+If meaning search is unavailable, you can still search names and descriptions. Try adding a detail that distinguishes the account you want. A broad word such as “faith” may leave too many possibilities.
 
 These searches run in the desktop app. The examples here are starting queries, not a promise that the same passage will always rank first.
 
 ## Search what the preacher just said
 
-Choose **find reference** below the transcript to search recent speech. Use it soon after the words you want to find. The search joins nearby transcript fragments to retain more of the sentence, up to 80 words. A long pause breaks that context; this is not a search of the whole sermon.
+Choose **find reference** below the transcript soon after the preacher speaks. Trilorah checks up to 60 words of recent speech. A pause longer than six seconds separates the latest phrase from earlier words.
 
 If there is no recent speech and listening is off, Trilorah can start listening and ask you to try again once words appear. It cannot search something it never heard. For an earlier part of the sermon, type the words you remember instead.
+
+## Check a passage on the Silver Remote
+
+Press **Find ref** beside the microphone while Trilorah is listening. Read the matches, then choose **Stage** on a passage. It appears under **Ready**. Press the reference to check its words and translation. **Live** keeps showing what the congregation sees until you press **Go live**.
+
+If the development build suggests only a book or chapter, choose a verse on the main desk. If the mic is off, press **Resume listening** and wait for fresh speech. To look up older words, use the search field on the main desk.
 
 ## Know which actions go live
 
@@ -52,7 +60,10 @@ The two search fields behave differently. Keep this distinction handy during reh
 | Action | What happens |
 |---|---|
 | Enter in the phrase search | Searches for possible passages |
-| Select a phrase-search result | Sends that passage live |
+| Choose a chapter or **browse verses** in a search result | Opens the verse list on the desk |
+| Select a passage card in the desk’s search results | Sends that passage live |
+| Select **Stage** on a Silver Remote match | Prepares the passage for review |
+| Press **Go live** on the Silver Remote | Sends the prepared item to the selected screen |
 | Enter in the reference field | Sends the entered reference live |
 | Single-click an ordinary verse row | Previews the verse |
 | Double-click or press Enter on a verse row | Sends the verse live |

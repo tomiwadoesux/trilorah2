@@ -1,0 +1,60 @@
+@import '../../../ui/console/model.css';
+:root:has(.ds-dialog[open]) { overflow: hidden; }
+.op-rehearsal .ds-dialog {
+  --line: #ffffff1b;
+  inset: 0; margin: 0; padding: 0;
+  border: 0; outline: 0;
+  max-width: none; max-height: none;
+  width: 100%; height: 100%; color: #f4f6f8;
+  background: transparent;
+  font: 14px/1.35 -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+}
+.ds-dialog::backdrop { background: #010806cf; backdrop-filter: blur(8px) saturate(.65); }
+.ds-dialog[data-all=true] { background: #101513; }
+.ds-dialog[data-all=true]::backdrop { background: #101513; backdrop-filter: none; }
+.ds-top {
+  padding-inline: 2.5vw; display: flex; height: 52px; align-items: center;
+  gap: 22px; color: var(--skin-text);
+}
+.ds-top h1 { margin: 0; font-size: 15px; letter-spacing: -.02em; font-weight: 600; }
+.ds-top h1 span { font-weight: 400; color: #7b8f86; margin: 0 7px; }
+.ds-top > a { margin-left: auto; }
+.ds-top > button, .ds-top a, .ds-grid footer button, .ds-source {
+  display: inline-flex; align-items: center; gap: 7px; min-height: 32px;
+  text-decoration: none; font-weight: 550; font-size: 13px; color: #bdcec8;
+}
+.ds-top a:hover, .ds-top > button:hover, .ds-grid footer button:hover, .ds-source:hover { color: #fff; }
+.ds-grid { display: grid; height: calc(100% - 52px); min-height: 640px; grid-template: 1fr 1fr / 1fr 1fr; }
+.ds-grid > section {
+  position: relative; display: grid; grid-template-rows: minmax(0,1fr) 42px; min-height: 0;
+  background: radial-gradient(ellipse at 50% 35%, #283c35, #141d19 70%, #111714);
+  border-top: 1px solid var(--line);
+}
+.ds-grid > section:nth-child(2n) { border-left: 1px solid var(--line); }
+.ds-grid footer { display: flex; align-items: center; justify-content: space-between; padding: 0 2.6vw 10px; }
+.ds-grid footer button { font-size: 17px; gap: 9px; color: #f9fafc; letter-spacing: -.02em; }
+.ds-grid kbd { font: 12px Menlo,monospace; color: #afbeb8; }
+.ds-source { color: #afbeb8; font-size: 12px; font-weight: 400; }
+.ds-full { position: absolute; inset: 55px 4vw 82px; }
+.ds-example { position: relative; margin: 18px 2.6vw 10px; }
+.ds-example .ds-target { position: absolute; inset: 0; cursor: zoom-in; width: 100%; height: 100%; border-radius: 12px; }
+.ds-viewport { position: absolute; inset: 0; overflow: clip; overflow-clip-margin: 40px; }
+@media (hover:hover) {
+  .ds-example:hover .ds-model { filter: drop-shadow(0 21px 20px #000a) drop-shadow(0 3px 2px #0009); }
+}
+@media (max-width: 845px) {
+  .ds-grid { display: block; height: auto; }
+  .ds-grid > section { height: clamp(240px,60vw,450px); }
+  .ds-grid > section:last-child { height: clamp(286px,78vw,480px); }
+  .ds-grid footer { padding: 0 5vw 10px; }
+  .ds-top { padding: 0 4vw; gap: 12px; }
+  .ds-top h1 { font-size: 13px; }
+  .ds-top h1 span { margin: 0 2px; }
+  .ds-top a { font-size: 11px; }
+  .ds-example { margin-inline: 4vw; }
+}
+@media (max-width: 530px) {
+  .ds-full { inset-inline: 1vw; }
+  .ds-top > a svg { display: none; }
+  .ds-dialog .proto-picker-item { white-space: nowrap; }
+}

@@ -2,7 +2,6 @@ import Link from 'next/link';
 import { ArrowRight, ArrowUpRight, BookOpen, Check, Radio, StickyNote } from '@/components/icons';
 import BrandMark from '../live/[slug]/components/BrandMark';
 import { ProductShowcase } from './showcase/ProductShowcase';
-import LineStudio from './LineStudio';
 import { HomeNotes } from './HomeInteractions';
 
 function SignalDrawing({ id = 'feature-signal-fade' }: { id?: string }) {
@@ -54,7 +53,6 @@ export function HomeFeatureSections() {
       <ProductShowcase />
 
       <HomeNotes />
-      <LineStudio />
 
       <section className="home-closing" aria-labelledby="closing-heading"><div className="home-container"><div className="home-closing-art" aria-hidden="true"><SignalDrawing id="closing-signal-fade" /></div><span className="home-eyebrow">The engine is ready</span><h2 id="closing-heading">Your next service.<br /><span>With an engine behind it.</span></h2><Link href="/app/signup" className="home-button home-button-primary">Start your service <ArrowRight size={16} /></Link><p>Already part of Trilorah? <Link href="/app">Sign in <span aria-hidden="true"><ArrowUpRight size={12} /></span></Link></p></div></section>
     </>
@@ -63,6 +61,6 @@ export function HomeFeatureSections() {
 
 export function HomeFooter() {
   return (
-    <footer className="home-footer"><div className="home-container"><Link href="/home" className="home-brand"><BrandMark />Trilorah</Link><p>Beautiful. Effortless. Present.</p><nav aria-label="Footer"><a href="#workflow">Product</a><a href="#notes">Notebook</a><a href="#line-studio">Visual studio</a><Link href="/app">Sign in</Link></nav><span>© {new Date().getFullYear()} Trilorah</span></div></footer>
+    <footer className="home-footer"><div className="home-container"><Link href="/home" className="home-brand"><BrandMark />Trilorah</Link><p>Beautiful. Effortless. Present.</p><nav aria-label="Footer"><a href="#workflow">Product</a><a href="#notes">Notebook</a><Link href="/app">Sign in</Link></nav><span>© {new Date().getFullYear()} Trilorah</span></div></footer>
   );
 }

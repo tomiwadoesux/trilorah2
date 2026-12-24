@@ -28,6 +28,13 @@ describe('portable package choices', () => {
     expect(normalizeTriTheme(JSON.parse(JSON.stringify(theme)), theme)).toEqual(theme);
   });
 
+  it('restores the chosen projection face and adjusted weight, ignoring unknown faces', () => {
+    const custom = { ...theme, facePreset: 'bitter', weight: 900 };
+    expect(normalizeTriTheme(JSON.parse(JSON.stringify(custom)), theme)).toEqual(custom);
+    expect(normalizeTriTheme({ ...theme, facePreset: 'unknown' }, custom)).toEqual(theme);
+    expect(normalizeTriTheme(theme, custom)).toEqual(theme);
+  });
+
   it('preserves the center layout from a portable theme', () => {
     expect(normalizeTriTheme({ ...theme, layout: 'center' }, theme)).toEqual({ ...theme, layout: 'center' });
   });
@@ -72,7 +79,7 @@ describe('portable package choices', () => {
     const display = { scriptureFontPreset: 'modern-sans', textTransition: 'fade', textCase: 'lowercase', textSpacing: 'airy', defaultTextColor: '#fffabc', overlayOpacity: 0.6, safeMargin: 15, textWidth: 62, verseLayout: 'center', refGap: 2.25 };
     applyTriSnapshot({ categories: { themes: [{ id: 'display', label: 'Appearance', data: display }] } }, false);
     expect(readTriLocal(TRI_DISPLAY_KEY, {})).toEqual(display);
-    expect(readTriLocal(TRI_THEME_KEY, {})).toMatchObject({ ...theme, font: 'default', textCase: 'lowercase', textSpacing: 'airy', dimness: 60, safeMargin: 15, textWidth: 62, layout: 'center', refGap: 2.25 });
+    expect(readTriLocal(TRI_THEME_KEY, {})).toMatchObject({ ...theme, font: 'default', facePreset: 'modern-sans', textCase: 'lowercase', textSpacing: 'airy', dimness: 60, safeMargin: 15, textWidth: 62, layout: 'center', refGap: 2.25 });
     expect(setSetting).not.toHaveBeenCalled();
   });
 

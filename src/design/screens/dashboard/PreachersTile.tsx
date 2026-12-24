@@ -1,3 +1,4 @@
+import { MaskedSpeech } from '../../../ui/MaskedSpeech';
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
 import { Button, PlusIcon, ChevronRightIcon, SearchField, SegmentedControl, cx, surface } from '../../../ui';
 import { Panel, Pill } from '../parts';
@@ -914,7 +915,7 @@ export function ProfileBody({
                 {p.misses.map((m) => (
                   <li key={`${m.date}-${m.heard}`} className="flex min-w-0 flex-col gap-0.5 text-[length:var(--tri-size-xs)]">
                     <span className="truncate" style={{ color: INK_SOFT }}>
-                      “{m.heard}”
+                      “<MaskedSpeech text={m.heard} />”
                     </span>
                     {/* Not lowercased: these are references, and "1 John" is
                         a book name, not a caption. */}

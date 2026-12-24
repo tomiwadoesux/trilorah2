@@ -1,25 +1,22 @@
-/**
- * ASR provider selection — the free-tier switch.
- *
- *   deepgram      → cloud, sub-second streaming (needs DEEPGRAM_API_KEY)
- *   whisper-local → whisper.cpp on-device, ~5s chunks, free forever
- *
- * Selection honors the `asrProvider` setting but degrades sensibly:
- * asked for Deepgram without a key → try local; asked for local without a
- * model → clear error, never a silent no-op.
- */
-
+import { DEFAULT_SPEECH_MODEL, type LocalSpeechId, type StreamingId } from '../../shared/speechModels'
+import { streamingProvider } from './streamingLocal'
 import { startDeepgram, stopDeepgram } from './deepgram'
-import { startWhisperLocal, stopWhisperLocal, findWhisperModel } from './whisperLocal'
+import { startWhisperLocal, stopWhisperLocal } from './whisperLocal'
 import { startPracticeSermon, stopPracticeSermon } from './practiceSermon'
 import { gateConfigured } from '../cloud/serviceGate'
 
-export type ASRProviderId = 'deepgram' | 'whisper-local' | 'practice'
+export type ASRProviderId = 'deepgram' | 'whisper-local' | 'moonshine' | 'nemotron' | 'practice'
 
 import type { WordTiming } from '../../shared/wordTimings'
+import type { BookCue, ChapterCue } from './bookCues'
+import type { VerseNumber } from './verseNumbers'
 
 export interface ASRProvider {
   id: ASRProviderId
+  /** True while the streaming worker has at least one second of audio outstanding. */
+  catchingUp?: () => boolean
+  /** Replace temporary reading vocabulary. An empty list restores the service hints. */
+  setReadingHints?: (terms: string[]) => void
   start: (
     /* `display` is the recogniser's own casing and punctuation, when it has
        any. The engine matches on lowercase; a person reading the transcript
@@ -30,7 +27,9 @@ export interface ASRProvider {
     onText: (text: string, isFinal: boolean, display?: string, words?: WordTiming[] | null) => void,
     onError?: (error: Error) => void,
     deviceLabel?: string,
-    onStatus?: (message: string) => void
+    onStatus?: (message: string) => void,
+    onVerseNumber?: (cue: VerseNumber) => void,
+    onBook?: (cue: BookCue | ChapterCue) => void
   ) => void
   stop: () => void
 }
@@ -51,22 +50,14 @@ const whisperProvider: ASRProvider = {
     chosen by picking PRACTICE_SERMON_DEVICE as the audio input. */
 export const practiceSermonProvider: ASRProvider = {
   id: 'practice',
-  start: startPracticeSermon,
+  // The practice function's optional fifth argument is a test script.
+  start: (onText, onError, device, onStatus) => startPracticeSermon(onText, onError, device, onStatus),
   stop: stopPracticeSermon
 }
 
-export function resolveASRProvider(requested: string | undefined): ASRProvider {
-  if (requested === 'deepgram') {
-    // A key of the build's own, or the service gate standing in for one —
-    // published installers carry no key and fetch a session token instead
-    // (electron/cloud/serviceGate.ts).
-    if (process.env.DEEPGRAM_API_KEY || gateConfigured()) return deepgramProvider
-    console.log('🎤 Deepgram selected but no key and no cloud project — using local Whisper')
-    return whisperProvider
-  }
-  // Cloud speech is explicit opt-in, even when a key is bundled/configured.
-  if (requested !== 'whisper-local' && requested !== undefined && requested !== '') {
-    console.warn(`⚠️ Unknown asrProvider "${requested}" — using local Whisper`)
-  }
-  return whisperProvider
+export function resolveASRProvider(requested: string | undefined, local: LocalSpeechId = DEFAULT_SPEECH_MODEL, terms: string[] = []): ASRProvider {
+  // Presence of a credential is not consent to send audio off the computer.
+  if (requested === 'deepgram' && (process.env.DEEPGRAM_API_KEY || gateConfigured())) return deepgramProvider
+  if (requested === 'whisper-local' || local.startsWith('whisper-')) return whisperProvider
+  return streamingProvider(local as StreamingId, terms)
 }

@@ -79,11 +79,11 @@
 .home-menu-art-bookmark { top: 44px; right: 43px; width: 25px; height: 68px; padding: 17px 7px; clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 88%, 0 100%); border-top: 1px solid #e3d9a67a; background: #a8a16e; box-shadow: 0 8px 12px #193c281a; transform: rotate(-12deg); }
 .home-menu-art-bookmark > span { display: block; height: 1px; margin-bottom: 5px; background: #e9e0b261; }
 .home-menu-art-studio-lines { position: absolute; inset: -30px -70px 34px -70px; opacity: .83; transform: rotate(-12deg); }
-.home-menu-art-studio-lines > svg { width: 100%; height: 100%; }
+.home-menu-art-studio-lines > img { width: 100%; height: 100%; object-fit: cover; }
 .home-menu-art-studio-orbit, .home-menu-art-studio-diamond { position: absolute; overflow: hidden; width: 110px; height: 119px; border: 1px solid #d4dcee42; border-radius: 7px; box-shadow: 0 10px 30px #08111e5e; }
 .home-menu-art-studio-orbit { top: 49px; left: 24px; transform: rotate(-11deg); }
 .home-menu-art-studio-diamond { top: 79px; right: 17px; transform: rotate(9deg); }
-.home-menu-art-studio-orbit > svg, .home-menu-art-studio-diamond > svg { width: 100%; height: 100%; }
+.home-menu-art-studio-orbit > img, .home-menu-art-studio-diamond > img { width: 100%; height: 100%; object-fit: cover; }
 .home-menu-art-controls { top: 168px; left: calc(50% - 72px); width: 145px; padding: 12px; border: 1px solid #c4d4e638; border-radius: 7px; background: #172b32ed; box-shadow: 0 8px 25px #07101d59; }
 .home-menu-art-controls > span { display: flex; gap: 6px; margin-bottom: 11px; }
 .home-menu-art-controls > span i { width: 10px; height: 10px; border: 1px solid #d4e6e34a; border-radius: 50%; background: #599a7c; }

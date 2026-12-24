@@ -12,6 +12,7 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { loadLocalIndex } from './reference-precision/local-index'
 import { QuoteMatcher } from '../electron/engine/quoteMatcher'
 
 type Engine = 'quote' | 'passage'
@@ -113,7 +114,7 @@ async function main() {
 
   const quote = new QuoteMatcher()
   const startup = performance.now()
-  if (!quiet(() => quote.loadIndex())) throw new Error('Full Bible quote index could not load')
+  if (!quiet(() => loadLocalIndex(quote))) throw new Error('Full Bible quote index could not load')
   const quoteIndexLoadMs = performance.now() - startup
   const knownRefs = new Set(quote.verses.map(v => v.ref))
   for (const fixture of cases) {

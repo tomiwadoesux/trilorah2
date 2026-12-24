@@ -65,6 +65,32 @@
   overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin;
 }
 .find-grid[data-count='1'] { grid-template-columns: minmax(0, 1fr); }
+.find-scope {
+  grid-column: 1 / -1;
+  min-width: 0;
+  padding: 4px;
+  color: var(--tri-ink-muted);
+  font-size: clamp(12px, 2cqw, 14px);
+  line-height: 1.45;
+}
+.find-scope p { margin-top: 6px; }
+.find-chapters {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(42px, 1fr));
+  gap: 6px;
+  margin-top: 8px;
+}
+.find-scope button {
+  padding: 6px;
+  min-height: 32px;
+  color: var(--tri-ink);
+  background: rgb(229 243 242 / .1);
+  border-radius: 6px;
+  cursor: pointer;
+}
+.find-scope > button { margin-top: 8px; padding-inline: 14px; }
+.find-scope button:hover { background: rgb(229 243 242 / .2); }
+.find-scope button:focus-visible { outline: 2px solid var(--tri-accent-yellow); }
 .find-card {
   position: relative; min-height: 0; overflow: hidden;
   display: flex; flex-direction: column; gap: clamp(2px, 1.2cqh, 6px);

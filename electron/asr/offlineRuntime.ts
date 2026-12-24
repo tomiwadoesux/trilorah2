@@ -39,3 +39,23 @@ export function ensureOfflineRuntime(onStatus: (message: string) => void): Promi
   })().finally(() => { pending = null })
   return pending
 }
+
+/** The compiled whisper.cpp binary, wherever this build keeps it, or null.
+ *  Packaged: unpacked beside app.asar (see asarUnpack in electron-builder.yml).
+ *  Development: the project's own node_modules. */
+export function whisperBinaryPath(): string | null {
+  const downloaded = downloadedWhisperBinary()
+  if (downloaded) return downloaded
+  const exe = process.platform === 'win32' ? 'main.exe' : 'main'
+  const rel = path.join('node_modules', 'whisper-node', 'lib', 'whisper.cpp', exe)
+  const roots = [
+    process.resourcesPath ? path.join(process.resourcesPath, 'app.asar.unpacked') : '',
+    app.getAppPath(),
+    process.cwd()
+  ].filter(Boolean)
+  for (const root of roots) {
+    const candidate = path.join(root, rel)
+    if (fs.existsSync(candidate)) return candidate
+  }
+  return null
+}

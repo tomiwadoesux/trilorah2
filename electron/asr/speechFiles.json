@@ -1,0 +1,56 @@
+{
+  "moonshine-tiny": [
+    {"name": "adapter.ort", "bytes": 1319616, "sha256": "c5f9f7cc98c27a965d8e200816f7e5c07b892712bb30cf07444bbde4ffd38199"},
+    {"name": "cross_kv.ort", "bytes": 1287504, "sha256": "5f68900da4ea20f40fbe67bbec36399f0d47faedbd7198b29abd9dc5f472ef9f"},
+    {"name": "decoder_kv.ort", "bytes": 32748720, "sha256": "6564f2c9a19de44195a53e336e07d05108f14babab57105d623bb68b79572d75"},
+    {"name": "encoder.ort", "bytes": 7675392, "sha256": "617e403b2aae48f2474e0b148bf835deb9510bc8692efeabfe27203959a3256e"},
+    {"name": "frontend.model.ort", "bytes": 23392, "sha256": "5662679f0e5758646d8eade3bc4b5d9ebda875feb6e696c0cc5f1a08fea2219e"},
+    {"name": "frontend.weights.ort", "bytes": 2093416, "sha256": "55c91d7efab9f7506d7d753131cba72145ff016be3447319fe414a31e13f25b4"},
+    {"name": "streaming_config.json", "bytes": 509, "sha256": "74fe5ddebd63b17caf59e8a3b18c17547ff7bce1642050edbb1c3962674f8950"},
+    {"name": "tokenizer.bin", "bytes": 249974, "sha256": "6884b35fd6377d4c4d32336a0bc152f36b64d1e45b6503683cdc238250a8472d"}
+  ],
+  "moonshine-small": [
+    {"name": "adapter.ort", "bytes": 2870320, "sha256": "100d4806a3ba19b739fa9ae5c952e4d5267983090eea4a085e08d3e0bfd6875b"},
+    {"name": "cross_kv.ort", "bytes": 5356496, "sha256": "aa0ed033b7065ef744c36dce00228c708b43f2f2410e8ec782a960105c8595f7"},
+    {"name": "decoder_kv.ort", "bytes": 82043616, "sha256": "e4fae3869851b861177b5e1619c77ec9262365b2747ec322298d11753e88b38d"},
+    {"name": "encoder.ort", "bytes": 44148536, "sha256": "f61486dc7b017cee99196366dcc977a173f45f2f387b0b7977695d0f0565d234"},
+    {"name": "frontend.model.ort", "bytes": 26992, "sha256": "4a8d5ef7e99a5e3011dbf09ffac4176056587f2aec20f885d606b9f55fbed408"},
+    {"name": "frontend.weights.ort", "bytes": 7769416, "sha256": "5379f3dfebe849c6cbacf84f0aa7441956f9572efe1720d44aa267e7dff93056"},
+    {"name": "streaming_config.json", "bytes": 512, "sha256": "26f02b6afb22d60871a5efd85c3d38e569cc0ddb6c5eb6e93d3260152ae8a47a"},
+    {"name": "tokenizer.bin", "bytes": 249974, "sha256": "6884b35fd6377d4c4d32336a0bc152f36b64d1e45b6503683cdc238250a8472d"}
+  ],
+  "moonshine-medium": [
+    {"name": "adapter.ort", "bytes": 3651256, "sha256": "cbc25da09b781d3c7e4519fe7e7869d47caa6659e73b7d6f3dcc00613a5947af"},
+    {"name": "cross_kv.ort", "bytes": 11643720, "sha256": "5a93856515ee2ba577ab968f1238a55b84e6d4cc55b005f7d82d618d7b2db0fc"},
+    {"name": "decoder_kv.ort", "bytes": 147137432, "sha256": "83916c35fe11999ab1034cbc840602268b4f054282d4d7e0376ff2e55dcd4810"},
+    {"name": "encoder.ort", "bytes": 94705336, "sha256": "29ceb7c83876b44a2c47200f5f864c602e4a91d80fd8a09b17246b5b64f2341d"},
+    {"name": "frontend.model.ort", "bytes": 28768, "sha256": "70d3b8de94e3b8e3b81b0fbb019e32a67d3eb40a174292e0db2e3536bdd833ba"},
+    {"name": "frontend.weights.ort", "bytes": 11889512, "sha256": "627934b415c8db6f275a14e59ff419436b27279e00bbc8ea30a274973dfc6dec"},
+    {"name": "streaming_config.json", "bytes": 513, "sha256": "28e83b7a28e91472692a035e0dae3116422ae43aeb2bef5ed822c44ce89b88af"},
+    {"name": "tokenizer.bin", "bytes": 249974, "sha256": "6884b35fd6377d4c4d32336a0bc152f36b64d1e45b6503683cdc238250a8472d"}
+  ],
+  "nemotron": [
+    {"name": "decoder.int8.onnx", "bytes": 14978075, "sha256": "19f9c98fc6d0a2c33a65a43b36fdb2e914c26c0aa9764be3aebc502a1e982fb0"},
+    {"name": "encoder.int8.onnx", "bytes": 657601403, "sha256": "012e9321373af99021415e0b0eb3ec827b4be3153be6f30d9b448fe65e896e68"},
+    {"name": "joiner.int8.onnx", "bytes": 9504438, "sha256": "4101c7c679a0bc30483794b27a059e34e79232aa2068d78d51231a22c8b0d7ce"},
+    {"name": "tokens.txt", "bytes": 131440, "sha256": "729cc103155bafa785f9cd45746cd41cabe97eab7182fc04d594129587958f8a"}
+  ],
+  "whisper-base": [
+    {"name": "ggml-base.bin", "bytes": 147951465, "sha256": "60ed5bc3dd14eea856493d334349b405782ddcaf0028d4b5df4088345fba2efe"}
+  ],
+  "whisper-base.en": [
+    {"name": "ggml-base.en.bin", "bytes": 147964211, "sha256": "a03779c86df3323075f5e796cb2ce5029f00ec8869eee3fdfb897afe36c6d002"}
+  ],
+  "whisper-medium": [
+    {"name": "ggml-medium.bin", "bytes": 1533763059, "sha256": "6c14d5adee5f86394037b4e4e8b59f1673b6cee10e3cf0b11bbdbee79c156208"}
+  ],
+  "whisper-medium.en": [
+    {"name": "ggml-medium.en.bin", "bytes": 1533774781, "sha256": "cc37e93478338ec7700281a7ac30a10128929eb8f427dda2e865faa8f6da4356"}
+  ],
+  "whisper-small": [
+    {"name": "ggml-small.bin", "bytes": 487601967, "sha256": "1be3a9b2063867b937e64e2ec7483364a79917e157fa98c5d94b5c1fffea987b"}
+  ],
+  "whisper-small.en": [
+    {"name": "ggml-small.en.bin", "bytes": 487614201, "sha256": "c6138d6d58ecc8322097e0f987c32f1be8bb0a18532a3f88f734d1bbf9c41e5d"}
+  ]
+}

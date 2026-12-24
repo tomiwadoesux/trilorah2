@@ -1,12 +1,15 @@
-import { app, dialog, ipcMain, type BrowserWindow } from 'electron'
+import { app, dialog, ipcMain, shell, type BrowserWindow } from 'electron'
 import fs from 'node:fs'
 import path from 'node:path'
 import { randomUUID } from 'node:crypto'
 import type { TriItem, TriManifest, TriSelection, TriSnapshot } from '../../shared/triPackage'
 import type { TriApi, TriRendererState } from '../../shared/triBridge'
 import { writeTri, inspectTri, extractTri } from './triArchive'
+import { scanFileStorage, servicesFolder, storageTarget } from './fileStorage'
+import type { StorageReport } from '../../shared/fileStorage'
 import { buildTriCatalog, selectTriContent } from './triCatalog'
 import { planTriImport, commitTriImport } from './triImport'
+import { isLegacySongTable } from '../importers/easyworshipLegacy'
 import { convertForeign, type ConvertedImport } from '../importers/foreignImport'
 import { readRecipes, writeRecipes } from '../importers/recipes'
 import { isColumnChoice, type ForeignAnswers, type ForeignQuestion } from '../../shared/foreignImport'
@@ -76,7 +79,24 @@ export function registerTriPackages(hooks: Hooks) {
     } catch (error) { fs.rmSync(converted.directory, { recursive: true, force: true }); throw error }
   }
 
+  let inventory: StorageReport | undefined
   const api: Omit<TriApi, 'onTriOpenRequested'> = {
+    triStorage: async contents => {
+      const report = await scanFileStorage({
+        userData: app.getPath('userData'), documents: app.getPath('documents'),
+        services: [active().path, ...recent().map(item => item.path)], warnings: hooks.settings().fileWarnings,
+      }, contents === true)
+      // Keep only the reveal targets, never a second copy of every service's contents.
+      if (contents === true) inventory = { ...report, files: report.files.map(({ assets, ...file }) => file) }
+      return report
+    },
+    triShowInFolder: async file => {
+      const kind = await storageTarget(inventory, file)
+      if (kind === 'folder') return (await shell.openPath(file)) === ''
+      if (kind !== 'file') return false
+      shell.showItemInFolder(file)
+      return true
+    },
     triCatalog: async state => catalog(state),
     triStatus: async () => ({ ...active(), pendingOpen: !!pendingOpen }),
     triRecent: async () => recent(),
@@ -88,7 +108,7 @@ export function registerTriPackages(hooks: Hooks) {
       if (!Object.values(snapshot.categories).some(items => items?.length)) throw new Error('Choose something to save.')
       let file = request.saveAs || request.exportOnly ? undefined : active().path
       if (!file) {
-        const directory = path.join(app.getPath('documents'), 'Trilorah', 'Services')
+        const directory = servicesFolder(app.getPath('documents'))
         fs.mkdirSync(directory, { recursive: true })
         const safeTitle = title.replace(/[<>:"/\\|?*\x00-\x1f]/g, '-').replace(/[. ]+$/, '') || 'service'
         const window = hooks.window()
@@ -125,12 +145,29 @@ export function registerTriPackages(hooks: Hooks) {
     },
     triDiscardPreview: token => serial(async () => { discard(token) }),
     triInspectForeign: () => serial(async () => {
-      const options = { title: 'Import from another app', filters: [{ name: 'Exports, databases, songs and media', extensions: ['*'] }], properties: ['openFile', 'multiSelections'] as Array<'openFile' | 'multiSelections'> }
+      const options = { title: 'Import from another app', filters: [{ name: 'Exports, databases, songs and media', extensions: ['*'] }, { name: 'EasyWorship (Songs.DB + Songs.MB, Songs.db + SongWords.db, .ewsx, .ews)', extensions: ['db', 'mb', 'ewsx', 'ews'] }], properties: ['openFile', 'multiSelections'] as Array<'openFile' | 'multiSelections'> }
       const window = hooks.window()
       const picked = window ? await dialog.showOpenDialog(window, options) : await dialog.showOpenDialog(options)
       if (picked.canceled || !picked.filePaths.length) return { canceled: true }
-      const converted = await convertForeign(picked.filePaths, { recipes: readRecipes(app.getPath('userData')) })
-      return stage(converted, picked.filePaths, {}, randomUUID())
+      const paths = [...picked.filePaths]
+      // A lone legacy table needs its memo file. Ask for it explicitly, even when
+      // the operator picked the search index too. Never read unselected siblings.
+      const data = paths.filter(file => path.basename(file).toLowerCase() !== 'songkeys.db')
+      if (data.length === 1 && path.basename(data[0]).toLowerCase() === 'songs.db' && fs.lstatSync(data[0]).isFile()) {
+        const header = Buffer.alloc(2048)
+        const fd = fs.openSync(data[0], 'r')
+        try { fs.readSync(fd, header, 0, header.length, 0) } finally { fs.closeSync(fd) }
+        if (isLegacySongTable(header)) {
+          const request = { title: 'Choose Songs.MB for the EasyWorship lyrics', defaultPath: path.join(path.dirname(data[0]), 'Songs.MB'),
+            filters: [{ name: 'EasyWorship lyrics (Songs.MB)', extensions: ['mb'] }] }
+          const lyrics = window ? await dialog.showOpenDialog(window, request) : await dialog.showOpenDialog(request)
+          if (lyrics.canceled || !lyrics.filePaths.length) return { canceled: true }
+          if (path.basename(lyrics.filePaths[0]).toLowerCase() !== 'songs.mb') throw new Error('Choose Songs.MB from the same folder as Songs.DB.')
+          paths.push(lyrics.filePaths[0])
+        }
+      }
+      const converted = await convertForeign(paths, { recipes: readRecipes(app.getPath('userData')) })
+      return stage(converted, paths, {}, randomUUID())
     }),
     triAnswerForeign: request => serial(async () => {
       const preview = previews.get(request.token)
@@ -205,12 +242,12 @@ export function registerTriPackages(hooks: Hooks) {
       return { snapshot: plan.snapshot, ...(!preview.directory ? { path: preview.file } : {}), title: inspected.title, warnings }
     }),
   }
-  const channels: Record<keyof typeof api, string> = { triCatalog: 'tri-catalog', triSave: 'tri-save', triInspect: 'tri-inspect', triInspectForeign: 'tri-inspect-foreign', triAnswerForeign: 'tri-answer-foreign', triDiscardPreview: 'tri-discard-preview', triImport: 'tri-import', triRecent: 'tri-recent', triStatus: 'tri-status', triNew: 'tri-new' }
+  const channels: Record<keyof typeof api, string> = { triStorage: 'tri-storage', triShowInFolder: 'tri-show-in-folder', triCatalog: 'tri-catalog', triSave: 'tri-save', triInspect: 'tri-inspect', triInspectForeign: 'tri-inspect-foreign', triAnswerForeign: 'tri-answer-foreign', triDiscardPreview: 'tri-discard-preview', triImport: 'tri-import', triRecent: 'tri-recent', triStatus: 'tri-status', triNew: 'tri-new' }
   for (const [method, channel] of Object.entries(channels)) ipcMain.handle(channel, async (event, argument) => {
     if (event.sender.id !== hooks.window()?.webContents.id) throw new Error('Open packages from the main Trilorah window.')
     try { return await (api[method as keyof typeof api] as (arg?: any) => Promise<any>)(argument) }
     catch (error) {
-      if (method === 'triCatalog' || method === 'triRecent' || method === 'triStatus' || method === 'triNew') throw error
+      if (method === 'triStorage' || method === 'triShowInFolder' || method === 'triCatalog' || method === 'triRecent' || method === 'triStatus' || method === 'triNew') throw error
       return { error: error instanceof Error ? error.message : 'The package could not be read or saved.' }
     }
   })

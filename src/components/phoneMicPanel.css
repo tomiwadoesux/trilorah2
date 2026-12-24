@@ -1,8 +1,9 @@
-.tri-phone-mic-panel { max-height:calc(100dvh - 40px); overflow-y:auto; }
+.tri-phone-mic-panel { display:flex; flex-direction:column; max-height:calc(100dvh - 40px); overflow:hidden; }
+.tri-phone-mic-body { min-height:0; overflow-y:auto; overscroll-behavior:contain; padding:5px; margin:-5px; }
 .tri-phone-mic-subtitle { margin: 8px 0 0; font-size: 12px; line-height: 1.6; color: rgb(229 243 242 / .5); }
 .tri-phone-mic-pairing { display: grid; gap: 18px; }
 .tri-phone-mic-panel .mobile-connection-state > .tri-phone-connection-art { width: 130px; height: 112px; margin: -6px 0; }
-.tri-phone-mic-heading { display:flex; align-items:center; justify-content:space-between; gap:12px; position:relative; min-height:32px; }
+.tri-phone-mic-heading { display:flex; flex:none; align-items:center; justify-content:space-between; gap:12px; position:relative; min-height:32px; }
 .tri-phone-mic-heading h2 { margin:0; font-size:12px; font-weight:700; letter-spacing:.1em; text-transform:uppercase; }
 .tri-phone-mic-heading[data-empty=true] { justify-content:center; padding:0 32px; }
 .tri-phone-mic-heading button { display:grid; place-items:center; width:32px; height:32px; flex:none; border:1px solid rgb(255 255 255 / .12); border-radius:var(--tri-radius-control, 7px); color:var(--tri-ink-muted); }

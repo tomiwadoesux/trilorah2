@@ -13,19 +13,13 @@
     color 240ms var(--tri-ease-out);
 }
 
-/* Arrival: out of a 2px blur, not out of nowhere, and quick — a word that
-   takes longer to appear than it took to say reads as lag. */
-/* `backwards` so a word given a stagger delay waits in its `from` state
-   (invisible) rather than showing at full strength and then fading in. */
+/* Keep the live words readable even during a batch of arrivals. */
 .tri-word--in {
-  animation: tri-word-in 170ms var(--tri-ease-out) backwards;
+  animation: tri-word-in 110ms var(--tri-ease-out) backwards;
 }
 
 @keyframes tri-word-in {
-  from {
-    opacity: 0;
-    filter: blur(2px);
-  }
+  from { opacity: 0.35; }
 }
 
 /* A word the engine revised: the new spelling crossfades in over the old
@@ -36,15 +30,14 @@
 
 @keyframes tri-word-swap {
   from {
-    opacity: 0.25;
-    filter: blur(1.5px);
+    opacity: 0.6;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .tri-word--in,
   .tri-word-swap {
-    animation-duration: 120ms;
+    animation: none;
   }
 }
 

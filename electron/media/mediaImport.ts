@@ -5,6 +5,7 @@ import fs from 'node:fs/promises'
 import path from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { fileToDisplayUrl } from '../../shared/mediaUrl'
+import { fileSize, type FileWarnings } from '../../shared/fileStorage'
 import type { ImportedMedia, MediaImportResult, SkippedMedia } from '../../shared/importedMedia'
 
 export type { ImportedMedia, SkippedMedia }
@@ -141,6 +142,32 @@ export interface ImportOptions {
   platform?: NodeJS.Platform
   /** HEIC → JPEG. macOS's own `sips` by default; injected in tests. */
   convertHeic?: (src: string, dest: string) => Promise<void>
+}
+
+/** One review for a pick or drop, before the first copy. These are source sizes:
+ * duplicate files can reuse a copy and HEIC photos are converted on import. */
+export async function mediaSizeWarning(paths: unknown, limits: FileWarnings): Promise<string | null> {
+  if (!Array.isArray(paths) || !paths.every(p => typeof p === 'string')) throw new Error('Invalid media selection')
+  const seen = new Set<string>()
+  let total = 0
+  const large: string[] = []
+  for (const source of paths) {
+    // Match addFromLaptop, where each folder is a separate import.
+    const { files } = await expandMediaPaths([source])
+    for (const file of files) {
+      if (!mediaKindOf(file) || seen.has(file)) continue
+      const info = await fs.stat(file).catch(() => null)
+      if (!info?.isFile() || !info.size) continue
+      seen.add(file)
+      total += info.size
+      if (info.size >= limits.fileMb * 1e6) large.push(path.basename(file) + ' · ' + fileSize(info.size))
+    }
+  }
+  if (!large.length && total < limits.totalMb * 1e6) return null
+  const lines = [seen.size + (seen.size === 1 ? ' file' : ' files') + ' selected · ' + fileSize(total)]
+  lines.push(...large.slice(0, 3))
+  if (large.length > 3) lines.push('And ' + (large.length - 3) + ' more large files')
+  return lines.join('\n')
 }
 
 /**

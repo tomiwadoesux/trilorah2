@@ -1,0 +1,70 @@
+.file-storage, .storage-contents {
+  color: var(--tri-ink);
+  font-size: max(13px, var(--tri-size));
+  font-variant-numeric: tabular-nums;
+  line-height: 1.5;
+}
+.file-storage { container: storage / inline-size; }
+.file-storage p, .storage-folders, .storage-contents li { color: var(--tri-ink-muted); }
+.storage-line { display: flex; justify-content: space-between; gap: 12px; align-items: center; }
+.storage-line > div { min-width: 0; overflow-wrap: anywhere; }
+.storage-line > button { flex-shrink: 0; }
+.storage-line h2 { font-size: 22px; font-weight: 600; }
+.storage-line h2 span { font-size: 14px; font-weight: 500; }
+.storage-line h3 { font-size: 15px; font-weight: 600; }
+.storage-bar { height: 8px; display: flex; margin: 16px 0 8px; border-radius: 5px; overflow: hidden; }
+.storage-bar span, .storage-groups span { background-color: var(--group); }
+.file-storage [data-group="services"] { --group: #8fd3c0; }
+.file-storage [data-group="media"] { --group: #96b8e7; }
+.file-storage [data-group="backgrounds"] { --group: #ccade5; }
+.file-storage [data-group="presentations"] { --group: #daa991; }
+.file-storage [data-group="packages"] { --group: #a9c1c0; }
+.storage-groups { display: flex; flex-wrap: wrap; gap: 4px; }
+.storage-groups button, .storage-limits select {
+  display: inline-flex; align-items: center; gap: 6px; min-height: 32px;
+  padding-inline: 6px; border-radius: 6px; cursor: pointer;
+}
+.storage-groups button { padding-inline: 4px; box-shadow: inset 0 0 0 1px var(--tri-ink-faint); }
+.storage-groups span { width: 8px; height: 8px; border-radius: 50%; }
+.storage-groups b { font-weight: 400; color: var(--tri-ink-muted); }
+.storage-groups button[aria-pressed="true"] { box-shadow: inset 0 0 0 1px #8fd3c0; background: #8fd3c01a; }
+.storage-contents summary, .storage-folders summary {
+  width: fit-content; cursor: pointer; color: #a9dfd0; line-height: 32px; font-weight: 500;
+}
+.storage-folders { margin: 4px 0 20px; }
+.storage-folders .storage-line { padding: 10px 0; border-bottom: 1px solid var(--tri-ink-faint); }
+.storage-folders b { color: var(--tri-ink); font-weight: 500; }
+.storage-limits { display: flex; align-items: center; flex-wrap: wrap; gap: 12px 20px; margin-bottom: 12px; }
+.storage-limits legend { float: left; font-weight: 600; }
+.storage-limits label, .storage-search label { display: flex; align-items: center; gap: 8px; white-space: nowrap; }
+.storage-limits select { color-scheme: dark; background: rgb(255 255 255 / .055); border: 1px solid var(--tri-ink-faint); }
+.storage-limits select:disabled { opacity: .6; cursor: wait; }
+.storage-search { margin: 20px 0 12px; }
+.storage-search input::placeholder { color: var(--tri-ink-muted); }
+.storage-search label { min-height: 32px; cursor: pointer; }
+.storage-search input[type=checkbox] { width: 16px; height: 16px; color-scheme: dark; accent-color: #8fd3c0; }
+.storage-note { margin-top: 8px; }
+.storage-files > li { border-top: 1px solid var(--tri-ink-faint); padding: 14px 0; }
+.storage-files { margin: 12px 0; }
+.file-storage .storage-flag, .storage-contents strong, .storage-contents .storage-flag { color: var(--tri-accent-yellow); font-weight: 500; }
+p.storage-flag { display: flex; gap: 6px; align-items: center; }
+.storage-path, .storage-folders p { overflow-wrap: anywhere; user-select: text; }
+.storage-path { margin-top: 4px; }
+.storage-contents { margin-top: 4px; }
+.storage-contents ul { margin: 4px 0 8px 4px; padding-left: 14px; border-left: 1px solid var(--tri-ink-faint); }
+.storage-contents li { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; padding: 4px 0; }
+.storage-contents li span:first-child { overflow-wrap: anywhere; }
+.storage-contents li span:last-child { white-space: nowrap; }
+.file-storage :is(button, select, summary, input):focus-visible, .storage-contents summary:focus-visible {
+  outline: 2px solid #8fd3c0; outline-offset: 2px;
+}
+@media (hover: hover) {
+  .storage-groups button:hover, .storage-limits select:hover { background-color: rgb(229 243 242 / .09); }
+  .storage-folders summary:hover, .storage-contents summary:hover { text-decoration: underline; }
+}
+@container storage (width < 470px) {
+  .storage-search, .storage-folders .storage-line, .storage-files .storage-line { flex-wrap: wrap; gap: 6px; }
+  .storage-search > div { flex-basis: 100%; }
+  .storage-limits { gap: 8px 12px; }
+  .storage-limits legend { width: 100%; }
+}

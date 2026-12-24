@@ -1,3 +1,4 @@
+import { speechNodes } from '../../../ui/MaskedSpeech';
 import type { CSSProperties } from 'react';
 import { cx } from '../../../ui';
 import type { Word } from './words';
@@ -15,7 +16,7 @@ import './transcript.css';
  * ("forgotten" → "begotten") only that span remounts and crossfades, the
  * word's place in the line does not.
  */
-export const PARTIAL_A = 0.8;
+export const PARTIAL_A = 0.92;
 
 /** The one way a scripture reference is lit in the strip. */
 export const REF_CLASS = 'font-semibold text-[var(--tri-accent-yellow)]';
@@ -46,7 +47,7 @@ export function WordSpan({
       style={{ opacity: w.partial ? PARTIAL_A * strength : strength, ...style }}
     >
       <span key={shown} className={arrive ? 'tri-word-swap' : undefined}>
-        {shown}
+        {speechNodes(shown)}
       </span>
     </span>
   );

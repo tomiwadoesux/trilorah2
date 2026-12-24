@@ -1,3 +1,4 @@
+import { SPEECH_MASK, SPEECH_MASK_EM } from '../../../lib/speechMask';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { Word } from './words';
 
@@ -39,6 +40,7 @@ export function useLineMeasure(el: HTMLElement | null) {
     if (!ctx) return;
     const cs = getComputedStyle(el);
     const font = (weight: string) => `${cs.fontStyle} ${weight} ${cs.fontSize} ${cs.fontFamily}`;
+    const maskWidth = parseFloat(cs.fontSize) * SPEECH_MASK_EM;
     const regular = font(cs.fontWeight);
     const bold = font('600');
     cache.current.clear();
@@ -47,7 +49,9 @@ export function useLineMeasure(el: HTMLElement | null) {
       let v = cache.current.get(k);
       if (v === undefined) {
         ctx.font = isBold ? bold : regular;
-        v = ctx.measureText(text).width;
+        v = text.includes(SPEECH_MASK)
+          ? text.split(SPEECH_MASK).reduce((sum, chunk, i) => sum + ctx.measureText(chunk).width + (i ? maskWidth : 0), 0)
+          : ctx.measureText(text).width;
         cache.current.set(k, v);
       }
       return v;

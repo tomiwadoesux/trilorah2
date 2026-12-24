@@ -1,14 +1,14 @@
 import { verseToText } from './scriptureText';
+import { readingPosition } from '../../shared/readingEvidence';
 
 /*
  * Auto advance: the wall follows the preacher through the reading it shows
  * (owner, 2026-10-17: "as the preacher reads the verse, it goes to the next
  * without him saying next verse").
  *
- * It moves after a near-complete reading ending in the verse's last words.
- * A short quotation of the ending alone is insufficient. It also recognises
- * the boundary into the next verse and a fresh reading of its opening, so
- * following can resume after commentary or a transcription omission.
+ * Finishing the current verse leaves it in view for discussion. Look for
+ * the boundary into the next verse, or a fresh reading of its opening
+ * after commentary or a transcription omission.
  *
  * A spoken "next verse" and a step the follower took by itself are ONE step,
  * whichever comes first: the preacher may not know auto advance is on
@@ -147,6 +147,7 @@ export class ReadAlong {
   private pending: number | null = null;
   /** Which verse of the reading he is reading (an index into `numbers`). */
   private at = 0;
+  private verses: readonly FollowVerse[] = [];
   /** What has been heard since the reading went up: finished sentences, then the one under way. */
   private said: string[] = [];
   private saying: string[] = [];
@@ -155,14 +156,15 @@ export class ReadAlong {
   private sayingCount = 0;
   /** Where in what was heard the verse being read began. */
   private cursor = 0;
-  /** The wall moved automatically; absorb the first next command until it is used or the operator changes the reading. */
-  private credit = false;
+  /** Only an immediate command can be an echo of an automatic move. */
+  private autoMovedUntil = 0;
 
   /** What the wall shows now, or null when it is not a reading. */
   load(reading: FollowReading | null): void {
     if (!reading?.verses.length) {
       this.book = '';
       this.numbers = [];
+      this.verses = [];
       this.words = [];
       this.pages = [];
       this.pending = null;
@@ -207,7 +209,7 @@ export class ReadAlong {
     this.page = page;
     this.at = Math.max(0, this.numbers.indexOf(this.pages[page].first));
     this.cursor = this.heard().length;
-    this.credit = false;
+    this.autoMovedUntil = 0;
   }
 
   /** Words heard: a partial replaces the one before it, a final finishes it. */
@@ -225,7 +227,23 @@ export class ReadAlong {
     }
     if (!this.numbers.length) return null;
     this.trim();
-    return this.follow();
+    const step = this.follow();
+    if (!step && isFinal && all.length === fresh.length) this.locate(text);
+    return step;
+  }
+
+  /** A noisy fragment can tell us where to start a later voice command
+   * within this page. It can never turn a page or send another verse. */
+  locate(text: string): void {
+    const page = this.pages[this.page];
+    if (!page || page.first === page.last) return;
+    const rows = this.verses.filter(v => v.verse >= page.first && v.verse <= page.last);
+    const position = readingPosition(rows, text);
+    const index = position === undefined ? -1 : this.numbers.indexOf(position);
+    if (index > this.at) {
+      this.at = index;
+      this.cursor = this.heard().length;
+    }
   }
 
   /** Observe paused speech without letting it move the internal reading cursor. */
@@ -242,18 +260,19 @@ export class ReadAlong {
   nav(direction: 'next' | 'previous'): FollowStep | null {
     if (!this.numbers.length) return null;
     const heard = this.heard().length;
-    if (direction === 'next' && this.credit) {
-      this.credit = false;
+    if (direction === 'next' && Date.now() < this.autoMovedUntil) {
+      this.autoMovedUntil = 0;
       return { kind: 'absorbed' };
     }
-    this.credit = false;
+    this.autoMovedUntil = 0;
     /* What he reads from here on is of the verse he asked for. */
+    const target = direction === 'next' ? this.at + 1 : this.at - 1;
     this.cursor = heard;
-    const destination = this.page + (direction === 'next' ? 1 : -1);
-    if (this.pages[destination]) {
-      this.page = destination;
-      this.at = Math.max(0, this.numbers.indexOf(this.pages[destination].first));
-      return { kind: 'page', page: destination };
+    if (this.numbers[target] !== undefined) {
+      // A verse command is relative to the current verse, not the last
+      // verse in the slide. Focus a verse already visible in a group.
+      this.at = target;
+      return this.turnTo(target) ?? this.putUp(this.numbers[target], this.words[target]);
     }
     if (direction === 'next') {
       if (this.after === null) return null;
@@ -265,6 +284,7 @@ export class ReadAlong {
   private take(reading: FollowReading): void {
     this.book = reading.book;
     this.chapter = reading.chapter;
+    this.verses = reading.verses;
     this.numbers = reading.verses.map((v) => v.verse);
     this.words = reading.verses.map((v) => readingWords(v.text));
     this.pages = reading.pages.length
@@ -278,7 +298,7 @@ export class ReadAlong {
     this.saying = [];
     this.stale = this.sayingCount;
     this.cursor = 0;
-    this.credit = false;
+    this.autoMovedUntil = 0;
   }
 
   private heard(): string[] {
@@ -299,26 +319,21 @@ export class ReadAlong {
       const next = this.at + 1 < this.words.length ? this.words[this.at + 1] : this.after?.words;
       if (!next?.length || !this.words[this.at]) break;
       const current = this.words[this.at];
-      const fresh = heard.slice(this.cursor);
-      const tail = current.slice(-Math.min(4, current.length));
-      const completed = fresh.length >= current.length * .8 &&
-        inOrder(fresh, current) >= Math.ceil(current.length * .85) &&
-        tail.every((word, i) => fresh[fresh.length - tail.length + i] === word);
-      const start = completed ? heard.length : readOn(heard, this.cursor, current, next);
+      const start = readOn(heard, this.cursor, current, next);
       if (start < 0) break;
       this.cursor = start;
       if (this.at + 1 < this.words.length) {
         this.at += 1;
         continue;
       }
-      this.credit = true;
+      this.autoMovedUntil = Date.now() + 3_000;
       return this.putUp(this.after!.verse, next);
     }
     if (this.at === was) {
       return null;
     }
     const step = this.turnTo(this.at);
-    if (step) this.credit = true;
+    if (step) this.autoMovedUntil = Date.now() + 3_000;
     return step;
   }
 

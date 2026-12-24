@@ -12,7 +12,7 @@ import './home-navigation.css';
 
 // Cards with a section on this page jump to it; the rest open the planned-page preview.
 const sections: Record<string, string> = {
-  branding: 'line-studio', scripture: 'scripture', companion: 'companion', presentation: 'workspace',
+  scripture: 'scripture', companion: 'companion', presentation: 'workspace',
   'story-service': 'notes', 'story-companion': 'notes',
 };
 const menus: { id: Menu; label: string }[] = [{ id: 'product', label: 'Product' }, { id: 'resources', label: 'Resources' }];

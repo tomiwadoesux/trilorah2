@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { cx } from '../../../ui';
 import type { TranscriptStripProps } from './types';
 import { useDemoSpeech } from './demoSermon';
+import { useTranscriptCaptions } from './useTranscriptCaptions';
 import { SHIPPED_TRANSCRIPT, TRANSCRIPT_STYLES, transcriptStyle } from './styles';
 
 /*
@@ -41,7 +42,8 @@ function writePick(id: string) {
   }
 }
 
-export function LiveTranscript({ spoken, asr, onOpenDashboard }: TranscriptStripProps) {
+export function LiveTranscript({ spoken: heard, asr, onOpenDashboard }: TranscriptStripProps) {
+  const spoken = useTranscriptCaptions(heard);
   const [design] = useState(onDesignPage);
   const [pick, setPick] = useState(() => (design ? readPick() : null) ?? SHIPPED_TRANSCRIPT);
   const [demoOn, setDemoOn] = useState(true);

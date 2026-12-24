@@ -1,0 +1,18 @@
+<!doctype html>
+<!-- The chassis lab: the skeuomorphic redesign, built beside the app, never
+     in it. Opened by SKIN=1 (createSkinWindow in electron/main.ts). -->
+<html lang="en" data-skin="onyx" data-ground="flat">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/png" href="/tray-icon.png" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Trilorah Chassis</title>
+    <style>
+      html, body { margin: 0; overflow: auto; height: auto; background: #0b0c0e; }
+    </style>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/skin.main.tsx"></script>
+  </body>
+</html>

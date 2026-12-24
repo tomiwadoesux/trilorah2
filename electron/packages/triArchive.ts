@@ -8,6 +8,7 @@ import { Writable } from 'node:stream'
 import { pipeline } from 'node:stream/promises'
 import * as yauzl from 'yauzl'
 import { TRI_CATEGORIES } from '../../shared/triPackage'
+import { packageContents } from '../../shared/fileStorage'
 import type { TriAsset, TriManifest, TriSnapshot } from '../../shared/triPackage'
 
 // Deliberately below ZIP32 limits. Streaming prevents large videos filling RAM.
@@ -322,6 +323,13 @@ async function verifyAssets(pkg: OpenPackage, destination?: string) {
       if (size !== asset.size || hash.digest('hex') !== asset.sha256 || ((crc ^ 0xffffffff) >>> 0) !== pkg.entries.get(asset.entry)!.crc32) fail(`checksum failed for ${asset.name}`)
     } finally { await output?.close() }
   }
+}
+
+/** Inventory only. Check the bounded manifest and directory without streaming gigabytes
+ * of clips. Opening/importing still requires inspectTri and its full integrity check. */
+export async function listTriContents(filePath: string) {
+  const pkg = await openPackage(filePath)
+  try { return packageContents(pkg.manifest) } finally { pkg.zip.close() }
 }
 
 /** Inspects metadata and verifies every embedded asset without extracting it. */

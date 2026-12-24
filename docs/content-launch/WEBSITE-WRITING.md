@@ -40,6 +40,10 @@ These are editorial fields, not a required public layout. Write concise final co
 
 Product sections do not each need their own route at launch. Use a separate page when there is enough distinct information to help the reader. A footer's destination must lead to a real page or contact flow before inviting public users through it.
 
+## Site links for editors
+
+Use `/links` to find the page you just edited. Show its title, address, type and last edit time, with search, a type filter and a way to copy the address. Keep the newest edits first. Label drafts in development and leave them out of the production directory. Use the preview or the signed-in service list for pages that need a church or service identifier. The directory is generated from the site files in `web/src/app/links`. The old `/link` address redirects here.
+
 ## User documentation
 
 Treat documentation as a maintained part of the product. Start with this reading path:
@@ -76,6 +80,14 @@ Write homepage, feature-section and FAQ copy as those pages are implemented from
 
 This gives the coding agent enough direction to write responsibly while building. The same pattern works for a download page, settings flow, help article or onboarding email.
 
+## Silver Remote
+
+Show the compact desktop popup with Live alone first. Use **Listening** to show how the operator switches inputs, then **Find ref** to check a phrase the preacher just used. Show the wall staying put when the operator presses **Stage**. Show **Go live** sending the reviewed passage. The full desk still handles typed search. Confirm release availability before publishing. Keep the rehearsal, the desktop popup and the paired phone remote distinct.
+
+## Phone microphone setup · December 13, 2026
+
+Show **Mobile → Microphone** and **Audio → phone (over wi-fi)** over the Themes tab. Keep the close button visible while showing the pairing code. Explain how closing the window differs from canceling pairing or disconnecting the phone. The window fix targets v0.4.23. Confirm release availability and physical phone audio separately.
+
 ## Congregation and operator phone experiences · October 17, 2026
 
 The current working tree separates /home#companion (reading and personal study) from /home#remote (paired presentation control). Do not use an operator remote screenshot as the congregation companion. The companion section uses captures from /live/preview, with sample content identified.
@@ -93,11 +105,31 @@ Audience: the operator following a live reading. Lead with keeping the current p
 
 The current working tree replaces History with individual recent-reference tabs, × dismissal, save icons and +N overflow. Save keeps a local bookmark and queues the reference in the current service. Removing a tab does not delete its bookmark. Document .tri saving separately from local bookmarks.
 
-Explain the distinction between catching a new passage and following an already-live reading: new catches require an explicit send; Auto advance can follow a full reading and pauses during detected prayer. Prayer detection uses configured phrases, not general understanding of every prayer. Do not promise perfect transcription or recognition.
+New catches require an explicit send. Show Auto advance waiting through commentary after the final words of a verse, then following the next opening. Demonstrate “stay on this verse” and a repeated “next verse” that moves once. Prayer detection uses configured phrases. Do not promise perfect transcription or recognition.
+
+Show “Lazarus, come forth” on its own, then during John 11:39–45. Keep the named range intact in the second example. Show the operator’s phrase highlight next to the ordinary audience slide, both in the chosen translation.
+
+In the development build, rehearse an English description of a whole book, then a chapter. Show **possible book** opening a choice of chapters and **possible chapter** offering **browse verses**. Keep Preview and Live visible while browsing. Show how choosing a passage card in a desk search sends it live. Try Abraham’s tenth, then listen for details that distinguish the meeting in Genesis from the argument in Hebrews. Verify the examples in the intended release before publishing. The local description index covers 66 books. Keep that count separate from recognition accuracy. See `electron/engine/descriptionFlow.ts`, `offerScope` in `electron/main.ts` and `src/design/screens/ScriptureScope.tsx`.
+
+In the development build, rehearse “Look at verse seven, Nahum chapter one” with online and offline speech. Then start fresh with “Nahum verse seven.” Show why the chapter matters by pausing before the quotation identifies Nahum 1:7. Try a pronunciation aside followed by the full reference. Check for a single correct suggestion. See `VerseOrder` in `electron/engine/verseOrder.ts`.
+
+With offline Moonshine in English, show how distinctive words from the live verse can guide recognition. Demonstrate a separate transcript correction with “all things work together for good” and check that “three tins of milk” stays intact. A display correction alone must never issue a command or create a catch. Verify both examples with a microphone in the intended release before publishing. See `electron/asr/streamingLocal.ts`, `electron/asr/contextualCaption.ts` and `onHeard` in `electron/main.ts`.
+
+Show how “to verse 26” immediately after “Ezekiel 34, verse 23” can extend a waiting suggestion. Keep the already-live verse visible in the example. Distinguish the page arrows from spoken “next verse” on a shared page. Demonstrate a revised transcript word. Use “Jesus answered and said unto him” to show why shared wording needs more speech, then continue to “except a man be born again.” Keep text replay numbers out of claims about live sermon accuracy. While scripture is live, story and meaning guesses stay out of catches. Verify these examples in the desktop release before publishing.
+
+For a cross-translation example, choose NKJV for the screen and read a distinctive passage from NLT (1996). Show the transcript and the NKJV preview before sending it live. The working tree can check KJV, BSB, NKJV, NLT, WEB, ASV and BBE wording as available locally. One English speech model can serve all seven. Keep this separate from online chapter lookup and from searching for a paraphrase.
+
+The v0.4.24 tag still uses KJV and BSB for English quotation matching. Before publishing [the recognition guide](articles/04-how-scripture-recognition-works.md), verify the expanded search and both example Bibles in the intended release. Check `QuoteMatcher.loadIndex` in `electron/engine/quoteMatcher.ts` and `versionForCatch` in `electron/main.ts`.
 
 Theme exploration remains in preview until its Go live action; ordinary scripture sends retain the current live theme. Short ranges stay together, longer ranges page through whole verses. Clear and Restore retain the current page. Focus and Settle are the exposed text transitions. Surrounding panel gradients sample image colors and drift with CSS; do not claim measured low-power performance until tested on release hardware.
 
 Evidence: local desktop checks for ranges, page controls, clear/restore and theme isolation; resolver, navigation, loading and duplicate-suppression tests. Microphone-to-projector rehearsal and release availability remain unverified. These are working-tree updates, not a release announcement.
+
+## Projection fonts · December 12, 2026
+
+For the volunteer checking a long verse or chorus, show **Themes → Bold for projection**. Lexend and Bitter start at 800. Archivo, League Spartan, Nunito and Roboto Condensed start at 900. The six bundled fonts work offline. The Boldness slider adjusts scripture weight, and lyrics use at least 700. Compare the same line in two fonts and check from the back row.
+
+Keep the two routes clear. Themes stages the choice until **Go live** beneath Preview. Settings → Appearance and Projector text change the live output directly. Local browser checks covered Preview and the built projector renderer with external font requests blocked. Physical projection and release availability still need verification.
 
 ## Run and song navigation · October 25, 2026
 
@@ -109,10 +141,58 @@ The column uses the shared surface and segmented controls. **On device** shows s
 
 Evidence: `RunRail.tsx`, `run.css`, `drag.tsx`, `Live.tsx`, and `songs.css`; desktop navigation and sample-save checks. Release availability remains unverified.
 
+## Importing from another app · December 13, 2026
+
+Show the desktop app with an empty **Run of Show**. In v0.4.21 the **Import** button beside the heading leads to **From another app → Choose files**. Use an EasyWorship .ewsx example. Show the review step before **Import selected**. Songs and packaged media can come across. The operator arranges the service order. Keep the .tri instructions under **A Trilorah file**. The browser preview cannot choose local files.
+
+For the v0.4.22 desktop guide, show the two database pairs separately. EasyWorship 2007 and 2009 use Songs.DB with Songs.MB. EasyWorship 6 and 7 use Songs.db with SongWords.db. Include the prompt for a missing Songs.MB and the song review step. SongKeys.DB alone cannot supply lyrics.
+
+Verify the release before publishing. See Live.tsx, TriPackageActions.tsx, electron/packages/triIpc.ts and the service transfer guide.
+
+## Media selection and Run of Show · December 12, 2026
+
+For the operator preparing a group of announcements, show the **preview** badge on one picture while others are ticked. Clicking a thumbnail stages it. Checking cards, selecting from a gap and adding to the run leave Preview and Live alone. **Add to run** uses the first matching Image or Video section and creates one if needed. Dropping on a section targets it directly. A single card can still change the live background when dropped on Live. A group cannot.
+
+Show **Undo** immediately after adding. It covers consecutive media additions during the session and stops after another run edit. Keep search shortcuts scoped to a visible library search field. The desktop uses Electron menus on Media cards and Run of Show. Browser examples use the in-window menu.
+
+Evidence in the working tree includes `MediaLibraryCards.tsx`, `useCollectionSelection.ts`, `runAdditions.ts`, `drag.tsx`, `electron/collectionMenu.ts` and `artifacts/slides-media-review`. Browser checks use sample media. The Electron check exercised menu commands in isolation. Release availability, video decoding and physical output remain separate checks.
+
 ## Slides preview and Media cards · October 26, 2026
+
+Desktop implementation update · The Slides library and Run of Show picker now accept PPTX, PPT, ODP and PDF locally using the bundled renderer. Explain that each visible page becomes a still image. Recommend a PDF exported on the author’s computer for unusual fonts. The edit window previews replacement files and keeps cues by page number. Verify the packaged Windows and Mac builds before announcing availability. See the slide guide and the slides.import-deck lesson.
 
 The current working tree adds a side **Preview** panel to Slides. Selecting a deck shows its current page; arrows and numbered buttons stage another rendered page. Search retains the inspected deck. These controls do not send it live. Existing Slides toolbar actions and search remain in place.
 
 The local Media shelf now uses a scrolling grid of picture and video cards with visible names, type labels, preview/live states, and background/remove actions below each image. Thumbnails preserve the source aspect ratio; a missing video poster has an explicit fallback. Songs and theme cards retain their existing designs.
 
 Evidence: `presentations.tsx`, `SlidesPreview.tsx`, `MediaLibraryCards.tsx`, and `Live.tsx`; browser checks with sample content cover selection, page limits, search persistence, keyboard activation and compact layouts. Native file conversion, real video playback and release availability remain separate checks. See the updated media and presentation articles and product-map lessons.
+
+## Hidden words in the operator transcript
+
+For transcription help, explain that a grey block with a line through its centre hides a whole word flagged as profanity. Speech recognition can mishear ordinary words. The mask changes only what operators see. Avoid promising that it edits the recording, saved text or shared transcripts. The Bible text comes from the selected translation.
+
+## Choosing speech models · December 21, 2026
+
+Begin with a volunteer on the service computer. Show **Service language**, the default Bible and one recommendation with the reason for it. Trilorah checks available processors, memory, free disk space and runtime compatibility. A recorded speed check or a live backlog can change the advice. A working installation keeps its selection. Leave alternate models under **Advanced · Other offline models**.
+
+Keep the free storage figure beside **Recommended for this computer** in the screenshot. It measures the drive where models are stored. RAM and processing speed are separate checks. Show the amount to free up when a model needs more room, including installation space. If the drive can’t report a figure, the operator can still try a download. Verify both states in the intended build. See `freeSpeechBytes` in `electron/asr/speechFiles.ts` and `speechSpaceWarning` in `shared/speechModels.ts`.
+
+Show Moonshine Small for a typical supported English setup and Tiny for a constrained one. The other service languages share one multilingual Whisper Base download. Check uses an English recording. Follow it with a live microphone test in the preacher’s language, with the projector running. Keep the sermon replay figures in the evaluation report. They cover selected excerpts on one computer.
+
+For English with Moonshine Small, demonstrate a named reference, a range and a repeated verse number after a recent reading. The offline listener covers the names of all 66 books. Keep timing claims and measured recognition rates in the replay report. The offline number check can confirm a suggestion while leaving the transcript unchanged. Show the operator checking Preview before sending the passage live. Verify that the intended desktop installer includes the number listener with no separate download or setting. See `scripts/fetch-speech-runtime.mjs`, `electron/asr/streamingLocal.ts`, `electron/asr/bookCues.ts`, `electron/asr/verseNumbers.ts`, `processBookCue` and `processNumber` in `electron/engine/referenceResolver.ts`.
+
+Show how **Settings → Language** lets the operator check the default Bible. The service preset also sets Bible reference rules, commands and lyric matching. The menus stay in English and saved songs stay as written. Hindi has no bundled Bible. Verify every translation on the computer used for the guide.
+
+Use the microphone and troubleshooting guides for switching models. Deepgram Nova-3 is optional and sends audio and enabled preacher vocabulary off the computer. Avoid claims about perfect accuracy, guaranteed speed, free cloud usage or the privacy of unrelated account features. Verify platform availability in a published build before announcing the change.
+
+When explaining a slowdown, distinguish a storage warning during installation from a speech worker falling behind during a service. Automatic paraphrase suggestions can pause while the worker catches up. Keep manual scripture search visible in the demonstration. Verify this behaviour in the release before publishing.
+
+Evidence includes `SpeechModels.tsx`, `electron/asr/speechLibrary.ts`, `electron/asr/speechHints.ts`, `electron/asr/speechProcess.ts`, `suggestAllusion` in `electron/main.ts`, `scripts/speech-models-smoke.cjs`, `shared/serviceLanguage.ts`, `evals/sermon-replay/README.md` and the `speech.configure-engine` and `speech.configure-language` lessons.
+
+## Finding files and checking storage · December 23, 2026
+
+Show **Settings → Storage** on a service computer with a picture in two saved services. Search for its name, expand **files inside**, then choose **Show in folder**. Use sample paths. Explain that each .tri counts once and that separate local copies count too. Removing a media card keeps its file.
+
+The desktop checks the default Services folder, the active service and up to 12 recent files, plus media, backgrounds, slides and imported copies. **Per file** starts at 10 MB and **Combined size** at 1 GB. Show the review for a large Media selection before copying. Pick **Cancel** to leave the files out.
+
+See `FileStorage.tsx`, `electron/packages/fileStorage.ts`, `electron/media/mediaImport.ts` and the `files.storage` lesson. The local Electron check used disposable files and simulated native dialog and file manager responses. Verify both systems and the release version before replacing the lesson’s unreleased marker.

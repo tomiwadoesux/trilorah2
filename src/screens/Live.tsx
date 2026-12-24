@@ -1,3 +1,4 @@
+import { MaskedSpeech } from '../ui/MaskedSpeech';
 import { useEffect, useRef, useState } from 'react';
 import { ArrowIcon } from '../ui/icons';
 import { useAppStore } from '../stores/appStore';
@@ -213,7 +214,7 @@ function TranscriptPanel() {
               const recent = now - line.ts < EMPHASIS_WINDOW_MS;
               return (
                 <span key={line.id} className={recent ? 'font-medium text-ink' : 'text-neutral-400'}>
-                  {line.text}{' '}
+                  <MaskedSpeech text={line.text} />{' '}
                 </span>
               );
             })}
@@ -866,7 +867,7 @@ function ReviewRow({ item }: { item: ReviewItem }) {
         <p className="text-[10px] font-semibold uppercase tracking-widest text-neutral-400">
           {clockTime(item.ts)} · {item.kind}
         </p>
-        <p className="font-scripture text-lg italic">“{item.heard}”</p>
+        <p className="font-scripture text-lg italic">“<MaskedSpeech text={item.heard ?? ''} />”</p>
         <p className="text-sm">
           proposed · <span className="font-scripture">{proposedText}</span>
         </p>

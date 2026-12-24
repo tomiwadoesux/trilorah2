@@ -13,7 +13,7 @@ class FakeSocket {
   sent: unknown[] = []
   keepAlives = 0
   finished = false
-  constructor() { sockets.push(this) }
+  constructor(readonly options: Record<string, unknown>) { sockets.push(this) }
   on(event: string, cb: (p?: any) => void) { this.handlers.set(event, cb) }
   getReadyState() { return this.state }
   send(chunk: unknown) { this.sent.push(chunk) }
@@ -25,7 +25,7 @@ class FakeSocket {
 }
 
 vi.mock('@deepgram/sdk', () => ({
-  createClient: () => ({ listen: { live: () => new FakeSocket() } }),
+  createClient: () => ({ listen: { live: (options: Record<string, unknown>) => new FakeSocket(options) } }),
   LiveTranscriptionEvents: { Open: 'open', Close: 'close', Error: 'error', Transcript: 'Results' },
 }))
 vi.mock('../data/settings', () => ({ getSetting: () => undefined }))
@@ -49,7 +49,7 @@ describe('Deepgram reconnect', () => {
        ran less than half a second apart (it only passed on a slow machine). */
     vi.resetModules()
     vi.useFakeTimers()
-    process.env.DEEPGRAM_API_KEY = 'test-key'
+    vi.stubEnv('DEEPGRAM_API_KEY', 'test-key')
     sockets.length = 0
     micRequests.length = 0
     micStops = 0
@@ -57,7 +57,16 @@ describe('Deepgram reconnect', () => {
     errors.length = 0
     sink = null
   })
-  afterEach(() => { vi.useRealTimers() })
+  afterEach(() => { vi.useRealTimers(); vi.unstubAllEnvs() })
+
+  it('sends Nova-3 phrases as keyterms and omits legacy weighted keywords', async () => {
+    const mod = await import('./deepgram')
+    mod.setDeepgramKeyterms(['First Kings', 'Bethel House'])
+    await start()
+    expect(sockets[0].options).toMatchObject({ model: 'nova-3', keyterm: ['First Kings', 'Bethel House'], redact_usage: true })
+    expect(sockets[0].options).not.toHaveProperty('keywords')
+    mod.stopDeepgram()
+  })
 
   async function start() {
     const mod = await import('./deepgram')

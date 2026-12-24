@@ -1,6 +1,7 @@
-import { lyricScore } from '../../lib/songMatch';
+import { lyricScore, recentSongWords } from '../../lib/songMatch';
 import { useSongListeningStore } from '../../stores/songListeningStore';
-import { useEffect, useRef } from 'react';
+import { useEffect, useLayoutEffect, useRef } from 'react';
+import { consoleDesk, consoleHistory } from '../../ui/console/desk';
 import { useEngine, fitRules } from './engine';
 import { useProjector, type LiveItem } from './projector';
 import { useRun } from './run';
@@ -22,7 +23,34 @@ export function useMobileRemote() {
   const run = useRun();
   const media = useMediaLibrary();
   const current = useRef({engine,projector,run,media});
-  current.current = {engine,projector,run,media};
+  useLayoutEffect(() => { current.current = {engine,projector,run,media}; });
+  // A manual preview (including a different Bible for the same verse) can
+  // exist only here. Share the two monitor readings, never the media files.
+  const revision = useRef('');
+  const history = useRef<ReturnType<typeof consoleHistory> | null>(null);
+  const monitor = useRef<ReturnType<typeof consoleDesk> | null>(null);
+  const transcript = engine.spoken.lines.slice(-8).map(line => line.text).join(' ');
+  useLayoutEffect(() => {
+    if (!window.api?.publishConsoleDesk) return;
+    revision.current = crypto.randomUUID();
+    const desk = consoleDesk(projector.live, projector.preview, projector.slide, revision.current);
+    history.current ??= consoleHistory();
+    desk.canUndo = history.current.observe(projector.live, projector.slide);
+    monitor.current = desk;
+  }, [projector.live, projector.preview, projector.slide]);
+  // Opening the console halfway through a reading should show what the
+  // desk already heard. A new sentence must not invalidate a reviewed cue.
+  useLayoutEffect(() => {
+    if (!monitor.current || !window.api?.publishConsoleDesk) return;
+    const catches = engine.proposals.filter(item => !item.missing)
+      .map(({ reference, text, version }) => ({ reference, text, version }));
+    window.api.publishConsoleDesk({ ...monitor.current, transcript, catches });
+  }, [projector.live, projector.preview, projector.slide, transcript, engine.proposals]);
+  useLayoutEffect(() => () => {
+    revision.current = '';
+    monitor.current = null;
+    window.api?.publishConsoleDesk?.(null);
+  }, []);
   const order = JSON.stringify(run.segments.map(s => ({ type: s.type, title: s.label })));
   const hadRunOrder = useRef(false);
   useEffect(() => {
@@ -77,7 +105,16 @@ export function useMobileRemote() {
     async function execute(command: string, a: Record<string,unknown>): Promise<unknown> {
       const {engine:e,projector:p,run:r,media:m} = current.current;
       /* The phone names its Bible; otherwise it reads in the one the service is using. */
-      const version = command === 'state' ? 'KJV' : text(a.version,20) || String(await (api!.getSessionVersion?.() ?? api!.getSetting('displayVersion')) || 'KJV');
+      if (a.consoleRevision !== undefined && (!revision.current || a.consoleRevision !== revision.current)) {
+        throw new Error('The desktop preview changed. Review it before pressing Go live again.');
+      }
+      if (command === 'console-restore') {
+        if (!a.consoleRevision || !history.current) throw new Error('Open the operator desk first.');
+        await history.current.undo(p.send, p.setSlide);
+        return true;
+      }
+      const version = command === 'state' || command === 'live' ? '' : text(a.version,40)
+        || String(await (api!.getSessionVersion?.() ?? api!.getSetting('displayVersion')) || (a.consoleRevision ? '' : 'KJV'));
       switch(command) {
         case 'sermon': {
           if (!['start','confirm','not-yet','end'].includes(String(a.action))) throw new Error('Invalid sermon action');
@@ -85,12 +122,12 @@ export function useMobileRemote() {
         }
         case 'state': {
           const songSearchActive = useSongListeningStore.getState().active;
-          const heard = [...e.spoken.lines.slice(-3).map(line => line.text), e.spoken.partial].join(' ').split(/\s+/).slice(-10).join(' ');
+          const heard = recentSongWords(e.spoken);
           const [songs, cloud, sermon, timers] = await Promise.all([
             songSearchActive ? api!.songs?.list().then(s => s ?? []) ?? Promise.resolve([]) : Promise.resolve([]),
             api!.cloudStatus(), api!.getSermonStart(), api!.listTimers?.() ?? Promise.resolve([]),
           ]);
-          const songMatches = songs.flatMap(song => song.sections.map((section, index) => ({ id: song.id, title: song.title, index, label: section.label, lines: section.lines, score: lyricScore(heard, section.lines.join(' ')) })))
+          const songMatches = songs.flatMap(song => song.sections.map((section, index) => ({ id: song.id, title: song.title, index, label: section.label, lines: section.lines, score: lyricScore(heard, section.lines.join(' '), undefined, e.serviceLanguage) })))
             .filter(match => match.score > 0).sort((a,b) => b.score-a.score).filter((match,index,all) => all.findIndex(other => other.id===match.id)===index).slice(0,4);
           return {sermon,aurora:document.documentElement.dataset.aurora || 'fern',songSearchActive,songMatches,run:r.segments.map(s=>({label:s.label,items:s.items.map(i=>({key:i.key,label:i.label,source:i.source}))})),preview:publicItem(p.preview),live:publicItem(p.live),screen:e.screen,asr:e.asr,asrMessage:e.asrMessage,
             proposals:e.proposals.map(x=>({id:x.id,reference:x.reference,version:x.version,text:x.text,missing:x.missing,recognition:x.recognition,credit:versionCredit(x.version) ?? undefined})),
@@ -134,7 +171,14 @@ export function useMobileRemote() {
             return {label:ref,value:ref,detail:v.text,complete:true};
           });
         }
-        case 'verse': { const item=await verse(text(a.reference),version); p.stage(item); if(a.live===true) await p.send(item); return true; }
+        case 'verse': {
+          if (!version) throw new Error('Choose a Bible version in Trilorah first.');
+          const item = await verse(text(a.reference), version);
+          if (a.consoleRevision !== undefined && a.consoleRevision !== revision.current) throw new Error('The desktop selection changed. Try again.');
+          p.stage(item);
+          if (a.live === true) await p.send(item);
+          return true;
+        }
         case 'proposal': {
           const proposal=e.proposals.find(x=>x.id===a.id);
           if (!proposal || proposal.missing) throw new Error('This detected scripture is no longer available.');
@@ -177,7 +221,7 @@ export function useMobileRemote() {
         case 'live': {
           const item=p.preview;
           if (!item) throw new Error('Select something for preview first.');
-          if (a.id !== item.id) throw new Error('The desktop preview changed. Review it before pressing Go live again.');
+          if (a.consoleRevision === undefined && a.id !== item.id) throw new Error('The desktop preview changed. Review it before pressing Go live again.');
           await p.promote(); return true;
         }
         case 'step': {

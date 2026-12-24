@@ -2,6 +2,16 @@ import { describe, expect, it } from 'vitest';
 import { transcriptReferences } from './transcriptReferences';
 
 describe('transcript reference hints', () => {
+  it('keeps the leading verse and chapter in one complete phrase', () => {
+    const text = 'Look at verse seven, Nahum chapter one.';
+    const [call] = transcriptReferences(text);
+    expect(call).toMatchObject({ book: 'Nahum', chapter: 1, verse: 7, complete: true });
+    expect(text.slice(call.start, call.end)).toBe('verse seven, Nahum chapter one');
+    expect(transcriptReferences('Verses 23–26 of Ezekiel chapter 34')[0]).toMatchObject({ verse: 23, endVerse: 26 });
+    expect(transcriptReferences('Verse 28 of Romans chapter 8', true)[0].complete).toBe(false);
+    expect(transcriptReferences('John chapter 3 verse 7. Nahum chapter one')[1].verse).toBeUndefined();
+    expect(transcriptReferences('Verse seven was interesting. Nahum chapter one')[0].verse).toBeUndefined();
+  });
   it('warms a book while speech is unfinished and releases ordinary names', () => {
     expect(transcriptReferences('Let us turn to John', true)[0]?.state).toBe('possible');
     expect(transcriptReferences('John was a boy', true)).toEqual([]);

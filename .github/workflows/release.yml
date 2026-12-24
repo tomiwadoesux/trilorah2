@@ -102,7 +102,7 @@ jobs:
           # and main.exe then dies at launch with 0xC0000135 and no message.
           # Microsoft permits shipping these DLLs beside the program that uses
           # them ("app-local deployment"); Windows looks there first.
-          foreach ($dll in 'vcruntime140.dll','vcruntime140_1.dll','msvcp140.dll','vcomp140.dll') {
+          foreach ($dll in 'vcruntime140.dll','vcruntime140_1.dll','msvcp140.dll','msvcp140_1.dll','vcomp140.dll') {
             $src = Join-Path $env:SystemRoot "System32/$dll"
             if (Test-Path $src) { Copy-Item $src -Destination $dest; Write-Host "bundled $dll" }
           }
@@ -133,6 +133,9 @@ jobs:
       - name: Package
         run: npx electron-builder ${{ matrix.flag }} --publish never
 
+      - name: Verify offline PowerPoint and PDF import with the packaged executable
+        run: node scripts/verify-slide-import.mjs
+
       # An installer that builds is not an installer that works. These are the
       # files the app cannot run without; if packaging ever drops one, fail
       # here rather than in a church on Sunday morning.
@@ -150,6 +153,12 @@ jobs:
             "$r/models/ms-marco-MiniLM-L-6-v2/model_quantized.onnx",
             "$r/models/ms-marco-MiniLM-L-6-v2/tokenizer.json",
             "$r/eng.traineddata",
+            "$r/speech-check.wav",
+            "$r/moonshine-runtime/moonshine_voice/moonshine.dll",
+            "$r/moonshine-runtime/moonshine_voice/onnxruntime.dll",
+            "$r/../msvcp140_1.dll",
+            "$r/app.asar.unpacked/node_modules/@koromix/koffi-win32-x64/win32_x64/koffi.node",
+            "$r/app.asar.unpacked/node_modules/sherpa-onnx-win-x64/sherpa-onnx.node",
             "$r/app.asar.unpacked/node_modules/onnxruntime-node/bin/napi-v6/win32/x64/onnxruntime_binding.node",
             "$r/app.asar.unpacked/node_modules/whisper-node/lib/whisper.cpp/main.exe",
             "$r/app.asar.unpacked/node_modules/whisper-node/lib/whisper.cpp/whisper.dll",
@@ -169,7 +178,11 @@ jobs:
         if: runner.os == 'macOS'
         run: |
           r="release/mac-arm64/Trilorah.app/Contents/Resources"
-          for f in bible.db bible_index.json bsb-vectors.bin eng.traineddata \
+          for f in bible.db bible_index.json bsb-vectors.bin eng.traineddata speech-check.wav \
+            moonshine-runtime/moonshine_voice/libmoonshine.dylib \
+            moonshine-runtime/moonshine_voice/libonnxruntime.1.23.2.dylib \
+            app.asar.unpacked/node_modules/@koromix/koffi-darwin-arm64/darwin_arm64/koffi.node \
+            app.asar.unpacked/node_modules/sherpa-onnx-darwin-arm64/sherpa-onnx.node \
             models/all-MiniLM-L6-v2/model_quantized.onnx \
             models/all-MiniLM-L6-v2/tokenizer.json \
             models/ms-marco-MiniLM-L-6-v2/model_quantized.onnx \

@@ -66,11 +66,14 @@ export function emitTranscript(text: string): void {
  * neither — every partial arrives there as if it were a new line — so a
  * surface that wants to show a sentence growing and then settling needs this.
  */
-export function emitTranscriptLine(text: string, isFinal: boolean): void {
+export function emitTranscriptLine(text: string, isFinal: boolean, caption?: string): void {
   const displayText = capitalizeScriptureNames(text)
-  tap('on-transcript-line', { text: displayText, isFinal })
+  // The caption is only for readers. Followers and commands use text.
+  const line = { text: displayText, isFinal }
+  tap('on-transcript-line', line)
+  const payload = caption && caption !== text ? { ...line, caption: capitalizeScriptureNames(caption) } : line
   BrowserWindow.getAllWindows().forEach((win) => {
-    if (!win.isDestroyed()) win.webContents.send('on-transcript-line', { text: displayText, isFinal })
+    if (!win.isDestroyed()) win.webContents.send('on-transcript-line', payload)
   })
 }
 

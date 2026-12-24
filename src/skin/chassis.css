@@ -1,0 +1,752 @@
+/*
+ * Chassis kit — machined-chrome skeuomorphism, four finishes on one geometry.
+ *
+ * Rules (from the paper phase):
+ *  - Bevels, seams and highlights are fixed pixels. They never scale.
+ *  - Bodies are gradients, so panels stretch to any size without art.
+ *  - Ornament lives in corners and caps (fixed); edges stretch or repeat.
+ *  - A finish (skin) changes only tokens. Geometry is shared.
+ */
+
+/* ---------- finishes ---------- */
+:root, [data-skin="onyx"] {
+  --ch-ground: #0e0f11;
+  --ch-ground-2: #050607;
+  --ch-face-hi: #2d3035;
+  --ch-face: #202327;
+  --ch-face-lo: #15171a;
+  --ch-edge-light: rgba(255, 255, 255, 0.16);
+  --ch-edge-dark: #000;
+  --ch-seam: #0a0b0c;
+  --ch-text: #e4e7ea;
+  --ch-text-dim: #8a9097;
+  --ch-ground-text: #c9ced4;
+  --ch-ground-text-dim: #7d848c;
+  --ch-label: #b8bec5;
+  --ch-accent: #7dff4b;
+  --ch-accent-dim: #2b5a1c;
+  --ch-accent-glow: rgba(125, 255, 75, 0.55);
+  --ch-warn: #ffa32b;
+  --ch-live: #ff4b3a;
+  --ch-lcd: #0a1a0d;
+  --ch-lcd-2: #06110a;
+  --ch-lcd-text: #a8ff73;
+  --ch-well: #000;
+  --ch-btn-hi: #3a3e44;
+  --ch-btn: #26292e;
+  --ch-btn-lo: #17191c;
+  --ch-title-hi: #3b3f46;
+  --ch-title-lo: #1c1f23;
+  --ch-key-hi: #898b8b;
+  --ch-key: #929494;
+  --ch-key-lo: #848686;
+  --ch-key-glyph: #4a4c4c;
+  --ch-key-close-hi: #6c3a3a;
+  --ch-key-close: #643537;
+  --ch-key-close-lo: #592f31;
+  --ch-key-close-glyph: #2e1212;
+  --ch-housing-line: rgba(255, 255, 255, 0.28);
+  /* brushed metal: horizontal streaks from stretched fractal noise, a light grey veil at low alpha */
+  --ch-brush: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64'%3E%3Cfilter id='b'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.012 0.9' numOctaves='2' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix values='1 0 0 0 0 1 0 0 0 0 1 0 0 0 0 0 0 0 0 0.22'/%3E%3C/filter%3E%3Crect width='64' height='64' filter='url(%23b)'/%3E%3C/svg%3E");
+  --ch-font: "Tahoma", "Geist", "Segoe UI", system-ui, sans-serif;
+  --ch-mono: "Share Tech Mono", "Geist Mono", ui-monospace, Menlo, monospace;
+}
+[data-skin="steel"] {
+  --ch-ground: #2a3240;
+  --ch-ground-2: #171c26;
+  --ch-face-hi: #d6dce6;
+  --ch-face: #b7c0cf;
+  --ch-face-lo: #96a1b5;
+  --ch-edge-light: rgba(255, 255, 255, 0.85);
+  --ch-edge-dark: #3c4658;
+  --ch-seam: #6d7890;
+  --ch-text: #10151f;
+  --ch-text-dim: #4b5566;
+  --ch-ground-text: #d9e0ea;
+  --ch-ground-text-dim: #8d98a8;
+  --ch-label: #2a3344;
+  --ch-accent: #2f6fd6;
+  --ch-accent-dim: #9db7e6;
+  --ch-accent-glow: rgba(47, 111, 214, 0.5);
+  --ch-warn: #d9741a;
+  --ch-live: #d1332a;
+  --ch-lcd: #0d1b33;
+  --ch-lcd-2: #081222;
+  --ch-lcd-text: #8fc1ff;
+  --ch-well: #05070c;
+  --ch-btn-hi: #eef1f6;
+  --ch-btn: #cfd6e2;
+  --ch-btn-lo: #a9b3c5;
+  --ch-title-hi: #4f7fd0;
+  --ch-title-lo: #284f93;
+  --ch-key-hi: #a7afbb;
+  --ch-key: #b6bdc8;
+  --ch-key-lo: #a1a9b5;
+  --ch-key-glyph: #2c3443;
+  --ch-key-close-hi: #6c3a3a;
+  --ch-key-close: #643537;
+  --ch-key-close-lo: #592f31;
+  --ch-key-close-glyph: #2e1212;
+  --ch-housing-line: rgba(255, 255, 255, 0.75);
+}
+[data-skin="corporate"] {
+  --ch-ground: #dfe3e9;
+  --ch-ground-2: #c3c9d2;
+  --ch-face-hi: #ffffff;
+  --ch-face: #eceef2;
+  --ch-face-lo: #cfd3da;
+  --ch-edge-light: #fff;
+  --ch-edge-dark: #8a909b;
+  --ch-seam: #a5abb6;
+  --ch-text: #1a1f29;
+  --ch-text-dim: #5d6572;
+  --ch-ground-text: #2a313c;
+  --ch-ground-text-dim: #6b7380;
+  --ch-label: #3a4250;
+  --ch-accent: #ff7a1a;
+  --ch-accent-dim: #ffd2b0;
+  --ch-accent-glow: rgba(255, 122, 26, 0.45);
+  --ch-warn: #e0a000;
+  --ch-live: #e03a2e;
+  --ch-lcd: #e3ecf3;
+  --ch-lcd-2: #cbd8e3;
+  --ch-lcd-text: #163a5e;
+  --ch-well: #0a0c10;
+  --ch-btn-hi: #ffffff;
+  --ch-btn: #e6e9ee;
+  --ch-btn-lo: #c6cbd4;
+  --ch-title-hi: #f7f8fa;
+  --ch-title-lo: #d2d6dd;
+  --ch-key-hi: #c8ccd2;
+  --ch-key: #d5d8dd;
+  --ch-key-lo: #c2c6cc;
+  --ch-key-glyph: #3a414c;
+  --ch-key-close-hi: #6c3a3a;
+  --ch-key-close: #643537;
+  --ch-key-close-lo: #592f31;
+  --ch-key-close-glyph: #2e1212;
+  --ch-housing-line: #ffffff;
+}
+[data-skin="industrial"] {
+  --ch-ground: #2a241e;
+  --ch-ground-2: #15110d;
+  --ch-face-hi: #6a5a48;
+  --ch-face: #4e4235;
+  --ch-face-lo: #362d24;
+  --ch-edge-light: rgba(255, 230, 190, 0.22);
+  --ch-edge-dark: #0d0a07;
+  --ch-seam: #1c1612;
+  --ch-text: #f0e6d6;
+  --ch-text-dim: #a89a86;
+  --ch-ground-text: #e0d4c0;
+  --ch-ground-text-dim: #9a8c78;
+  --ch-label: #d6c7b0;
+  --ch-accent: #ffb020;
+  --ch-accent-dim: #6b4a10;
+  --ch-accent-glow: rgba(255, 176, 32, 0.5);
+  --ch-warn: #ff7a1a;
+  --ch-live: #ff3b2f;
+  --ch-lcd: #1a1206;
+  --ch-lcd-2: #0f0b03;
+  --ch-lcd-text: #ffc14d;
+  --ch-well: #000;
+  --ch-btn-hi: #7a6650;
+  --ch-btn: #5a4b3b;
+  --ch-btn-lo: #3d3228;
+  --ch-title-hi: #7b6448;
+  --ch-title-lo: #43362a;
+  --ch-key-hi: #a29377;
+  --ch-key: #afa084;
+  --ch-key-lo: #998a6f;
+  --ch-key-glyph: #3a2f22;
+  --ch-key-close-hi: #6c3a3a;
+  --ch-key-close: #643537;
+  --ch-key-close-lo: #592f31;
+  --ch-key-close-glyph: #2e1212;
+  --ch-housing-line: rgba(255, 230, 190, 0.35);
+}
+
+/* ---------- ground ---------- */
+body {
+  font-family: var(--ch-font);
+  color: var(--ch-text);
+  background: var(--ch-ground);
+  -webkit-font-smoothing: antialiased;
+  font-size: 12px;
+  line-height: 1.35;
+}
+.ch-ground {
+  min-height: 100vh;
+  background: var(--ch-ground);
+}
+/* flat: one colour (the plain-ground rule, carried over). */
+[data-ground="flat"] .ch-ground { background: var(--ch-ground); }
+/* vignette: a dark falloff at the edges, still no texture. */
+[data-ground="vignette"] .ch-ground {
+  background: radial-gradient(120% 90% at 50% 20%, var(--ch-ground) 0%, var(--ch-ground-2) 100%);
+}
+/* grain: vignette plus a very fine procedural brushed grain. No image file. */
+[data-ground="grain"] .ch-ground {
+  background:
+    repeating-linear-gradient(90deg, rgba(255,255,255,0.018) 0 1px, transparent 1px 3px),
+    repeating-linear-gradient(0deg, rgba(0,0,0,0.05) 0 1px, transparent 1px 4px),
+    radial-gradient(120% 90% at 50% 20%, var(--ch-ground) 0%, var(--ch-ground-2) 100%);
+}
+/* image: the slot for a wallpaper if the owner brings one. Empty on purpose. */
+[data-ground="image"] .ch-ground {
+  background: var(--ch-wallpaper, var(--ch-ground-2)) center / cover no-repeat;
+}
+
+/* ---------- bevel primitives (fixed px) ---------- */
+.ch-raised {
+  background: linear-gradient(180deg, var(--ch-face-hi), var(--ch-face) 45%, var(--ch-face-lo));
+  box-shadow:
+    inset 1px 1px 0 var(--ch-edge-light),
+    inset -1px -1px 0 var(--ch-edge-dark),
+    0 0 0 1px var(--ch-seam),
+    0 2px 6px rgba(0, 0, 0, 0.45);
+}
+.ch-sunken {
+  background: linear-gradient(180deg, var(--ch-face-lo), var(--ch-face));
+  box-shadow:
+    inset 1px 1px 2px rgba(0, 0, 0, 0.7),
+    inset -1px -1px 0 var(--ch-edge-light),
+    0 0 0 1px var(--ch-seam);
+}
+.ch-groove {
+  height: 2px;
+  border-top: 1px solid var(--ch-edge-dark);
+  border-bottom: 1px solid var(--ch-edge-light);
+}
+
+/* ---------- panel ---------- */
+.ch-panel {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  border-radius: 3px;
+  background: linear-gradient(180deg, var(--ch-face-hi), var(--ch-face) 40%, var(--ch-face-lo));
+  box-shadow:
+    inset 1px 1px 0 var(--ch-edge-light),
+    inset -1px -1px 0 var(--ch-edge-dark),
+    0 0 0 1px var(--ch-seam),
+    0 6px 18px rgba(0, 0, 0, 0.5);
+}
+.ch-panel__body { padding: 10px; display: flex; flex-direction: column; gap: 8px; min-height: 0; flex: 1; }
+/* corner screws: fixed-size ornament, never stretches */
+.ch-panel[data-screws]::before,
+.ch-panel[data-screws]::after {
+  content: "";
+  position: absolute;
+  width: 6px; height: 6px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, var(--ch-face-hi), var(--ch-face-lo) 70%);
+  box-shadow: inset 0 0 0 1px var(--ch-edge-dark), 0 1px 0 var(--ch-edge-light);
+  top: 5px;
+}
+.ch-panel[data-screws]::before { left: 5px; }
+.ch-panel[data-screws]::after { right: 5px; }
+/* the title strip steps in so the screws sit in the frame corners, clear of the window keys */
+.ch-panel[data-screws] > .ch-title { margin-left: 14px; margin-right: 14px; }
+
+/* ---------- title strip: fixed left cap + stretching middle + fixed right ---------- */
+.ch-title {
+  display: flex;
+  align-items: stretch;
+  height: 22px;
+  margin: 3px 3px 0;
+  border-radius: 2px 2px 0 0;
+  /* visible, so the window-key housing can rise above the strip to the window's top edge */
+  overflow: visible;
+  --ch-rise: 3px; /* distance from the strip's top to the window's top edge */
+  background: linear-gradient(180deg, var(--ch-title-hi), var(--ch-title-lo));
+  box-shadow: inset 0 1px 0 var(--ch-edge-light), inset 0 -1px 0 var(--ch-edge-dark);
+  user-select: none;
+}
+.ch-title__cap {
+  flex: none;
+  width: 22px;
+  background: linear-gradient(180deg, var(--ch-face-hi), var(--ch-face-lo));
+  clip-path: polygon(0 0, 100% 0, 60% 100%, 0 100%);
+  position: relative;
+}
+.ch-title__cap::after {
+  content: "";
+  position: absolute; left: 7px; top: 8px;
+  width: 6px; height: 6px; border-radius: 50%;
+  background: var(--ch-accent);
+  box-shadow: 0 0 6px var(--ch-accent-glow);
+}
+.ch-title__text {
+  flex: 1;
+  min-width: 0;
+  display: block; /* block, not flex: text-overflow needs it to show the ellipsis */
+  align-self: center;
+  padding: 0 8px;
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ch-label);
+  text-shadow: 0 1px 0 rgba(0, 0, 0, 0.6);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+[data-skin="steel"] .ch-title__text { color: #fff; }
+/*
+ * Window keys hang from the top edge of the window, like the Skins Factory
+ * players: the strip's top line steps up at 45 degrees into a raised housing
+ * that reaches the window's top edge (--ch-rise above the strip), runs flat,
+ * and steps back down. Keys have no border on top, square top corners, and
+ * are rounded and outlined only at the bottom. Brushed metal, dark glyphs set
+ * low; close is red and carries a small LED.
+ */
+.ch-title__btns {
+  flex: none;
+  align-self: stretch;
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: 1px;
+  margin: calc(-1 * var(--ch-rise, 3px)) 2px 0 6px;
+  padding: 0 calc(var(--ch-rise, 3px) + 6px);
+  isolation: isolate;
+}
+.ch-title__btns::before,
+.ch-title__btns::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+/* the bright line: along the housing top and down both 45-degree steps */
+.ch-title__btns::before {
+  background: var(--ch-housing-line);
+  clip-path: polygon(0 var(--ch-rise, 3px), var(--ch-rise, 3px) 0, calc(100% - var(--ch-rise, 3px)) 0, 100% var(--ch-rise, 3px), 100% 100%, 0 100%);
+}
+/* the housing face, continuing the strip's own gradient (also the dark seams between keys) */
+.ch-title__btns::after {
+  background:
+    linear-gradient(var(--ch-edge-dark), var(--ch-edge-dark)) 0 100% / 100% 1px no-repeat, /* the strip's bottom line, carried through */
+    linear-gradient(180deg, var(--ch-title-hi), var(--ch-title-lo)) 0 var(--ch-rise, 3px) / 100% calc(100% - var(--ch-rise, 3px)) no-repeat,
+    var(--ch-title-hi);
+  clip-path: polygon(0 calc(var(--ch-rise, 3px) + 1.4px), calc(var(--ch-rise, 3px) + 0.6px) 1px, calc(100% - var(--ch-rise, 3px) - 0.6px) 1px, 100% calc(var(--ch-rise, 3px) + 1.4px), 100% 100%, 0 100%);
+}
+.ch-wbtn {
+  appearance: none;
+  border: 0;
+  margin: 0;
+  padding: 0 0 1px;
+  position: relative;
+  width: calc(var(--ch-rise, 3px) + 15px);
+  height: calc(var(--ch-rise, 3px) + 16px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  border-radius: 0 0 3px 3px;
+  color: var(--ch-key-glyph);
+  background:
+    /* top edge: no border. a lip of metal, then the bright line where the edge rounds over, then the body */
+    linear-gradient(180deg, rgba(255, 255, 255, 0.1) 0 2px, rgba(255, 255, 255, 0.45) 2px 4px, rgba(255, 255, 255, 0.08) 4px 5px, transparent 6px),
+    /* light falls from the right: the left side of each key is a little darker */
+    linear-gradient(90deg, rgba(0, 0, 0, 0.16), transparent 50%, rgba(255, 255, 255, 0.05)),
+    /* brushed grain: fine horizontal streaks from stretched noise */
+    var(--ch-brush),
+    linear-gradient(180deg, var(--ch-key-hi), var(--ch-key) 60%, var(--ch-key-lo));
+  background-blend-mode: normal, normal, overlay, normal;
+  /* outline on the sides and bottom only, and a soft shadow onto the strip below */
+  box-shadow:
+    inset 0 -1px 0 rgba(0, 0, 0, 0.22),
+    -1px 0 0 var(--ch-seam), 1px 0 0 var(--ch-seam), 0 1px 0 var(--ch-seam),
+    0 2px 3px rgba(0, 0, 0, 0.35);
+  cursor: default;
+  transition: filter 90ms ease-out;
+}
+.ch-wbtn[data-kind="close"] {
+  --ch-key-hi: var(--ch-key-close-hi);
+  --ch-key: var(--ch-key-close);
+  --ch-key-lo: var(--ch-key-close-lo);
+  --ch-key-glyph: var(--ch-key-close-glyph);
+}
+.ch-wbtn svg {
+  width: 11px;
+  height: 11px;
+  display: block;
+  overflow: visible;
+  /* a faint light line under the glyph, as if stamped */
+  filter: drop-shadow(0 1px 0 rgba(255, 255, 255, 0.14));
+}
+/* the small LED on the close key */
+.ch-wbtn__led {
+  position: absolute;
+  top: 22%;
+  left: 50%;
+  width: 6px;
+  height: 2px;
+  margin-left: -3px;
+  border-radius: 1px;
+  background: color-mix(in srgb, var(--ch-accent) 18%, #e2ecd4);
+  box-shadow: 0 0 3px color-mix(in srgb, var(--ch-accent) 35%, transparent);
+}
+/* hover: the metal catches more light */
+.ch-wbtn:hover, .ch-wbtn[data-state="hover"] { filter: brightness(1.1); }
+/* press: darker, shaded from the top, glyph drops a pixel */
+.ch-wbtn:active, .ch-wbtn[data-state="down"] {
+  transition: none;
+  filter: brightness(0.86);
+  box-shadow:
+    inset 0 2px 3px rgba(0, 0, 0, 0.45),
+    inset 1px 0 0 rgba(0, 0, 0, 0.2),
+    inset -1px 0 0 rgba(0, 0, 0, 0.2),
+    -1px 0 0 var(--ch-seam), 1px 0 0 var(--ch-seam), 0 1px 0 var(--ch-seam);
+}
+.ch-wbtn:active svg, .ch-wbtn[data-state="down"] svg { transform: translateY(1px); }
+.ch-wbtn:focus-visible { outline: 1px solid var(--ch-accent); outline-offset: 1px; z-index: 1; }
+
+/* ---------- buttons ---------- */
+.ch-btn {
+  appearance: none;
+  border: 0;
+  border-radius: 2px;
+  min-height: 22px;
+  padding: 0 10px;
+  font: inherit;
+  font-size: 11px;
+  color: var(--ch-text);
+  background: linear-gradient(180deg, var(--ch-btn-hi), var(--ch-btn) 50%, var(--ch-btn-lo));
+  box-shadow:
+    inset 1px 1px 0 var(--ch-edge-light),
+    inset -1px -1px 0 var(--ch-edge-dark),
+    0 0 0 1px var(--ch-seam);
+  cursor: default;
+  user-select: none;
+  white-space: nowrap;
+  text-shadow: 0 1px 0 rgba(0, 0, 0, 0.5);
+}
+[data-skin="steel"] .ch-btn, [data-skin="corporate"] .ch-btn { text-shadow: 0 1px 0 rgba(255,255,255,0.6); }
+.ch-btn:hover { filter: brightness(1.08); }
+.ch-btn:active, .ch-btn[data-pressed] {
+  background: linear-gradient(180deg, var(--ch-btn-lo), var(--ch-btn));
+  box-shadow:
+    inset 1px 1px 2px rgba(0, 0, 0, 0.7),
+    inset -1px -1px 0 var(--ch-edge-light),
+    0 0 0 1px var(--ch-seam);
+  transform: translate(1px, 1px);
+}
+.ch-btn[data-lit] {
+  color: var(--ch-accent);
+  text-shadow: 0 0 6px var(--ch-accent-glow);
+}
+.ch-btn[data-lit]::before {
+  content: "";
+  display: inline-block;
+  width: 5px; height: 5px; margin-right: 6px; border-radius: 50%;
+  vertical-align: 1px;
+  background: var(--ch-accent);
+  box-shadow: 0 0 5px var(--ch-accent-glow);
+}
+.ch-btn--sq { width: 22px; padding: 0; display: inline-grid; place-items: center; }
+.ch-btn--primary { color: var(--ch-accent); font-weight: 600; letter-spacing: 0.04em; }
+.ch-tray {
+  display: inline-flex;
+  gap: 1px;
+  padding: 2px;
+  border-radius: 3px;
+  background: var(--ch-face-lo);
+  box-shadow: inset 1px 1px 2px rgba(0,0,0,0.6), inset -1px -1px 0 var(--ch-edge-light);
+}
+.ch-tray .ch-btn { border-radius: 1px; box-shadow: inset 1px 1px 0 var(--ch-edge-light), inset -1px -1px 0 var(--ch-edge-dark); }
+
+/* ---------- LED meter (segmented) ---------- */
+.ch-led {
+  --seg: 5px;
+  --gap: 2px;
+  position: relative;
+  height: 10px;
+  min-width: 60px;
+  border-radius: 2px;
+  background: var(--ch-lcd-2);
+  box-shadow: inset 1px 1px 2px rgba(0,0,0,0.8), inset -1px -1px 0 var(--ch-edge-light);
+  overflow: hidden;
+}
+.ch-led::before {
+  /* unlit segments */
+  content: "";
+  position: absolute; inset: 2px;
+  background: repeating-linear-gradient(90deg, var(--ch-accent-dim) 0 var(--seg), transparent var(--seg) calc(var(--seg) + var(--gap)));
+  opacity: 0.45;
+}
+.ch-led::after {
+  /* lit segments, width = level */
+  content: "";
+  position: absolute; top: 2px; bottom: 2px; left: 2px;
+  width: calc((100% - 4px) * var(--level, 0.6));
+  background: repeating-linear-gradient(90deg, var(--ch-accent) 0 var(--seg), transparent var(--seg) calc(var(--seg) + var(--gap)));
+  filter: drop-shadow(0 0 3px var(--ch-accent-glow));
+}
+.ch-led[data-tone="warn"] { --ch-accent: var(--ch-warn); --ch-accent-glow: rgba(255,163,43,0.5); }
+.ch-led[data-tone="live"] { --ch-accent: var(--ch-live); --ch-accent-glow: rgba(255,75,58,0.5); }
+.ch-led--v { width: 10px; height: 80px; min-width: 0; }
+.ch-led--v::before, .ch-led--v::after {
+  background: repeating-linear-gradient(0deg, var(--ch-accent) 0 var(--seg), transparent var(--seg) calc(var(--seg) + var(--gap)));
+}
+.ch-led--v::before { background: repeating-linear-gradient(0deg, var(--ch-accent-dim) 0 var(--seg), transparent var(--seg) calc(var(--seg) + var(--gap))); }
+.ch-led--v::after { width: auto; left: 2px; right: 2px; top: auto; bottom: 2px; height: calc((100% - 4px) * var(--level, 0.6)); }
+
+/* ---------- LCD well ---------- */
+.ch-lcd {
+  position: relative;
+  border-radius: 3px;
+  padding: 8px 10px;
+  color: var(--ch-lcd-text);
+  font-family: var(--ch-mono);
+  font-size: 13px;
+  letter-spacing: 0.04em;
+  text-shadow: 0 0 6px color-mix(in srgb, var(--ch-lcd-text) 55%, transparent);
+  background:
+    repeating-linear-gradient(0deg, rgba(0,0,0,0.18) 0 1px, transparent 1px 3px),
+    linear-gradient(180deg, var(--ch-lcd-2), var(--ch-lcd) 30%, var(--ch-lcd) 80%, var(--ch-lcd-2));
+  box-shadow:
+    inset 0 2px 4px rgba(0, 0, 0, 0.85),
+    inset 0 -1px 0 var(--ch-edge-light),
+    0 0 0 1px var(--ch-seam),
+    0 1px 0 var(--ch-edge-light);
+  overflow: hidden;
+  min-height: 34px;
+}
+.ch-lcd::after {
+  /* glass highlight, top third */
+  content: "";
+  position: absolute; left: 0; right: 0; top: 0; height: 38%;
+  background: linear-gradient(180deg, rgba(255,255,255,0.09), rgba(255,255,255,0));
+  pointer-events: none;
+}
+.ch-lcd__big { font-size: 22px; font-weight: 600; letter-spacing: 0.06em; }
+.ch-lcd__dim { opacity: 0.55; }
+
+/* ---------- screen well (preview / live pictures) ---------- */
+.ch-well {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  border-radius: 4px;
+  background: var(--ch-well);
+  box-shadow:
+    inset 0 0 0 1px #000,
+    inset 0 2px 6px rgba(0,0,0,0.9),
+    0 0 0 3px var(--ch-face-lo),
+    0 0 0 4px var(--ch-edge-dark),
+    0 1px 0 4px var(--ch-edge-light);
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  color: var(--ch-text-dim);
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+.ch-well[data-live]::before {
+  content: "";
+  position: absolute; inset: 0;
+  box-shadow: inset 0 0 0 2px var(--ch-live), inset 0 0 14px rgba(255,75,58,0.35);
+  pointer-events: none;
+}
+.ch-well__label {
+  position: absolute; left: 8px; bottom: 6px;
+  font-family: var(--ch-mono); font-size: 10px; color: var(--ch-text-dim);
+}
+
+/* ---------- fader ---------- */
+.ch-fader { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.ch-fader__rail {
+  position: relative;
+  flex: 1;
+  height: 6px;
+  border-radius: 3px;
+  background: var(--ch-face-lo);
+  box-shadow: inset 1px 1px 2px rgba(0,0,0,0.8), inset -1px -1px 0 var(--ch-edge-light);
+}
+.ch-fader__fill {
+  position: absolute; left: 0; top: 1px; bottom: 1px;
+  width: calc(var(--value, 0.5) * 100%);
+  background: var(--ch-accent);
+  box-shadow: 0 0 5px var(--ch-accent-glow);
+  border-radius: 2px;
+  opacity: 0.85;
+}
+.ch-fader__cap {
+  position: absolute; top: 50%;
+  left: calc(var(--value, 0.5) * 100%);
+  transform: translate(-50%, -50%);
+  width: 14px; height: 20px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, var(--ch-btn-hi), var(--ch-btn) 40%, var(--ch-btn-lo));
+  box-shadow: inset 1px 1px 0 var(--ch-edge-light), inset -1px -1px 0 var(--ch-edge-dark), 0 1px 3px rgba(0,0,0,0.7);
+}
+.ch-fader__cap::after {
+  content: ""; position: absolute; left: 50%; top: 3px; bottom: 3px; width: 1px;
+  transform: translateX(-50%);
+  background: var(--ch-edge-dark); box-shadow: 1px 0 0 var(--ch-edge-light);
+}
+.ch-fader__label { flex: none; font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ch-label); min-width: 64px; }
+.ch-fader__val { flex: none; font-family: var(--ch-mono); font-size: 11px; color: var(--ch-text); min-width: 32px; text-align: right; }
+
+/* ---------- list ---------- */
+.ch-list {
+  color: var(--ch-lcd-text);
+  border-radius: 2px;
+  background: var(--ch-lcd-2);
+  box-shadow: inset 1px 1px 2px rgba(0,0,0,0.8), inset -1px -1px 0 var(--ch-edge-light), 0 0 0 1px var(--ch-seam);
+  font-size: 12px;
+  overflow: hidden;
+}
+.ch-list__row {
+  display: flex; align-items: center; gap: 10px;
+  padding: 5px 8px;
+  border-bottom: 1px solid rgba(0,0,0,0.5);
+  color: inherit;
+}
+.ch-list__row:last-child { border-bottom: 0; }
+.ch-list__row[data-selected] {
+  background: linear-gradient(180deg, color-mix(in srgb, var(--ch-accent) 85%, #fff), var(--ch-accent));
+  color: #06110a;
+  text-shadow: none;
+}
+.ch-list__row[data-selected] .ch-list__meta, .ch-list__row[data-selected] .ch-list__num { color: #06110a; opacity: 0.75; }
+.ch-list__meta { margin-left: auto; font-family: var(--ch-mono); font-size: 11px; opacity: 0.6; }
+.ch-list__num { font-family: var(--ch-mono); opacity: 0.6; width: 18px; }
+
+/* ---------- field, dialog, splitter ---------- */
+.ch-field {
+  display: flex; align-items: center;
+  height: 22px; padding: 0 8px;
+  border-radius: 2px;
+  font: inherit; color: var(--ch-lcd-text);
+  background: var(--ch-lcd-2);
+  box-shadow: inset 1px 1px 2px rgba(0,0,0,0.8), inset -1px -1px 0 var(--ch-edge-light), 0 0 0 1px var(--ch-seam);
+  min-width: 0;
+}
+.ch-field::placeholder, .ch-field[data-placeholder] { color: var(--ch-lcd-text); opacity: 0.55; }
+.ch-splitter {
+  flex: none;
+  width: 8px;
+  align-self: stretch;
+  border-radius: 2px;
+  background:
+    repeating-linear-gradient(0deg, var(--ch-edge-dark) 0 1px, var(--ch-edge-light) 1px 2px, transparent 2px 4px) center / 4px 60% no-repeat,
+    linear-gradient(90deg, var(--ch-face-hi), var(--ch-face-lo));
+  box-shadow: inset 1px 0 0 var(--ch-edge-light), inset -1px 0 0 var(--ch-edge-dark);
+  cursor: col-resize;
+}
+.ch-splitter--h { width: auto; height: 8px; cursor: row-resize;
+  background:
+    repeating-linear-gradient(90deg, var(--ch-edge-dark) 0 1px, var(--ch-edge-light) 1px 2px, transparent 2px 4px) center / 60% 4px no-repeat,
+    linear-gradient(180deg, var(--ch-face-hi), var(--ch-face-lo));
+}
+.ch-group {
+  position: relative;
+  padding: 14px 10px 10px;
+  border-radius: 3px;
+  box-shadow: inset 0 0 0 1px var(--ch-edge-dark), inset 1px 1px 0 1px var(--ch-edge-light);
+  margin-top: 6px;
+}
+.ch-group > legend, .ch-group__legend {
+  position: absolute; top: -7px; left: 8px;
+  padding: 0 5px;
+  font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase;
+  color: var(--ch-accent);
+  background: var(--ch-face);
+}
+
+/* ---------- reserved slot: for the owner's sketches ---------- */
+.ch-slot {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 60px;
+  border-radius: 3px;
+  color: var(--ch-text-dim);
+  font-family: var(--ch-mono);
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  text-align: center;
+  padding: 10px;
+  background:
+    repeating-linear-gradient(45deg, rgba(255,255,255,0.025) 0 6px, transparent 6px 12px);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ch-accent) 45%, transparent);
+  outline: 1px dashed color-mix(in srgb, var(--ch-accent) 55%, transparent);
+  outline-offset: -5px;
+}
+.ch-slot b { display: block; color: var(--ch-accent); font-weight: 600; margin-bottom: 3px; letter-spacing: 0.12em; }
+
+/* ---------- orb placeholder (shader comes later) ----------
+   State colours are semantic and fixed across finishes:
+   listening green · catch orange · live red. The finish accent never
+   recolours them. */
+:root { --ch-ok: #6ee845; --ch-ok-glow: rgba(110, 232, 69, 0.55); }
+.ch-orb {
+  --orb: var(--ch-ok);
+  --orb-glow: var(--ch-ok-glow);
+  position: relative;
+  width: var(--size, 40px); height: var(--size, 40px);
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 50% 30%, rgba(255,255,255,0.55), rgba(255,255,255,0) 38%),
+    radial-gradient(circle at 50% 60%, var(--orb) 0%, color-mix(in srgb, var(--orb) 40%, #000) 70%, #000 100%);
+  box-shadow:
+    0 0 14px var(--orb-glow),
+    inset 0 -3px 6px rgba(0,0,0,0.6),
+    0 0 0 2px var(--ch-face-lo),
+    0 0 0 3px var(--ch-edge-dark),
+    0 1px 0 3px var(--ch-edge-light);
+}
+.ch-orb[data-state="catch"] { --orb: var(--ch-warn); --orb-glow: rgba(255,163,43,0.6); }
+.ch-orb[data-state="live"] { --orb: var(--ch-live); --orb-glow: rgba(255,75,58,0.6); }
+.ch-orb[data-state="off"] { --orb: #2a2d31; --orb-glow: transparent; }
+
+/* ---------- lab chrome (the page itself, not the kit) ---------- */
+.lab { display: grid; grid-template-columns: 200px 1fr; min-height: 100vh; }
+.lab__nav {
+  position: sticky; top: 0; height: 100vh; overflow: auto;
+  padding: 14px 10px; display: flex; flex-direction: column; gap: 6px;
+  background: linear-gradient(90deg, var(--ch-face-lo), var(--ch-face));
+  box-shadow: inset -1px 0 0 var(--ch-edge-dark), 1px 0 0 var(--ch-edge-light);
+}
+.lab__nav a {
+  color: var(--ch-label); text-decoration: none; font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase;
+  padding: 5px 8px; border-radius: 2px;
+}
+.lab__nav a:hover { color: var(--ch-accent); background: rgba(0,0,0,0.25); }
+.lab__nav h1 { font-size: 11px; letter-spacing: 0.2em; margin: 0 0 8px; color: var(--ch-accent); text-transform: uppercase; }
+.lab__nav .ch-group { margin-top: 14px; }
+.lab__main { padding: 22px 28px 120px; display: flex; flex-direction: column; gap: 56px; min-width: 0; }
+.lab__section > h2 {
+  font-size: 11px; letter-spacing: 0.22em; text-transform: uppercase; color: var(--ch-ground-text);
+  margin: 0 0 4px; display: flex; align-items: center; gap: 12px;
+}
+.lab__section > h2::after { content: ""; flex: 1; height: 2px; border-top: 1px solid var(--ch-edge-dark); border-bottom: 1px solid var(--ch-edge-light); }
+.lab__section > p { margin: 0 0 14px; color: var(--ch-ground-text-dim); font-size: 11px; max-width: 760px; }
+.lab__row { display: flex; flex-wrap: wrap; gap: 14px; align-items: flex-start; }
+.lab__col { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.lab__grid { display: grid; gap: 12px; }
+.lab__label { font-size: 9px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--ch-text-dim); }
+.lab__frame {
+  /* a screen frame: the whole app window in miniature or at full size */
+  border-radius: 4px;
+  padding: 6px;
+  background: linear-gradient(180deg, var(--ch-face-hi), var(--ch-face-lo));
+  box-shadow: inset 1px 1px 0 var(--ch-edge-light), inset -1px -1px 0 var(--ch-edge-dark), 0 0 0 1px var(--ch-seam), 0 14px 40px rgba(0,0,0,0.6);
+  display: flex; flex-direction: column; gap: 6px;
+  min-width: 0;
+  resize: both; overflow: auto;
+  min-height: 200px;
+}
+.lab__frame > .ch-title { --ch-rise: 9px; }
+.lab__frame-note { font-size: 10px; color: var(--ch-ground-text-dim); font-family: var(--ch-mono); }
+.lab__chip {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 3px 8px 3px 4px; border-radius: 2px; font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase;
+}
+.lab__chip i { width: 14px; height: 14px; border-radius: 2px; box-shadow: inset 1px 1px 0 rgba(255,255,255,0.4), inset -1px -1px 0 rgba(0,0,0,0.6); }

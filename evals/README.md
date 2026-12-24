@@ -1,5 +1,7 @@
 # Resolver evals
 
+For a timed comparison with recorded church audio, see the [offline sermon replay](sermon-replay/README.md). It measures the app's first correct preview from the end of a spoken verse number.
+
 Turns "it got 600 in a row" into a measured number. Runs the spoken
 scripture-reference resolver (`electron/engine/referenceResolver.ts`) over
 transcript fixtures and reports precision, recall, false-positive rate and

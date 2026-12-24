@@ -10,6 +10,30 @@
   container-type: inline-size;
 }
 .catches-pane.is-empty { flex: 1; min-height: 180px; padding: 0; }
+.scripture-hint {
+  display: flex;
+  align-items: center;
+  flex: none;
+  min-width: 0;
+  gap: var(--tri-gap);
+  padding: 4px;
+  border-radius: var(--tri-radius-surface);
+  border: 1px solid rgb(229 243 242 / .2);
+}
+.scripture-hint button {
+  border-radius: 6px;
+  padding: 6px 8px;
+  cursor: pointer;
+  color: var(--tri-ink);
+}
+.scripture-hint button:hover { background: rgb(229 243 242 / .09); }
+.scripture-hint button:focus-visible { outline: 2px solid var(--tri-accent-yellow); }
+.scripture-hint__browse { flex: 1; min-width: 0; text-align: left; }
+.scripture-hint__browse > * { display: block; }
+.scripture-hint__browse strong { font-size: var(--tri-size-md, 16px); overflow-wrap: anywhere; }
+.scripture-hint__browse span { color: var(--tri-ink-muted); font-size: var(--tri-size-xs); }
+.scripture-hint__browse span:last-child { color: var(--tri-accent-yellow); }
+.scripture-hint__dismiss { flex: none; }
 .catches-pane.is-empty > .tri-empty-mark { display: flex; flex: 1; flex-direction: column; height: auto; }
 .catches-pane.is-empty .tri-empty-mark__frame { display: flex; flex: 1; flex-direction: column; height: auto; }
 /* Keep the quotation marks and their caption together in the panel's center. */
@@ -137,6 +161,17 @@
   -webkit-line-clamp: 4;
   -webkit-box-orient: vertical;
   overflow: hidden;
+}
+/* Georgia's usual 600 is already bold. Let the surrounding words step
+   back when we have a phrase, so the emphasis survives without colour. */
+.catch-spot__text:has(mark) { font-weight: 400; }
+.catch-spot__text mark {
+  font-size: calc(1em + 1.5px);
+  font-weight: 700;
+  line-height: 1.25;
+  color: var(--tri-accent-yellow, #e4d87a);
+  background: rgb(228 216 122 / 0.13);
+  border-radius: 2px;
 }
 /* An online Bible's copyright line: quiet, under its words, two lines at most. */
 .catch-spot__credit {

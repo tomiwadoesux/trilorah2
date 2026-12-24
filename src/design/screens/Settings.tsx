@@ -1,6 +1,9 @@
+import { scriptureFaceById } from '../../../shared/displayFont';
+import { FileStorage } from './FileStorage';
+import { SpeechModels } from './SpeechModels';
 import { GradientLab } from './GradientLab';
 import { useEffect, useState, type ReactNode } from 'react';
-import { cx, surface, Button, SearchField, SettingsIcon, MicIcon, BookIcon, SparkleIcon, MediaIcon, PencilIcon, CheckIcon, ResetIcon, TrashIcon, ChevronRightIcon, IconCredits, type SelectOption } from '../../ui';
+import { cx, surface, Button, SearchField, FolderIcon, SettingsIcon, MicIcon, BookIcon, SparkleIcon, MediaIcon, PencilIcon, CheckIcon, ResetIcon, TrashIcon, ChevronRightIcon, IconCredits, type SelectOption } from '../../ui';
 import { AppShell, type ShellModel } from './AppShell';
 import { Pill } from './parts';
 import { useArtboard } from './artboard';
@@ -71,44 +74,32 @@ const PAGES: Page[] = [
   {
     id: 'S-10b',
     title: 'Audio & speech',
-    blurb: 'How the app hears the preacher. If Sunday goes wrong, it is almost always on this page.',
+    blurb: 'Choose the language your preacher speaks. Prepare offline speech while you have internet.',
     icon: <MicIcon size={ICON} />,
     rows: [
-      { kind: 'status', key: 'micDeviceLabel', label: 'Microphone', blurb: 'Pick the soundboard feed, not the laptop mic. Used for every service until changed.', state: 'ok', text: 'Scarlett Solo USB · signal' },
+      { kind: 'status', key: 'micDeviceLabel', label: 'Microphone', blurb: 'Choose the soundboard feed on Live. Trilorah remembers your choice.', state: 'idle', text: 'Default input' },
+      { kind: 'speech', key: 'asrProvider', label: 'Speech models', blurb: 'Service language, computer check, Moonshine, Nemotron, Whisper and Deepgram' },
       /* Sender mode (electron/ndi/networkSound.ts): for the computer the
          soundboard is plugged into, when Trilorah runs on another one. */
       { kind: 'action', key: 'senderMode', label: 'Send this computer’s sound', blurb: 'For the computer the sound desk is plugged into, when Trilorah runs on a different one. This computer turns into a small sender window, and the other Trilorah picks “sound from” this computer under audio. It goes over the network, and Wi-Fi is fine.', button: 'switch to sender mode' },
-      { kind: 'segment', key: 'asrProvider', label: 'Speech engine', blurb: 'whisper-local is free, runs on this computer and needs no account. Deepgram is the faster cloud option for churches that bring their own key. Both stay set up — switching does not forget either.', value: 'whisper-local', options: ['whisper-local', 'deepgram'] },
-      { kind: 'segment', key: 'whisperModelSize', label: 'Whisper model', blurb: 'small is the right pick for strong accents. Larger models are slower to answer.', value: 'base', options: ['base', 'small', 'medium'], when: ['asrProvider', 'whisper-local'] },
-      {
-        kind: 'keys',
-        key: 'deepgramApiKeys',
-        label: 'Deepgram keys',
-        blurb: 'Add as many as the church has and pick the one in use. A key is masked the moment it is saved; revealing it asks for the password you set when you added it.',
-        keys: [
-          { id: 'k1', name: 'main', prefix: 'HHD', active: true },
-          { id: 'k2', name: 'backup', prefix: 'Q2f', active: false },
-        ],
-        when: ['asrProvider', 'deepgram'],
-      },
     ],
   },
   {
     id: 'S-10c',
     title: 'Language',
-    blurb: 'What the preacher speaks, and which Bible the resolver thinks in.',
+    blurb: 'Choose the language for your service. You can display a different Bible below.',
     icon: <BookIcon size={ICON} />,
     rows: [
-      { kind: 'select', key: 'engineLanguage', label: 'Engine language', blurb: 'Which language pack the reference resolver and voice commands use.', value: 'en', options: ['en', 'es', 'fr', 'pt', 'hi', 'zh'] },
+      { kind: 'select', key: 'engineLanguage', advanced: true, label: 'Reference and command language', blurb: 'Override the service language for Bible names, voice commands and lyric matching.', value: 'en', options: ['en', 'es', 'fr', 'pt', 'hi', 'zh'] },
       /* Free text, not a select: the seven codes that used to be the whole
          list left out es-419, fr-CA, de, ko, ru, it and ja, and a closed
          list is a wall for any church that speaks one of them. Deepgram
          and Whisper both take far more codes than anyone should enumerate
          here, so the blurb names the common ones and the field accepts
          whatever the transcriber does. */
-      { kind: 'text', key: 'asrLanguage', label: 'Speech language', blurb: 'What the transcriber listens for — a language code such as en-US, en-GB, es-ES, es-419, fr-FR, fr-CA, pt-BR, de, it, hi-IN, zh-CN, ko or ja. Usually the same language as the engine above.', value: 'en-US', placeholder: 'en-US' },
-      { kind: 'select', key: 'displayVersion', label: 'Default Bible on the projector', blurb: 'What a service starts on. The operator changes the Bible for the moment from the dropdown on Live, or the preacher by asking for another; the next service goes back to this.', value: 'KJV', options: [{ value: 'KJV', label: versionLabel('KJV') }] },
-      { kind: 'note', key: 'uiLanguage', text: 'UI language is not built yet — the app is English-only for now. The setting is here so it is not forgotten.' },
+      { kind: 'text', key: 'asrLanguage', advanced: true, label: 'Speech language code', blurb: 'Set a dialect such as en-GB, es-419 or fr-CA. Other codes depend on the speech model and can differ from the reference language.', value: 'en-US', placeholder: 'en-US' },
+      { kind: 'select', key: 'displayVersion', label: 'Default Bible on the projector', blurb: 'Each service starts with this Bible. You or the preacher can change it for the rest of the service from Live.', value: 'KJV', options: [{ value: 'KJV', label: versionLabel('KJV') }] },
+      { kind: 'note', key: 'uiLanguage', text: 'The app menus stay in English. Changing the service language leaves your saved songs as written.' },
     ],
   },
   {
@@ -169,7 +160,7 @@ const PAGES: Page[] = [
     rows: [
       { kind: 'segment', key: 'appAurora', label: 'App colour', blurb: 'The colour behind your workspace. Buttons take on its tint.', value: 'fern', options: ['fern', 'iris', 'tide', 'ember', 'rose'] },
       { kind: 'segment', key: 'colorMode', label: 'Colour mode', blurb: 'The booth is dark. So is the default.', value: 'dark', options: ['dark', 'light'] },
-      { kind: 'fonts', key: 'scriptureFontPreset', label: 'Scripture font', blurb: 'The face the congregation reads. Themes choose serif or sans serif; this is which serif and which sans they get.', value: 'cormorant', faces: SCRIPTURE_FACES },
+      { kind: 'fonts', key: 'scriptureFontPreset', label: 'Scripture font', blurb: 'Changes here reach the projector immediately. To try a font in preview, open Themes.', value: 'cormorant', faces: SCRIPTURE_FACES },
       { kind: 'slider', key: 'defaultFontWeight', label: 'Boldness', blurb: 'How heavy the scripture text is drawn, from thin to black.', value: 600, min: 100, max: 900, step: 100 },
       { kind: 'slider', key: 'textShadow', label: 'Text shadow', blurb: 'The dark glow behind the words, so they stay readable over a bright picture.', value: 65, min: 0, max: 100, step: 5 },
       { kind: 'text', key: 'defaultTextColor', label: 'Default text colour', blurb: '', value: '#ffffff', advanced: true },
@@ -185,7 +176,7 @@ const PAGES: Page[] = [
       { kind: 'secret', key: 'pixabayApiKey', label: 'Pixabay', blurb: 'Your API key for searching and downloading photos and videos.', set: false },
       { kind: 'secret', key: 'youtubeApiKey', label: 'YouTube', blurb: 'Search videos with readable captions. Enable YouTube Data API v3 for this key.', set: false },
       { kind: 'secret', key: 'pexelsApiKey', label: 'Pexels', blurb: 'Your API key for searching and downloading photos and videos.', set: false },
-      { kind: 'note', key: 'deepgramWhere', text: 'Deepgram keys live under Audio & speech, beside the engine that uses them.' },
+      { kind: 'note', key: 'deepgramWhere', text: 'You can add a Deepgram key under Audio & speech → Cloud speech.' },
       { kind: 'segment', key: 'notesProvider', label: 'Notes provider', blurb: 'cloud uses the Hugging Face token above. local runs a small model on this computer and needs nothing.', value: 'cloud', options: ['cloud', 'local'] },
       { kind: 'toggle', key: 'useIncrementalNotes', label: 'Build notes live', blurb: 'Assemble the sermon outline incrementally during the sermon instead of only at the end. Slightly higher latency on transcription.', value: true },
     ],
@@ -209,12 +200,20 @@ const PAGES: Page[] = [
     rows: [],
   },
   {
+    id: 'S-10o',
+    title: 'Storage',
+    blurb: 'Find your services and library files on this computer. Choose when Trilorah flags large files.',
+    icon: <FolderIcon size={ICON} />,
+    render: () => <FileStorage />,
+    rows: [],
+  },
+  {
     id: 'S-10m',
     title: 'Privacy & data',
     blurb: 'What this computer keeps, and how to get rid of it. Nothing on this page needs the internet.',
     icon: <TrashIcon size={ICON} />,
     rows: [
-      { kind: 'note', key: 'whatIsStored', text: 'Stored on this computer: the Bible, transcripts of services, pastor profiles and their corrections, your settings and your logo. Sent to your account when a service ends: verses shown, notes, viewer counts. Never sent anywhere: audio.' },
+      { kind: 'note', key: 'whatIsStored', text: 'This computer stores the Bible, transcripts, preacher profiles, corrections, settings and your logo. Your account receives verses shown, notes and viewer counts after a service. Offline transcription runs here. Cloud speech sends audio and preacher vocabulary to Deepgram.' },
       { kind: 'action', key: 'exportData', label: 'Export', blurb: 'Everything above as a folder you can keep.', button: 'export data' },
       { kind: 'action', key: 'evalExport', label: 'Evaluation set', blurb: 'The corrections as test fixtures — for improving the resolver.', button: 'export corrections', note: 'evals/ · last 3 sept' },
       { kind: 'action', key: 'wipeTranscripts', label: 'Transcripts', blurb: 'Delete every transcript on this computer. Profiles and settings stay.', button: 'wipe transcripts', tone: 'danger' },
@@ -260,6 +259,7 @@ function PageBody({ page }: { page: Page }) {
     return values;
   });
   const [showAdvanced, setShowAdvanced] = useState(false);
+  const [languageLocked, setLanguageLocked] = useState(false);
   /** Which key last settled, and how it went. */
   const [saved, setSaved] = useState<{ key: string; ok: boolean } | null>(null);
 
@@ -295,7 +295,7 @@ function PageBody({ page }: { page: Page }) {
   /* Same rule for the language pack: offering a language the app has no
      pack for means a church picks it and the resolver quietly keeps
      speaking English. The engine knows which packs are installed. */
-  const [languages, setLanguages] = useState<string[] | null>(null);
+  const [languages, setLanguages] = useState<SelectOption[] | null>(null);
   useEffect(() => {
     let alive = true;
     void window.api?.getAvailableVersions?.().then((v) => {
@@ -315,7 +315,7 @@ function PageBody({ page }: { page: Page }) {
       }
     });
     void window.api?.getAvailableLanguages?.().then((l) => {
-      if (alive && Array.isArray(l) && l.length) setLanguages(l.map((x) => x.code));
+      if (alive && Array.isArray(l) && l.length) setLanguages(l.map(x => ({ value: x.code, label: x.label })));
     }).catch(() => undefined);
     return () => {
       alive = false;
@@ -328,6 +328,8 @@ function PageBody({ page }: { page: Page }) {
      rather than show a projector that is not plugged in. */
   const outputs = useOutputsStatus(page.rows.some((r) => r.kind === 'displays'));
   const withLiveOptions = (r: Row): Row => {
+    if (r.key === 'micDeviceLabel' && r.kind === 'status' && values.micDeviceLabel) return { ...r, text: String(values.micDeviceLabel) };
+    if (r.kind === 'fonts') return { ...r, weight: Number(values.defaultFontWeight) };
     if (r.key === 'displayVersion' && versions && r.kind === 'select') {
       const installed: SelectOption[] = sortVersions(versions).map((v) => {
         const row = bibleRows?.versions.find((entry) => entry.code === v && entry.available);
@@ -362,7 +364,7 @@ function PageBody({ page }: { page: Page }) {
       return { ...r, state: state === 'ready' ? 'ok' : state === 'key-rejected' ? 'danger' : state === 'checking' ? 'idle' : 'warn',
         text: bibleRows.online?.text ?? 'online Bibles unavailable' };
     }
-    if (r.key === 'engineLanguage' && languages && 'options' in r) return { ...r, options: languages };
+    if (r.key === 'engineLanguage' && languages && r.kind === 'select') return { ...r, options: languages };
     if (r.kind === 'displays' && window.api) return { ...r, displays: outputs ? displayMapFrom(outputs) : [] };
     return r;
   };
@@ -372,7 +374,9 @@ function PageBody({ page }: { page: Page }) {
   const set = (key: string) => (next: unknown) => {
     /* Local first: the operator's own input is never yanked back while a
        write is in flight. */
-    setValues((v) => ({ ...v, [key]: next }));
+    const weight = key === 'scriptureFontPreset' ? scriptureFaceById(next)?.projectionWeight : undefined;
+    const changes = { [key]: next, ...(weight ? { defaultFontWeight: weight } : {}) };
+    setValues((v) => ({ ...v, ...changes }));
     if (key === 'appAurora') {
       document.documentElement.dataset.aurora = String(next);
       try { localStorage.setItem('trilorah.aurora', String(next)); } catch { /* session only */ }
@@ -381,9 +385,8 @@ function PageBody({ page }: { page: Page }) {
     }
     const api = window.api;
     if (!api?.setSetting) return;
-    void api
-      .setSetting(key, next)
-      .then((ok) => setSaved({ key, ok: ok !== false }))
+    void Promise.all(Object.entries(changes).map(([field, value]) => api.setSetting(field, value)))
+      .then((results) => setSaved({ key, ok: results.every((ok) => ok !== false) }))
       .catch(() => setSaved({ key, ok: false }));
   };
   const n = PAGES.indexOf(page) + 1;
@@ -398,6 +401,10 @@ function PageBody({ page }: { page: Page }) {
       {screen ? <div className="settings-screen mt-8">{screen}</div> : null}
 
       {page.id === 'S-10g' && <GradientLab />}
+      {page.id === 'S-10c' && <SpeechModels languageOnly onLock={setLanguageLocked} refreshOnSave={saved} onLanguage={state => {
+        setValues(v => ({ ...v, engineLanguage: state.engineLanguage, asrLanguage: state.language, displayVersion: state.displayVersion }));
+        setSaved(null);
+      }} />}
       <div className="mt-8">
         {normal.map((row) => row.key === 'appAurora' ? (
           <fieldset key={row.key} className="mb-6 border-b border-white/10 pb-6">
@@ -443,7 +450,7 @@ function PageBody({ page }: { page: Page }) {
             </span>
           </button>
           {showAdvanced && (
-            <div className="mt-2">
+            <fieldset disabled={page.id === 'S-10c' && languageLocked} className="mt-2 min-w-0 disabled:opacity-60">
               {advanced.map((row) => (
                 <SettingRow
                   key={row.key}
@@ -456,7 +463,7 @@ function PageBody({ page }: { page: Page }) {
               <div className="flex justify-end pt-4">
                 <Button guideId="settings-reset" label="reset these to defaults" icon={<ResetIcon size={12} />} />
               </div>
-            </div>
+            </fieldset>
           )}
         </div>
       )}
@@ -491,7 +498,10 @@ export function SettingsSurface({ pageId }: { pageId: string }) {
     ? PAGES.filter(
         (p) =>
           p.title.toLowerCase().includes(q) ||
-          p.rows.some((r) => 'label' in r && (r.label.toLowerCase().includes(q) || r.key.toLowerCase().includes(q))),
+          (p.id === 'S-10o' && 'large files file sizes warnings folders location disk space services .tri media pictures videos images slides'.includes(q)) ||
+          (p.id === 'S-10b' && 'service language computer recommendation offline cloud moonshine nemotron whisper deepgram nova-3 download model'.includes(q)) ||
+          p.rows.some((r) => 'label' in r && (r.label.toLowerCase().includes(q) || r.key.toLowerCase().includes(q) ||
+            (r.kind === 'fonts' && ('bold for projection'.includes(q) || r.faces.some(face => face.family.toLowerCase().includes(q)))))),
       ).map((p) => p.id)
     : null;
 

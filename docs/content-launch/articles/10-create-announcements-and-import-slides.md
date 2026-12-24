@@ -5,7 +5,7 @@ audience: "Volunteers preparing welcome screens, announcements, and sermon slide
 question: "When should I use Quick slide, and how do I import an existing deck?"
 proposed_publication_date: "2026-05-12"
 schedule_note: "Planning date requested for March–July 2026; not a publication record"
-status: "draft — source reviewed; import-conversion walkthrough and visuals pending"
+status: "draft — Mac import and replacement checked, Windows walkthrough pending"
 reviewed_on: "2026-10-26"
 task_ids: [slides.create-quick-slide, slides.import-deck, output.publish-preview, run.queue-content-note]
 ---
@@ -36,21 +36,21 @@ You can edit a supported single-page quick slide and keep the changes with **sav
 
 ## Bring in the speaker's deck
 
-In the desktop app, choose **Import slides** and select a PPTX, PPT or ODP file. Wait for the import to finish, then select the deck to preview it.
+In the desktop app, choose **Import slides** and select a PPTX, PPT, ODP or PDF file. Trilorah prepares the pages on this computer, even when you’re offline. You don’t need to install PowerPoint or a separate converter.
 
 Trilorah converts the presentation into slide images. Check the result even when the file looked perfect on the speaker's laptop. Fonts, diagrams and objects near the edges deserve particular attention.
 
 Animations, interactive objects and the original deck's transitions do not carry over as live presentation effects. If a point needs to appear one line at a time, prepare those reveals as separate static slides in the original file before importing.
 
-If conversion fails, follow the error message. Presentation import needs LibreOffice and Poppler on the computer; the app reports when it cannot start either. Have the person who manages the church computer install or repair the named dependency, then retry.
+For a deck with unusual fonts or complex diagrams, ask the speaker for a PDF exported on the computer where they made it. Choose one slide per page and leave out notes. If a file is password protected, use an unlocked copy. Embedded videos and animated builds become still images.
 
 ## Check every slide
 
 Select a deck to open its side **Preview** panel. Use the previous and next arrows or choose a page number to inspect the rendered slides. These controls stage the selected page; **Go live** sends it to the display. Searching for another deck keeps the inspected deck in the side preview.
 
-Move through all the rendered pages. The first thumbnail is not a review of the other nineteen. If a deck is still being prepared, the panel shows how many pages are ready and only offers those pages.
+During import, the library shows which page Trilorah is preparing. The deck appears when all pages are ready. Move through each one and check that the text fits.
 
-For imported or multipage presentations, Trilorah's edit control changes the library name. To change slide content, update the original presentation and import the revised file.
+To update a deck, edit the original file. In Trilorah, use the pencil on the deck and choose **replace file**. Page through the new slides and choose **save replacement**. The current service keeps its cues by page number. Check the order carefully if the speaker added or removed slides. If a queued page is missing, remove that cue first or choose a different file.
 
 During rehearsal, preview the important pages and send them to the actual display. Check text, images and the order in which the pages appear.
 

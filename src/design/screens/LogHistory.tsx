@@ -1,3 +1,4 @@
+import { MaskedSpeech } from '../../ui/MaskedSpeech';
 import { useEffect, useRef, useState } from 'react';
 import { cx, surface } from '../../ui';
 import { EmptyMark } from './emptyArt';
@@ -111,7 +112,7 @@ export function LogHistory({
                 e.action ? 'text-[#e4d87a]' : 'text-[rgb(229_243_242_/_0.78)]',
               )}
             >
-              {e.text}
+              {e.text.startsWith('heard "') ? <MaskedSpeech text={e.text} /> : e.text}
             </p>
             <div className="mt-1.5 flex items-center gap-2 text-[length:var(--tri-size-eyebrow)] tabular-nums text-[rgb(229_243_242_/_0.32)]">
               {/* When, on hover only — an old line otherwise stays quiet. The

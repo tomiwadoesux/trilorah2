@@ -70,6 +70,8 @@ const RING_C = 2 * Math.PI * RING_R;
 export interface DragItem extends RunCarry {
   componentType?: string;
   mediaId?: string;
+  /** A selection travels as one chip. Only its individual items enter the run. */
+  batch?: DragItem[];
   source: QueueSource;
   /** The caption under the chip, and the row's label once dropped. */
   label: string;
@@ -126,7 +128,7 @@ interface DragValue {
   /** The segment the pointer is over, if any. */
   over: string | null;
   /** Wire onto a row to make it a source. */
-  bind: (item: () => DragItem) => SourceBinding;
+  bind: (item: () => DragItem, onRunDrop?: () => void) => SourceBinding;
   /** Register a segment as somewhere a chip can land. `solo` marks a target
       that takes only the card in hand — see onPointerUp. */
   dropProps: (segmentKey: string, opts?: { solo?: boolean }) => DropTargetProps;
@@ -150,6 +152,7 @@ const DragContext = createContext<DragValue | null>(null);
 function dropAt(x: number, y: number, item: DragItem) {
   const under = document.elementFromPoint(x, y);
   const target = under?.closest<HTMLElement>('[data-drop-segment]');
+  if (item.batch && target?.hasAttribute('data-drop-solo')) return { destination: null, hint: 'Drop the selection in Run of Show', solo: false };
   const structural = !!(item.dragSegmentKey || item.dragType);
   let card = under?.closest<HTMLElement>('[data-run-section]');
   const grid = under?.closest<HTMLElement>('[data-run-sections]');
@@ -233,7 +236,12 @@ export function DragProvider({
   const place = useCallback((x: number, y: number) => {
     pos.current = { x, y };
     const el = layer.current;
-    if (el) el.style.transform = `translate3d(${x}px, ${y}px, 0)`;
+    if (el) {
+      el.style.transform = `translate3d(${x}px, ${y}px, 0)`;
+      // Flip the chip, never the hit point, near a window edge.
+      el.toggleAttribute('data-flip-x', x > window.innerWidth - 250);
+      el.toggleAttribute('data-flip-y', y > window.innerHeight - 185);
+    }
   }, []);
 
   // Keep long runs and section contents reachable while the pointer holds a card.
@@ -296,6 +304,24 @@ export function DragProvider({
     document.body.style.removeProperty('user-select');
   }, []);
 
+  // Cancel the carry without turning the subsequent release into a preview.
+  useEffect(() => {
+    if (!active) return;
+    const cancel = () => { dead.current = true; reset(); };
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape') return;
+      event.preventDefault();
+      event.stopPropagation();
+      cancel();
+    };
+    window.addEventListener('keydown', onKey, true);
+    window.addEventListener('blur', cancel);
+    return () => {
+      window.removeEventListener('keydown', onKey, true);
+      window.removeEventListener('blur', cancel);
+    };
+  }, [active, reset]);
+
   /* --- the refusal ------------------------------------------------ */
   /* Moving before the ring closes is not a drag. The row does what a click
      does, and shakes to say the gesture was seen and was not the one. */
@@ -345,10 +371,10 @@ export function DragProvider({
    * begins if you actually move.
    */
   const bind = useCallback(
-    (item: () => DragItem): SourceBinding => ({
+    (item: () => DragItem, onRunDrop?: () => void): SourceBinding => ({
       onPointerDown: (e) => {
         /* Left button only, and never on top of a live drag. */
-        if (e.button !== 0 || active) return;
+        if (e.button !== 0 || !e.isPrimary || active) return;
         dead.current = false;
         source.current = e.currentTarget;
         const carried = item();
@@ -371,6 +397,7 @@ export function DragProvider({
         }, HOLD_MS);
       },
       onPointerMove: (e) => {
+        if (!active && !held.current) return;
         place(e.clientX, e.clientY);
         if (active) {
           /* Hit-test rather than rely on events: the chip is under the
@@ -406,6 +433,7 @@ export function DragProvider({
         }
         if (dead.current) {
           dead.current = false;
+          swallowNextClick();
           return;
         }
         /* Released before the ring closed: an ordinary click, no drag, and
@@ -432,7 +460,9 @@ export function DragProvider({
            */
           onDrop(destination, [active]);
         } else if (destination !== null) {
-          onDrop(destination === '' ? null : destination, [...parked.map(stripParked), active]);
+          const chips = [...parked.map(stripParked), active];
+          onDrop(destination === '' ? null : destination, chips.flatMap(chip => chip.batch ?? [chip]));
+          onRunDrop?.();
           setParked([]);
         }
         /*
@@ -622,7 +652,8 @@ function DragLayer({
 }) {
   /* Everything being carried at once. The bubble only earns its place from
      two upward — a "1" on a single chip is telling you what you can see. */
-  const carrying = parked.length + (active ? 1 : 0);
+  const parkedCount = parked.reduce((sum, chip) => sum + (chip.batch?.length ?? 1), 0);
+  const carrying = parkedCount + (active ? active.batch?.length ?? 1 : 0);
 
   return createPortal(
     <>
@@ -650,7 +681,7 @@ function DragLayer({
         >
           <Chip
             item={parked[0]}
-            count={parked.length > 1 ? parked.length : undefined}
+            count={parkedCount > 1 ? parkedCount : undefined}
             /*
              * The countdown, the pause and the cancel belong to the SHELF
              * now, not to one chip on it.
@@ -748,7 +779,7 @@ function DragLayer({
         */}
         {active && (
           <div
-            className="absolute"
+            className="absolute run-drag-feedback"
             style={{ left: 16, top: 16, animation: 'tri-chip-in 180ms var(--tri-ease-out) both' }}
           >
             <Chip item={active} count={carrying > 1 ? carrying : undefined} />
@@ -821,7 +852,7 @@ function Chip({
         )}
       </div>
 
-      <span className="w-full truncate text-center text-[length:var(--tri-size-eyebrow)] lowercase text-[rgb(229_243_242_/_0.7)]">
+      <span className="w-full truncate rounded bg-[#151917] px-1 py-0.5 text-center text-[11px] text-[var(--tri-ink)]">
         {item.label}
       </span>
 

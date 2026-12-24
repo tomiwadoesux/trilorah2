@@ -1,3 +1,4 @@
+import { installCollectionMenus } from './collectionMenu'
 import { matchesFollowedReading, type ReadAlongGuard } from '../shared/readAlongGuard'
 import { capitalizeScriptureNames } from '../shared/scriptureNames'
 import { formatNoteText } from '../shared/noteDisplay'
@@ -27,6 +28,7 @@ import {
   setEmitterTap
 } from './emitters'
 import { ControlDispatcher, type ControlHost } from './control/dispatcher'
+import { deskRequest } from './control/consoleDesk'
 import { startControlServer, type ControlServer } from './control/socketServer'
 import { OWN_TARGET, switchableHost } from '../controller/recipes/targets'
 import { searchSongsLive, tailWords } from './songs/liveSearch'
@@ -39,17 +41,22 @@ import { parseRecipe } from '../controller/recipes/schema'
 import { verify as verifyRecipe } from '../controller/recipes/runner'
 import { proPresenterTarget } from '../controller/propresenter/target'
 import { openLpTarget } from '../controller/openlp/target'
-import type { ControlCommand, ControlVerse } from '../shared/control/schema'
+import { parseControlCommand, type ConsoleDesk, type ControlCommand, type ControlVerse } from '../shared/control/schema'
+import { samePassage } from '../shared/control/passage'
 import { feedAudioChunk } from './asr/audioBus'
 import { queueHealth } from './cloud/offlineQueue'
 import { retryPublishing, checkTranscriptDelivery } from './cloud/cloudSync'
 import { currentServiceNotices, observeServiceNotices, observeCloudHealth, publishServiceNotice } from './serviceNotices'
-import { longestCommandPhrase } from '../shared/voiceCommandText'
 // In-process TS resolver — drop-in replacement for the lost Python ml/ service
 import {
   connectML,
   disconnectML,
   sendTranscript,
+  awaitingSpokenChapter,
+  sendVerseNumber,
+  sendBookCue,
+  namedVersionRequest,
+  confirmSpokenQuote,
   discardPartialReference,
   setBareBookGate,
   setResolverLanguage,
@@ -71,7 +78,8 @@ import {
 import { buildCandidates, candidatesFromQuotes, type Candidate } from './engine/candidates'
 import { AutoModeController } from './engine/autoMode'
 import { alreadyShowing, VerseDelivery, detectionKey, readVersePreview, readVerseRange, type VersePushSource } from './engine/verseDelivery'
-import { sortVersions, versionLabel, versionName, type BibleVersionRow } from '../shared/bibleVersions'
+import { sortVersions, versionInfo, versionLabel, versionName, type BibleVersionRow } from '../shared/bibleVersions'
+import { verseToText } from '../shared/scriptureText'
 import { DOWNLOADED_BIBLES, type DownloadedBibleCode } from '../shared/downloadedBibles'
 import { chooseVersion } from './data/versionChoice'
 import { OnlineBibles, WANTED_ONLINE, failureText, type OnlineFailure } from './data/bibleOnline/onlineBibles'
@@ -83,9 +91,14 @@ import { deviceJwt, ensureDeviceSession, gateBibleBase, gateConfigured } from '.
 import { cloudConfig } from './cloud/supabaseClient'
 import { parseReference } from '../shared/parseReference'
 import { CommandLog } from './preachers/commandLog'
-import { VocabularyStore, applyVocabulary, deepgramKeywords } from './preachers/vocabulary'
+import { VocabularyStore, applyVocabulary } from './preachers/vocabulary'
 import { exportFixturesFromLedger } from './preachers/evalExport'
-import { setDeepgramKeywords } from './asr/deepgram'
+import { changeServiceLanguage, configuredOffline, libraryState, speechAction, speechBusy } from './asr/speechLibrary'
+import { serviceLanguages } from '../shared/serviceLanguage'
+import { speechHints } from './asr/speechHints'
+import { contextualCaption } from './asr/contextualCaption'
+import { englishSpeech } from '../shared/speechModels'
+import { setDeepgramKeyterms } from './asr/deepgram'
 import { TeachingStore, applyBookAliases } from './preachers/teaching'
 import { VoiceTraining, TrainingLog } from './preachers/voiceTraining'
 import { bookStandings, nextTrainingBooks, shelfBook, trainingSummary, type BookAlias, type PreacherTeaching } from '../shared/preacherLearning'
@@ -278,6 +291,7 @@ import { formatLiveContent, type LiveContent } from '../shared/liveContent'
 import type { WordTiming } from '../shared/wordTimings'
 import { buildQrCard } from '../shared/qrCard'
 import { searchBible } from './data/bibleSearch'
+import { createVerseLookup } from './data/verseLookup'
 import { emitEngineEvent } from './emitters'
 import { practiceSermonProvider, resolveASRProvider, type ASRProvider } from './asr/provider'
 import { PRACTICE_SERMON_DEVICE } from '../shared/practiceSermon'
@@ -295,10 +309,11 @@ import { registerTriPackages } from './packages/triIpc'
 import { TransitionDetector } from './engine/transitionDetector'
 import { FalsePositiveFilter } from './engine/falsePositiveFilter'
 import { DisplayTimingManager } from './engine/displayTimingManager'
-import { processSlides } from './media/ocrProcessor'
+import { extractKeywords, processSlides } from './media/ocrProcessor'
 import { MediaMatcher } from './media/mediaMatcher'
 import { searchStock, downloadStock, stockProviders } from './media/stockImages'
-import { importMediaPaths, localPathFromUrl, pickerExtensions, saveClipPoster } from './media/mediaImport'
+import { importMediaPaths, localPathFromUrl, mediaSizeWarning, pickerExtensions, saveClipPoster } from './media/mediaImport'
+import { fileWarnings } from '../shared/fileStorage'
 import { ServiceAgent } from './engine/serviceAgent'
 import { PostServiceSummary } from './notes/postServiceSummary'
 import {
@@ -325,18 +340,24 @@ import {
 import { IncrementalNotesBuilder } from './notes/incrementalNotesBuilder'
 import { generateSermonNotes } from './notes/sermonNotesGenerator'
 import { exportSermonNotesPdf, exportSermonNotesMarkdown } from './notes/sermonNotesGenerator'
-import { getQuoteMatcher } from './engine/quoteMatcher'
-import { findNamedPassage } from './engine/namedPassages'
+import { TranscriptUpdates } from './asr/transcriptUpdates'
+import { quoteForVersion } from './engine/quoteWording'
+import { getQuoteMatcher, isQuoteLeadIn } from './engine/quoteMatcher'
 import { quotesForNamedPassage } from './engine/recognitionPriority'
-import { PassageMatcher } from './engine/passageMatcher'
+import { ScriptureSearch, type ScopeHit } from './engine/scriptureSearch'
+import { DescriptionFlow, asStory, broadScope, findDescription } from './engine/descriptionFlow'
+import { scopeLabel, type ScriptureScope } from '../shared/scriptureScope'
+import { bibleNames } from './engine/bibleNames'
 import { SemanticMatcher, loadEmbedder, loadJudge } from './engine/semanticMatcher'
 import { AllusionFinder } from './engine/allusionFinder'
 import { correctSearchSpelling } from './engine/searchSpelling'
 import { HeardWindow } from './engine/heardWindow'
-import { SuggestionTracker, type RecognitionCandidate } from './engine/suggestionTracker'
+import { SuggestionTracker, protectsReading, type RecognitionCandidate } from './engine/suggestionTracker'
+import { ReadingContext, focusPassage } from './engine/readingContext'
 import type { ScriptureRecognition } from '../shared/types'
 import { initAliasLogger } from './data/aliasLogger'
-import { convertPptxToImages } from './media/pptxConverter'
+import { convertPresentationToImages, needsUhd, presentationExtensions } from './media/pptxConverter'
+import { randomUUID } from 'node:crypto'
 import {
   startWebSocketServer,
   stopWebSocketServer,
@@ -490,6 +511,20 @@ function broadcastToWindows(channel: string, payload: unknown): void {
 let controlDispatcher: ControlDispatcher | null = null
 let controlServer: ControlServer | null = null
 let consoleWindow: BrowserWindow | null = null
+let consoleDesk: ConsoleDesk | undefined
+function refreshConsole(): void {
+  if (consoleWindow && !consoleWindow.isDestroyed()) consoleWindow.webContents.send('on-console-changed')
+}
+function clearConsoleDesk(): void {
+  if (!consoleDesk) return
+  consoleDesk = undefined
+  refreshConsole()
+}
+ipcMain.on('console-desk', (event, desk: ConsoleDesk | null) => {
+  if (event.sender !== mainWindow?.webContents) return
+  consoleDesk = desk ?? undefined
+  refreshConsole()
+})
 
 /*
  * The screen pointed at another app (trilorah target). Two things kept for it here:
@@ -509,6 +544,19 @@ let mirrorToTarget: ((what: 'take' | 'clear' | 'next' | 'previous') => void) | n
 /** What Trilorah's verse pushed off the wall, for Put back: a song or slide, or the reading before it. */
 let displaced: { content: LiveContent } | { verse: NonNullable<VerseDelivery['live']> } | null = null
 
+// Only the popup can size its transparent frame. Keep the upper controls
+// anchored unless the expanded reading would run off this display.
+ipcMain.on('fit-console', (event, height: unknown) => {
+  const win = consoleWindow
+  if (!win || win.isDestroyed() || event.sender !== win.webContents ||
+      typeof height !== 'number' || !Number.isFinite(height)) return
+  const bounds = win.getBounds()
+  const work = electronScreen.getDisplayMatching(bounds).workArea
+  const next = Math.max(220, Math.min(Math.ceil(height), work.height))
+  const y = Math.max(work.y, Math.min(bounds.y, work.y + work.height - next))
+  if (next !== bounds.height || y !== bounds.y) win.setBounds({ ...bounds, height: next, y })
+})
+
 /** The pop-up console: the command layer as buttons, in its own small window. */
 function createConsoleWindow(): void {
   if (consoleWindow && !consoleWindow.isDestroyed()) {
@@ -521,11 +569,14 @@ function createConsoleWindow(): void {
   const onAScreen = !!kept && electronScreen.getAllDisplays().some((d) =>
     kept.x >= d.bounds.x - 40 && kept.y >= d.bounds.y - 40 && kept.x < d.bounds.x + d.bounds.width && kept.y < d.bounds.y + d.bounds.height)
   consoleWindow = new BrowserWindow({
-    ...(onAScreen ? kept! : { width: 400, height: 780 }),
+    ...(onAScreen ? kept! : { width: 768, height: 262 }),
     minWidth: 340,
-    minHeight: 480,
+    minHeight: 220,
     title: 'Trilorah Console',
-    backgroundColor: '#010806',
+    // The console draws its own curved bezel. Keep the space around it clear.
+    transparent: true,
+    hasShadow: false,
+    backgroundColor: '#00000000',
     // A small window that floats over the presentation app and stays where it is dragged:
     // no title bar (the console draws its own handle), on top of everything, never full screen.
     frame: false,
@@ -585,6 +636,7 @@ function createTray(): void {
 let screenChanges = 0
 const screen = new ScreenStateMachine((state) => {
   console.log(`🖥️ Screen → ${state}`)
+  syncSpeechReading()
   screenChanges++
   controlDispatcher?.event('screen', state)
   broadcastToWindows('on-screen-state', state)
@@ -695,15 +747,16 @@ const autoMode = new AutoModeController({
   }
 })
 
+let verseLookup: ReturnType<typeof createVerseLookup> | undefined
+function bundledVerseLookup() {
+  if (!db) return undefined
+  return verseLookup ??= createVerseLookup(db, bundledVersions())
+}
+
 function verseExists(book: string, chapter: number, verse: number): boolean {
   if (!db) return true
-  const bookId = resolveBookId(book)
-  if (bookId === undefined) return false
   try {
-    const row = db
-      .prepare('SELECT 1 FROM bible WHERE Book = ? AND Chapter = ? AND Versecount = ? LIMIT 1')
-      .get(bookId, chapter, verse)
-    return !!row
+    return bundledVerseLookup()?.verseExists(book, chapter, verse) ?? false
   } catch {
     return false
   }
@@ -756,10 +809,12 @@ const intentEngine = new IntentEngine({
   },
   onDefer: () => console.log('🗂️ Defer window open — next detection goes to the queue')
 })
-let lastDisplayedRef: { book: string; chapter: number; verse: number; displayedAt: number } | null = null
+type DisplayedRef = { book: string; chapter: number; verse: number; displayedAt: number }
+let lastDisplayedRef: DisplayedRef | null = null
 let lastReviewItemId: string | null = null
 const verseQueue: Array<{ ref: string; reason: string; ts: number }> = []
 let activeASR: ASRProvider | null = null
+let listeningDevice = ''
 
 function activePreacherId(): string {
   return getSetting('activePreacherId') || ''
@@ -793,9 +848,20 @@ function trainingRounds() {
 /* Voice training listens through the engine the operator picks, runs the
    live pipeline's own clean-up, and saves each proven book-name fix into
    the preacher's teaching file — see preachers/voiceTraining.ts. */
+function speechFor(requested: string, pid = activePreacherId()) {
+  const hints = speechHints(
+    pid && getSetting('vocabularyEnabled') ? teachingFor(pid).vocabulary : [],
+    getSetting('operatorRunV1'), triCurrentNotes, englishSpeech(getSetting('asrLanguage') || 'en-US'),
+    serviceAgent?.context.sermonPlanVerses ?? []
+  )
+  setDeepgramKeyterms(hints.cloud)
+  return resolveASRProvider(requested, configuredOffline(), hints.local)
+}
+
 const training = new VoiceTraining({
-  speech: (engine) => {
-    const provider = resolveASRProvider(engine)
+  speech: (engine, pid) => {
+    // Existing training histories use "whisper-local" to mean offline.
+    const provider = speechFor(engine === 'deepgram' ? engine : 'offline', pid)
     return { engine: provider.id === 'deepgram' ? 'deepgram' : 'whisper-local', speech: provider }
   },
   transform: (pid, text, extra) => stripIgnoreTails(teachTranscript(pid, text, extra), teachingFor(pid).ignoreTails),
@@ -832,6 +898,12 @@ function queueRecognitionReview(data: { book: string; chapter: number | null; ve
 /** The active merged phrase config (defaults + language pack + user file). */
 let activeCommandConfig: CommandPhraseConfig = DEFAULT_COMMANDS
 
+function localServiceBible(language: string) {
+  if (language === 'en' || !db) return null
+  const bible = serviceLanguages.find(l => l.code === language)?.bible
+  return bible && bundledVersions().includes(bible) ? bible : null
+}
+
 /**
  * (Re)build everything language- or phrase-dependent. Called at startup
  * and whenever engineLanguage / thresholds / voice-commands.json change —
@@ -844,6 +916,16 @@ function applyLanguageAndConfig(): void {
 
   // 1. Resolver hears the new language (English always stays underneath).
   setResolverLanguage(pack)
+  const local = localServiceBible(langCode)
+  const quotes = getQuoteMatcher()
+  try {
+    quotes.setServiceBible(local, () => db!.prepare(
+      'SELECT Book AS bookId, Chapter AS chapter, Versecount AS verse, verse AS text FROM bible WHERE Version=?'
+    ).iterate(local) as Iterable<{ bookId: number; chapter: number; verse: number; text: string }>)
+  } catch (error) {
+    console.warn('Could not load the service Bible for quote matching', error)
+    quotes.setServiceBible(null, () => [])
+  }
 
   // 2. Merged phrase config: defaults ∪ pack ∪ user file.
   let config = mergeCommandConfigs(DEFAULT_COMMANDS, pack?.commands ?? {})
@@ -860,10 +942,6 @@ function applyLanguageAndConfig(): void {
     substringMode: substring,
     isSuppressed: (u) => !!(pid && commandLog?.isSuppressed(pid, u))
   })
-  // Per-preacher vocabulary → Deepgram keyword boost (applies on next connect).
-  if (getSetting('vocabularyEnabled') && vocabulary) {
-    setDeepgramKeywords(pid ? deepgramKeywords(teachingFor(pid).vocabulary) : [])
-  }
   intentEngine.setConfig(config, substring)
   session.configureCommands(config)
 
@@ -900,12 +978,16 @@ const RECONFIGURE_KEYS = new Set([
  *  be rebuilt on language/config changes without re-stating the wiring. */
 const voiceCallbacks: VoiceCommandCallbacks = {
   getDisplayedRef: () => lastDisplayedRef,
+  hasLiveReading: () => following(),
   getAvailableVersions: () => installedVersions(),
   /* The preacher's "read it in the NIV" is for this service. It used to
      overwrite the church's saved default, so one sermon changed every
      service after it. */
   onVersionSwitch: (version) => {
-    setSessionVersion(version, true)
+    const requested = namedVersionRequest(lastHeardText, verseExists)
+    const changePassage = requested && !alreadyShowing(currentPreviewData, requested)
+    setSessionVersion(version, !changePassage)
+    if (changePassage) sendTranscript(lastHeardText, true)
   },
   onVerseCorrection: (verse) => {
     const pid = activePreacherId()
@@ -940,9 +1022,8 @@ const voiceCallbacks: VoiceCommandCallbacks = {
     intentEngine.onDisplayCleared()
   },
   onHold: () => {
-    if (currentPreviewData?.text) {
-      displayTimingManager.onVerseDisplayed(currentPreviewData.text)
-    }
+    const held = liveReading() ?? currentPreviewData
+    if (held?.text) displayTimingManager.onVerseDisplayed(held.text, false)
   },
   onPrayerChange: (inPrayer) => {
     emitPrayerMode(inPrayer)
@@ -959,7 +1040,7 @@ const voiceCallbacks: VoiceCommandCallbacks = {
   onCommand: (event) => {
     emitVoiceCommand(event)
     // "Next verse" said to a screen pointed at another app steps that app's slide. Both
-    // roads a spoken step can take (the command set's, the session's) end here.
+    // the local reading and the target receive one event per accepted step.
     if (event.kind === 'navigate-next') mirrorToTarget?.('next')
     else if (event.kind === 'navigate-previous') mirrorToTarget?.('previous')
     const pid = activePreacherId()
@@ -979,7 +1060,7 @@ function noteOperatorReversal(kind: 'display-dismiss' | 'display-hold' | 'naviga
 }
 
 function dismissLiveVerse(): void {
-  verseDelivery.clearLive()
+  clearLiveReading()
   mirrorToTarget?.('clear')
   displayTimingManager.onVerseCleared()
   emitVerseAutoDismiss()
@@ -991,6 +1072,7 @@ function pushPreviewToLive(via: VersePushSource): void {
   const wasLive = verseDelivery.live
   const liveVerse = verseDelivery.promote(via)
   if (!liveVerse) return
+  readingContext.stage(null)
   if (currentLiveContent) displaced = { content: currentLiveContent }
   else if (wasLive && (wasLive.book !== liveVerse.book || wasLive.chapter !== liveVerse.chapter || wasLive.verse !== liveVerse.verse)) displaced = { verse: wasLive }
   console.log(
@@ -999,10 +1081,15 @@ function pushPreviewToLive(via: VersePushSource): void {
   )
   currentLiveContent = null
   screen.onContentPushed()
+  syncSpeechReading()
   emitVerseDetected(liveVerse)
   mirrorToTarget?.('take')
   // Only an operator's press teaches the finder what is being preached.
-  if (!via.startsWith('auto') && currentPreviewData.book && currentPreviewData.chapter) allusionFinder.sermon.noteLive(currentPreviewData.book, currentPreviewData.chapter)
+  if (!via.startsWith('auto') && currentPreviewData.book && currentPreviewData.chapter) {
+    allusionFinder.sermon.noteLive(currentPreviewData.book, currentPreviewData.chapter)
+    descriptions.observe(currentPreviewData)
+    clearScope()
+  }
   // Explicit Go live is held until the operator clears or replaces it.
   displayTimingManager.onVerseDisplayed(currentPreviewData.text, false)
   intentEngine.disarmGraceWindow()
@@ -1046,6 +1133,7 @@ function reEmitCurrentVerseInVersion(version: string, replaces?: string): void {
     const preview = readVersePreview(bibleFor(version, reference)!, reference, version)
     if (!preview) return
     currentPreviewData = verseDelivery.stage({ ...currentPreviewData, ...preview })
+    if (!currentPreviewData.recognition && !currentPreviewData.operator) readingContext.stage(currentPreviewData)
     session.version = version
     session.setCurrentVerseText(preview.text)
     previewRevision++
@@ -1392,17 +1480,83 @@ async function ensureReadable(version: string, bookId: number, chapter: number):
 }
 
 const suggestionTracker = new SuggestionTracker()
-let passageMatcher: PassageMatcher | null = null
+const readingContext = new ReadingContext()
+const liveReading = () => screen.get() === 'live' ? verseDelivery.live : null
+let captionReading: string[] = []
+let previousLine: { text: string; at: number } | undefined
+
+// Only the passage the operator put on screen supplies vocabulary. A false
+// suggestion must never make its own words more likely in the next draft.
+function syncSpeechReading() {
+  const live = liveReading()
+  captionReading = live && versionInfo(live.version)?.language === 'English'
+    ? live.verses.slice(0, 3).map(v => verseToText(v.text)) : []
+  if (!activeASR?.setReadingHints) return
+  const terms = captionReading.join(' ').match(/[a-z]{5,}/gi) ?? []
+  activeASR.setReadingHints(terms.filter(w => !/^(?:their|there|these|those|shall|which|would|should|about|every|among|themselves|where|because|before|after|other)$/i.test(w)))
+}
+
+function clearLiveReading() {
+  verseDelivery.clearLive()
+  descriptions.reset()
+  clearScope()
+  resetStoryMemory()
+  syncSpeechReading()
+}
+
+// An evidence update cannot create or revive a catch, restart its timer or
+// change any scripture text. Only the operator's existing card consumes it.
+function noteReadingEvidence(reading: NonNullable<typeof verseDelivery.preview>, evidence: string[]) {
+  const reference = `${reading.book} ${reading.chapter}:${reading.verse}${reading.endVerse ? '-' + reading.endVerse : ''}`
+  emitEngineEvent('on-reading-evidence', { reference, version: reading.version, evidence })
+}
+// Two independent histories share the same immutable local index. Neither
+// typing a search nor clicking Find reference may move the speaker's place.
+const speechSearch = new ScriptureSearch()
+const manualSearch = new ScriptureSearch()
+const descriptions = new DescriptionFlow(speechSearch)
 const heardWindow = new HeardWindow()
 /** Names, stories, meaning, who "he" is and what is being preached, in one place. */
-const allusionFinder = new AllusionFinder({ semantic: null, judge: null, detectStory: text => passageMatcher?.detect(text) ?? null })
+const allusionFinder = new AllusionFinder({ semantic: null, judge: null, detectStory: text => asStory(manualSearch.find(text)) })
+let lastScope: { label: string; at: number } | null = null
+
+// A book/chapter has no verse to preview. Keep it entirely outside the
+// delivery, queue, reference resolver, remote and projector event paths.
+function clearScope() {
+  if (!lastScope) return
+  lastScope = null
+  if (mainWindow && !mainWindow.isDestroyed()) mainWindow.webContents.send('on-scripture-scope', null)
+}
+
+function offerScope(scope: ScriptureScope, confidence: number) {
+  if (!mainWindow || mainWindow.isDestroyed() || !db || resolveBookId(scope.book) === undefined) return
+  if (scope.scope === 'chapter' && !verseExists(scope.book, scope.chapter, 1)) return
+  if (getSetting('falsePositiveFilterEnabled') && transitionDetector && falsePositiveFilter.shouldBlock(
+    { book: scope.book, chapter: scope.chapter, verse: null, source: 'passage', confidence },
+    recentTranscriptBuffer, transitionDetector.getCurrentSegment().type
+  )) return
+  const label = scopeLabel(scope)
+  const at = Date.now()
+  if (lastScope?.label === label && at - lastScope.at < 12_000) return
+  lastScope = { label, at }
+  mainWindow.webContents.send('on-scripture-scope', scope)
+}
 /** Recent finals that reached no other matcher, for an allusion split across two. */
 let allusionFinals: { text: string; at: number }[] = []
 /** Bumped on every reset, so a search that was under way knows it is stale. */
 let storyEpoch = 0
 let spokenSearchEpoch = 0
 
+const transcriptUpdates = new TranscriptUpdates()
+
 function resetSpokenSearch() {
+  descriptions.reset()
+  clearScope()
+  previousLine = undefined
+  readingContext.stage(null)
+  transcriptUpdates.reset()
+  voiceCommands?.resetUtterance()
+  discardPartialReference()
   heardWindow.reset()
   allusionFinder.names.reset()
   allusionFinder.sermon.reset()
@@ -1410,7 +1564,6 @@ function resetSpokenSearch() {
 }
 
 function resetStoryMemory() {
-  passageMatcher?.reset()
   allusionFinals = []
   storyEpoch++
 }
@@ -1442,7 +1595,13 @@ async function loadSemanticMatcher() {
  * about it, and only if nothing else reached the preview while it was thinking.
  */
 function suggestAllusion(text: string) {
-  if (!allusionFinder.meaning) return
+  // Leave inference time for speech when a backlog develops. Explicit
+  // references, commands, quotations and operator searches still run.
+  if (activeASR?.catchingUp?.() || protectsReading(lastDisplayedRef) || readingContext.discussing(liveReading())) {
+    allusionFinals = []
+    return
+  }
+  if (!allusionFinder.meaning || (screen.get() === 'live' && verseDelivery.live)) return
   const now = Date.now()
   allusionFinals = [...allusionFinals.filter(final => now - final.at < 12_000), { text, at: now }].slice(-4)
   const words = text.split(/\s+/).filter(Boolean)
@@ -1474,16 +1633,27 @@ function stageOperatorPush(stage: () => boolean): boolean {
   operatorStaging = true
   try { return stage() } finally { operatorStaging = false }
 }
-let provisionalRecognition: { candidate: RecognitionCandidate; recognition: ScriptureRecognition } | null = null
+let provisionalRecognition: {
+  candidate: RecognitionCandidate
+  recognition: ScriptureRecognition
+  previous: DisplayedRef | null
+} | null = null
+
+// A draft must not earn protection against its own correction on the final.
+function confirmedReading() {
+  return provisionalRecognition && currentPreviewData?.recognition?.suggestionId === provisionalRecognition.recognition.suggestionId
+    ? provisionalRecognition.previous : lastDisplayedRef
+}
 
 function withdrawProvisionalRecognition(): void {
   if (!provisionalRecognition) return
-  const { candidate, recognition } = provisionalRecognition
+  const { candidate, recognition, previous } = provisionalRecognition
   provisionalRecognition = null
   suggestionTracker.withdraw(recognition.suggestionId)
   if (currentPreviewData?.recognition?.suggestionId === recognition.suggestionId) {
     currentPreviewData = null
     verseDelivery.preview = null
+    lastDisplayedRef = previous
     previewRevision++
     session.exitReadingMode()
   }
@@ -1514,6 +1684,10 @@ const session = new ScriptureSession((display: any) => {
   }
   if (!preview) return
   const operatorPush = operatorStaging
+  clearScope()
+  // A descriptive guess is never reintroduced as an explicit reference.
+  // Confirmed quotations are observed at the quote priority gate below.
+  if (!pendingRecognition || pendingRecognition.source === 'named') descriptions.observe(preview)
   const detection = verseDelivery.stage({
     ...preview,
     ...(operatorPush ? ({ operator: true } as Record<string, unknown>) : { confidence: lastResolverConfidence }),
@@ -1525,6 +1699,9 @@ const session = new ScriptureSession((display: any) => {
     chunkSize: display.chunkSize
   })
   currentPreviewData = detection
+  // Keep an explicitly called range while the preacher reads it. Live
+  // readings are tracked separately, including operator and follower pushes.
+  if (!pendingRecognition) readingContext.stage(operatorPush ? null : detection)
   previewRevision++
   stagedRevision = previewRevision
   // Only a LIVE push lifts a CLEAR. This used to run for previews too, so a
@@ -1566,7 +1743,7 @@ const session = new ScriptureSession((display: any) => {
     // Ranked candidates: the primary plus ASR-confusion alternates, quote
     // matches and context. Feeds the clash rule, the operator prompt and
     // the congregation poll.
-    const candidates = buildCandidates(
+    const ranked = buildCandidates(
       {
         book: detection.book,
         chapter: detection.chapter,
@@ -1584,6 +1761,10 @@ const session = new ScriptureSession((display: any) => {
         heardText: lastHeardText
       }
     )
+    // A quotation supplies words, not a spoken chapter or number that
+    // could have been misheard. Keep only alternatives with real evidence.
+    const candidates = pendingRecognition?.source === 'quote'
+      ? ranked.filter(c => c.source !== 'confusion') : ranked
     lastQuoteCandidates = []
     lastCandidates = candidates
     emitEngineEvent('on-candidates', { ref: refStr, candidates })
@@ -1652,6 +1833,7 @@ function stageVerseReference(reference: string, requested?: string): boolean {
  * prove what a sentence does. Nothing below can tell the two apart - that is the point.
  */
 function onHeard(rawText: string, isFinal: boolean, display?: string, wordTimings?: WordTiming[] | null): void {
+      if (!transcriptUpdates.accept(display ?? rawText, isFinal, wordTimings?.[0]?.s)) return
       // Per-preacher vocabulary fixes proper nouns before anything reads the text.
       lastRawHeardText = rawText
       let text = rawText
@@ -1662,7 +1844,13 @@ function onHeard(rawText: string, isFinal: boolean, display?: string, wordTiming
       lastHeardText = text
       console.log(`📝 ${isFinal ? 'Final' : 'Partial'}: ${text}`)
       emitTranscript(text)
-      emitTranscriptLine(display ?? text, isFinal)
+      const now = Date.now()
+      const caption = englishSpeech(getSetting('asrLanguage') || 'en-US')
+        ? contextualCaption({ raw: rawText, corrected: text, display, isFinal, reading: captionReading,
+          previous: previousLine && now - previousLine.at < 4000 ? previousLine.text : undefined })
+        : undefined
+      if (isFinal) previousLine = { text: (display ?? rawText).slice(-160), at: now }
+      emitTranscriptLine(display ?? text, isFinal, caption)
       heardWindow.note(text, isFinal)
       if (isFinal) allusionFinder.names.note(text)
       // Detection always watches final speech, independently of optional AI tools.
@@ -1685,30 +1873,18 @@ function onHeard(rawText: string, isFinal: boolean, display?: string, wordTiming
       }
       // Intent engine sees everything — it tracks what the preacher is DOING.
       intentEngine.process(text)
-      // The partial already advanced this utterance. Consume its final
-      // before the other navigation engine can advance it a second time.
-      if (isFinal && navFiredOnPartial) {
-        navFiredOnPartial = false
-        if (session.isUnambiguousNav(text)) {
-          withdrawProvisionalRecognition()
-          discardPartialReference()
-          getQuoteMatcher().clearBuffer()
-          resetStoryMemory()
-          return
-        }
+      // One route for both fast and final navigation. In particular a
+      // debounced action cannot fall through to a second command parser.
+      if (preacherCommandsEnabled() && voiceCommands?.process(text, isFinal)) {
+        withdrawProvisionalRecognition()
+        discardPartialReference()
+        getQuoteMatcher().clearBuffer()
+        resetStoryMemory()
+        if (voiceCommands.isInPrayer()) { descriptions.reset(); clearScope() }
+        return
       }
-      // Natural voice commands consume their chunk entirely (a version
-      // switch must not also get parsed for verse references).
-      if (isFinal && voiceCommands && preacherCommandsEnabled()) {
-        if (voiceCommands.process(text)) {
-          withdrawProvisionalRecognition()
-          discardPartialReference()
-          getQuoteMatcher().clearBuffer()
-          resetStoryMemory()
-          return
-        }
-      }
-      if (!following()) session.processTranscript(text)
+      // The renderer follows an actual live reading. An unaccepted
+      // suggestion must never advance from its last three words alone.
       if (getSetting('agentEnabled')) {
         displayTimingManager.onTranscript(text, isFinal)
         if (isFinal && transitionDetector) {
@@ -1728,23 +1904,21 @@ function onHeard(rawText: string, isFinal: boolean, display?: string, wordTiming
       }
       const quoteMatcher = getQuoteMatcher()
       quoteMatcher.updateTranscript(text, isFinal)
-      if (isFinal) {
-        handleASRText(text)
-      } else {
-        // "next verse" moves the screen as it is spoken. One shot per
-        // utterance: the partials that follow are the same sentence still
-        // growing, and its final is swallowed in handleASRText.
-        if (!navFiredOnPartial && session.isUnambiguousNav(text) && handleSessionCommand(text)) {
-          navFiredOnPartial = true
-          return
-        }
-        handleASRText(text, false)
-      }
+      handleASRText(text, isFinal)
+}
+
+function acceptSpeechCue(resolve: () => boolean) {
+  if (!isListening || (preacherCommandsEnabled() && voiceCommands?.isInPrayer()) || !resolve()) return
+  getQuoteMatcher().clearBuffer()
+  resetStoryMemory()
+  suggestionTracker.reset()
+  withdrawProvisionalRecognition()
 }
 
 function startASR(deviceLabel?: string) {
-  if (training.active) { emitASRStatus('Finish voice training before starting a service.'); return }
   if (isListening) return
+  if (speechBusy() && deviceLabel !== PRACTICE_SERMON_DEVICE) { emitASRStatus('Error: Finish the speech download or test before listening.'); return }
+  if (training.active) { emitASRStatus('Finish voice training before starting a service.'); return }
   resetSpokenSearch()
   withdrawProvisionalRecognition()
   getQuoteMatcher().reset()
@@ -1752,7 +1926,8 @@ function startASR(deviceLabel?: string) {
   suggestionTracker.reset()
   lastNamedPassage = null
   /* The practice sermon stands in for a microphone, and is not a service. */
-  activeASR = deviceLabel === PRACTICE_SERMON_DEVICE ? practiceSermonProvider : resolveASRProvider(getSetting('asrProvider'))
+  activeASR = deviceLabel === PRACTICE_SERMON_DEVICE ? practiceSermonProvider : speechFor(getSetting('asrProvider'))
+  listeningDevice = deviceLabel ?? ''
   setRehearsal(activeASR.id === 'practice')
   console.log(`🎤 Starting ASR (${activeASR.id})...`, deviceLabel ? `(device: ${deviceLabel})` : '(default device)')
   // Both of these BEFORE start(), never after. A provider that cannot run at
@@ -1767,12 +1942,14 @@ function startASR(deviceLabel?: string) {
     onHeard,
     // onError callback
     (error) => {
+      activeASR?.stop()
       console.error('❌ ASR error:', error)
       emitASRStatus('Error: ' + error.message)
       // Release the guard below, or a connection that failed on open would
       // wedge the button: isListening stayed true, so every later Start
       // returned immediately and only Stop could clear it.
       isListening = false
+      resetSpokenSearch()
       withdrawProvisionalRecognition()
       getQuoteMatcher().reset()
       resetStoryMemory()
@@ -1782,8 +1959,11 @@ function startASR(deviceLabel?: string) {
     deviceLabel,
     // onStatus callback — model download progress, and the provider's own
     // 'Listening...' once it is really capturing.
-    (message) => emitASRStatus(message)
+    (message) => emitASRStatus(message),
+    cue => acceptSpeechCue(() => sendVerseNumber(cue, session.getState())),
+    cue => acceptSpeechCue(() => sendBookCue(cue, !!activeASR?.catchingUp?.()))
   )
+  syncSpeechReading()
   // The status pill is left to the provider from here: it is the only thing
   // that knows whether audio is actually flowing.
 }
@@ -1792,11 +1972,10 @@ function stopASR() {
   transitionDetector?.sermonStart.suspend()
   resetSpokenSearch()
   if (!isListening) return
-  ;(activeASR ?? resolveASRProvider(getSetting('asrProvider'))).stop()
+  activeASR?.stop()
   activeASR = null
   setRehearsal(false)
   isListening = false
-  navFiredOnPartial = false
   withdrawProvisionalRecognition()
   getQuoteMatcher().reset()
   resetStoryMemory()
@@ -1864,9 +2043,14 @@ function handleMLVerseDetection(data: any) {
     }
   }
   if (data.book && data.chapter && data.verse && !verseExists(data.book, data.chapter, data.verse)) return
+  if (data.book && data.chapter && data.endVerse && !verseExists(data.book, data.chapter, data.endVerse)) return
   if (!shouldEmit(detectionKey(data))) {
     console.log('⏭️ Skipping duplicate:', refString)
     return
+  }
+  if (data.book && !data.verse && (data.chapter || intentEngine.allowBareBook())) {
+    clearScope()
+    descriptions.observe({ book: data.book, chapter: data.chapter })
   }
   session.onReferenceDetected({
     book: data.book,
@@ -1897,53 +2081,31 @@ function lookupVerseText(book: string, chapter: number, verse: number, version =
 
 let lastNamedPassage: { name: string; at: number } | null = null
 
-/** A nav command already acted on from a partial; its final must not act again. */
-let navFiredOnPartial = false
-
-/** The session handles fast and standalone navigation as well as verse
- * jumps. Report only commands it acted on, using the same configured phrase. */
-function handleSessionCommand(text: string): boolean {
-  if (!preacherCommandsEnabled()) return false
-  if (following() && (session.isNextCommand(text) || session.isPreviousCommand(text))) {
-    const direction = session.navCommand(text)
-    if (direction) {
-      readAlongOwner!.send('on-read-along-nav', direction)
-      voiceCallbacks.onCommand({ kind: direction === 'next' ? 'navigate-next' : 'navigate-previous', utterance: text, phrase: text, ts: Date.now() })
-    }
-    // Consume repeated partials during the debounce too.
-    return true
-  }
-  const before = session.currentVerse
-  const consumed = session.onCommand(text)
-  if (consumed && session.currentVerse !== before && session.currentVerse !== null) {
-    const next = session.isNextCommand(text)
-    const previous = session.isPreviousCommand(text)
-    const phrases = next ? activeCommandConfig.navNext : previous ? activeCommandConfig.navPrevious : []
-    voiceCallbacks.onCommand({
-      kind: next ? 'navigate-next' : previous ? 'navigate-previous' : 'correction-verse',
-      utterance: text,
-      phrase: longestCommandPhrase(text, phrases) ?? text,
-      ...(!next && !previous ? { value: session.currentVerse } : {}),
-      ts: Date.now()
-    })
-  }
-  return consumed
+function handleVerseJump(text: string): boolean {
+  if (!preacherCommandsEnabled() || voiceCommands?.isInPrayer() || !session.onVerseJump(text)) return false
+  if (session.currentVerse !== null) voiceCallbacks.onCommand({
+    kind: 'correction-verse', utterance: text, phrase: text, value: session.currentVerse, ts: Date.now()
+  })
+  return true
 }
 
 function handleASRText(text: string, isFinal = true) {
+  // A slower meaning search from an older final cannot overtake this turn.
+  if (isFinal) storyEpoch++
   if (activeCommandConfig.ignoreTails?.length) {
     text = stripIgnoreTails(text, activeCommandConfig.ignoreTails)
   }
-  if (isFinal && handleSessionCommand(text)) {
+  if (isFinal && !awaitingSpokenChapter() && handleVerseJump(text)) {
     withdrawProvisionalRecognition()
-    discardPartialReference()
+    const { book, chapter, currentVerse } = session
+    discardPartialReference(book && chapter && currentVerse ? { book, chapter, verse: currentVerse } : undefined)
     getQuoteMatcher().clearBuffer()
     resetStoryMemory()
     return
   }
   const before = previewRevision
   const completeReference = sendTranscript(text, isFinal)
-  if (previewRevision !== before || completeReference) {
+  if (previewRevision !== before || completeReference || awaitingSpokenChapter()) {
     // A complete spoken reference wins over older words in the quote buffer.
     getQuoteMatcher().clearBuffer()
     resetStoryMemory()
@@ -1951,11 +2113,44 @@ function handleASRText(text: string, isFinal = true) {
     withdrawProvisionalRecognition()
     return
   }
+  // The quote buffer already received the draft. When recognition is
+  // behind, spend time on explicit calls first and search the reading on
+  // the final instead of ranking every outdated revision across editions.
+  if (!isFinal && activeASR?.catchingUp?.()) return
+  if (isFinal && !voiceCommands?.isInPrayer()) {
+    const match = readingContext.observe(text, liveReading())
+    if (match) {
+      noteReadingEvidence(match.reading, [text])
+      if (match.reading === verseDelivery.preview && session.book === match.reading.book &&
+          session.chapter === match.reading.chapter && lastDisplayedRef) {
+        // An internal position for preview-only navigation. Never re-stage the range.
+        session.currentVerse = match.verse
+        lastDisplayedRef = { ...lastDisplayedRef, verse: match.verse, displayedAt: Date.now() }
+      }
+    }
+  }
+  // Keep the words available for a distinctive continuation. A speech
+  // introduction alone should not launch a quote, story or meaning search.
+  if (isQuoteLeadIn(text)) {
+    withdrawProvisionalRecognition()
+    resetStoryMemory()
+    return
+  }
   // A quote within a named passage is more precise than its title. Keep an
   // interim Psalm 23:1 when "the Lord is my shepherd" becomes final rather
   // than withdrawing it and replacing it with the whole named psalm.
-  const named = isFinal ? findNamedPassage(text) : null
-  const quoteResults = quotesForNamedPassage(getQuoteMatcher().findAllQuotedVerses(), named)
+  const named = isFinal ? descriptions.named(text) : null
+  const matcher = getQuoteMatcher()
+  const matches = quotesForNamedPassage(matcher.findAllQuotedVerses(), named)
+  const displayBible = matches.length ? activeVersion() : null
+  const quoteResults = displayBible ? matches.map(hit => quoteForVersion(hit, displayBible)) : matches
+  if (preacherCommandsEnabled() && voiceCommands?.isInPrayer()) {
+    withdrawProvisionalRecognition()
+    clearScope()
+    descriptions.reset()
+    resetStoryMemory()
+    return
+  }
   // A genuinely new named passage still beats unrelated older context.
   // Even a repeated title consumes its chunk instead of reviving a story.
   if (named && quoteResults.length === 0) {
@@ -1970,12 +2165,15 @@ function handleASRText(text: string, isFinal = true) {
     }
     getQuoteMatcher().clearBuffer()
     resetStoryMemory()
-    passageMatcher?.updateTranscript(text, true)
     return
   }
-  const passage = passageMatcher?.updateTranscript(text, isFinal)
-  if (preacherCommandsEnabled() && voiceCommands?.isInPrayer()) {
+  // Only a source clarification or independently supported range can
+  // resolve a shared quotation. Never fill the gap with a weaker result.
+  if (matcher.waitingForContext) {
+    const decision = isFinal && descriptions.finish(text, descriptionContext(true))
     withdrawProvisionalRecognition()
+    if (decision) handleDescription(text, decision)
+    else resetStoryMemory()
     return
   }
   // The tracker owns duplicate suppression across quote/story refinements.
@@ -1983,33 +2181,91 @@ function handleASRText(text: string, isFinal = true) {
   if (quoteResults.length > 0) {
     const best = quoteResults[0]
     const bestBook = best.ref.split(' ').slice(0, -1).join(' ')
-    lastQuoteCandidates = candidatesFromQuotes(quoteResults.slice(0, 4))
-    const accepted = stageRecognizedPassage({
-      book: bestBook, chapter: best.chapter, verse: best.verse, source: 'quote', evidence: [text],
-      ...(passage?.book === bestBook && passage.chapter === best.chapter ? { passageId: passage.passageId } : {})
-    }, text, best.confidence, isFinal)
-    if (accepted) {
-      let queued = false
-      // Do not leave runner-up references in the persistent queue from an
-      // interim hypothesis that may subsequently be withdrawn.
-      for (const alternative of isFinal ? quoteResults.slice(1, 4) : []) {
-        if (!verseQueue.some(q => q.ref === alternative.ref)) {
-          verseQueue.push({ ref: alternative.ref, reason: 'possible quote match', ts: Date.now() })
-          queued = true
+    const quote = { ...best, book: bestBook, matchedWords: best.matchedWords ?? 0 }
+    let replacesDescription = false
+    let corroborated = false
+    if (!named) {
+      if (isFinal) {
+        const decision = descriptions.finish(text, { ...descriptionContext(false), quote })
+        replacesDescription = !!decision.replacesDescription
+        corroborated = !!decision.corroborated
+        if (!decision.preferQuote) {
+          withdrawProvisionalRecognition()
+          handleDescription(text, decision)
+          return
         }
+      } else if (!descriptions.allowDraft(text, quote)) {
+        withdrawProvisionalRecognition()
+        return
       }
-      if (queued) emitQueueUpdated(verseQueue)
+    }
+    if ((!replacesDescription && protectsReading(confirmedReading(), quote)) ||
+        (readingContext.discussing(liveReading()) && (best.matchedWords ?? 0) < 7 &&
+          !corroborated &&
+          !readingContext.covers({ book: bestBook, chapter: best.chapter, verse: best.verse, source: 'quote' }, liveReading()))) {
+      withdrawProvisionalRecognition()
       return
     }
+    lastQuoteCandidates = candidatesFromQuotes(quoteResults.filter(q => (q.matchedWords ?? 0) >= (best.matchedWords ?? 0) - 1).slice(0, 4))
+    const accepted = stageRecognizedPassage({
+      book: bestBook, chapter: best.chapter, verse: best.verse, source: 'quote', evidence: [best.phrase || text]
+    }, text, best.confidence, isFinal)
+    // Alternatives are available on the catch itself. Only the operator
+    // should add a runner-up to the queue.
     lastQuoteCandidates = []
+    if (accepted && isFinal && (best.matchedWords ?? 0) >= 7 && best.confidence >= 0.85) {
+      confirmSpokenQuote(bestBook, best.chapter, best.verse, verseExists)
+      descriptions.confirmQuote(quote)
+    }
+    if (!accepted) withdrawProvisionalRecognition()
+    resetStoryMemory()
+    return
   }
-  if (passage && stageRecognizedPassage({ ...passage, source: 'passage' }, text, undefined, isFinal)) return
   withdrawProvisionalRecognition()
-  if (isFinal) suggestAllusion(text)
+  if (isFinal) handleDescription(text, descriptions.finish(text, descriptionContext(false)))
 }
 
-function stageRecognizedPassage(candidate: RecognitionCandidate, heard: string, strength?: number, isFinal = true): boolean {
-  if (screen.get() === 'live' && alreadyShowing(verseDelivery.live, candidate)) return true
+function handleDescription(text: string, { hit, allowMeaning }: ReturnType<DescriptionFlow['finish']>) {
+  if (allowMeaning) { suggestAllusion(text); return }
+  resetStoryMemory()
+  if (!hit) return
+  const scope = broadScope(hit)
+  if (scope) { offerScope(scope, hit.confidence); return }
+  if (hit.chapter && hit.verse) stageRecognizedPassage({
+    book: hit.book, chapter: hit.chapter, verse: hit.verse, endVerse: hit.endVerse,
+    source: 'passage', passageId: hit.passageId, evidence: hit.evidence
+  }, text, hit.confidence, true, hit)
+}
+
+function descriptionContext(ambiguous: boolean) {
+  const live = liveReading()
+  return {
+    last: confirmedReading(), live: !!live, discussing: readingContext.discussing(live),
+    praying: !!voiceCommands?.isInPrayer(), ambiguous,
+    priorDescription: verseDelivery.preview?.recognition?.source === 'passage',
+    priorQuote: !provisionalRecognition && verseDelivery.preview?.recognition?.source === 'quote'
+  }
+}
+
+function stageRecognizedPassage(candidate: RecognitionCandidate, heard: string, strength?: number, isFinal = true, description?: ScopeHit): boolean {
+  // While scripture is live, keep broad story and semantic guesses out
+  // of the operator's way. References, names and quotes still go through.
+  const live = liveReading()
+  // DescriptionFlow already applied the preview guard and checked for an
+  // explicit change of source. Unanchored meaning searches always defer.
+  if (candidate.source === 'passage' && ((!description && protectsReading(lastDisplayedRef)) ||
+      readingContext.discussing(live) || live)) return false
+  if (readingContext.covers(candidate, live)) {
+    withdrawProvisionalRecognition()
+    return true
+  }
+  // A heading locates the search area. Only put the supported lines on the card.
+  if (!description?.precise && db && candidate.endVerse && candidate.endVerse > candidate.verse) {
+    const bookId = resolveBookId(candidate.book)
+    if (bookId === undefined) return false
+    const rows = readVerseRange(db, bookId, candidate.chapter, candidate.verse, candidate.endVerse, 'KJV')
+    candidate = focusPassage(candidate, rows, heard)
+  }
   if (!db || !verseExists(candidate.book, candidate.chapter, candidate.verse)) return false
   if (candidate.endVerse && !verseExists(candidate.book, candidate.chapter, candidate.endVerse)) return false
   // A reference existing in another translation is not enough: only accept a
@@ -2036,6 +2292,10 @@ function stageRecognizedPassage(candidate: RecognitionCandidate, heard: string, 
   }
   const recognition = suggestionTracker.accept(candidate)
   if (!recognition) {
+    if (isFinal && candidate.evidence?.length && verseDelivery.preview?.recognition &&
+        alreadyShowing(verseDelivery.preview, candidate)) {
+      noteReadingEvidence(verseDelivery.preview, candidate.evidence)
+    }
     if (isFinal) provisionalRecognition = null // The final confirms the preview.
     return true
   }
@@ -2046,12 +2306,13 @@ function stageRecognizedPassage(candidate: RecognitionCandidate, heard: string, 
   lastResolverConfidence = strength
   pendingRecognition = recognition
   try {
+    const previous = confirmedReading()
     queueRecognitionReview(candidate, heard)
     session.onReferenceDetected({ ...candidate, rangeEnd: candidate.endVerse, version })
     // An early match must not advance to the following verse when the same
     // unfinished quotation arrives again with its last few words attached.
     session.exitReadingMode()
-    provisionalRecognition = isFinal ? null : { candidate, recognition }
+    provisionalRecognition = isFinal ? null : { candidate, recognition, previous }
   } finally {
     pendingRecognition = undefined
   }
@@ -2222,6 +2483,9 @@ function createWindow(opts: { hidden?: boolean } = {}) {
       backgroundThrottling: false
     }
   })
+  installCollectionMenus(mainWindow)
+  mainWindow.webContents.on('did-start-loading', clearConsoleDesk)
+  mainWindow.webContents.on('render-process-gone', clearConsoleDesk)
   if (isDev) {
     mainWindow.loadURL('http://localhost:5173')
   } else {
@@ -2233,7 +2497,7 @@ function createWindow(opts: { hidden?: boolean } = {}) {
     catchSignalOverlay.dispose()
     // Sender mode closes this window while the app runs on; a destroyed
     // window left here would throw on the next `mainWindow?.webContents`.
-    if (mainWindow === win) mainWindow = null
+    if (mainWindow === win) { mainWindow = null; clearConsoleDesk() }
   })
 }
 
@@ -2358,6 +2622,32 @@ function createDesignWindow() {
   })
 }
 
+// The chassis lab (skin.html): the skeuomorphic redesign, built as its own
+// page so the current UI is never touched. SKIN=1 opens it beside the app.
+let skinWindow: BrowserWindow | null = null
+
+function createSkinWindow() {
+  skinWindow = new BrowserWindow({
+    width: 1500,
+    height: 960,
+    title: 'Trilorah Chassis',
+    backgroundColor: '#0b0c0e',
+    webPreferences: {
+      preload: path.join(__dirname, 'preload.js'),
+      nodeIntegration: false,
+      contextIsolation: true
+    }
+  })
+  if (isDev) {
+    skinWindow.loadURL('http://localhost:5173/skin.html')
+  } else {
+    skinWindow.loadFile(path.join(__dirname, '../dist/skin.html'))
+  }
+  skinWindow.on('closed', () => {
+    skinWindow = null
+  })
+}
+
 ipcMain.on('open-output', (_event, outputId) => {
   const role = roleFor(String(outputId), getSetting('outputRoles') as Record<string, unknown>)
   createOutputWindow(outputId, ROLE_TITLES[role])
@@ -2429,7 +2719,9 @@ ipcMain.handle('alert-current', () => alerts.current())
 
 /* -------- keyword search over the Bible text (BUILD-MAP 2.12) -------- */
 
-ipcMain.handle('bible-keyword-search', (_event, { query, version, limit }: { query: string; version?: string; limit?: number }) => {
+ipcMain.handle('bible-keyword-search', (_event, { query, version, limit, includeServiceBible }: {
+  query: string; version?: string; limit?: number; includeServiceBible?: boolean
+}) => {
   if (!db) return []
   try {
     /* bible.db's word index: an online Bible has none (its text is only
@@ -2437,7 +2729,10 @@ ipcMain.handle('bible-keyword-search', (_event, { query, version, limit }: { que
        searched when it has one (NKJV, NLT), else the fallback. */
     const wanted = version ? resolveVersion(version) : activeVersion()
     const searchable = !onlineBibles?.has(wanted) || bundledVersions().includes(wanted) ? wanted : bundledFallback(wanted)
-    return searchBible(db, String(query ?? ''), { version: searchable, limit })
+    const hits = searchBible(db, String(query ?? ''), { version: searchable, limit })
+    const spoken = includeServiceBible && localServiceBible(getSetting('engineLanguage'))
+    if (spoken && spoken !== searchable) hits.push(...searchBible(db, String(query ?? ''), { version: spoken, limit }))
+    return hits
   } catch (error) {
     console.error('Bible keyword search failed:', error)
     return []
@@ -2845,7 +3140,7 @@ ipcMain.handle('preacher-review-missed', (_event, { preacherId, heard }) => {
 })
 ipcMain.handle('preacher-use-offline', () => {
   if (isListening || training.active) throw new Error('Stop listening before changing the speech engine.')
-  setSetting('asrProvider', 'whisper-local')
+  if (getSetting('asrProvider') === 'deepgram') setSetting('asrProvider', 'offline')
   return { success: true }
 })
 ipcMain.handle('preacher-training-options', () => ({
@@ -2855,6 +3150,7 @@ ipcMain.handle('preacher-training-options', () => ({
 ipcMain.handle('preacher-training-start', (event, { preacherId, engine, books, deviceLabel }) => {
   requirePreacher(preacherId)
   if (isListening) throw new Error('Stop service listening before starting voice training.')
+  if (speechBusy()) throw new Error('Finish the speech download or test first.')
   if (training.active) throw new Error('Voice training is already running.')
   if (engine !== 'deepgram' && engine !== 'whisper-local') throw new Error('Choose how training should listen.')
   if (engine === 'deepgram' && !process.env.DEEPGRAM_API_KEY && !gateConfigured()) throw new Error('Online speech is not set up on this computer. Use offline speech.')
@@ -2902,13 +3198,14 @@ ipcMain.handle('find-heard-scripture', async (_event, payload: { text?: string; 
   // have expired, so a press long after the sentence finds nothing.
   const typed = typeof payload?.text === 'string'
   const spoken = !typed || payload.spoken === true
-  const original = (typed ? payload.text!.slice(0, 2000) : heardWindow.forSearch()).split(/\s+/).filter(Boolean).slice(spoken ? -60 : -25).join(' ')
+  const original = (typed ? payload.text!.slice(0, 2000) : heardWindow.forSearch()).split(/\s+/).filter(Boolean).slice(-60).join(' ')
   const query = typed && payload.correctTypos !== false ? correctSearchSpelling(original) : { text: original, corrections: [] }
   const searchEpoch = spokenSearchEpoch
   const words = query.text.split(/\s+/).filter(Boolean)
   const version = activeVersion()
   const matches: { reference: string; title: string; text: string; version: string; evidence: string[]; kind: string }[] = []
-  for (const hit of await allusionFinder.find(words, Date.now(), { spoken })) {
+  const { passages, scope } = await findDescription(manualSearch, allusionFinder, words, spoken)
+  for (const hit of passages) {
     const reference = `${hit.book} ${hit.chapter}:${hit.verse}${hit.endVerse > hit.verse ? `-${hit.endVerse}` : ''}`
     // Only what the selected translation can actually show (an online one is fetched first).
     const readable = db ? await versionForPress(reference, version) : version
@@ -2916,7 +3213,7 @@ ipcMain.handle('find-heard-scripture', async (_event, payload: { text?: string; 
     if (preview) matches.push({ reference, title: hit.title, text: preview.text, version: readable, evidence: hit.evidence, kind: hit.kind })
   }
   if (spoken && searchEpoch !== spokenSearchEpoch) return { heard: '', corrections: [], meaning: allusionFinder.meaning, matches: [] }
-  return { heard: words.join(' '), corrections: query.corrections, meaning: allusionFinder.meaning, matches }
+  return { heard: words.join(' '), corrections: query.corrections, meaning: allusionFinder.meaning, matches, scope }
 })
 
 ipcMain.handle('set-display-version', (_event, version: string) => {
@@ -3045,7 +3342,7 @@ let currentLiveContent: LiveContent | null = null
 function putLiveContent(content: LiveContent): void {
   content = formatLiveContent(content)
   currentLiveContent = content
-  verseDelivery.clearLive()
+  clearLiveReading()
   console.log(`🎵 Live: ${content.kind === 'song' ? `${content.title} — ${content.label}` : content.title}`)
   screen.onContentPushed()
   broadcastToWindows('on-live-content', content)
@@ -3063,7 +3360,7 @@ ipcMain.handle('get-output-content', () => ({ verse: verseDelivery.live, content
 
 ipcMain.handle('show-media', (_event, imagePath: string, kind?: 'photo' | 'video') => {
   currentLiveContent = null
-  verseDelivery.clearLive()
+  clearLiveReading()
   // Trust the extension over the caller: a row dragged in before `kind`
   // existed carries none, and a video sent down the image path shows nothing.
   const isVideo = kind === 'video' || /\.(mp4|m4v|mov|webm)$/i.test(imagePath)
@@ -3085,7 +3382,7 @@ ipcMain.handle('media-control', (_event, action: { type: 'play' | 'pause' | 'tog
 
 ipcMain.handle('clear-media', () => {
   currentLiveContent = null
-  verseDelivery.clearLive()
+  clearLiveReading()
   BrowserWindow.getAllWindows().forEach((win) => {
     if (!win.isDestroyed()) win.webContents.send('on-show-clean-background')
   })
@@ -3168,7 +3465,7 @@ ipcMain.handle('show-qr', async () => {
     )
     console.log(`📱 Companion QR on outputs → ${url}`)
     currentLiveContent = null
-    verseDelivery.clearLive()
+    clearLiveReading()
     // Someone pressed "show the code": it goes up even over black or logo.
     // (An automatic push lifts only clear — see onContentPushed.)
     screen.set('live')
@@ -3284,6 +3581,20 @@ ipcMain.handle('get-verse-range', async (_event, { book, chapter, start, end, ve
   }
 })
 
+async function confirmMediaSize(owner: BrowserWindow, paths: unknown, background = false) {
+  const sizes = await mediaSizeWarning(paths, fileWarnings(getSetting('fileWarnings')))
+  if (!sizes) return true
+  const explanation = background
+    ? 'Trilorah saves a copy on this computer and updates the projector background.'
+    : 'Trilorah keeps a local copy and reuses files you’ve already added.'
+  const choice = await dialog.showMessageBox(owner, {
+    type: 'warning', message: background ? 'Use this large background?' : 'Add this media to your library?',
+    detail: sizes + '\n\n' + explanation + ' You can change size warnings in Settings → Storage.',
+    buttons: [background ? 'Use background' : 'Add media', 'Cancel'], defaultId: 0, cancelId: 1,
+  })
+  return choice.response === 0
+}
+
 // Themes: native file picker for the output background. The image is copied
 // into userData so the theme survives the original file moving or a USB
 // stick being unplugged.
@@ -3299,10 +3610,11 @@ ipcMain.handle('pick-background-image', async () => {
   }
   try {
     const src = result.filePaths[0]
+    if (!await confirmMediaSize(mainWindow, [src], true)) return { success: false, canceled: true }
     const dir = path.join(app.getPath('userData'), 'backgrounds')
-    fs.mkdirSync(dir, { recursive: true })
+    await fs.promises.mkdir(dir, { recursive: true })
     const dest = path.join(dir, `bg-${Date.now()}${path.extname(src).toLowerCase()}`)
-    fs.copyFileSync(src, dest)
+    await fs.promises.copyFile(src, dest)
     const posix = dest.split(path.sep).join('/')
     const url = `file://${posix}`
     // The setting keeps file:// (every existing install holds that); `src` is
@@ -3338,6 +3650,10 @@ async function pickMediaPaths(event: Electron.IpcMainInvokeEvent): Promise<{ can
 }
 const mediaDir = () => path.join(app.getPath('userData'), 'media')
 ipcMain.handle('pick-media-paths', (event) => pickMediaPaths(event))
+ipcMain.handle('review-media-size', async (event, paths: unknown) => {
+  const owner = BrowserWindow.fromWebContents(event.sender)
+  return owner ? confirmMediaSize(owner, paths) : false
+})
 ipcMain.handle('import-media-files', (_event, paths: unknown) => importMediaPaths(paths, mediaDir()))
 // A clip's card picture as a file, not a data: URL in localStorage (mediaImport.ts).
 ipcMain.handle('save-clip-poster', (_event, id: unknown, dataUrl: unknown) => saveClipPoster(id, dataUrl, mediaDir()))
@@ -3347,6 +3663,8 @@ ipcMain.handle('save-clip-poster', (_event, id: unknown, dataUrl: unknown) => sa
 ipcMain.handle('pick-media-file', async (event) => {
   const picked = await pickMediaPaths(event)
   if (picked.canceled) return { success: false, canceled: true }
+  const owner = BrowserWindow.fromWebContents(event.sender)
+  if (!owner || !await confirmMediaSize(owner, picked.paths.slice(0, 1))) return { success: false, canceled: true }
   const { items, skipped } = await importMediaPaths(picked.paths.slice(0, 1), mediaDir())
   const item = items[0]
   if (!item) return { success: false, error: skipped[0]?.reason ?? 'could not copy media file' }
@@ -3407,157 +3725,111 @@ ipcMain.handle('download-stock', async (_event, { item, apply }) => {
   }
 })
 
-ipcMain.handle('import-presentation', async () => {
+// A replacement is a preview until its library entry is saved. Keep suggestions
+// tied to the persisted deck ID even when the underlying images change.
+const slideIndex = new Map<string, { first: string, title: string, keywords: string[] }>()
+function indexPresentations(decks: { id: string, title: string, slides: string[], slideTexts?: string[] }[], scan: boolean) {
+  if (!Array.isArray(decks)) return
+  const saved = new Set(decks.map(d => d?.id))
+  for (const id of slideIndex.keys()) {
+    if (saved.has(id)) continue
+    mediaMatcher.removeMedia(id)
+    slideIndex.delete(id)
+  }
+  for (const deck of decks) {
+    if (!deck?.id || !Array.isArray(deck.slideTexts) || !deck.slides?.[0]) continue
+    const { id, title, slides, slideTexts } = deck
+    const first = slides[0]
+    const existing = slideIndex.get(id)
+    if (existing?.first === first && existing.title === title) continue
+    const keywords = existing?.first === first ? existing.keywords : extractKeywords(slideTexts.join(' '))
+    mediaMatcher.removeMedia(id)
+    mediaMatcher.addMedia({ id, title, keywords })
+    slideIndex.set(id, { first, title, keywords })
+    if (!scan || existing?.first === first) continue
+    // Only image-only pages need OCR. Never wait on a language download.
+    const unread = slides.filter((_, i) => !slideTexts[i])
+    if (unread.length && [process.resourcesPath, process.cwd()].some(dir => fs.existsSync(path.join(dir, 'eng.traineddata')))) {
+      void processSlides(unread).then(results => {
+        const extra = new Set(results.flatMap(page => page.keywords))
+        for (const word of extra) if (!keywords.includes(word)) keywords.push(word)
+      }).catch(error => console.warn('Slide text scan failed', error))
+    }
+  }
+}
+
+async function importDeck(file: string, title: string, sender: Electron.WebContents) {
+  const root = app.isPackaged ? path.join(process.resourcesPath, 'app.asar.unpacked') : app.getAppPath()
+  const deck = await convertPresentationToImages(file, path.join(app.getPath('userData'), 'presentations'), {
+    worker: path.join(root, 'electron/media/slideWorker.mjs'),
+    uhd: needsUhd(electronScreen.getAllDisplays()),
+    onProgress(page, total) {
+      if (!sender.isDestroyed()) sender.send('presentation-progress', { page, total })
+    },
+  })
+  const id = 'pres-' + randomUUID()
+  return { success: true, data: { id, title, ...deck } }
+}
+
+ipcMain.handle('import-presentation', async event => {
   if (!mainWindow) return { success: false, error: 'No window' }
   const result = await dialog.showOpenDialog(mainWindow, {
-    title: 'Import Presentation',
-    filters: [
-      { name: 'PowerPoint', extensions: ['pptx', 'ppt', 'odp'] },
-      { name: 'All Files', extensions: ['*'] }
-    ],
-    properties: ['openFile']
+    title: 'Import slides',
+    filters: [{ name: 'PowerPoint, OpenDocument and PDF', extensions: presentationExtensions }],
+    properties: ['openFile'],
   })
-  if (result.canceled || result.filePaths.length === 0) {
-    return { success: false, error: 'Cancelled' }
-  }
-  const filePath = result.filePaths[0]
-  const fileName = path.basename(filePath, path.extname(filePath))
-  const presentationsDir = path.join(app.getPath('userData'), 'presentations')
-  const outputDir = path.join(presentationsDir, `${fileName}-${Date.now()}`)
+  const file = result.filePaths[0]
+  if (result.canceled || !file) return { success: false, error: 'Cancelled' }
   try {
-    console.log(`📊 Converting presentation: ${filePath}`)
-    const slides = await convertPptxToImages(filePath, outputDir)
-    if (slides.length === 0) {
-      return {
-        success: false,
-        error: 'No slide images were produced from this PPTX. Check LibreOffice and the file format.'
-      }
-    }
-    console.log(`✅ Converted ${slides.length} slides`)
-    processSlides(slides).then((ocrResults) => {
-      const ocrTexts = ocrResults.map((r) => r.text)
-      const keywords = [...new Set(ocrResults.flatMap((r) => r.keywords))]
-      console.log(`🔍 OCR complete: ${keywords.length} keywords extracted`)
-      mediaMatcher.addMedia({
-        id: `pres-${Date.now()}`,
-        title: fileName,
-        keywords
-      })
-    }).catch((e) => console.error('❌ OCR processing error:', e))
-    return {
-      success: true,
-      data: {
-        title: fileName,
-        slides,
-        pptxPath: filePath
-      }
-    }
+    // Keep the library and .tri exports independent of the original USB drive.
+    return await importDeck(file, path.basename(file, path.extname(file)), event.sender)
   } catch (error) {
-    console.error('❌ Presentation conversion error:', error)
-    const details = error instanceof Error ? error.message : 'Unknown conversion error'
-    return {
-      success: false,
-      error: `Conversion failed: ${details}`
-    }
+    return { success: false, error: error instanceof Error ? error.message : 'Could not import this presentation.' }
   }
 })
 
-ipcMain.handle(
-  'import-generated-presentation',
-  async (_event, { title, pptxBase64 }) => {
-    if (!pptxBase64 || typeof pptxBase64 !== 'string') {
-      return { success: false, error: 'Missing presentation data' }
-    }
-    const normalizedTitle = typeof title === 'string' && title.trim() ? title.trim() : 'Quick Slides'
-    const safeTitle = normalizedTitle.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'quick-slides'
-    const stamp = Date.now()
-    const generatedDir = path.join(app.getPath('userData'), 'presentations')
-    const pptxPath = path.join(generatedDir, `${safeTitle}-${stamp}.pptx`)
-    const outputDir = path.join(generatedDir, `${safeTitle}-${stamp}`)
-    try {
-      if (!fs.existsSync(generatedDir)) {
-        fs.mkdirSync(generatedDir, { recursive: true })
-      }
-      fs.writeFileSync(pptxPath, Buffer.from(pptxBase64, 'base64'))
-      console.log(`📊 Converting generated presentation: ${pptxPath}`)
-      const slides = await convertPptxToImages(pptxPath, outputDir)
-      if (slides.length === 0) {
-        return {
-          success: false,
-          error: 'Generated PPTX produced no slide images. Check LibreOffice setup.'
-        }
-      }
-      console.log(`✅ Converted ${slides.length} generated slides`)
-      processSlides(slides).then((ocrResults) => {
-        const keywords = [...new Set(ocrResults.flatMap((r) => r.keywords))]
-        console.log(`🔍 OCR complete (generated): ${keywords.length} keywords extracted`)
-        mediaMatcher.addMedia({
-          id: `gen-pres-${stamp}`,
-          title: normalizedTitle,
-          keywords
-        })
-      }).catch((e) => console.error('❌ OCR processing error (generated):', e))
-      return {
-        success: true,
-        data: {
-          title: normalizedTitle,
-          slides,
-          pptxPath
-        }
-      }
-    } catch (error) {
-      console.error('❌ Generated presentation conversion error:', error)
-      const details = error instanceof Error ? error.message : 'Unknown conversion error'
-      return {
-        success: false,
-        error: `Quick slide generation failed: ${details}`
-      }
-    }
+ipcMain.handle('import-generated-presentation', async (event, { title, pptxBase64 }) => {
+  if (!pptxBase64 || typeof pptxBase64 !== 'string') return { success: false, error: 'Missing presentation data' }
+  const label = typeof title === 'string' && title.trim() ? title.trim() : 'Quick Slides'
+  const file = path.join(app.getPath('temp'), 'trilorah-' + randomUUID() + '.pptx')
+  try {
+    await fs.promises.writeFile(file, Buffer.from(pptxBase64, 'base64'), { flag: 'wx' })
+    return await importDeck(file, label, event.sender)
+  } catch (error) {
+    return { success: false, error: error instanceof Error ? error.message : 'Could not import these generated slides.' }
+  } finally {
+    await fs.promises.unlink(file).catch(() => {})
   }
-)
+})
 
-ipcMain.handle(
-  'delete-presentation',
-  async (_event, { slides, sourcePptx }) => {
-    try {
-      const presentationsDir = path.join(app.getPath('userData'), 'presentations')
-      for (const slide of slides) {
-        try {
-          if (fs.existsSync(slide)) fs.unlinkSync(slide)
-        } catch (e) {
-          console.warn('Could not delete slide:', slide, e)
-        }
+ipcMain.handle('delete-presentation', async (_event, { id, slides, sourcePptx }) => {
+  try {
+    const root = path.join(app.getPath('userData'), 'presentations')
+    // Imported .tri assets can be shared. Only remove a deck in our own library.
+    if (Array.isArray(slides) && slides.length) {
+      const dir = path.dirname(slides[0])
+      if (path.dirname(dir) === root && slides.every(file =>
+        path.dirname(file) === dir && /^slide-\d+\.png$/i.test(path.basename(file)))) {
+        await fs.promises.rm(dir, { recursive: true, force: true })
       }
-      if (slides.length > 0) {
-        const slideDir = path.dirname(slides[0])
-        try {
-          if (fs.existsSync(slideDir) && slideDir.startsWith(presentationsDir)) {
-            fs.rmSync(slideDir, { recursive: true, force: true })
-          }
-        } catch (e) {
-          console.warn('Could not remove slide directory:', slideDir, e)
-        }
-      }
-      if (sourcePptx && sourcePptx.startsWith(presentationsDir)) {
-        try {
-          if (fs.existsSync(sourcePptx)) fs.unlinkSync(sourcePptx)
-        } catch (e) {
-          console.warn('Could not delete source PPTX:', sourcePptx, e)
-        }
-      }
-      return { success: true }
-    } catch (error) {
-      const msg = error instanceof Error ? error.message : 'Unknown error'
-      console.error('❌ delete-presentation error:', error)
-      return { success: false, error: msg }
     }
+    if (sourcePptx && path.dirname(sourcePptx) === root && /\.pptx$/i.test(sourcePptx)) {
+      await fs.promises.rm(sourcePptx, { force: true })
+    }
+    if (!slideIndex.has(id)) mediaMatcher.removeMedia(id)
+    return { success: true }
+  } catch (error) {
+    return { success: false, error: error instanceof Error ? error.message : 'Could not remove this presentation.' }
   }
-)
+})
 
 ipcMain.handle('save-presentations', async (_event, presentations) => {
   try {
     const filePath = path.join(app.getPath('userData'), 'presentations.json')
-    fs.writeFileSync(filePath, JSON.stringify(presentations, null, 2), 'utf-8')
+    const temp = filePath + '.tmp'
+    fs.writeFileSync(temp, JSON.stringify(presentations, null, 2), 'utf-8')
+    fs.renameSync(temp, filePath)
+    try { indexPresentations(presentations, true) } catch (error) { console.warn('Slide indexing failed', error) }
     return { success: true }
   } catch (error) {
     const msg = error instanceof Error ? error.message : 'Unknown error'
@@ -3571,10 +3843,13 @@ ipcMain.handle('load-presentations', async () => {
     const filePath = path.join(app.getPath('userData'), 'presentations.json')
     if (!fs.existsSync(filePath)) return []
     const data = fs.readFileSync(filePath, 'utf-8')
-    return JSON.parse(data)
+    const decks = JSON.parse(data)
+    if (!Array.isArray(decks)) throw new Error('Invalid slide library')
+    try { indexPresentations(decks, false) } catch (error) { console.warn('Slide indexing failed', error) }
+    return decks
   } catch (error) {
     console.error('❌ load-presentations error:', error)
-    return []
+    throw new Error('The slide library could not be read. Your saved slides have been left in place.')
   }
 })
 
@@ -3689,8 +3964,21 @@ ipcMain.handle('export-sermon-notes-md', async (_event, notes) => {
   return { success: true, path: result.filePath }
 })
 
-ipcMain.handle('get-settings', () => getAllSettings())
-ipcMain.handle('get-setting', (_event, key) => getSetting(key))
+ipcMain.handle('speech-library', () => libraryState(isListening || training.active))
+ipcMain.handle('set-service-language', (_event, code) => {
+  if (!availableLanguages().some(language => language.code === code)) throw Error('Choose an available service language.')
+  changeServiceLanguage(code, installedVersions(), isListening || training.active)
+  if (ledger) applyLanguageAndConfig()
+  announceVersion()
+  emitEngineEvent('on-service-language-changed', getSetting('engineLanguage'))
+  return libraryState(false)
+})
+ipcMain.handle('speech-model-action', (_event, action, id) => speechAction(action, id, isListening || training.active))
+ipcMain.handle('get-settings', () => {
+  const { deepgramApiKey: _secret, ...preferences } = getAllSettings()
+  return preferences
+})
+ipcMain.handle('get-setting', (_event, key) => key === 'deepgramApiKey' ? undefined : getSetting(key))
 const THEME_KEYS = new Set([
   'scriptureFontPreset',
   'defaultFontSize',
@@ -3751,12 +4039,25 @@ async function syncPendingGiving(): Promise<void> {
 }
 
 ipcMain.handle('set-setting', (_event, { key, value }) => {
+  if (key === 'micDeviceLabel' && typeof value !== 'string') return false
+  if (['asrProvider', 'offlineSpeechModel', 'whisperModelSize', 'asrLanguage', 'engineLanguage', 'deepgramApiKey'].includes(key) &&
+      (isListening || training.active || speechBusy())) return false
   const previousDisplays = key === 'outputDisplays' ? getSetting('outputDisplays') : null
   // Every Go live writes the whole look again, about a dozen keys, and each
   // write repainted every window — an output re-read per key, mid-entrance.
   // A look that has not changed is not written and not announced.
   const sameTheme = THEME_KEYS.has(key) && JSON.stringify(getSetting(key)) === JSON.stringify(value)
   if (!sameTheme) setSetting(key, value)
+  if (key === 'micDeviceLabel') {
+    if (_event.sender === consoleWindow?.webContents) {
+      mainWindow?.webContents.send('on-console-input', value)
+      if (isListening && value !== listeningDevice) {
+        stopASR()
+        startASR(value || undefined)
+      }
+    }
+    refreshConsole()
+  }
   if (GIVING_SETTING_KEYS.includes(key)) setSetting('givingSettingsPending', true)
   if (key === 'streamUrl' || key === 'audienceTrainingEnabled') serviceCompanionSettingsPending = true
   // The stage-timer link follows its switch without a restart.
@@ -3782,6 +4083,7 @@ ipcMain.handle('set-setting', (_event, { key, value }) => {
   if (RECONFIGURE_KEYS.has(key) && ledger) {
     applyLanguageAndConfig()
   }
+  if (key === 'engineLanguage') emitEngineEvent('on-service-language-changed', getSetting('engineLanguage'))
   // Theme changes repaint every output window live.
   if (THEME_KEYS.has(key) && !sameTheme) {
     BrowserWindow.getAllWindows().forEach((win) => {
@@ -4556,7 +4858,12 @@ app.whenReady().then(() => {
   // Online translations: separate provider caches filled as chapters are needed.
   openOnlineBibles()
   console.log('🧠 Connecting to ML resolver...')
-  connectML(handleMLVerseDetection)
+  connectML(handleMLVerseDetection, {
+    verseExists,
+    verseTexts(book, chapter, verse) {
+      return bundledVerseLookup()?.verseTexts(book, chapter, verse) ?? []
+    },
+  })
   initAliasLogger()
   /* -------- agentic layer init (added post-recovery) -------- */
   setBareBookGate(() => intentEngine.allowBareBook())
@@ -4576,11 +4883,15 @@ app.whenReady().then(() => {
   pairing = new PairingStore(app.getPath('userData'))
   restoreTimers()
   setInterval(() => polls.expireStale(), 5000)
+  getQuoteMatcher().loadIndex(db)
   applyLanguageAndConfig()
   console.log('🗣️ Voice commands + intent engine + correction ledger ready')
-  const quoteMatcher = getQuoteMatcher()
-  quoteMatcher.loadIndex()
-  passageMatcher = new PassageMatcher()
+  // Build the proper-name index alongside the Bible indexes. Doing this
+  // on the first final blocks the next speech update and command.
+  bibleNames()
+  // Let the window bootstrap first. Both manual and spoken queries then
+  // reuse the same in-memory catalogue without work in the audio callback.
+  setImmediate(() => speechSearch.warm())
   void loadSemanticMatcher()
   displayTimingManager.setAutoDisplayTimeout(getSetting('autoDisplayTimeout'))
   displayTimingManager.setDismissCallback(() => {
@@ -4699,6 +5010,7 @@ app.whenReady().then(() => {
   // hot-reload in the sheet and on the real screen at the same time.
   // (DESIGN_MODE=1 above is the other mode: gallery only, engine skipped.)
   if (process.env.SANDBOX === '1') createDesignWindow()
+  if (process.env.SKIN === '1') createSkinWindow()
 
   /*
    * The control surface: the console view and the `trilorah` CLI speak to
@@ -4802,6 +5114,7 @@ app.whenReady().then(() => {
     // listed under screen whenever its API answers on this computer, no teaching needed.
     const proPresenter = proPresenterTarget({
       own: controlHost,
+      onChange: refreshConsole,
       settings: () => ({ host: getSetting('proPresenterApiHost'), port: getSetting('proPresenterApiPort') }),
       onProblem: (ability, problem) => publishServiceNotice({
         id: 'app-target', severity: 'warning', target: 'audio',
@@ -4812,6 +5125,7 @@ app.whenReady().then(() => {
     // OpenLP's Remote API, the same way (controller/openlp).
     const openLp = openLpTarget({
       own: controlHost,
+      onChange: refreshConsole,
       settings: () => ({ host: getSetting('openLpApiHost'), port: getSetting('openLpApiPort') }),
       onProblem: (ability, problem) => publishServiceNotice({
         id: 'app-target', severity: 'warning', target: 'audio',
@@ -4827,6 +5141,7 @@ app.whenReady().then(() => {
     inspectorToStop = sharedInspector
     const targetHost = switchableHost({
       own: controlHost,
+      onChange: refreshConsole,
       inspector: sharedInspector,
       recipes: () => loadRecipes({ shippedDir, taughtDir }),
       direct: () => [...proPresenter.list(), ...openLp.list()],
@@ -4869,13 +5184,18 @@ app.whenReady().then(() => {
       const mine = controlHost.preview()
       if (!mine) return
       const there = targetHost.preview()
-      if (there && there.book === mine.book && there.chapter === mine.chapter && there.verse === mine.verse) return
+      if (samePassage(there, mine)) return
       targetHost.stageScripture(wordsFor(mine), mine.version || undefined)
     }
     const commandHost: ControlHost = {
       ...targetHost,
-      // With follow off nothing was typed into the app yet: the take stages it there, then shows.
-      take: (via) => { if (appTargeted()) stageOwnPreviewThere(); return targetHost.take(via) },
+      setTarget: id => {
+        const error = targetHost.setTarget!(id)
+        if (!error) refreshConsole()
+        return error
+      },
+      // A selection made directly on the target must win over an older catch.
+      take: (via) => { if (appTargeted() && !targetHost.preview()) stageOwnPreviewThere(); return targetHost.take(via) },
       follow: (on) => { if (on !== undefined) followTarget = on; return followTarget },
     }
     const dispatcher = new ControlDispatcher(commandHost)
@@ -4974,7 +5294,7 @@ app.whenReady().then(() => {
       const spoken = !heard?.source && !heard?.operator && !heard?.stepped
       if (!deliberate && !(followTarget && spoken)) return
       const there = targetHost.preview()
-      if (there && there.book === verse.book && there.chapter === verse.chapter && there.verse === verse.verse) return
+      if (samePassage(there, verse)) return
       forwardingPreview = true
       try { targetHost.stageScripture(referenceWords(verse), verse.version || undefined) } finally { forwardingPreview = false }
     }
@@ -4986,10 +5306,31 @@ app.whenReady().then(() => {
       else if (channel === 'on-verse-auto-dismiss') dispatcher.event('cleared', null)
       else if (channel === 'on-asr-status') dispatcher.event('asr', payload)
     })
-    ipcMain.handle('control-command', (event, command) => {
-      const allowed = event.sender === mainWindow?.webContents || event.sender === consoleWindow?.webContents
-      if (!allowed) return { ok: false, op: 'op_denied', error: 'only the operator window may command', snapshot: dispatcher.snapshot() }
-      return dispatcher.execute(command, 'console')
+    ipcMain.handle('control-command', async (event, command, revision?: string) => {
+      if (event.sender === mainWindow?.webContents) return dispatcher.execute(command, 'console')
+      if (event.sender !== consoleWindow?.webContents) return { ok: false, op: 'op_denied', error: 'only the operator window may command', snapshot: dispatcher.snapshot() }
+      // A manually selected passage, slide or song can differ from the last
+      // speech-engine catch. Only share the mounted desk with its own popup.
+      const localState = () => ({
+        desk: appTargeted() ? undefined : consoleDesk,
+        consoleInput: isListening ? listeningDevice : String(getSetting('micDeviceLabel') || ''),
+        canRestore: appTargeted() || (consoleDesk?.canUndo ?? !!displaced),
+      })
+      const snapshot = () => ({ ...dispatcher.snapshot(), ...localState() })
+      const parsed = parseControlCommand(command)
+      if (parsed) {
+        try {
+          const request = deskRequest(parsed, appTargeted() ? undefined : consoleDesk, revision)
+          if (request) {
+            await mobileBridge.request(request.command, request.args)
+            return { ok: true, op: 'desk', snapshot: snapshot() }
+          }
+        } catch (error) {
+          return { ok: false, op: 'desk', error: error instanceof Error ? error.message : 'The desktop did not respond.', snapshot: snapshot() }
+        }
+      }
+      const result = dispatcher.execute(command, 'console')
+      return { ...result, snapshot: { ...result.snapshot, ...localState() } }
     })
     startControlServer({ dir: app.getPath('userData'), dispatcher, log: (line) => console.log(line) })
       .then((server) => { controlServer = server })
@@ -5060,7 +5401,7 @@ app.whenReady().then(() => {
   } else if (gateConfigured()) {
     console.log('✅ No local Deepgram key — cloud ASR goes through the service gate')
   } else {
-    console.log('🎤 No Deepgram key — using free local Whisper transcription')
+    console.log('🎤 No Deepgram key — using offline speech')
   }
 })
 
@@ -5084,6 +5425,7 @@ app.on('activate', () => {
     } else {
       createWindow()
       if (process.env.SANDBOX === '1') createDesignWindow()
+      if (process.env.SKIN === '1') createSkinWindow()
     }
   }
 })

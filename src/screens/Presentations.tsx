@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { importAndSavePresentation, type ImportedPresentation } from '../lib/presentationImport';
 import {
   Button,
   EmptyState,
@@ -11,19 +12,13 @@ import {
 } from '../components/ui';
 
 /**
- * Presentations: import a PPTX (converted to slide images by the engine,
+ * Presentations: import a presentation (converted to slide images by the engine,
  * OCR'd for media matching), browse slides, and push any slide to the
  * output windows. Slides land full-bleed on the output; CLEAR restores
  * the clean background.
  */
 
-interface Presentation {
-  id: string;
-  title: string;
-  slides: string[]; // absolute image paths
-  pptxPath?: string;
-  importedAt: number;
-}
+type Presentation = ImportedPresentation;
 
 export function Presentations() {
   const [items, setItems] = useState<Presentation[]>([]);
@@ -40,31 +35,30 @@ export function Presentations() {
       .catch(() => undefined);
   }, []);
 
-  const persist = (next: Presentation[]) => {
-    setItems(next);
-    void window.api?.savePresentations(next).catch(() => undefined);
+  const remove = async (deck: Presentation) => {
+    try {
+      const next = items.filter(item => item.id !== deck.id);
+      const saved = await window.api?.savePresentations(next);
+      if (!saved?.success) throw new Error(saved?.error || 'Could not save the slide library.');
+      setItems(next);
+      if (openId === deck.id) setOpenId(null);
+      window.dispatchEvent(new Event('presentations-updated'));
+      await window.api?.deletePresentation({ id: deck.id, slides: deck.slides });
+    } catch (error) {
+      setNote(error instanceof Error ? error.message : 'Could not remove this deck.');
+    }
   };
 
-  const importPptx = async () => {
-    setNote('converting… (this can take a moment)');
+  const importSlides = async () => {
+    setNote('Preparing slides…');
     try {
-      const res = await window.api?.importPresentation();
-      if (res?.success && res.data) {
-        const next: Presentation = {
-          id: `pres-${Date.now()}`,
-          title: res.data.title,
-          slides: res.data.slides,
-          pptxPath: res.data.pptxPath,
-          importedAt: Date.now(),
-        };
-        persist([...items, next]);
-        setOpenId(next.id);
-        setNote(`imported ${res.data.slides.length} slides`);
-      } else {
-        setNote(res?.error ?? 'import failed');
-      }
-    } catch {
-      setNote('import failed');
+      const deck = await importAndSavePresentation(window.api, setNote);
+      if (!deck) return setNote(null);
+      setItems(items => [...items, deck]);
+      openPresentation(deck);
+      setNote(`Imported ${deck.slides.length} slides`);
+    } catch (error) {
+      setNote(error instanceof Error ? error.message : 'Slide import failed.');
     }
   };
 
@@ -73,9 +67,9 @@ export function Presentations() {
     setOpenId(next);
     if (next) {
       // Load thumbnails lazily, once per slide.
-      for (const slide of p.slides) {
+      for (const [i, slide] of p.slides.entries()) {
         if (!thumbs[slide]) {
-          void window.api?.readImageDataUrl(slide).then((dataUrl) => {
+          void window.api?.readImageDataUrl(p.thumbnailPaths?.[i] || slide).then((dataUrl) => {
             if (dataUrl) setThumbs((t) => ({ ...t, [slide]: dataUrl }));
           }).catch(() => undefined);
         }
@@ -97,7 +91,7 @@ export function Presentations() {
         <div className="space-y-1">
           <h2 className="text-xl font-semibold tracking-tight">Presentations</h2>
           <p className="text-sm text-neutral-500">
-            Import a PPTX, browse its slides, and push any slide straight to the output windows.
+            Import a PowerPoint, OpenDocument presentation or PDF and preview its slides before going live.
           </p>
         </div>
         <EngineNote what="engine not connected — presentation import runs in the Electron main process" />
@@ -110,19 +104,18 @@ export function Presentations() {
       <div className="space-y-1">
         <h2 className="text-xl font-semibold tracking-tight">Presentations</h2>
         <p className="text-sm text-neutral-500">
-          Import a PPTX, browse its slides, and push any slide straight to the output windows.
+          Import a PowerPoint, OpenDocument presentation or PDF and preview its slides before going live.
         </p>
       </div>
 
       <Panel>
         <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-          <Button label="Import PPTX" variant="solid" onClick={() => void importPptx()} />
+          <Button label="Import slides" variant="solid" onClick={() => void importSlides()} />
           {showing && <TextButton label="CLEAR OUTPUT" onClick={clear} />}
           {note && <span className="text-sm text-neutral-500">{note}</span>}
         </div>
         <p className="mt-3 text-xs text-neutral-400">
-          pptx → slide images (needs libreoffice for conversion) · slides are ocr'd so the agent can
-          suggest them during announcements
+          Slides are saved as images on this computer. Animations and embedded videos won’t play.
         </p>
       </Panel>
 
@@ -149,11 +142,7 @@ export function Presentations() {
               <span className="ml-auto">
                 <TextButton
                   label="REMOVE"
-                  onClick={() => {
-                    void window.api?.deletePresentation({ id: p.id, slides: p.slides }).catch(() => undefined);
-                    persist(items.filter((x) => x.id !== p.id));
-                    if (openId === p.id) setOpenId(null);
-                  }}
+                  onClick={() => void remove(p)}
                 />
               </span>
             </div>

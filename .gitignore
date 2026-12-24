@@ -37,3 +37,10 @@ eng.traineddata
 
 # Built controller tools (scripts/build-inspect.sh)
 controller/bin/
+
+# Chassis redesign reference board: other people's artwork, kept local only (repo is public).
+design/references/chassis/
+
+# Studio v6 handoff: the zip and the built page are not source; `node design/studio-v6/source/build.cjs` rebuilds the page
+Trilorah-Handoff-v6.zip
+design/studio-v6/Trilorah-Studio-v6.html

@@ -1,5 +1,18 @@
 import type { ScriptureRecognition } from '../../shared/types'
 
+/** While a passage is being read, keep a short fragment or a broader
+ * story from taking the operator to a different chapter. Explicit calls
+ * and named passages are handled separately and never wait on this. */
+export function protectsReading(
+  last: { book: string; chapter: number; displayedAt: number } | null,
+  quote?: { book: string; chapter: number; matchedWords: number },
+  now = Date.now()
+) {
+  if (!last || now - last.displayedAt >= 12_000) return false
+  if (!quote) return true
+  return (quote.book !== last.book || quote.chapter !== last.chapter) && quote.matchedWords < 8
+}
+
 export interface RecognitionCandidate {
   book: string
   chapter: number

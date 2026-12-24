@@ -1,0 +1,159 @@
+/*
+ * Use .satin-silver on a surface of any size. For the curved panel, use
+ * <div class="silver-arc"><div class="satin-silver"></div></div>
+ * The panel sets its own proportions. Its width comes from its parent.
+ */
+.satin-silver {
+  /* The highlights sit above the reflections. Positive shift moves them apart. */
+  --silver-key: radial-gradient(
+    ellipse 43% 40% at calc(77% + var(--silver-shift, 0%)) 8%,
+    #fff 46%, #f9fcffea 65%, #eff6ff66 90%, #dfedf236 100%, transparent 120%
+  );
+  --silver-bounce: radial-gradient(
+    ellipse 35% 40% at calc(16% - var(--silver-shift, 0%)) 91%,
+    #f5f5f5 46%, #f7f7f7 65%, #f2f7fdab 90%, #f3fbff63 100%, transparent 120%
+  );
+
+  /* Each reflection bends from blue through champagne into a warm shadow.
+     The small ellipse starts outside the left edge. Only a sliver shows. */
+  --silver-left: radial-gradient(
+    ellipse 29.2% 25.8% at -8% 20%,
+    #657780 28%, #a9b7ba 39%, #c3c2b5 51%, #c7baa5 62%,
+    #b0a089 75%, #998d7e 88%, #948f85 98%, #9fa09b 115%,
+    #b3b3b1 133%, #c6c7c9 155%, transparent 183%
+  );
+  --silver-right: radial-gradient(
+    ellipse 36.2% 45.6% at 98% 92.8%,
+    #505144 10%, #65665f 24%, #686961 35%, #6b777b 45%,
+    #81949f 52%, #a9b4b7 59%, #c5c5bb 67%, #c7baa5 74%,
+    #b5a791 80%, #958d80 91%, #8f8a80 98%, #9e9e99 112%,
+    #aaabaa 126%, #cacaca 148%, transparent 170%
+  );
+
+  position: relative;
+  isolation: isolate;
+  background-color: #e0dfdf;
+  background-image: var(--silver-bounce), var(--silver-key), var(--silver-right), var(--silver-left);
+  background-repeat: no-repeat;
+}
+
+/* One small, tiled SVG produces monochrome grain without a raster asset.
+   Overlay preserves white. The masks bring out the grain near the blue edges. */
+.satin-silver::before {
+  content: "";
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='g' x='0' y='0' width='100%25' height='100%25' color-interpolation-filters='sRGB'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.38' numOctaves='3' seed='13' stitchTiles='stitch'/%3E%3CfeColorMatrix values='2 0 0 0 -.5 2 0 0 0 -.5 2 0 0 0 -.5 0 0 0 0 1'/%3E%3C/filter%3E%3Cpath fill='gray' filter='url(%23g)' d='M0 0h160v160H0z'/%3E%3C/svg%3E");
+  mask-image:
+    radial-gradient(ellipse 30% 37% at 98% 93%, black 65%, transparent 112%),
+    radial-gradient(ellipse 20% 19% at -8% 20%, black 58%, transparent 126%),
+    radial-gradient(ellipse 35% 35% at 54% 31%, #0009, transparent 120%),
+    linear-gradient(#0004, #0004);
+  mask-repeat: no-repeat;
+  mix-blend-mode: overlay;
+  opacity: var(--silver-grain, .23);
+}
+
+/* An oversized, asymmetric ellipse puts the crest left of centre.
+   All lengths inside the arc scale with its width (100cqw). */
+.silver-arc {
+  --silver-paper: #ececec;
+  container-type: inline-size;
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 363 / 334;
+  background: var(--silver-paper);
+  border-radius: 10.5% / 11.4%;
+}
+
+.silver-arc > .satin-silver {
+  position: absolute;
+  left: -25cqw;
+  top: calc(100% - 72.3cqw);
+  width: 166cqw;
+  height: 150cqw;
+  border-radius: 61.5cqw 104.5cqw 0 0 / 78cqw 150cqw 0 0;
+  background-position: 25cqw 0;
+  background-size: 100cqw 72.5cqw;
+}
+
+.silver-arc > .satin-silver::before {
+  mask-position: 25cqw 0;
+  mask-size: 100cqw 72.5cqw;
+}
+
+/* A dark seam against a white lip makes the curved edge catch the light.
+   Alternating paper and shadow create the three fine contours above it. */
+.silver-arc > .satin-silver::after {
+  content: "";
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  opacity: var(--silver-rim, 1);
+  box-shadow:
+    inset 0 .68cqw .54cqw .16cqw #fff,
+    inset 0 1cqw 1.6cqw -.3cqw #fffc,
+    0 -.19cqw .42cqw .28cqw #726d6180,
+    0 -1.4cqw .2cqw .52cqw var(--silver-paper),
+    0 -1.6cqw .41cqw .86cqw #c7c7c7,
+    0 -5cqw .22cqw 1.7cqw var(--silver-paper),
+    0 -5.2cqw .28cqw 1.85cqw #d8d8d8,
+    0 -12.4cqw .26cqw 3.6cqw var(--silver-paper),
+    0 -12.55cqw .34cqw 3.76cqw #e3e3e3;
+}
+
+/* Wrap the arc in .silver-panel for a white face with a lower-left shine. */
+.silver-panel {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 9 / 5;
+  border-radius: 5% / 9%;
+  background: #fff;
+  box-shadow: 0 8px 18px -4px #312e261f;
+}
+
+/* Put the frame behind the silver so the metal reaches both outer edges. */
+.silver-panel::before {
+  content: "";
+  position: absolute;
+  inset: 9px;
+  border-radius: calc(5% - 8px) / calc(9% - 7px);
+  pointer-events: none;
+  box-shadow:
+    0 -.6px 1.1px 1px #726d6178,
+    0 -.8px .9px 4px #f6f6f6,
+    0 -.6px .8px 5px #c5c5c4,
+    0 0 1px 8px #f2f2f2,
+    0 .5px .8px 9px #fcfcfc,
+    inset 0 1.5px 1.2px 1px white,
+    inset 0 -1px 1px .5px #aaa8a399,
+    inset 0 -3px 2.5px #e8eaed;
+}
+
+.silver-panel > .silver-arc {
+  --silver-paper: #fff;
+  position: absolute;
+  inset: auto auto 0 0;
+  width: 45%;
+  aspect-ratio: 1.76;
+  background: transparent;
+  overflow: visible;
+}
+
+.silver-panel > .silver-arc > .satin-silver {
+  left: -20cqw;
+  top: 0;
+  width: 125cqw;
+  height: 94cqw;
+  border-radius: 47cqw 78cqw 0 0 / 59cqw 94cqw 0 0;
+  background-position: 20cqw 0;
+  background-size: 101cqw 57cqw;
+}
+
+.silver-panel > .silver-arc > .satin-silver::before {
+  mask-position: 20cqw 0;
+  mask-size: 101cqw 57cqw;
+}

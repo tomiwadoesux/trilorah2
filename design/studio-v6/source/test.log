@@ -1,0 +1,19 @@
+Monitor { x: 624, y: 140.5, width: 960, height: 540 }
+Verified compact rail, insertion by drag, add, Now and Next, undo, Ready and return to full verses
+Live Dark []
+Songs Dark []
+Slides Dark []
+Media Dark []
+Schedule Dark []
+Themes Dark []
+Live Light []
+Songs Light []
+Slides Light []
+Media Light []
+Schedule Light []
+Themes Light []
+Day vs night results true 3020830 3020830
+Checking preview decisions
+match after theme change true 3020830 3020830
+Verified schedule adds, drag/undo, identical audience artwork, Themes, shuffle, independent Ready/Live, zoom, send, clear, aspect and 3 viewport sizes
+Verified navigation, modes, Ready, Saved and search

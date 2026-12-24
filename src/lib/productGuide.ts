@@ -49,9 +49,9 @@ export function newerThan(version: string, seen: string | null): boolean {
 }
 /** Lessons that arrived after the version the volunteer last opened the Messenger on. */
 export function tasksSince(seen: string | null): GuideTask[] {
-  return guideTasks.filter(task => task.lesson && task.since && newerThan(task.since, seen));
+  return guideTasks.filter(task => task.lesson && task.since && task.since !== 'unreleased' && newerThan(task.since, seen));
 }
-export type GuideDestination = 'keys' | 'audio' | 'phone' | 'speech' | 'language' | 'scripture' | 'themes' | 'songs' | 'slides' | 'media' | 'online' | 'run' | 'outputs' | 'notes' | 'timers' | 'profile' | 'cloud' | 'appearance' | 'church' | 'settings' | 'companion' | 'notifications' | 'mobile';
+export type GuideDestination = 'files' | 'keys' | 'audio' | 'phone' | 'speech' | 'language' | 'scripture' | 'themes' | 'songs' | 'slides' | 'media' | 'online' | 'run' | 'outputs' | 'notes' | 'timers' | 'profile' | 'cloud' | 'appearance' | 'church' | 'settings' | 'companion' | 'notifications' | 'mobile';
 
 const aliases: Record<string, string> = {
   'audio.choose-input': 'connect microphone mic soundboard hear pastor preacher audio input setup',
@@ -105,6 +105,7 @@ export function searchGuideTasks(query: string): GuideTask[] {
 
 export function destinationFor(task: GuideTask): GuideDestination | null {
   if (task.status !== 'wired' || task.area.startsWith('web')) return null;
+  if (task.id === 'files.storage') return 'files';
   if (task.id === 'navigation.open-library') return 'scripture';
   if (task.id === 'notifications.resolve') return 'notifications';
   if (task.id === 'remote.pair') return 'mobile';
@@ -130,7 +131,7 @@ export const microphoneSteps = [
   { title: 'Choose your microphone', body: 'Open Audio, at the preview’s bottom left. Choose your microphone or soundboard feed. System default follows your computer’s selected input.' },
   { title: 'Start listening', body: 'Press Start listening at the bottom left. If it is already listening, you can continue. This uses your current speech service.' },
   { title: 'Say a few words', body: 'Speak a short sentence. We’ll check for a fresh audio signal and new transcript text. A connection alone doesn’t confirm both.' },
-  { title: 'Your input is responding', body: 'Audio and new transcript text arrived during this check. Read the transcript to make sure the words are correct.' },
+  { title: 'Your input is responding', body: 'Audio and new transcript text arrived during this check. Check the words in the transcript. A grey bar with a line through it hides a word flagged as profanity.' },
 ] as const;
 
 export function microphoneCheckComplete(input: { bridge: boolean; practice: boolean; listening: boolean; paused: boolean; checkStartedAt: number; signalAt: number; transcriptAt: number }): boolean {

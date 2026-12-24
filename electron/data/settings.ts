@@ -1,7 +1,12 @@
+import type { LanguageChoices, ServiceLanguage } from '../../shared/serviceLanguage'
+import path from 'node:path'
+import { isInstalled } from '../asr/speechFiles'
+import { DEFAULT_SPEECH_MODEL, whisperId, type LocalSpeechId } from '../../shared/speechModels'
 import type { PersistedRun, RunSegment } from '../../shared/operatorRun';
 import StoreModule from 'electron-store'
 import type { ScheduleEntry } from '../../shared/types'
 import { SERVICE_DEFAULTS } from '../asr/serviceDefaults'
+import { DEFAULT_FILE_WARNINGS } from '../../shared/fileStorage'
 
 const Store: typeof StoreModule =
   typeof (StoreModule as any).default === 'function'
@@ -9,6 +14,7 @@ const Store: typeof StoreModule =
     : StoreModule
 
 export const defaults = {
+  fileWarnings: DEFAULT_FILE_WARNINGS,
   operatorRunV1: null as PersistedRun | RunSegment[] | null,
   hfToken: '',
   deepgramApiKey: '',
@@ -108,10 +114,9 @@ export const defaults = {
   deepgramKeyMasked: false,
   hfTokenMasked: false,
   // --- added post-recovery (agentic feature set, 2026-07) ---
-  // whisper-local is the default: free, on-device, no account or key needed.
-  // Deepgram stays available as the low-latency cloud option for churches
-  // that bring their own key.
-  asrProvider: 'whisper-local' as 'deepgram' | 'whisper-local',
+  // Credentials never opt a church into cloud speech.
+  asrProvider: 'offline' as 'offline' | 'deepgram' | 'whisper-local',
+  offlineSpeechModel: DEFAULT_SPEECH_MODEL as LocalSpeechId,
   notesProvider: 'cloud' as 'cloud' | 'local',
   displayVersion: 'KJV',
   seasonalEnabled: true,
@@ -120,7 +125,8 @@ export const defaults = {
   // Language: what the ASR listens in (BCP-47 for Deepgram) and which
   // language pack the reference resolver / voice commands use.
   asrLanguage: 'en-US',
-  engineLanguage: 'en' as 'en' | 'es' | 'fr' | 'pt' | 'hi' | 'zh',
+  engineLanguage: 'en' as ServiceLanguage,
+  languageChoices: {} as LanguageChoices,
   // Trust meter & auto-mode gate — fully tunable per church.
   autoModeMinTrust: 0.9,
   autoModeMinSamples: 100,
@@ -135,7 +141,7 @@ export const defaults = {
   autoPingVolume: 0.5,
   // Two candidates within this many points = a clash → hold and ask the operator.
   clashMarginPts: 15,
-  // Local Whisper model size — 'small' is the right pick for strong accents.
+  // Preserve the chosen Whisper size across language changes.
   whisperModelSize: 'base' as 'base' | 'small' | 'medium',
   // Companion page (item 7/8): who may open the shared link, and the church's
   // own livestream URL shown as a "Watch the stream" button.
@@ -191,6 +197,7 @@ export const defaults = {
   breakOnVerse: false,
   // Where the pop-up console was left: it floats over the presentation app, so its place matters.
   consoleWindowBounds: null as { x: number; y: number; width: number; height: number } | null,
+  micDeviceLabel: '',
   showVerseNumbers: false,
   referenceMode: 'each' as 'each' | 'last' | 'first' | 'none',
   showTranslation: true,
@@ -259,14 +266,21 @@ export function getStore(): StoreModule<Settings> {
   if (!store) {
     store = new Store({ defaults })
     migrateServiceSchedule(store)
+    // Do not force a church with working offline speech to download a new
+    // model on Sunday. An untouched legacy default can adopt Moonshine.
+    if (store.get('asrProvider') === 'whisper-local') {
+      const size = store.get('whisperModelSize')
+      const id = whisperId(size, store.get('asrLanguage') || 'en-US')
+      const installed = isInstalled(path.join(path.dirname(store.path), 'models'), id)
+      store.set({ asrProvider: 'offline', offlineSpeechModel: installed || size !== 'base' ? id : DEFAULT_SPEECH_MODEL })
+    }
     // The old default was the developer's own machine. Any install that still
     // holds it has a QR that opens nothing on a congregant's phone.
     if (/^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?\/?$/i.test(String(store.get('publicWebUrl') ?? ''))) {
       store.set('publicWebUrl', defaults.publicWebUrl)
     }
     // Precedence: a developer's .env.local beats the key compiled into the
-    // build, which beats nothing. The Settings screen no longer offers these
-    // fields, so for a church install the compiled key is the only source.
+    // build. Neither selects cloud speech automatically.
     const seedDeepgram = process.env.DEEPGRAM_API_KEY || SERVICE_DEFAULTS.deepgramApiKey
     if (!store.get('deepgramApiKey') && seedDeepgram) {
       store.set('deepgramApiKey', seedDeepgram)

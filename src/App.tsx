@@ -2,6 +2,7 @@ import { useEffect } from 'react';
 import { useServiceNotifications } from './lib/useServiceNotifications';
 import { useAppStore } from './stores/appStore';
 import { useLiveStore } from './stores/liveStore';
+import { usePracticeStore } from './stores/practiceStore';
 import { fetchVerseText, formatRef } from './lib/verse';
 import { startMicCapture, stopMicCapture } from './lib/micCapture';
 import { installPhoneMic } from './lib/phoneMic';
@@ -91,6 +92,11 @@ function useEngineWiring() {
         });
       }),
       api.onMicStop?.(() => stopMicCapture()),
+      api.onEngineEvent?.('on-console-input', (label) => {
+        if (typeof label !== 'string') return;
+        usePracticeStore.getState().setOn(false);
+        app().patchSetting('micDeviceLabel', label);
+      }),
       // The phone microphone's call, answered here (lib/phoneMic).
       installPhoneMic(),
       // The engine emits human status lines ("Listening...", "Downloading

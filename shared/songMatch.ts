@@ -1,6 +1,8 @@
+import { commonSpeechWords, separateHan } from './serviceLanguage';
+
 /** Ordered, local lyric matching. Common words alone never qualify. */
 const homophones: Record<string, string> = { reign: 'rain', reigns: 'rains', grate: 'great', sun: 'son', their: 'there', theyre: 'there', youre: 'your' };
-const words = (text: string) => text.toLowerCase().replace(/[^\p{L}\p{N}\s]/gu, '').split(/\s+/).filter(Boolean).map(word => homophones[word] ?? word);
+const words = (text: string) => separateHan(text.normalize('NFC').toLowerCase()).replace(/['’]/g, '').replace(/[^\p{L}\p{M}\p{N}\s]/gu, ' ').split(/\s+/).filter(Boolean).map(word => homophones[word] ?? word);
 const tokenCache = new Map<string, string[]>();
 function lyricWords(text: string) {
   const cached = tokenCache.get(text);
@@ -10,7 +12,6 @@ function lyricWords(text: string) {
   tokenCache.set(text, tokens);
   return tokens;
 }
-const common = new Set('the a an and or to of in on is it you i we he she my your our me oh'.split(' '));
 const similar = (a: string, b: string) => {
   if (a === b) return true;
   if (Math.min(a.length, b.length) < 4 || Math.abs(a.length - b.length) > 1) return false;
@@ -53,7 +54,8 @@ export const HEARD_BAR: MatchBar = { words: 7, distinct: 4, share: 0.8 };
  * With the operator asking, four words of a line are enough to start
  * matching; see the bars above.
  */
-export function lyricScore(heard: string, lyrics: string, bar: MatchBar = ASKED_BAR): number {
+export function lyricScore(heard: string, lyrics: string, bar: MatchBar = ASKED_BAR, language = 'en'): number {
+  const common = commonSpeechWords(language);
   const all = words(heard).slice(-14);
   const target = lyricWords(lyrics);
   if (all.length < bar.words) return 0;
@@ -93,19 +95,20 @@ export function lyricScore(heard: string, lyrics: string, bar: MatchBar = ASKED_
  * song" (owner, 2026-10-17: "it should not bring song if it is a verse
  * except if I click the find song").
  */
-export function readsAsVerse(heard: string, verses: readonly string[]): boolean {
-  return verses.some((verse) => lyricScore(heard, verse, HEARD_BAR) > 0);
+export function readsAsVerse(heard: string, verses: readonly string[], language = 'en'): boolean {
+  return verses.some((verse) => lyricScore(heard, verse, HEARD_BAR, language) > 0);
 }
 
 /** The uncommon words heard that are also in these lyrics — what to look the Bible up by. */
-export function sharedWords(heard: string, lyrics: string): string[] {
+export function sharedWords(heard: string, lyrics: string, language = 'en'): string[] {
+  const common = commonSpeechWords(language);
   const line = lyricWords(lyrics);
   return [...new Set(words(heard).filter((word) => !common.has(word) && line.some((candidate) => similar(word, candidate))))];
 }
 
 /** Include finalized speech and the in-progress line, even before search starts. */
 export function recentSongWords(spoken: { lines: readonly { text: string }[]; partial: string }): string {
-  return [...spoken.lines.map(line => line.text), spoken.partial].join(' ').trim().split(/\s+/).filter(Boolean).slice(-14).join(' ');
+  return separateHan([...spoken.lines.slice(-14).map(line => line.text), spoken.partial].join(' ')).trim().split(/\s+/).filter(Boolean).slice(-14).join(' ');
 }
 
 export interface MatchableSong {
@@ -122,8 +125,8 @@ export interface SongMatch {
   score: number;
 }
 
-export function matchSongs(heard: string, songs: readonly MatchableSong[], bar: MatchBar = ASKED_BAR): SongMatch[] {
-  return songs.flatMap(song => song.sections.map((section, index) => ({ song, section: index, lines: section.lines, label: section.label, score: lyricScore(heard, section.lines.join(' '), bar) })))
+export function matchSongs(heard: string, songs: readonly MatchableSong[], bar: MatchBar = ASKED_BAR, language = 'en'): SongMatch[] {
+  return songs.flatMap(song => song.sections.map((section, index) => ({ song, section: index, lines: section.lines, label: section.label, score: lyricScore(heard, section.lines.join(' '), bar, language) })))
     .filter(match => match.score > 0)
     .sort((a, b) => b.score - a.score)
     .filter((match, index, all) => all.findIndex(other => other.song.id === match.song.id) === index)

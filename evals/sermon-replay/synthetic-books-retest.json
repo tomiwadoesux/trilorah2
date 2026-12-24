@@ -1,0 +1,46 @@
+{
+  "synthetic": true,
+  "model": "moonshine-small",
+  "recordings": [
+    {
+      "wavSha256": "6159ee7597d6709f381db6ae72a69edbe29a85e7a774e3afaba7fdcf343ed9e4",
+      "seconds": 74.31,
+      "frameMs": 256,
+      "peakOutstandingMs": 768
+    }
+  ],
+  "previews": {
+    "calls": 15,
+    "exactWithin8s": 15,
+    "under2s": 15,
+    "cleanUnder2s": 15,
+    "medianMatchedMs": 624,
+    "misses": [],
+    "controls": 2,
+    "controlsWithUnmatched": 0,
+    "unmatched": [],
+    "repeated": [],
+    "firstDelayMs": {
+      "Jonah 2:9": 576,
+      "Galatians 5:22": 296,
+      "Judges 6:12": 740,
+      "Zephaniah 3:17": 447,
+      "2 Peter 1:20": 661,
+      "3 John 1:4": 624,
+      "Esther 4:14": 579,
+      "Psalms 119:105": 785,
+      "Joel 2:28": 690,
+      "Colossians 3:15": 488,
+      "Nehemiah 8:10": 792,
+      "1 Peter 5:7": 603,
+      "Titus 2:11": 440,
+      "Matthew 5:44": 685,
+      "2 Samuel 7:22": 1088
+    }
+  },
+  "internalOnly": {
+    "exactInWindow": 15,
+    "missing": [],
+    "otherHypotheses": []
+  }
+}

@@ -38,13 +38,14 @@ import {
 type Ref = { book: string; chapter: number; verse: number | null }
 
 export interface TrainingSpeech {
+  id?: string
   start(onText: (text: string, isFinal: boolean) => void, onError: (e: Error) => void, device?: string, onStatus?: (s: string) => void): void
   stop(): void
 }
 
 export interface TrainingDeps {
   /** The engine that will listen, and which one it really is (Deepgram falls back to offline with no key). */
-  speech: (engine: TrainingEngine) => { engine: TrainingEngine; speech: TrainingSpeech }
+  speech: (engine: TrainingEngine, preacherId: string) => { engine: TrainingEngine; speech: TrainingSpeech }
   /** The live pipeline's text clean-up for this preacher, optionally with extra fixes on top. */
   transform: (preacherId: string, text: string, extra?: BookAlias[]) => string
   learn: (preacherId: string, alias: { heard: string; means: string }) => void
@@ -52,9 +53,10 @@ export interface TrainingDeps {
   save: (preacherId: string, record: TrainingSessionRecord) => void
 }
 
-/* How long to wait after the last words before judging a try. The offline
-   engine hears in ~5 s chunks, so a reference can straddle two of them. */
-const SETTLE_MS: Record<TrainingEngine, number> = { 'whisper-local': 6500, deepgram: 2200 }
+// A reference can straddle two 5 s Whisper chunks. Streaming providers
+// already give us an endpoint, so they need a shorter pause.
+const WHISPER_SETTLE_MS = 6500
+const STREAMING_SETTLE_MS = 2200
 const RESULT_MS = 1700
 /* A missed reference stays up a little longer; the screen's drain bar uses the same numbers. */
 const MISSED_EXTRA_MS = 600
@@ -146,7 +148,7 @@ export class VoiceTraining {
     const prompts = books.map(promptFor).filter((p): p is TrainingPrompt => !!p)
     if (!prompts.length) throw new Error('Choose at least one book to practise.')
     const run = ++this.generation
-    const chosen = this.deps.speech(engine)
+    const chosen = this.deps.speech(engine, preacherId)
     this.speech = chosen.speech
     this.fails = 0
     this.tries = []
@@ -249,7 +251,8 @@ export class VoiceTraining {
     const ref = detectIn(this.deps.transform(s.preacherId, s.heard), this.prompt)
     if (ref && answersPrompt(this.prompt, ref)) { this.succeed(ref); return }
     clearTimeout(this.settle)
-    this.settle = setTimeout(() => this.judge(), SETTLE_MS[s.engine])
+    const whisper = (this.speech?.id ?? s.engine) === 'whisper-local'
+    this.settle = setTimeout(() => this.judge(), whisper ? WHISPER_SETTLE_MS : STREAMING_SETTLE_MS)
   }
 
   private succeed(ref: Ref) {

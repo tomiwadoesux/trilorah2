@@ -5,7 +5,7 @@
  * Two uses:
  *   applyVocabulary()   post-correct a transcript: any span that SOUNDS
  *                       like a term is replaced by the term
- *   deepgramKeywords()  feed the same terms to Deepgram as keyword boosts
+ *   speechHints() in asr/ supplies phrases to Moonshine and Deepgram Nova-3
  *
  * Pure module: storage dir injected, no Electron. Persists to
  * <storageDir>/vocabulary/<safeId>.json.
@@ -167,22 +167,6 @@ export function applyVocabulary(text: string, terms: string[]): string {
     }
   }
   return out.join(' ')
-}
-
-/** Deepgram `keywords` params — one boosted word per distinct vocabulary word. */
-export function deepgramKeywords(terms: string[], boost = 2): string[] {
-  const seen = new Set<string>()
-  const out: string[] = []
-  for (const term of terms) {
-    for (const w of term.split(/\s+/)) {
-      const clean = w.replace(/[^\p{L}\p{M}\p{N}'-]/gu, '')
-      const key = clean.toLowerCase()
-      if (key.length < 3 || STOPLIST.has(key) || seen.has(key)) continue
-      seen.add(key)
-      out.push(`${clean}:${boost}`)
-    }
-  }
-  return out
 }
 
 export class VocabularyStore {

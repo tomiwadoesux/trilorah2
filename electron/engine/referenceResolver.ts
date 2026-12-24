@@ -21,6 +21,9 @@
  */
 
 import { bookIdMap } from '../data/books'
+import { VerseOrder } from './verseOrder'
+import type { BookCue, ChapterCue } from '../asr/bookCues'
+import type { VerseNumber } from '../asr/verseNumbers'
 import { CHAPTER_COUNTS } from '../../shared/chapterCounts'
 import { EN_NUMBER_WORDS, parseNumberWithTable, parseSpokenNumber } from '../../shared/spokenNumbers'
 export { parseSpokenNumber } from '../../shared/spokenNumbers'
@@ -296,10 +299,26 @@ interface BookMatch {
 
 const PENDING_TTL_MS = 90_000
 const HYPOTHESIS_TTL_MS = 8_000
+// A pause can end a recognizer segment in the middle of a range. Only
+// the immediately following speech can extend a single verse.
+type RangeStart = { book: string; chapter: number; verse: number }
+type Reading = { book: string | null; chapter: number | null; currentVerse: number | null; isRange: boolean }
+const RANGE_CONTINUATION_MS = 12_000
 /** How long "chapter N" may still mean the last book named — a sermon point, not a sentence. */
 const LAST_BOOK_TTL_MS = 15 * 60_000
 const DEDUP_WINDOW_MS = 4000
+// A number may arrive while the main recognizer is still transcribing
+// the previous utterance. Cover the audio queue plus a normal revision.
+const BOOK_AGREEMENT_MS = 1500
+const NUMBER_REVISION_MS = 12_000
+// A count after a person's name is common in service announcements.
+const COUNT_NOUNS = new Set(['copy', 'copies', 'tickets', 'minutes', 'hours', 'days', 'weeks',
+  'months', 'years', 'children', 'sons', 'daughters', 'chairs', 'dollars', 'pounds', 'naira'])
 const EN_FILLER = ['uh', 'um', 'ah', 'the', 'now', 'so', 'okay', 'well']
+type SplitChapter = { book: string; unit: number; at: number }
+const SPLIT_TENS_UNITS = new Set(['four', 'six', 'seven', 'eight', 'nine'])
+const SPLIT_TENS_ENDINGS = new Set(['ty', 'tee', 'tea', 'chief'])
+const VERSE_INTRO = new Set(['i', 'm', 'am', 'we', 're', 'are', 'reading', 'read', 'from', 'and', 'now', 'look', 'looking', 'at', 'the'])
 
 export interface ResolverOptions {
   /** Consulted before emitting a bare book mention. Default: allow. */
@@ -308,6 +327,9 @@ export interface ResolverOptions {
   now?: () => number
   /** Active language pack (English base always stays on). */
   pack?: LanguagePack | null
+  /** Check possible spoken number repairs against the open Bible. */
+  verseExists?: (book: string, chapter: number, verse: number) => boolean
+  verseTexts?: (book: string, chapter: number, verse: number) => string[]
 }
 
 export class SpokenReferenceResolver {
@@ -366,9 +388,44 @@ export class SpokenReferenceResolver {
    *  that reading has moved past it. That boundary lets a complete reference
    *  reach preview while the preacher continues the sentence. */
   private heldEmit: (() => void) | null = null
+  private heldNumber: number | null = null
+  private heldAddress: string | null = null
+  private bookCue: { key: string; at: number; cue: BookCue } | null = null
+  private chapterCue: (ChapterCue & { at: number }) | null = null
+  private introductionFragment: { prefix: string; at: number } | null = null
+  private orphanChapter: { chapter: number; at: number; verse?: number } | null = null
+  private numberCue: (VerseNumber & { at: number; waitingChapter?: string }) | null = null
+  private audioReading: (RangeStart & { at: number }) | null = null
   private heldAt = 0
-  /** A closed reference already delivered during this same ASR utterance. */
-  private earlyEmitKey = ''
+  // Each partial can replay a whole list. Remember each position so an
+  // unchanged prefix doesn't re-stage older verses ahead of the new one.
+  private earlyEmits: string[] = []
+  private referenceIndex = 0
+  private interimOpening: string[] = []
+  private openingAddress: RangeStart | null = null
+  private disputedBook: string | null = null
+  private spokenZero: { book: string; unit: number } | null = null
+  private draftName: string | null = null
+  private interimNumber: { value: number; updates: number } | null = null
+  private verseCue: 'none' | 'open' | 'lost' = 'none'
+  private interimRange = ''
+  private interimRangeAt = 0
+  private heldRecovery: string | null = null
+  private replacedOpening = false
+  private namedChapterDraft = false
+  private interimVerse = false
+  private rangeStart: (RangeStart & { at: number }) | null = null
+  private nextRangeStart: typeof this.rangeStart = null
+  private splitChapter: SplitChapter | null = null
+  private bookIntroduction: { book: string; at: number } | null = null
+  private readonly verseOrder = new VerseOrder()
+  private get adjacentBook() {
+    return this.pendingAdjacent && !this.pendingChapter && this.now() - this.pendingAt < 4000
+      ? this.pendingBook : null
+  }
+  get awaitingChapter() { return this.verseOrder.waiting || !!this.adjacentBook }
+  private readonly verseExists: ResolverOptions['verseExists']
+  private readonly verseTexts: ResolverOptions['verseTexts']
 
   /** Whether the chunk being walked right now was the recogniser's final. */
   private utteranceFinal = true
@@ -384,6 +441,8 @@ export class SpokenReferenceResolver {
   constructor(onDetection: VerseCallback, opts: ResolverOptions = {}) {
     this.onDetection = onDetection
     this.bareBookGate = opts.bareBookGate ?? (() => true)
+    this.verseExists = opts.verseExists
+    this.verseTexts = opts.verseTexts
     this.now = opts.now ?? Date.now
     const pack = opts.pack ?? null
 
@@ -406,22 +465,183 @@ export class SpokenReferenceResolver {
   }
 
   reset(): void {
+    this.verseOrder.reset()
+    this.audioReading = this.numberCue = null
+    this.bookCue = this.orphanChapter = null
+    this.chapterCue = this.introductionFragment = null
+    this.bookIntroduction = null
+    this.splitChapter = null
+    this.rangeStart = null
+    this.nextRangeStart = null
     this.pendingBook = null
     this.pendingChapter = null
     this.pendingAt = 0
     this.pendingAdjacent = false
     // An abandoned utterance must not surface later behind the next one.
     this.heldEmit = null
-    this.earlyEmitKey = ''
+    this.clearInterim()
+  }
+
+  private clearInterim(): void {
+    this.earlyEmits = []
+    this.interimOpening = []
+    this.openingAddress = null
+    this.disputedBook = null
+    this.spokenZero = null
+    this.draftName = null
+    this.interimNumber = null
+    this.verseCue = 'none'
+    this.interimRange = ''
+    this.heldRecovery = null
+    this.replacedOpening = false
+    this.namedChapterDraft = false
+    this.interimVerse = false
+  }
+
+  /** A constrained decoder can hear a plausible but entirely different
+   * book. Join on the full address, including ordinals and both endpoints.
+   * The two workers can arrive in either order. */
+  processBookCue(cue: BookCue | ChapterCue, catchingUp = false): boolean {
+    const now = this.now()
+    if (!('verse' in cue)) {
+      this.chapterCue = { ...cue, at: now }
+      return false
+    }
+    const { book, chapter, verse, endVerse } = cue
+    this.bookCue = null
+    if (bookIdMap[book] === undefined || !this.verseExists?.(book, chapter, verse) ||
+        (endVerse != null && (endVerse <= verse || !this.verseExists(book, chapter, endVerse)))) return false
+    const key = `${book}|${chapter}|${verse}|${endVerse ?? ''}`
+    this.bookCue = { key, at: now, cue }
+    if (this.joinSplitCall(now)) return true
+    if (this.replacedOpening) return false
+    if (this.heldEmit && now - this.heldAt < BOOK_AGREEMENT_MS) {
+      if (this.heldAddress !== key) {
+        // A later draft may have reversed the range just before the
+        // independent confirmation of the previous, ascending endpoint.
+        if (this.heldRecovery !== key || now - this.interimRangeAt >= BOOK_AGREEMENT_MS) return false
+        this.heldEmit = null
+        this.commit(book, chapter, verse, endVerse ?? null, 0.95, now, true)
+        return true
+      }
+      const finish = this.heldEmit
+      this.heldEmit = null
+      finish()
+      return true
+    }
+    // Only two actual spoken calls can get ahead of a stalled transcript.
+    // A high decoder score for a single call is still a closed-vocabulary
+    // guess. Never promote a phonetic spelling or override an active draft.
+    if (!catchingUp || cue.evidence !== 'repeat' || cue.alias || this.heldEmit ||
+        this.partialContext || key === this.lastEmitKey) return false
+    this.referenceIndex = 0
+    this.commit(book, chapter, verse, endVerse ?? null, 0.95, now, true)
+    this.rangeStart = this.nextRangeStart
+    this.pendingAdjacent = false
+    return true
+  }
+
+  // A clipped introduction can leave “chapter forty” attached to Mark,
+  // which has no such chapter. Repair only an otherwise unresolvable call.
+  // The separate recognizer must hear a book immediately before “chapter”,
+  // and Moonshine must independently supply both marked numbers.
+  private joinSplitCall(now: number): boolean {
+    const orphan = this.orphanChapter
+    const heard = this.bookCue
+    if (!orphan?.verse || now - orphan.at > 5000 || !heard || now - heard.at >= BOOK_AGREEMENT_MS) return false
+    const { cue } = heard
+    if (!cue.crossLine || !cue.explicitChapter || !cue.explicitVerse || cue.alias || cue.endVerse ||
+        cue.chapter !== orphan.chapter || cue.verse !== orphan.verse) return false
+    this.orphanChapter = null
+    this.heldEmit = null
+    this.commit(cue.book, cue.chapter, cue.verse, null, 0.95, now, true)
+    this.pendingAdjacent = false
+    this.rangeStart = this.nextRangeStart
+    if (this.partialContext) Object.assign(this.partialContext, {
+      pendingBook: cue.book, pendingChapter: cue.chapter, pendingAt: now, pendingAdjacent: false
+    })
+    return true
+  }
+
+  /** The number decoder cannot name a book. A single cue can only confirm
+   * a Moonshine number. A repeated cue can continue a recent reading when
+   * both the session and resolver agree on the preceding verse. */
+  processNumber(cue: VerseNumber, reading: Reading): boolean {
+    const now = this.now()
+    const { verse, evidence } = cue
+    if (!Number.isInteger(verse) || verse < 1 || verse > 99) return false
+    const prior = this.numberCue
+    // An unfinished filler such as "oh" can momentarily break adjacency.
+    // Take the confirmed context from before that replaceable draft.
+    const openChapter = this.partialContext?.pendingAdjacent ?? this.pendingAdjacent
+    this.numberCue = {
+      ...cue, at: now,
+      waitingChapter: openChapter && evidence === 'single' ? this.lastEmitKey : undefined
+    }
+    if (this.verseOrder.waiting) return false
+    if (this.heldEmit && this.heldNumber === verse && now - this.heldAt < 1500 && !this.replacedOpening) {
+      const finish = this.heldEmit
+      this.heldEmit = null
+      finish()
+      return true
+    }
+    const { book, chapter, currentVerse: previous } = reading
+    if (evidence === 'isolated') {
+      // Moonshine may finalize a garbled fragment between the two
+      // number messages. Preserve the link only if the first message
+      // arrived at the open chapter and the address has not changed.
+      const aligned = prior?.waitingChapter === this.lastEmitKey && prior.verse === verse &&
+        now - prior.at < 1500
+      if (!book || !chapter || previous || this.lastEmitKey !== `${book}|${chapter}|null|` ||
+          this.pendingBook !== book || this.pendingChapter !== chapter || (!this.pendingAdjacent && !aligned) ||
+          now - this.pendingAt > 2000 || !this.verseExists?.(book, chapter, verse)) return false
+      this.heldEmit = null
+      this.commit(book, chapter, verse, null, 0.95, now, false)
+      this.pendingAdjacent = false
+      this.rangeStart = this.nextRangeStart
+      return true
+    }
+    // A partial can rewrite an opening into a numbered book before the
+    // second "verse" reaches us. Only an adjacent repeated call may use
+    // the context saved before that revision. A named chapter takes priority.
+    const anchor = this.replacedOpening && !this.namedChapterDraft && this.partialContext &&
+      previous && verse === previous + 1 ? this.partialContext : {
+        pendingBook: this.pendingBook, pendingChapter: this.pendingChapter, pendingAt: this.pendingAt
+      }
+    if (evidence === 'single' || !book || !chapter || !previous || reading.isRange || verse <= previous ||
+        this.lastEmitKey !== `${book}|${chapter}|${previous}|` ||
+        anchor.pendingBook !== book || anchor.pendingChapter !== chapter ||
+        now - anchor.pendingAt > PENDING_TTL_MS || !this.verseExists?.(book, chapter, verse)) return false
+    // A jump over any verses requires both numbers to match. Only the
+    // next verse may use a repeated cue before the second number is done.
+    if (evidence !== 'pair' && verse !== previous + 1) return false
+    this.audioReading = { book, chapter, verse, at: now }
+    this.heldEmit = null
+    this.referenceIndex = 0
+    this.commit(book, chapter, verse, null, 0.95, now, false)
+    this.rangeStart = this.nextRangeStart
+    this.pendingAdjacent = false
+    if (this.partialContext) {
+      this.partialContext.pendingAt = now
+      this.partialContext.pendingAdjacent = false
+    }
+    return true
   }
 
   /** Feed one ASR chunk. Partial chunks refresh state; finals detect fully. */
   process(text: string, isFinal: boolean): boolean {
+    // A final may change "looking at Isaiah" to "look at that, I say".
+    // Keep an introduced book only as a candidate for the very next
+    // explicit chapter. Never use this to fill in a bare number.
+    const introduction = isFinal && this.partialContext && !this.partialContext.pendingBook &&
+      this.pendingBook && !this.pendingChapter && this.pendingAdjacent &&
+      this.interimOpening.some(word => ['look', 'looking', 'turn', 'open'].includes(word))
+      ? { book: this.pendingBook, at: this.pendingAt } : null
     // Each partial replaces the recognizer's previous hypothesis.
     if (this.partialContext) {
       const words = mergeCompounds(normalizeWords(text), this.compounds)
       // A provider can split "John ... chapter three" into separate chunks.
-      const continuation = isFinal && this.pendingBook && this.now() - this.pendingAt <= PENDING_TTL_MS &&
+      const continuation = isFinal && !this.interimVerse && this.pendingBook && this.now() - this.pendingAt <= PENDING_TTL_MS &&
         (this.chapterWords.has(words[0]) || this.verseWords.has(words[0])) &&
         this.findBookMatches(words).length === 0
       if (!continuation) Object.assign(this, this.partialContext)
@@ -434,9 +654,12 @@ export class SpokenReferenceResolver {
         pendingAdjacent: this.pendingAdjacent
       }
     }
+    this.interimVerse = false
     if (text.trim()) this.heldEmit = null
     this.explicitBook = false
     this.committedVerse = false
+    this.referenceIndex = 0
+    this.nextRangeStart = null
     this.utteranceFinal = isFinal
     try {
       if (text.trim()) this.walkChunk(text, isFinal)
@@ -451,7 +674,9 @@ export class SpokenReferenceResolver {
         if (this.now() - this.heldAt <= HYPOTHESIS_TTL_MS) held()
       }
       if (isFinal) {
-        this.earlyEmitKey = ''
+        this.bookIntroduction = !this.pendingBook && !this.committedVerse ? introduction : null
+        if (text.trim() || this.committedVerse) this.rangeStart = this.nextRangeStart
+        this.clearInterim()
         this.partialContext = null
         // Bare numbers may finish a chapter-only reference, not reopen one
         // that already has a verse in a different utterance.
@@ -461,19 +686,53 @@ export class SpokenReferenceResolver {
     return this.committedVerse
   }
 
-  discardPartial(): void {
+  /** A strong final reading can refresh the last reference for "verse N".
+   * Return true only when repairing a nonexistent chapter/verse combination. */
+  confirmQuotation(book: string, chapter: number, verse: number, exists: (book: string, chapter: number, verse: number) => boolean): boolean {
+    const pending = this.pendingChapter
+    if (this.partialContext || (this.pendingBook && this.pendingBook !== book)) return false
+    const now = this.now()
+    // The preacher may read the announced verse again after a long pause.
+    // Keep the explicit "verse" requirement even when the chapter is fresh.
+    if (this.lastBook === book && now - this.lastBookAt <= LAST_BOOK_TTL_MS &&
+        this.lastEmitKey === `${book}|${chapter}|${verse}|` && (!pending || pending === chapter)) {
+      this.pendingBook = book
+      this.pendingChapter = chapter
+      this.pendingAt = now
+      this.pendingAdjacent = false
+      return false
+    }
+    if (!pending || this.pendingBook !== book || pending === chapter ||
+        now - this.pendingAt > PENDING_TTL_MS || this.lastEmitKey !== `${book}|${pending}|${verse}|` ||
+        exists(book, pending, verse) || !exists(book, chapter, verse)) return false
+    this.pendingChapter = chapter
+    this.pendingAt = now
+    this.rangeStart = null
+    return true
+  }
+
+  discardPartial(jump?: RangeStart): void {
+    this.verseOrder.reset()
+    this.audioReading = this.numberCue = null
+    this.bookCue = this.orphanChapter = null
+    this.chapterCue = this.introductionFragment = null
+    this.bookIntroduction = null
+    this.splitChapter = null
+    // A numbered command can finish "Ezekiel chapter 34" in its own
+    // chunk. It still starts a range if the next words are "to verse 26".
+    this.rangeStart = jump ? { ...jump, at: this.now() } : null
     if (this.partialContext) Object.assign(this, this.partialContext)
     this.partialContext = null
     this.heldEmit = null
-    this.earlyEmitKey = ''
+    this.clearInterim()
   }
 
   private walkChunk(text: string, isFinal: boolean): void {
     const now = this.now()
     if (this.pendingBook && now - this.pendingAt > PENDING_TTL_MS) {
-      const delivered = this.earlyEmitKey
+      const delivered = this.earlyEmits
       this.reset()
-      this.earlyEmitKey = delivered
+      this.earlyEmits = delivered
     }
 
     // Chinese path first (no word boundaries); the word path still runs
@@ -484,7 +743,173 @@ export class SpokenReferenceResolver {
 
     const rawWords = mergeCompounds(normalizeWords(text), this.compounds)
     if (rawWords.length === 0) return
+    const start = this.rangeStart
+    if (start && now - start.at <= RANGE_CONTINUATION_MS && this.rangeWords.has(rawWords[0])) {
+      // Only a leading "to/through [verse] N" continues a reading. "Go
+      // to verse N", a new book, and a standalone "verse N" stay separate.
+      const offset = this.verseWords.has(rawWords[1]) ? 2 : 1
+      const end = this.parseNum(rawWords, offset)
+      if (end) {
+        const rest = rawWords.slice(offset + end.consumed)
+        const closed = rest.length > 0 && !this.parseNum(rest, 0)
+        if (end.value > start.verse) this.emit(start.book, start.chapter, start.verse, end.value, 0.95, now, closed)
+        if (!isFinal && !closed) return
+        rawWords.splice(0, offset + end.consumed)
+        if (!rawWords.length) return
+      }
+    }
+    // Accept split syllables only beside a marked reference. A comment
+    // about the pronunciation of a name is not a request to change books.
     const books = this.findBookMatches(rawWords)
+    if (!books.length && (rawWords.includes('verse') || rawWords.includes('chapter'))) {
+      for (let i = 0; i < rawWords.length - 2; i++) {
+        if (['na', 'nah', 'nay'].includes(rawWords[i]) && ['hum', 'hoom', 'whom'].includes(rawWords[i + 1]) &&
+            ['chapter', 'verse', 'verses'].includes(rawWords[i + 2]) && this.parseNum(rawWords, i + 3)) {
+          books.push({ canonical: 'Nahum', start: i, end: i + 2 })
+          break
+        }
+      }
+    }
+    const agreement = this.numberCue && this.chapterCue && now - this.numberCue.at < 3500 &&
+      now - this.chapterCue.at < BOOK_AGREEMENT_MS ? { ...this.chapterCue, verse: this.numberCue.verse } : undefined
+    const ordered = this.verseOrder.read(rawWords, books, isFinal, now, this.verseTexts, agreement, this.adjacentBook)
+    if (ordered !== undefined) {
+      if (!ordered) {
+        if (this.verseOrder.waiting && books.length) {
+          this.pendingBook = books[books.length - 1].canonical
+          this.pendingChapter = null
+          this.pendingAt = now
+          this.pendingAdjacent = false
+        }
+        return
+      }
+      const { book, chapter, verse, endVerse } = ordered
+      if (this.verseExists && (!this.verseExists(book, chapter, verse) ||
+          (endVerse && !this.verseExists(book, chapter, endVerse)))) return
+      this.explicitBook = true
+      // A leading verse number cannot confirm an unfinished "chapter
+      // twenty ... three". Only the complete address can close it early.
+      this.emit(book, chapter, verse, endVerse ?? null, 0.95, now, ordered.closed, !ordered.closed)
+      return
+    }
+    if (books.length && !rawWords.some(w => this.chapterWords.has(w) || this.verseWords.has(w)) &&
+        /\b(?:pronounce|pronounced|pronunciation|american english|british english)\b/.test(rawWords.join(' '))) return
+    // The final can change a correctly recognised name's vowels. Recover
+    // the earlier spelling only when the independent decoder heard the same
+    // book and chapter, and both numbers are explicitly marked in this line.
+    if (!isFinal && books.length) this.draftName = books.length === 1 ? books[0].canonical : null
+    const named = this.chapterCue
+    if (isFinal && !books.length && named && this.draftName === named.book &&
+        now - named.at < BOOK_AGREEMENT_MS && rawWords[1] === 'chapter' &&
+        /^[a-z]{5,}$/.test(rawWords[0]) && /^[a-z]{5,}$/i.test(named.book) &&
+        rawWords[0].replace(/[aeiou]/g, '') === named.book.toLowerCase().replace(/[aeiou]/g, '')) {
+      const n = this.parseNum(rawWords, 2)
+      if (n?.value === named.chapter && this.verseWords.has(rawWords[2 + n.consumed])) {
+        const verse = this.parseNum(rawWords, 3 + n.consumed)
+        if (verse && this.verseExists?.(named.book, named.chapter, verse.value)) {
+          books.push({ canonical: named.book, start: 0, end: 1 })
+        }
+      }
+    }
+    // “We're looking at ...” may end with a phonetic transcription of
+    // the name. Require the next line to confirm the exact chapter, a
+    // matching name prefix and an explicit chapter from the audio decoder.
+    const fragment = this.introductionFragment
+    if (isFinal) {
+      const intro = !books.length && /(?:^| )(?:looking at|look at|open to|turn to) (?:the book of )?([a-z]{3,})(?: [a-z]+)?$/.exec(rawWords.join(' '))
+      this.introductionFragment = intro ? { prefix: intro[1].slice(0, 3), at: now } : null
+    }
+    if (books.length) this.orphanChapter = null
+    if (isFinal && !books.length && rawWords[0] === 'chapter') {
+      const n = this.parseNum(rawWords, 1)
+      const heard = this.chapterCue
+      if (n && n.consumed + 1 === rawWords.length && fragment && now - fragment.at < 5000 &&
+          heard && now - heard.at < BOOK_AGREEMENT_MS && heard.chapter === n.value &&
+          heard.book.toLowerCase().startsWith(fragment.prefix) && this.verseExists?.(heard.book, n.value, 1)) {
+        this.pendingBook = heard.book
+        this.pendingAt = now
+      }
+      const limit = this.pendingBook && CHAPTER_COUNTS[bookIdMap[this.pendingBook]]
+      this.orphanChapter = n && n.consumed + 1 === rawWords.length && (!limit || n.value > limit)
+        ? { chapter: n.value, at: now } : null
+    } else if (this.orphanChapter) {
+      const marker = rawWords.findIndex(w => this.verseWords.has(w))
+      const n = marker >= 0 && rawWords.slice(0, marker).every(w => VERSE_INTRO.has(w))
+        ? this.parseNum(rawWords, marker + 1) : null
+      this.orphanChapter.verse = n && marker + 1 + n.consumed === rawWords.length ? n.value : undefined
+      if (this.joinSplitCall(now)) return
+      if (isFinal && !this.orphanChapter.verse) this.orphanChapter = null
+    }
+    // Sometimes the chapter and verse are in separate lines and the
+    // second starts "was five". Require a fresh chapter-only address,
+    // agreement on the actual number and a valid verse in that chapter.
+    if (!books.length && this.pendingBook && this.pendingChapter && this.pendingAdjacent &&
+        now - this.pendingAt < 3000 && this.numberCue && now - this.numberCue.at < 1500 &&
+        this.lastEmitKey === `${this.pendingBook}|${this.pendingChapter}|null|` &&
+        ['was', 'worse', 'versus'].includes(rawWords[0])) {
+      const n = this.parseNum(rawWords, 1)
+      if (n && n.value === this.numberCue.verse && n.consumed + 1 === rawWords.length &&
+          this.verseExists?.(this.pendingBook, this.pendingChapter, n.value)) {
+        this.emit(this.pendingBook, this.pendingChapter, n.value, null, 0.95, now, true)
+        return
+      }
+    }
+    // Do not let a trailing, conflicting "in verse ..." fragment undo
+    // the audio-confirmed call. A new book or explicit navigation wins.
+    const recent = this.audioReading
+    if (recent && now - recent.at < 5500 && !books.length && !rawWords.includes('chapter') &&
+        !rawWords.some(word => ['back', 'return', 'go', 'turn', 'sorry'].includes(word))) {
+      const marker = rawWords.indexOf('verse')
+      const n = this.parseNum(rawWords, marker + 1)
+      if (marker > 0 && rawWords[marker - 1] === 'in' && n && n.value < recent.verse - 1) return
+    }
+    const introduced = this.bookIntroduction
+    if (introduced && !books.length && !this.pendingBook && rawWords[0] === 'chapter' &&
+        now - introduced.at <= HYPOTHESIS_TTL_MS) {
+      const number = this.parseNum(rawWords, 1)
+      if (number && number.value > 0 && number.value <= (CHAPTER_COUNTS[bookIdMap[introduced.book]] ?? 0)) {
+        this.pendingBook = introduced.book
+        this.pendingAt = now
+      }
+    }
+    if (!isFinal) {
+      // A recognizer can rewrite a whole phrase as a different book
+      // before settling on "verse 29". Wait out that unstable opening.
+      const first = books[0]
+      this.namedChapterDraft = !!first && rawWords.includes('chapter')
+      if (first && this.interimOpening[first.start] && rawWords[first.start] !== this.interimOpening[first.start] &&
+          this.pendingBook && first.canonical !== this.pendingBook) this.replacedOpening = true
+      if (rawWords.length >= 3) this.interimOpening = rawWords.slice(0, 3)
+      // A recognizer can lose an otherwise stable number when finalizing.
+      // Keep only the most recent explicit "in verse N" in this utterance.
+      const marker = rawWords.lastIndexOf('verse')
+      if (marker === rawWords.length - 1) this.verseCue = 'open'
+      else if (marker < 0 && this.verseCue === 'open') this.verseCue = 'lost'
+      if (marker > 0 && rawWords[marker - 1] === 'in') {
+        const number = this.parseNum(rawWords, marker + 1)
+        if (number && !this.parseNum(rawWords, marker + 1 + number.consumed)) {
+          const updates = this.interimNumber?.value === number.value ? this.interimNumber.updates + 1 : 1
+          this.interimNumber = { value: number.value, updates }
+        }
+      }
+    } else if (this.pendingBook && this.pendingChapter && !books.length) {
+      const marker = rawWords.lastIndexOf('verse')
+      if (marker > 0 && rawWords[marker - 1] === 'in') {
+        const value = this.parseNum(rawWords, marker + 1)
+        const [book, chapter, previous] = this.lastEmitKey.split('|')
+        if (value && book === this.pendingBook && Number(chapter) === this.pendingChapter &&
+            value.value < Number(previous) - 1) {
+          // Avoid an abrupt backwards jump when the cue disappeared or a
+          // garbled repeat changes its number only in the final transcript.
+          const end = marker + 1 + value.consumed
+          if (marker === 1 && this.verseCue === 'lost' && !this.interimNumber && end === rawWords.length) return
+          if (marker === 3 && this.interimNumber && this.interimNumber.value !== value.value &&
+              this.parseNum(rawWords, 1)?.value === value.value &&
+              (end === rawWords.length || (end === rawWords.length - 1 && rawWords[end] === 'but'))) return
+        }
+      }
+    }
+    if (this.replacedOpening && books.length === 1 && this.confirmContinuation(rawWords, books[0], now)) return
     this.explicitBook ||= books.length > 0
 
     // Strip book-name words BEFORE number extraction, so "1 John 3 16"
@@ -504,7 +929,117 @@ export class SpokenReferenceResolver {
       }
     }
 
+    this.resolveSplitChapter(stripped, isFinal, now)
     this.walk(stripped, isFinal, now)
+  }
+
+  /** An interim "looking at" can turn into "Luke 18". Resolve an unstable
+   * book only with a spoken number and a reading unique to one candidate. */
+  private confirmContinuation(words: string[], other: BookMatch, now: number): boolean {
+    const { pendingBook: book, pendingChapter: chapter, verseTexts } = this
+    if (!verseTexts || !book || !chapter ||
+        book === other.canonical || other.start > 2 || words.includes('chapter')) return false
+    const alternate = this.parseNum(words, other.end)
+    if (!alternate) return false
+    let marker = other.end + alternate.consumed
+    if (words[marker] === 'at') marker++
+    if (words[marker] !== 'verse') return false
+    const v = this.parseNum(words, marker + 1)
+    if (!v) return false
+    let start = marker + 1 + v.consumed
+    if (words[start] === 'in' && words[start + 1] === 'verse') {
+      // A repeated next verse can belong to the passage already being
+      // read. Require the number twice and check the ensuing reading.
+      const repeat = this.parseNum(words, start + 2)
+      const alreadyConfirmed = this.earlyEmits[0] === `${book}|${chapter}|${v.value}|` ||
+        this.confirmedNumber(book, chapter, v.value, now)
+      if (!repeat || repeat.value !== v.value ||
+          (!alreadyConfirmed && this.lastEmitKey !== `${book}|${chapter}|${v.value - 1}|`)) return false
+      start += 2 + repeat.consumed
+    } else {
+      if (!this.pendingAdjacent || now - this.pendingAt > 15_000 || words.lastIndexOf('verse') !== marker) return false
+      if (['he', 'it', 'she'].includes(words[start])) start++
+      if (!['says', 'said', 'reads', 'saith'].includes(words[start])) return false
+      start++
+    }
+    const first = words.slice(start, start + 3)
+    if (!this.matchesOpening(book, chapter, v.value, first) ||
+        this.matchesOpening(other.canonical, alternate.value, v.value, first)) return false
+    this.commit(book, chapter, v.value, null, 0.95, now, false)
+    return true
+  }
+
+  private confirmedNumber(book: string, chapter: number | null, verse: number | null, now: number): boolean {
+    const r = this.audioReading
+    return !!r && now - r.at < NUMBER_REVISION_MS && r.book === book && r.chapter === chapter && r.verse === verse
+  }
+
+  private matchesOpening(book: string, chapter: number, verse: number, words: string[]): boolean {
+    if (!this.verseTexts || words.length < 3 || !words.some(word => word.length >= 4)) return false
+    return this.verseTexts(book, chapter, verse).some(text => {
+      const opening = normalizeWords(text)
+      return words.every((word, i) => word === opening[i])
+    })
+  }
+
+  /** The recognizer can split the last syllable of a spoken multiple of
+   * ten ("chapter four, chief"). Hold the fragment through one segment.
+   * Only an explicit verse that rules out the literal chapter can select
+   * the larger number. Never replace words in the operator's transcript. */
+  private resolveSplitChapter(
+    tokens: { word: string; bookBoundary: BookMatch | null }[], isFinal: boolean, now: number
+  ): void {
+    if (!this.verseExists) return
+    const carried = this.splitChapter
+    if (isFinal) this.splitChapter = null
+    const index = tokens.findIndex(t => t.word === 'chapter')
+    let fragment: SplitChapter
+    let after: number
+    if (index !== -1) {
+      if (!SPLIT_TENS_UNITS.has(tokens[index + 1]?.word) || !SPLIT_TENS_ENDINGS.has(tokens[index + 2]?.word)) return
+      const unit = EN_NUMBER_WORDS[tokens[index + 1].word]
+      const book = tokens[index - 1]?.bookBoundary?.canonical ?? (index === 0 ? this.pendingBook : null)
+      if (!book || unit * 10 > (CHAPTER_COUNTS[bookIdMap[book]] ?? 0)) return
+      fragment = { book, unit, at: now }
+      after = index + 3
+      if (after === tokens.length) {
+        // Drop the ambiguous chapter as well as its book token. Otherwise
+        // the chapter timer could offer verse one before we hear the verse.
+        tokens.splice(Math.max(0, index - 1))
+        if (isFinal) {
+          this.splitChapter = fragment
+          this.pendingBook = book
+          this.pendingAt = now
+          this.pendingAdjacent = false
+          this.pendingChapter = null
+        }
+        return
+      }
+    } else {
+      if (!carried || this.pendingBook !== carried.book || now - carried.at > HYPOTHESIS_TTL_MS) return
+      fragment = carried
+      after = 0
+    }
+    while (after < tokens.length && VERSE_INTRO.has(tokens[after].word)) after++
+    if (!['verse', 'verses'].includes(tokens[after]?.word)) return
+    const verse = this.parseNum(tokens.map(t => t.word), after + 1)
+    if (!verse) return
+    const { book, unit } = fragment
+    let chapter = unit
+    if (!this.verseExists(book, chapter, verse.value)) {
+      chapter *= 10
+      if (!this.verseExists(book, chapter, verse.value)) return
+      const range = this.readRange(tokens, after + 1 + verse.consumed) ??
+        this.readAndPair(tokens, after + 1 + verse.consumed, verse.value)
+      if (range && (range.end < verse.value || !this.verseExists(book, chapter, range.end))) return
+    }
+    if (index === -1) {
+      this.pendingBook = book
+      this.pendingChapter = chapter
+      this.pendingAt = now
+    } else {
+      tokens.splice(index + 1, after - index - 1, { word: String(chapter), bookBoundary: null })
+    }
   }
 
   /** Find book-name matches in the word stream (longest alias wins, no overlap). */
@@ -575,6 +1110,36 @@ export class SpokenReferenceResolver {
     }
   }
 
+  /** A three-digit chapter can be spoken digit by digit. Do not treat
+   * "one of N" on its own as a request for either chapter 1 or 10N.
+   * A dropped middle zero needs evidence in this very utterance and an
+   * explicit verse which rules out the shorter chapters in the local Bible. */
+  private hundredsChapter(
+    tokens: { word: string; bookBoundary: BookMatch | null }[], start: number, book: string
+  ): 'hold' | void {
+    if (CHAPTER_COUNTS[bookIdMap[book]] < 100) return
+    const at = this.chapterWords.has(tokens[start]?.word) ? start + 1 : start
+    if (!/^(?:one|1)$/.test(tokens[at]?.word)) return
+    const middle = tokens[at + 1]?.word
+    const pronounced = /^(?:oh|o|zero|0)$/.test(middle)
+    const spaced = pronounced || middle === 'of'
+    if (!spaced && this.spokenZero?.book !== book) return
+    const words = tokens.map(t => t.word)
+    const end = at + (spaced ? 3 : 2)
+    const unit = this.parseNum(words, end - 1)
+    if (!unit || unit.consumed !== 1 || unit.value < 0 || unit.value > 9) return
+    const chapter = 100 + unit.value
+    if (spaced && !this.utteranceFinal) this.spokenZero = { book, unit: unit.value }
+    if (!pronounced) {
+      const verse = this.verseWords.has(words[end]) && this.parseNum(words, end + 1)
+      if (!spaced && (this.spokenZero?.unit !== unit.value || !verse)) return
+      const exists = this.verseExists
+      if (!verse || !exists || exists(book, 1, verse.value) || exists(book, 10 + unit.value, verse.value) ||
+          !exists(book, chapter, verse.value)) return 'hold'
+    }
+    tokens.splice(at, end - at, { word: String(chapter), bookBoundary: null })
+  }
+
   /* ---------------------- word-mode walk ---------------------- */
 
   private walk(
@@ -583,22 +1148,88 @@ export class SpokenReferenceResolver {
     now: number
   ): void {
     let i = 0
+    const firstBook = !isFinal && !this.earlyEmits.length ? tokens.findIndex(t => t.bookBoundary) : -1
+    let range: { book: string; chapter: number; verse: number; end: number; after: number; repeats: number } | null = null
 
     while (i < tokens.length) {
       const t = tokens[i]
 
       if (t.bookBoundary) {
         const book = t.bookBoundary.canonical
-        // "Psalm twenty three" — the number directly after Psalms is a chapter.
+        if (this.hundredsChapter(tokens, i + 1, book) === 'hold') {
+          // Leave subsequent named books available to the ordinary parser.
+          do { i++ } while (i < tokens.length && !tokens[i].bookBoundary)
+          continue
+        }
+        const after = this.readReferenceNumbers(tokens, i + 1, book)
+        // A recognizer can rewrite an ordinary number as several plausible
+        // calls in succession. If BOTH coordinates of the first named call
+        // changed, even a repeated range can be an unstable intermediate.
+        // Later books in a spoken list are separate calls, not revisions.
+        if (i === firstBook && after?.explicit && after.verse) {
+          const prev = this.openingAddress
+          if (prev?.book === book && prev.chapter !== after.chapter && prev.verse !== after.verse) {
+            this.disputedBook = book
+          }
+          this.openingAddress = { book, chapter: after.chapter, verse: after.verse }
+        }
+        // Don't let an impossible correction replace the context for "verse N".
+        if (this.disputedBook === book && after?.verse && this.verseExists &&
+            !this.verseExists(book, after.chapter, after.verse)) {
+          i += 1 + after.consumed
+          continue
+        }
+        // “Give James two copies” must never start the chapter timer.
+        if (after && !after.explicit && COUNT_NOUNS.has(tokens[i + 1 + after.consumed]?.word)) {
+          i += 1 + after.consumed
+          continue
+        }
+        // Repeating a range can yield a different number while the ASR
+        // settles, or a truncated last digit. Keep the complete range.
+        if (after?.verse && after.rangeEnd) {
+          const next = i + 1 + after.consumed
+          if (range && range.book === book && (range.after === i || (range.after + 1 === i &&
+              (this.connectors.has(tokens[i - 1].word) || tokens[i - 1].word === 'in')))) {
+            const sameChapter = range.chapter === after.chapter
+            const sameStart = range.verse === after.verse
+            const sameEnd = range.end === after.rangeEnd
+            const repeat = sameChapter && sameStart && sameEnd
+            const truncated = sameChapter && sameStart && after.rangeEnd < after.verse
+            const revisedStart = !isFinal && !after.explicit && sameChapter && sameEnd
+            const revisedChapter = !after.explicit && range.repeats >= 2 && sameStart && sameEnd
+            if (repeat || truncated || revisedStart || revisedChapter) {
+              if (repeat) range.repeats++
+              range.after = next
+              i = next
+              continue
+            }
+          }
+          range = { book, chapter: after.chapter, verse: after.verse, end: after.rangeEnd, after: next, repeats: 1 }
+        } else range = null
         this.pendingBook = book
         this.pendingChapter = null
         this.pendingAt = now
         this.pendingAdjacent = true
 
-        const after = this.readReferenceNumbers(tokens, i + 1, book)
         if (after) {
           const { chapter, verse, rangeEnd, consumed, explicit } = after
           i += 1 + consumed
+          // Just before “Jesus said”, a draft can echo the preceding
+          // chapter or invent a second book with the very same number.
+          // Neither is a reliable boundary. Hold an unfinished echo and
+          // let the final distinguish a real cross-reference from a rewrite.
+          const adjacent = tokens[i]?.bookBoundary
+          if (!isFinal && verse && !rangeEnd && adjacent) {
+            const second = this.readReferenceNumbers(tokens, i + 1, adjacent.canonical)
+            if (book === adjacent.canonical && (!second || (second.chapter === chapter && !second.verse))) {
+              this.emit(book, chapter, verse, null, explicit ? 0.95 : 0.88, now, false)
+              return
+            }
+            if (book !== adjacent.canonical && second?.verse === verse && !second.rangeEnd) {
+              this.emit(book, chapter, verse, null, explicit ? 0.95 : 0.88, now, true)
+              return
+            }
+          }
           this.emit(book, chapter, verse, rangeEnd, explicit ? 0.95 : 0.88, now, this.hasReferenceBoundary(tokens, i))
           continue
         }
@@ -663,12 +1294,44 @@ export class SpokenReferenceResolver {
       }
 
       if (this.verseWords.has(t.word)) {
-        const num = this.parseNum(tokens.map((x) => x.word), i + 1)
+        const words = tokens.map(x => x.word)
+        const num = this.parseNum(words, i + 1)
         if (num) {
+          // "Verse one ten nine" is one broken number, not three requests
+          // to move. A valid compound, range or "and" pair is handled
+          // separately. Never guess from the broken digits themselves.
+          const next = i + 1 + num.consumed
+          if (t.word === 'verse' && this.parseNum(words, next)) {
+            let end = next
+            let extra
+            while ((extra = this.parseNum(words, end))) end += extra.consumed
+            const prior = this.interimNumber
+            if (isFinal && !this.explicitBook && prior && prior.updates >= 2 &&
+                this.pendingBook && this.pendingChapter &&
+                this.matchesOpening(this.pendingBook, this.pendingChapter, prior.value, words.slice(end, end + 3))) {
+              this.emit(this.pendingBook, this.pendingChapter, prior.value, null, 0.95, now)
+            }
+            this.pendingAdjacent = false
+            i = end
+            continue
+          }
           const range =
             this.readRange(tokens, i + 1 + num.consumed) ??
             this.readAndPair(tokens, i + 1 + num.consumed, num.value)
           const rangeEnd = range?.end ?? null
+          // A preacher can correct the chapter immediately after quoting
+          // its opening. Require the spoken chapter and the actual text
+          // before changing a valid existing number.
+          if (isFinal && !this.explicitBook && this.pendingBook && this.pendingChapter &&
+              i >= 7 && next === words.length && !rangeEnd) {
+            const proposed = this.parseNum(words, i - 1)
+            const opening = words.slice(0, i - 1)
+            if (proposed?.consumed === 1 && proposed.value !== this.pendingChapter &&
+                this.matchesOpening(this.pendingBook, proposed.value, num.value, opening) &&
+                !this.matchesOpening(this.pendingBook, this.pendingChapter, num.value, opening)) {
+              this.pendingChapter = proposed.value
+            }
+          }
           if (this.pendingBook && this.pendingChapter) {
             this.emit(this.pendingBook, this.pendingChapter, num.value, rangeEnd, 0.95, now, this.hasReferenceBoundary(tokens, i + 1 + num.consumed + (range?.consumed ?? 0)))
           } else {
@@ -771,6 +1434,7 @@ export class SpokenReferenceResolver {
       (this.connectors.has(words[j]) || this.fillers.has(words[j]))
     )
       j++
+    if (words[j] === 'from' && this.verseWords.has(words[j + 1])) j++
     if (this.verseWords.has(words[j])) {
       explicit = true
       const v = this.parseNum(words, j + 1)
@@ -842,12 +1506,15 @@ export class SpokenReferenceResolver {
   /** Reading has moved beyond the reference, so an interim number cannot
    * still grow from twenty to twenty one or acquire a range endpoint. */
   private hasReferenceBoundary(tokens: { word: string; bookBoundary: BookMatch | null }[], at: number): boolean {
+    // "Verse three and" might grow into "and four". Once the speaker
+    // continues with "and we're reading", the number is closed. The range
+    // parser above has already consumed any complete pair or endpoint.
+    while (tokens[at] && (this.connectors.has(tokens[at].word) ||
+      this.rangeWords.has(tokens[at].word) || ['uh', 'um', 'ah'].includes(tokens[at].word))) at++
     const token = tokens[at]
     if (!token) return false
     if (token.bookBoundary) return true
-    if (this.connectors.has(token.word) || this.rangeWords.has(token.word) ||
-      this.verseWords.has(token.word) || this.chapterWords.has(token.word) ||
-      ['uh', 'um', 'ah'].includes(token.word)) return false
+    if (this.verseWords.has(token.word) || this.chapterWords.has(token.word)) return false
     return !this.parseNum(tokens.map((item) => item.word), at)
   }
 
@@ -858,24 +1525,107 @@ export class SpokenReferenceResolver {
     rangeEnd: number | null,
     confidence: number,
     now: number,
-    closed = false
+    closed = false,
+    chapterLast = false
   ): void {
-    const key = `${book}|${chapter}|${verse}|${rangeEnd ?? ''}`
-
+    const cue = this.numberCue
+    // Preserve a possible “thirty” through a revision to “thirteen”
+    // only if the new endpoint is impossible. Never choose it without
+    // an independent match for the complete, recently spoken range.
+    const recovery = this.explicitBook && chapter && verse && rangeEnd && rangeEnd < verse &&
+      rangeEnd >= 13 && rangeEnd <= 19 && now - this.interimRangeAt < BOOK_AGREEMENT_MS &&
+      this.interimRange === `${book}|${chapter}|${verse}|${(rangeEnd - 10) * 10}`
+      ? this.interimRange : null
+    if (recovery && this.bookCue?.key === recovery && now - this.bookCue.at < BOOK_AGREEMENT_MS) {
+      rangeEnd = this.bookCue.cue.endVerse ?? rangeEnd
+    }
+    // Both listeners must agree on the chapter and starting verse.
+    // Resolve a descending "thirteen" against a separately heard
+    // "thirty" only when the latter is a valid, ascending endpoint.
+    if (chapter && verse && rangeEnd && rangeEnd < verse && rangeEnd >= 13 && rangeEnd <= 19 &&
+        cue?.chapter === chapter && cue.verse === verse && now - cue.at < 4500 &&
+        cue.endVerse === (rangeEnd - 10) * 10 && cue.endVerse > verse &&
+        this.verseExists?.(book, chapter, cue.endVerse)) rangeEnd = cue.endVerse
+    if (chapter && verse && rangeEnd && rangeEnd < verse) {
+      // Later drafts can repeat the impossible endpoint long after the
+      // helper's cue expires. Preserve an already delivered range in this
+      // utterance only. A valid revised endpoint always goes through.
+      const prior = this.earlyEmits[this.referenceIndex]
+      if (prior?.startsWith(`${book}|${chapter}|${verse}|`)) {
+        const delivered = Number(prior.split('|')[3])
+        if (delivered > verse) rangeEnd = delivered
+      }
+    }
+    if (cue && this.explicitBook && book && chapter && now - cue.at < 1500 &&
+        this.verseExists?.(book, chapter, cue.verse)) {
+      if (this.utteranceFinal && !verse && cue.evidence === 'isolated') {
+        // The independent "verse N" line can finish just before Moonshine
+        // closes the immediately preceding named chapter.
+        verse = cue.verse
+        confidence = 0.95
+      } else if (cue.chapter === chapter && verse === chapter && verse !== cue.verse) {
+        // A recognizer may echo the chapter as a verse, including a false
+        // range. Keep the chapter while waiting for the separate verse line.
+        verse = null
+        rangeEnd = null
+      }
+    }
     // Mid-utterance: park the newest reading and let a later partial overwrite
     // it. Each partial re-parses the whole sentence, so the last one standing
     // when isFinal arrives is the complete reading — 4:21, never the 4:20 that
     // the truncated "romans four twenty" parsed to a moment earlier.
-    if (!this.utteranceFinal && !(closed && book && chapter !== null && verse !== null && (this.explicitBook || confidence >= 0.95))) {
+    if (!this.utteranceFinal && verse !== null) this.interimVerse = true
+    const audio = this.audioReading
+    if (!this.utteranceFinal && audio && verse === audio.verse && book !== audio.book &&
+        now - audio.at < NUMBER_REVISION_MS && this.lastEmitKey === `${audio.book}|${audio.chapter}|${audio.verse}|`) {
+      // A delayed draft can attach a different book to the very number
+      // just heard twice. Only a final may replace that confirmed call.
+      this.heldEmit = null
+      return
+    }
+    let stableRange = false
+    if (!this.utteranceFinal && rangeEnd !== null) {
+      // Moonshine can briefly append narration after "to thirty" before
+      // revising it to "to thirty four". Confirm the round endpoint once.
+      const key = `${book}|${chapter}|${verse}|${rangeEnd}`
+      if (rangeEnd >= 20 && rangeEnd % 10 === 0) {
+        if (key !== this.interimRange) closed = false
+      } else if (key === this.interimRange && chapter && verse && rangeEnd > verse &&
+          this.explicitBook && this.verseExists?.(book, chapter, verse) && this.verseExists(book, chapter, rangeEnd)) {
+        stableRange = this.namedChapterDraft
+        closed = true
+      }
+      if (verse && rangeEnd > verse) {
+        this.interimRange = key
+        this.interimRangeAt = now
+      }
+    }
+    const supported = !chapterLast && !this.utteranceFinal && verse !== null && chapter !== null && !rangeEnd && !!book &&
+      (this.explicitBook || confidence >= 0.95) && !!this.verseExists?.(book, chapter, verse)
+    const agrees = supported && this.numberCue?.verse === verse && now - this.numberCue.at < 1500
+    // A backwards jump in a partial can disappear entirely in the final.
+    if (closed && !this.explicitBook && verse && !agrees) {
+      const [priorBook, priorChapter, priorVerse] = this.lastEmitKey.split('|')
+      if (book === priorBook && chapter === Number(priorChapter) && verse < Number(priorVerse) - 1) closed = false
+    }
+    const address = this.explicitBook && book && chapter && verse
+      ? `${book}|${chapter}|${verse}|${rangeEnd ?? ''}` : null
+    const agreedAddress = address && this.bookCue?.key === address && now - this.bookCue.at < BOOK_AGREEMENT_MS
+    const disputed = this.disputedBook === book && !agreedAddress
+    const settled = !disputed && (stableRange || (!this.replacedOpening && (closed || agrees || agreedAddress))) && book && chapter !== null && verse !== null &&
+      (this.explicitBook || confidence >= 0.95)
+    if (!this.utteranceFinal && !settled) {
       const explicitBook = this.explicitBook
       this.heldAt = now
+      this.heldRecovery = recovery
+      this.heldAddress = address
+      this.heldNumber = supported && !disputed ? verse : null
       this.heldEmit = () => this.commit(book, chapter, verse, rangeEnd, confidence, this.now(), explicitBook)
       return
     }
 
     this.heldEmit = null
     this.commit(book, chapter, verse, rangeEnd, confidence, now, this.explicitBook)
-    if (!this.utteranceFinal) this.earlyEmitKey = key
   }
 
   /** The emit proper, once the utterance that produced it has settled. */
@@ -889,7 +1639,19 @@ export class SpokenReferenceResolver {
     explicitBook: boolean
   ): void {
     const key = `${book}|${chapter}|${verse}|${rangeEnd ?? ''}`
-    const duplicate = key === this.earlyEmitKey || (key === this.lastEmitKey && now - this.lastEmitAt < DEDUP_WINDOW_MS)
+    // A speaker often echoes the chapter after the opening verse:
+    // “Psalm 30, verse 4. Psalm 30 ... to 5.” Keep the verse available
+    // for a leading range continuation across the ASR line break.
+    if (verse === null && chapter && this.committedVerse &&
+        this.lastEmitKey.startsWith(`${book}|${chapter}|`)) {
+      this.pendingChapter = chapter
+      return
+    }
+    this.nextRangeStart = book && chapter && verse && !rangeEnd ? { book, chapter, verse, at: now } : null
+    const index = this.referenceIndex++
+    const duplicate = key === this.earlyEmits[index] || (key === this.lastEmitKey &&
+      (now - this.lastEmitAt < DEDUP_WINDOW_MS || this.confirmedNumber(book, chapter, verse, now)))
+    if (!this.utteranceFinal) this.earlyEmits[index] = key
     this.committedVerse = verse !== null
     if (chapter !== null) {
       this.pendingBook = book
@@ -925,6 +1687,8 @@ export class SpokenReferenceResolver {
 
 let resolver: SpokenReferenceResolver | null = null
 let onVerseCb: ((data: any) => void) | null = null
+type BibleChecks = Pick<ResolverOptions, 'verseExists' | 'verseTexts'>
+let bibleChecks: BibleChecks = {}
 let gate: BareBookGate = () => true
 let activePack: LanguagePack | null = null
 
@@ -939,30 +1703,62 @@ export function setResolverLanguage(pack: LanguagePack | null): void {
   if (onVerseCb) {
     resolver = new SpokenReferenceResolver(onVerseCb, {
       bareBookGate: () => gate(),
+      ...bibleChecks,
       pack: activePack
     })
     console.log(`🌍 Resolver language: ${pack ? `${pack.label} (${pack.code}) + English` : 'English'}`)
   }
 }
 
-export function connectML(onVerse: (data: any) => void): void {
+export function connectML(onVerse: (data: any) => void, checks: BibleChecks = {}): void {
   onVerseCb = onVerse
+  bibleChecks = checks
   resolver = new SpokenReferenceResolver(onVerse, {
     bareBookGate: () => gate(),
+    ...bibleChecks,
     pack: activePack
   })
   console.log('🧠 In-process reference resolver ready (Python ML replaced)')
+}
+
+/** A translation request can name its own passage. Parse it without
+ * borrowing the previous book or changing the current resolver. */
+export function namedVersionRequest(text: string, exists: NonNullable<ResolverOptions['verseExists']>) {
+  const refs: ResolvedReference[] = []
+  const isolated = new SpokenReferenceResolver(ref => {
+    if (ref.explicitBook && ref.book && ref.chapter && ref.verse && exists(ref.book, ref.chapter, ref.verse) &&
+        (!ref.endVerse || (ref.endVerse >= ref.verse && exists(ref.book, ref.chapter, ref.endVerse)))) refs.push(ref)
+  }, { pack: activePack, bareBookGate: () => false })
+  isolated.process(text, true)
+  return refs.at(-1)
 }
 
 export function sendTranscript(text: string, isFinal = false): boolean {
   return resolver?.process(text, isFinal) ?? false
 }
 
-export function discardPartialReference(): void {
-  resolver?.discardPartial()
+export function awaitingSpokenChapter(): boolean {
+  return resolver?.awaitingChapter ?? false
+}
+
+export function sendBookCue(cue: BookCue | ChapterCue, catchingUp: boolean): boolean {
+  return resolver?.processBookCue(cue, catchingUp) ?? false
+}
+
+export function sendVerseNumber(cue: VerseNumber, reading: Reading): boolean {
+  return resolver?.processNumber(cue, reading) ?? false
+}
+
+export function confirmSpokenQuote(book: string, chapter: number, verse: number, exists: (book: string, chapter: number, verse: number) => boolean) {
+  resolver?.confirmQuotation(book, chapter, verse, exists)
+}
+
+export function discardPartialReference(jump?: RangeStart): void {
+  resolver?.discardPartial(jump)
 }
 
 export function disconnectML(): void {
   resolver = null
   onVerseCb = null
+  bibleChecks = {}
 }

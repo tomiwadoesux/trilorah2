@@ -10,16 +10,25 @@ directories:
   output: release
   buildResources: build
 
+# Stage only the Node runtime and compressed Office resources before signing.
+afterPack: ./scripts/pack-slide-runtime.mjs
+
 # App payload: built renderer + built main/preload. Production node_modules
 # are collected automatically by electron-builder from package.json deps.
 files:
   - dist/**
   - dist-electron/**
+  - electron/media/slideWorker.mjs
   - LICENSE
   - NOTICE
   - THIRD-PARTY-NOTICES.md
   - "!dist-electron/node_modules"
   - "!**/.DS_Store"
+  # These exact packages are staged by afterPack. Keep qrcode's nested pngjs.
+  - "!node_modules/@matbee/libreoffice-converter/**"
+  - "!node_modules/@hyzyla/pdfium/**"
+  - "!node_modules/pngjs/**"
+  - "!node_modules/zod/**"
   # The sentence-model runtime carries a binary per platform; ship only ours.
   - "!**/node_modules/onnxruntime-node/bin/napi-v6/!(${platform})/**"
   - "!**/node_modules/onnxruntime-node/bin/napi-v6/${platform}/!(${arch})/**"
@@ -28,14 +37,24 @@ files:
 
 # Native modules — must live outside app.asar to be require()-able.
 asarUnpack:
+  # This worker runs in a standalone Electron child with local Node modules.
+  - "electron/media/slideWorker.mjs"
+  - "**/node_modules/node-readable-to-web-readable-stream/**"
   - "**/node_modules/better-sqlite3/**"
   - "**/node_modules/whisper-node/**"
   - "**/node_modules/onnxruntime-node/**"
   - "**/node_modules/grandi/**"
   - "**/node_modules/@grandi/**"
+  - "**/node_modules/koffi/**"
+  - "**/node_modules/@koromix/koffi-*/**"
+  - "**/node_modules/sherpa-onnx-*/**"
 
 # Runtime data shipped next to the app (resolved via process.resourcesPath).
 extraResources:
+  - from: data/models/moonshine-runtime/${platform}-${arch}
+    to: moonshine-runtime
+  - from: artifacts/preacher-learning/reference.wav
+    to: speech-check.wav
   - from: bible.db
     to: bible.db
   - from: electron/data/bible_index.json
@@ -88,6 +107,12 @@ dmg:
 # win32; building on a Windows machine or CI is the reliable path).
 win:
   icon: build/icon-1024.png
+  # The speech utility process loads native libraries from several folders.
+  # Put the MSVC dependencies beside its executable as well as whisper.cpp.
+  extraFiles:
+    - from: node_modules/whisper-node/lib/whisper.cpp
+      to: .
+      filter: ['msvcp140*.dll', 'vcruntime140*.dll', 'vcomp140.dll']
   # The Windows inspector is a PowerShell script over UI Automation: nothing to
   # compile, nothing for the church to install.
   extraResources:

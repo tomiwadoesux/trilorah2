@@ -2,7 +2,6 @@ import Image from 'next/image';
 import valley from '../../../../src/assets/backgrounds/valley.jpg';
 import { BookOpen, Check, Radio, StickyNote } from '@/components/icons';
 import BrandMark from '../live/[slug]/components/BrandMark';
-import { LineArtwork } from './LineStudio';
 import './menu-artwork.css';
 
 export type MenuArtworkKind = 'workspace' | 'companion' | 'notebook' | 'studio';
@@ -62,9 +61,9 @@ function NotebookArtwork() {
 function StudioArtwork() {
   return (
     <>
-      <div className="home-menu-art-studio-lines"><LineArtwork pattern="bloom" density={18} palette="blue" dotted /></div>
-      <div className="home-menu-art-studio-orbit"><LineArtwork pattern="orbit" density={12} palette="forest" dotted={false} /></div>
-      <div className="home-menu-art-studio-diamond"><LineArtwork pattern="diamond" density={9} palette="violet" dotted /></div>
+      <div className="home-menu-art-studio-lines"><Image src="/brand/illustrations/bloom.svg" width={640} height={440} alt="" unoptimized /></div>
+      <div className="home-menu-art-studio-orbit"><Image src="/brand/illustrations/orbit.svg" width={640} height={440} alt="" unoptimized /></div>
+      <div className="home-menu-art-studio-diamond"><Image src="/brand/illustrations/diamond.svg" width={640} height={440} alt="" unoptimized /></div>
       <div className="home-menu-art-detail home-menu-art-controls"><span><i /><i /><i /><i /></span><div><i /><b /></div></div>
     </>
   );

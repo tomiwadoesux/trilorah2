@@ -2,12 +2,39 @@ import { describe, expect, it } from 'vitest';
 import { destinationFor, guideTasks, microphoneCheckComplete, searchGuideTasks } from './productGuide';
 
 describe('guide task discovery', () => {
+  it.each(['large files', 'disk space', 'where are my Trilorah files', 'size warnings'])('finds storage from %s', query => {
+    const [task] = searchGuideTasks(query);
+    expect(task.id).toBe('files.storage');
+    expect(destinationFor(task)).toBe('files');
+    expect(task.lesson?.every(point => point.do === 'point')).toBe(true);
+  });
+  it.each(['EasyWorship', 'import from another app', 'ProPresenter', 'OpenLP', 'Songs.MB', 'SongKeys.DB'])('finds the file picker for %s', query => {
+    const [task] = searchGuideTasks(query);
+    expect(task.id).toBe('files.import-other-apps');
+    expect(destinationFor(task)).toBe('run');
+    expect(task.lesson?.map(point => point.anchor)).toEqual(['tri-package', 'tri-choose-files']);
+    expect(task.lesson?.at(-1)?.do).toBe('choose');
+  });
+
   it.each(['conect micrphone', 'How do I get Trilorah to hear the pastor?', 'connect my mic'])('finds microphone setup from %s', query => {
     expect(searchGuideTasks(query).slice(0, 3).map(task => task.id)).toContain('audio.choose-input');
   });
   it('distinguishes troubleshooting and phone intent from basic setup', () => {
     expect(searchGuideTasks('my microphone stopped working')[0].id).toBe('audio.troubleshoot');
     expect(searchGuideTasks('use my phone as microphone')[0].id).toBe('audio.phone-microphone');
+  });
+  it.each(['download a speech model', 'Moonshine Small', 'try Nemotron', 'use Whisper', 'set up Deepgram'])('explains speech choices for %s without changing them', query => {
+    const [task] = searchGuideTasks(query);
+    expect(task.id).toBe('speech.configure-engine');
+    expect(destinationFor(task)).toBe('speech');
+    expect(task.lesson?.every(point => point.do === 'point')).toBe(true);
+  });
+  it.each(['change service language', 'listen in Spanish', 'change the default Bible'])('shows the service settings for %s', query => {
+    const [task] = searchGuideTasks(query);
+    expect(task.id).toBe('speech.configure-language');
+    expect(destinationFor(task)).toBe('language');
+    expect(task.lesson?.map(point => point.anchor)).toEqual(['settings-serviceLanguage', 'setting-displayVersion', 'settings-advanced']);
+    expect(task.lesson?.every(point => point.do === 'point')).toBe(true);
   });
   it('returns choices for ambiguous connection requests without launching anything', () => {
     const ids = searchGuideTasks('connect').map(task => task.id);

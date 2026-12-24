@@ -15,7 +15,7 @@ export function scrollToSiteSection(id: string, immediate = false) {
   else target.scrollIntoView();
 }
 
-const nativeScroll = 'dialog, .ns-dropdown-viewport, .pd-response-area, .ls-pattern-options, textarea, select, [data-lenis-prevent]';
+const nativeScroll = 'dialog, .ns-dropdown-viewport, .pd-response-area, textarea, select, [data-lenis-prevent]';
 
 export function SiteScroll() {
   const pathname = usePathname();

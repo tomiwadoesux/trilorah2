@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react';
 import { isEmptyPreview } from '../../emptyPreviewMode';
 import { Panel, Dot } from '../parts';
 import { Expandable } from './expand';
@@ -45,7 +46,7 @@ export interface ReadinessCheck {
 const CHECKS: readonly ReadinessCheck[] = [
   { id: 'display', label: 'output display assigned', state: 'ok', detail: '4 displays' },
   { id: 'mic', label: 'microphone signal', state: 'ok', detail: 'scarlett solo' },
-  { id: 'model', label: 'speech model', state: 'ok', detail: 'whisper-local' },
+  { id: 'model', label: 'speech model', state: 'warn', detail: 'checking…' },
   { id: 'bible', label: 'bible database', state: 'ok', detail: '6 versions' },
   { id: 'disk', label: 'disk space for the recording', state: 'ok', detail: '54 gb free' },
 ];
@@ -90,6 +91,25 @@ function troubleWords(n: number): string {
  * and coming back is a one-line swap here.
  */
 export function ReadinessTile({ className }: { className?: string }) {
+  const [checks, setChecks] = useState<readonly ReadinessCheck[]>(isEmptyPreview ? [] : CHECKS);
+  useEffect(() => {
+    if (isEmptyPreview || !window.api?.getSpeechLibrary) return;
+    let mounted = true;
+    const refresh = () => void window.api?.getSpeechLibrary().then(state => {
+      const pack = state.packs.find(p => p.id === state.offline);
+      const online = state.cloud && state.cloudAvailable;
+      const detail = online ? 'Deepgram Nova-3 · needs internet' :
+        (pack?.name ?? 'Offline speech') + (pack?.installed ? '' : ' · download needed');
+      if (mounted) setChecks(CHECKS.map(c => c.id === 'model' ? {
+        ...c, state: online || pack?.installed ? 'ok' : 'warn', detail,
+      } : c));
+    }).catch(() => {
+      if (mounted) setChecks(CHECKS.map(c => c.id === 'model' ? { ...c, detail: 'check Audio & speech' } : c));
+    });
+    refresh();
+    const timer = window.setInterval(refresh, 5000);
+    return () => { mounted = false; window.clearInterval(timer); };
+  }, []);
   return (
     <Expandable
       guideArea="readiness"
@@ -98,17 +118,17 @@ export function ReadinessTile({ className }: { className?: string }) {
       glyph={false}
       blurb="Every pre-flight check, and what each one found."
       size={{ w: 620, h: 520 }}
-      tile={({ onOpen }) => <ReadinessTileFull className="min-h-0 w-full flex-1" onOpen={onOpen} />}
+      tile={({ onOpen }) => <ReadinessTileFull checks={checks} className="min-h-0 w-full flex-1" onOpen={onOpen} />}
     >
       {/* The card gives a verdict; the box shows the working. Each check
           listed with what it actually found, so "ready for service" can be
           audited rather than trusted. */}
       <ul className="flex flex-col">
-        {(isEmptyPreview ? [] : CHECKS).map((c, i) => (
+        {checks.map((c, i) => (
           <li
             key={c.id}
             className="flex items-center gap-3 py-2.5"
-            style={i < CHECKS.length - 1 ? { boxShadow: 'inset 0 -1px 0 rgb(255 255 255 / 0.06)' } : undefined}
+            style={i < checks.length - 1 ? { boxShadow: 'inset 0 -1px 0 rgb(255 255 255 / 0.06)' } : undefined}
           >
             <Dot tone={STATE_TONE[c.state]} />
             <span className="min-w-0 flex-1 truncate text-[length:var(--tri-size)] lowercase text-[var(--tri-ink)]">

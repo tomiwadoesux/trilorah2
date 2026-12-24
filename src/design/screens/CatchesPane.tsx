@@ -1,3 +1,7 @@
+import { maskSpeech } from '../../lib/speechMask';
+import { caughtPhrase } from '../../lib/scriptureMatchHighlight';
+import { verseToText } from '../../lib/scriptureText';
+import { MaskedSpeech } from '../../ui/MaskedSpeech';
 import { useScriptureMemoryStore, recallScripture } from '../../stores/scriptureMemoryStore';
 import { SaveScriptureButton } from './ScriptureTools';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type FocusEvent, type MouseEvent } from 'react';
@@ -5,6 +9,8 @@ import { CloseIcon, TrashIcon, UndoIcon, cx, surface } from '../../ui';
 import { useEngine, type Proposal } from './engine';
 import { useProjector, type LiveItem } from './projector';
 import { useCatchStore } from '../../stores/catchStore';
+import { useScriptureFindStore } from '../../stores/scriptureFindStore';
+import { ScriptureHint } from './ScriptureScope';
 import { useSongListeningStore, type HeardSong } from '../../stores/songListeningStore';
 import { catchEntries, nextInSet, spotlightIndex, type CatchEntry, type CatchKind } from '../../lib/catchSets';
 import { clockShare, type CatchClock } from '../../lib/catchClock';
@@ -50,6 +56,17 @@ function KindPill({ kind }: { kind: CatchKind }) {
 function whyOf(p: Proposal): string {
   if (p.recognition?.evidence?.length) return p.recognition.evidence.join(' · ');
   return p.heard ? `“${p.heard}”` : '';
+}
+
+/** Only the operator's cards show emphasis. The staged reading and slides
+    always use the original proposal, even when the card shows an excerpt. */
+function CatchWords({ p }: { p: Proposal }) {
+  const evidence = p.readingEvidence ?? p.recognition?.evidence;
+  const phrase = useMemo(() => caughtPhrase(p.text, evidence), [p.text, evidence]);
+  if (p.missing) return <p className="catch-spot__text">not in the bible — nothing to show</p>;
+  return <p className="catch-spot__text" title={phrase?.full}>
+    {phrase ? <>{phrase.before}<mark>{phrase.match}</mark>{phrase.after}</> : verseToText(p.text)}
+  </p>;
 }
 
 /** An online Bible's copyright line under its words (shared/verseDisplay puts it on the slides). */
@@ -262,7 +279,7 @@ function Spotlight({ entry, clock, leaving, acts }: { entry: CatchEntry<Proposal
         <span className="catch-meta catch-push">{p.version}</span>
       </div>
       <div className="catch-spot__ref">{p.reference}</div>
-      <p className="catch-spot__text">{p.missing ? 'not in the bible — nothing to show' : p.text}</p>
+      <CatchWords p={p} />
       <CatchCredit p={p} />
       {p.alternates?.length ? (
         <div className="catch-or">
@@ -274,7 +291,7 @@ function Spotlight({ entry, clock, leaving, acts }: { entry: CatchEntry<Proposal
         </div>
       ) : null}
       <div className="catch-spot__foot">
-        <span className="catch-why" title={why}>{why}</span>
+        <span className="catch-why" title={maskSpeech(why)}><MaskedSpeech text={why} /></span>
         {!p.missing && <SaveScriptureButton item={itemOf(p)} />}
         <button type="button" data-guide="catches-dismiss" className={cx(surface({ tone: 'ash', interactive: true }), 'catch-x')} title="dismiss — the engine misheard" aria-label="dismiss"
           onClick={(e) => { e.stopPropagation(); acts.dismiss(entry, p); }}>
@@ -375,6 +392,7 @@ export function CatchesPane() {
   const songs = useSongMatches();
   const heard = useSongListeningStore(s => s.heard);
   const entries = useCatchEntries();
+  const hint = useScriptureFindStore(s => s.hint);
   const history = useScriptureMemoryStore(s => s.history);
   const dismissMemory = useScriptureMemoryStore(s => s.dismiss);
   const dismissMemories = useScriptureMemoryStore(s => s.dismissMany);
@@ -433,6 +451,7 @@ export function CatchesPane() {
     void projector.send(tab.item).then(() => setSelected(key => key === tab.key ? null : key));
   };
   return <div data-guide-area="catches" className="catches-pane">
+    <ScriptureHint />
     {(tabs.length > 0 || clearedAt != null) && <div className="scripture-tabs" aria-label="Caught and previously live scriptures">
       {visible.map(tab => <div key={tab.key} className={cx('scripture-tab', chosen?.key === tab.key && 'is-active')}>
         <button type="button" className="scripture-tab__select" aria-pressed={chosen?.key === tab.key}
@@ -460,7 +479,7 @@ export function CatchesPane() {
         <div className="catch-spot__ref">{chosen.item.reference}</div><p className="catch-spot__text">{chosen.item.text}</p>
         <div className="catch-spot__foot"><SaveScriptureButton item={chosen.item} /><button type="button" className={cx(surface({ tone: 'gold', shape: 'control', interactive: true }), 'catch-live')}
           onClick={() => goLive(chosen)}>live</button></div></div> :
-      !songsOn && !heard.length ? <div className="catches-pane is-empty"><EmptyMark w={120} h={100} plain art={<ScriptureQuoteArt />} play="hover" line="verses caught land here" /></div> : null}
+      !hint && !songsOn && !heard.length ? <div className="catches-pane is-empty"><EmptyMark w={120} h={100} plain art={<ScriptureQuoteArt />} play="hover" line="verses caught land here" /></div> : null}
   </div>;
 }
 
@@ -520,7 +539,7 @@ function PeekCard({ entry, more, clock, leaving, acts }: { entry: CatchEntry<Pro
           )}
         </div>
         <div className="catch-spot__ref">{p.reference}</div>
-        <p className="catch-spot__text">{p.missing ? 'not in the bible — nothing to show' : p.text}</p>
+        <CatchWords p={p} />
         <CatchCredit p={p} />
         <div className="catch-spot__foot">
           <button type="button" data-guide="catches-dismiss" className={cx(surface({ tone: 'ash', interactive: true }), 'catch-x')} title="dismiss — the engine misheard" aria-label="dismiss"

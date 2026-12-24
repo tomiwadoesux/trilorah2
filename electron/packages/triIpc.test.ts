@@ -7,7 +7,7 @@ import type { TriRendererState } from '../../shared/triBridge'
 import type { TriSnapshot } from '../../shared/triPackage'
 import { inspectTri, writeTri } from './triArchive'
 import { registerTriPackages } from './triIpc'
-import { pro6Fixture, zipFixture } from '../importers/fixtures'
+import { legacyEasyWorshipFixture, pro6Fixture, zipFixture } from '../importers/fixtures'
 
 const electron = vi.hoisted(() => ({
   paths: {} as Record<string, string>,
@@ -84,6 +84,32 @@ afterEach(() => {
 })
 
 describe('native .tri workflow', () => {
+  it('asks for Songs.MB after choosing Songs.DB and the search index, then waits for confirmation', async () => {
+    const { db, mb } = legacyEasyWorshipFixture()
+    const songs = path.join(dir, 'Songs.DB'), memo = path.join(dir, 'Songs.MB'), keys = path.join(dir, 'SongKeys.DB')
+    fs.writeFileSync(songs, db)
+    fs.writeFileSync(memo, mb)
+    fs.writeFileSync(keys, Buffer.alloc(100))
+    const chosen = { canceled: false, filePaths: [keys, songs] }
+    electron.open.mockResolvedValueOnce(chosen).mockResolvedValueOnce({ canceled: true, filePaths: [] })
+    expect(await call('tri-inspect-foreign')).toEqual({ canceled: true })
+    expect(electron.open.mock.calls[1].at(-1)).toMatchObject({ defaultPath: memo })
+    electron.open.mockResolvedValueOnce({ canceled: false, filePaths: [songs] }).mockResolvedValueOnce({ canceled: false, filePaths: [keys] })
+    expect((await call('tri-inspect-foreign')).error).toContain('Choose Songs.MB')
+    expect(electron.open.mock.calls[3].at(-1)).toMatchObject({ defaultPath: memo })
+    expect(imported).not.toHaveBeenCalled()
+    electron.open.mockResolvedValueOnce(chosen).mockResolvedValueOnce({ canceled: false, filePaths: [memo] })
+    const opened = await call('tri-inspect-foreign')
+    expect(opened.error).toBeUndefined()
+    expect(opened.manifest.categories.songs).toHaveLength(2)
+    expect(imported).not.toHaveBeenCalled()
+    const result = await call('tri-import', { token: opened.token, selection: all(opened.manifest), openService: false })
+    expect(result.error).toBeUndefined()
+    expect(result.snapshot.categories.songs).toHaveLength(2)
+    expect(imported).toHaveBeenCalledTimes(1)
+    expect(settings.triActiveFile.path).toBeUndefined()
+  })
+
   it('leaves the current file and recent list unchanged when native Save or Open is canceled', async () => {
     settings.triActiveFile = { path: path.join(dir, 'current.tri'), title: 'Current' }
     const before = structuredClone(settings)

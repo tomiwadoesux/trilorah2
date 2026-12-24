@@ -40,6 +40,26 @@ the generated content for leaked USFM markup as well as matching behavior.
 Runtime uses a bundled static import, so no source website, API token, background
 download or cloud model is needed to retrieve passages.
 
+## Descriptive search in the current source tree
+
+`scripture-index.json` stores integer verse positions, term postings and
+cross-book wording overlaps for the BSB sections above. Each shared phrase is
+a possible link. Shared language alone can be ambiguous. From the project root,
+run `node --import tsx scripts/build-scripture-index.ts` after a corpus or
+vocabulary change. Add `--check` to verify the stored bytes without rewriting.
+
+`search-books.json` is separate search metadata. Each book has a synopsis,
+two spoken descriptions, four anchored cues and a contrast. Claude Fable 5.2
+authored these from selected public-domain verses in ten groups. The earlier
+reviewed Hebrews pilot contributed nine additional descriptions. The offline
+verification checks references and excerpt text. It cannot validate every
+interpretation or prove recognition in sermons. No model calls are involved in
+the running app. These descriptions never supply a translation's verse text.
+
+A book or chapter hint opens browsing. A passage still goes through the
+preview and translation checks. Existing explicit reading controls take
+priority. This describes the source tree ahead of release.
+
 ## What matching does and does not establish
 
 `PassageMatcher` builds one shared local inverted index at startup. It ranks

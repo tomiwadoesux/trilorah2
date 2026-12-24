@@ -104,6 +104,13 @@ describe('ScriptureSession — explicit references replace old context', () => {
     expect(session.onCommand('Verse 5.')).toBe(true)
     expect(shown).toEqual([1, 5])
   })
+  it('does not dispatch the final numbered command a second time after the early preview', () => {
+    const shown: number[] = []
+    const session = new ScriptureSession(d => shown.push(d.verseStart))
+    session.onReferenceDetected({ book: 'Isaiah', chapter: 40, verse: 29 })
+    expect(session.onVerseJump('Verse 29.')).toBe(false)
+    expect(shown).toEqual([29])
+  })
 })
 
 describe('ScriptureSession — a step is marked as one', () => {

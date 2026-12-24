@@ -1,3 +1,4 @@
+import { MaskedSpeech } from '../../../ui/MaskedSpeech';
 import { useMemo, type CSSProperties } from 'react';
 import { cx } from '../../../ui';
 import type { Spoken } from './types';
@@ -181,7 +182,7 @@ export function LadderTranscript({
                 } as CSSProperties
               }
             >
-              {row.text}
+              <MaskedSpeech text={row.text} partial={row.partial} />
               {row.partial && depth === 0 && (
                 <span
                   className="ml-1 inline-block h-[0.85em] w-[2px] translate-y-[1px] animate-pulse rounded-sm bg-[var(--tri-accent-yellow)]"

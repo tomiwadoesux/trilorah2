@@ -1,0 +1,1393 @@
+/* Shared by the compact popup and the offline rehearsal. */
+.silver-remote {
+  display: flow-root;
+  padding: 8px 12px 17px;
+  position: relative;
+  isolation: isolate;
+}
+.silver-remote .machine {
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --air: #ffda66;
+  --cue: #7bffba;
+  --ivory: #eef9f4;
+  --ink: #07100e;
+  --silver: #d8dbd8;
+  --meter: #60ffc0;
+  --bead: conic-gradient(
+    from 16deg,
+    #faf8ed,
+    #626661 9%,
+    #fdfdff 15%,
+    #4b4b48 24%,
+    #202020 29%,
+    #dcdbd8 36%,
+    #fffffc 40%,
+    #62615d 49%,
+    #fff 61%,
+    #797978 68%,
+    #272628 73%,
+    #e2e2e2 79%,
+    #fff 84%,
+    #616060 90%,
+    #faf8ed
+  );
+  --steel:
+    repeating-linear-gradient(1deg, #0001 0, #fff1 0.45px, #0000 1.05px, #fff1 1.6px),
+    linear-gradient(100deg, #78797820, #ffffff6b 23%, #fff0 52%, #21231e18 79%, #fff1 96%),
+    linear-gradient(#d6d4cc, #ecebe5 13%, #d5d3cf 34%, #bdbbb6 63%, #cfcfca 83%, #979793);
+  --graphite:
+    linear-gradient(115deg, #fff1, transparent 60%),
+    linear-gradient(#3c4141, #292c2c 15%, #171919 54%, #101313 80%, #252827);
+  --glasskey: linear-gradient(175deg, #38554c66, #0000 36%), linear-gradient(#173e32, #0a2b22 55%, #0d251e);
+  width: min(100%, 744px);
+  margin: auto;
+  position: relative;
+  height: 175px;
+  color: var(--ivory);
+  font:
+    500 14px/1.3 -apple-system,
+    BlinkMacSystemFont,
+    'Segoe UI',
+    Arial,
+    sans-serif;
+  color-scheme: dark;
+  isolation: isolate;
+  text-align: left;
+  letter-spacing: 0;
+  font-variant-numeric: tabular-nums;
+  -webkit-font-smoothing: antialiased;
+}
+.silver-remote .machine *,
+.silver-remote .machine *::after,
+.silver-remote .machine *::before {
+  box-sizing: border-box;
+}
+.silver-remote .machine [hidden] {
+  display: none !important;
+}
+.silver-remote .machine button {
+  font: inherit;
+  color: inherit;
+  letter-spacing: inherit;
+  border: 0;
+  background: none;
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+  min-height: 0;
+  appearance: none;
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  user-select: none;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    transform 160ms var(--ease-out),
+    opacity 125ms ease;
+}
+.silver-remote .machine button:enabled:active {
+  filter: brightness(0.88);
+}
+@media (hover: hover) and (pointer: fine) {
+  .silver-remote .machine button:enabled:hover:not(:active) {
+    filter: brightness(1.1);
+  }
+}
+.silver-remote .machine button:disabled {
+  filter: saturate(0.22) brightness(0.61);
+  cursor: default;
+}
+.silver-remote .machine button:focus-visible {
+  outline: 2px solid #fff9a6;
+  outline-offset: 1px;
+  z-index: 3;
+}
+.silver-remote .machine button svg {
+  display: block;
+  flex: none;
+  width: 16px;
+  height: 16px;
+  stroke-width: 2.2;
+  pointer-events: none;
+}
+.silver-remote .machine .housing {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  pointer-events: none;
+  filter: drop-shadow(0 2px 1.5px #0008) drop-shadow(0 8px 7px #12140f44);
+  z-index: -1;
+}
+.silver-remote .machine .wing {
+  display: grid;
+  position: absolute;
+  background: linear-gradient(90deg, #181614, #050606 18%, #161715 49%, #040403 72%, #32342f);
+  border: 1px solid #111110;
+  box-shadow:
+    0 -1px 1px #362f29,
+    0 1px 1px 1px #ffffffbc,
+    0 0 0 2px #525454,
+    0 0 1px 3px #ffffffc2,
+    0 0 3px 4px #0006,
+    inset 0 2px 4px #000;
+  gap: 5px;
+  padding: 3px;
+}
+.silver-remote .machine .keys {
+  right: var(--end);
+  width: var(--bank);
+  height: 130px;
+  top: 19px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-rows: 34px 44px 34px;
+  border-radius: 19px 41px 41px 19px;
+}
+.silver-remote .machine .tools {
+  top: 27px;
+  height: 114px;
+  left: var(--toolx);
+  width: var(--toolw);
+  grid-template-rows: 63px 38px;
+  border-radius: 16px;
+}
+.silver-remote .machine .cap {
+  isolation: isolate;
+  border-radius: 11px;
+  color: #f4f4ef;
+  background: #171819;
+  box-shadow:
+    0 2px 1px 1px #000e,
+    0 1px 1px 0 #000,
+    inset 0 -1px 2px #ffffff57;
+  text-shadow: 0 1px 1px #000;
+  font-size: var(--btnfont);
+  font-weight: 590;
+  letter-spacing: -0.02em;
+}
+.silver-remote .machine .cap:before,
+.silver-remote .machine .cap:after {
+  content: '';
+  border-radius: inherit;
+  position: absolute;
+  pointer-events: none;
+  z-index: -1;
+}
+.silver-remote .machine .cap:before {
+  inset: 0 0 2px;
+  background: var(--graphite);
+  box-shadow:
+    inset 0 1.5px 1px #ffffff80,
+    inset 1px 0 1.2px #fff4,
+    inset -1px 0 1px #fff3,
+    inset 0 -1px 1px #fff2,
+    inset 0 -3px 3px #0008,
+    inset 0 0 0 1px #161616;
+  transition: transform 160ms var(--ease-out);
+}
+.silver-remote .machine .cap:after {
+  inset: 1px 1px 3px;
+  background:
+    radial-gradient(ellipse at 27% -10%, #fffd, transparent 15%),
+    linear-gradient(165deg, #ffffff20, transparent 45%);
+  mask-image: linear-gradient(#000, #0000 52%);
+}
+.silver-remote .machine .cap:active {
+  box-shadow: 0 0 2px 1px #000;
+}
+.silver-remote .machine .cap:enabled:active:before {
+  transform: translateY(1px);
+}
+.silver-remote .machine .alloy {
+  color: #161918;
+  background: linear-gradient(90deg, #52514f, #a4a5a2, #555, #807d78);
+  text-shadow:
+    0 0.7px 0 #fff9,
+    0 -1px 0.7px #1112;
+  font-weight: 660;
+}
+.silver-remote .machine .alloy:before {
+  background: var(--steel);
+  box-shadow:
+    inset 0 1.4px 1px #fff,
+    inset 0 -1px 1px #3b3937,
+    inset 0 -3px 2.2px #50504c66,
+    inset 1px 1px 2px #ffffffa0,
+    inset 2px 0 3px #6865629e,
+    inset -2px 0 3px #68646480;
+}
+.silver-remote .machine .alloy:after {
+  background: linear-gradient(105deg, transparent, #ffffff96 30%, transparent 70%);
+  mask-image: linear-gradient(transparent 60%, black);
+}
+.silver-remote .machine .cap[data-act='undo'] {
+  border-top-left-radius: 15px;
+}
+.silver-remote .machine .cap[data-act='clear'] {
+  border-top-right-radius: 36px;
+  padding-right: 6px;
+}
+.silver-remote .machine .cap[data-act='prev'] {
+  border-bottom-left-radius: 15px;
+}
+.silver-remote .machine .cap[data-act='next'] {
+  border-bottom-right-radius: 36px;
+  padding-right: 5px;
+}
+.silver-remote .machine .cap[data-act='next'] svg,
+.silver-remote .machine .cap[data-act='prev'] svg {
+  stroke-width: 3;
+}
+.silver-remote .machine .send {
+  grid-column: 1/-1;
+  border-radius: 14px 18px 18px 14px;
+  color: #f2fff1;
+  background: linear-gradient(90deg, #001307, #064222 12%, #081e10 45%, #094625 84%, #011509);
+  box-shadow:
+    0 0 0 1px #020803,
+    0 2px 2px #000,
+    0 0 8px #15ff6f3b;
+  font-size: clamp(19px, calc(var(--btnfont) * 1.48), 23px);
+  text-shadow: 0 1px 2px #001907;
+  font-weight: 650;
+  letter-spacing: -0.032em;
+}
+.silver-remote .machine .send:before {
+  background:
+    radial-gradient(ellipse at 84% 130%, #29ffc3b5, transparent 40%),
+    radial-gradient(ellipse at 25% -5%, #3fff97a1, transparent 44%),
+    linear-gradient(170deg, #0cb764 1%, #008b42 20%, #00522a 53%, #003f1c 70%, #008542 91%, #68ffb6);
+  box-shadow:
+    inset 0 0 0 1px #033f1b,
+    inset 0 0 0 1.6px #a1ffbd,
+    inset 0 1px 1px 1.8px #e6fff6,
+    inset 0 -2px 3px 2px #17ff74,
+    inset 0 -4px 6px #009148,
+    inset 3px 0 6px 1px #001c14,
+    inset -3px 0 6px 1px #00360f;
+}
+.silver-remote .machine .send:after {
+  inset: 2px 2px 4px;
+  mask: none;
+  background:
+    radial-gradient(ellipse 12% 14% at 8% 13%, white 3%, #b6fff38c 33%, transparent 70%),
+    radial-gradient(ellipse 15% 13% at 89% 93%, #fff 3%, #80ffdab8 25%, transparent 67%),
+    linear-gradient(172deg, #e4fff872, transparent 41%, #0002 41%, #0000 64%, #26fb631f);
+  border-radius: 12px 16px 16px 12px;
+}
+.silver-remote .machine .hear {
+  flex-direction: column;
+  font-size: 12px;
+  white-space: nowrap;
+  letter-spacing: -0.35px;
+  gap: 3px;
+  line-height: 1.02;
+}
+.silver-remote .machine .hear svg {
+  width: 22px !important;
+  height: 22px !important;
+  stroke-width: 2.35;
+  margin-bottom: 2px;
+}
+.silver-remote .machine .dots svg {
+  width: 23px !important;
+  height: 23px !important;
+  stroke-width: 2.8;
+}
+.silver-remote .machine .cap[aria-expanded='true']:before {
+  box-shadow:
+    inset 0 0 0 1px #cfffe9,
+    inset 0 0 5px 1px #05a669,
+    inset 0 -2px 2px #0009;
+  background: linear-gradient(#2b5647, #0b211c);
+  bottom: 0;
+}
+.silver-remote .machine .cap[aria-expanded='true'] {
+  color: var(--cue);
+  text-shadow: 0 1px 1px #000;
+}
+.silver-remote .machine .neck {
+  position: absolute;
+  pointer-events: none;
+  left: 0;
+  bottom: auto;
+  top: -105px;
+  height: 282px;
+  z-index: -2;
+  filter: drop-shadow(0 2px 1px #12141170) drop-shadow(0 9px 7px #0c0d0c44);
+}
+.silver-remote .machine .wheel {
+  position: absolute;
+  top: var(--dialy);
+  left: var(--dialx);
+  width: var(--dia);
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  padding: 6px;
+  background: var(--bead);
+  box-shadow:
+    0 -1px 1px #fff,
+    0 1px 1px #111b,
+    0 0 0 1px #212321,
+    0 0 0 2.5px #e3dfdc,
+    0 0 0 3px #474742,
+    0 2px 5px 4px #0006,
+    inset 1px 1px 1px #ffffffcf,
+    inset -1px -2px 1px #333836;
+}
+.silver-remote .machine .dial {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  flex-flow: column;
+  border-radius: 50%;
+  gap: 1px;
+  isolation: isolate;
+  color: #eafff3;
+  background: radial-gradient(circle at 45% 41%, #152a23 32%, #060a09 64%, #171717 86%, #8a8581);
+  box-shadow:
+    0 0 0 3px #151715,
+    0 3px 2px 2px #000,
+    0 -1px 1.4px 2.3px #fff,
+    inset 0 1px 1px #fff8,
+    inset 0 -1px 1px #fffffe3d,
+    inset 0 3px 4px #000;
+  font-weight: 610;
+  font-size: clamp(11px, calc(var(--dia) * 0.12), 14px);
+  letter-spacing: -0.027em;
+  text-shadow:
+    0 1px 2px #00140d,
+    0 0 3px #002013;
+  padding-top: 1px;
+}
+.silver-remote .machine .dial .tick {
+  position: absolute;
+  inset: 1.5px;
+  pointer-events: none;
+  z-index: -1;
+}
+.silver-remote .machine .dial .tick i {
+  display: block;
+  position: absolute;
+  inset: 0;
+  transform: rotate(var(--a));
+}
+.silver-remote .machine .tick i:before {
+  display: block;
+  content: '';
+  width: calc(var(--dia) * 0.036);
+  height: 7.4%;
+  border-radius: 1.2px;
+  margin: auto;
+  background: linear-gradient(#36423e, #192621);
+  box-shadow:
+    0 0 0 0.5px #000,
+    inset 0 1px 0.6px #fff4;
+}
+.silver-remote .machine .tick i.on:before {
+  background: linear-gradient(#defff1 2%, var(--tick) 45%, var(--tick));
+  box-shadow:
+    0 0 4px color-mix(in srgb, var(--tick) 75%, transparent),
+    inset 1px 0.5px 0.6px #fff4;
+}
+.silver-remote .machine .dial .optic {
+  position: absolute;
+  inset: 11.3%;
+  border-radius: 50%;
+  z-index: -1;
+  background:
+    radial-gradient(ellipse 57% 38% at 48% 93%, #24ffb5ab, transparent 71%),
+    radial-gradient(ellipse at 50% 59%, #01271f 12%, #004d34 53%, #00b666 79%, #a1ffd6);
+  box-shadow:
+    0 0 0 0.65px #000,
+    0 0 0 1.5px #9faaa3,
+    0 0 0 3px #050909,
+    0 2.5px 1px 1.4px #b2bdb9,
+    inset 0 1px 2px #ecfff3,
+    inset 0 -1px 1px 1px #00f995,
+    inset 0 0 4px 3px #00b86c,
+    inset 0 -6px 7px #00f89159;
+  pointer-events: none;
+  transition:
+    opacity 160ms ease,
+    transform 160ms var(--ease-out);
+  overflow: hidden;
+}
+.silver-remote .machine .dial .optic:before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background:
+    radial-gradient(ellipse 15% 5% at 32% 10%, #fff 0%, #feffefaa 26%, transparent 91%),
+    radial-gradient(ellipse 23% 7% at 45% 89%, #d1fff640, transparent 89%),
+    radial-gradient(ellipse 78% 43% at 40% 6%, #ddffead1 0%, #c2fff134 82%, transparent 85%),
+    linear-gradient(115deg, #d9ffea30, #fff0 40%, #00160b20);
+  transform: rotate(-13deg);
+}
+.silver-remote .machine .dial .optic:after {
+  content: '';
+  position: absolute;
+  inset: 2px;
+  border-radius: inherit;
+  box-shadow:
+    inset 0 1.5px 1px #ffffff87,
+    inset -1px -1px 1px #32ffaf91,
+    inset 2px 0 4px #adffeb33;
+}
+.silver-remote .machine .dial .mic-icon svg {
+  width: calc(var(--dia) * 0.285) !important;
+  height: calc(var(--dia) * 0.285) !important;
+  stroke-width: 2.45;
+  filter: drop-shadow(0 1.5px 1px #00180d) drop-shadow(0 0 4px #63ffc176);
+  color: #edfff4;
+}
+.silver-remote .machine .dial:after {
+  position: absolute;
+  content: '';
+  width: 6px;
+  height: 6px;
+  bottom: 5.3%;
+  border: solid #d2dacd;
+  border-width: 0 1.7px 1.7px 0;
+  transform: rotate(45deg);
+  opacity: 0.85;
+  transition: transform 200ms var(--ease-out);
+}
+.silver-remote .machine .dial[aria-expanded='true']:after {
+  transform: translateY(2px) rotate(225deg);
+}
+.silver-remote .machine .dial[aria-expanded='true'] .optic {
+  filter: brightness(1.05);
+  box-shadow:
+    inset 0 4px 6px #022c25,
+    0 0 0 1.5px #60ffbe,
+    0 0 8px #33ff9c;
+}
+.silver-remote .machine[data-mute='true'] .dial .optic {
+  filter: saturate(0) brightness(0.69);
+}
+.silver-remote .machine[data-mute='true'] .dial {
+  color: #f7e5be;
+}
+.silver-remote .machine[data-mute='true'] .mic-icon svg {
+  color: #ffde8f;
+  filter: drop-shadow(0 1px 1px #000);
+}
+.silver-remote .machine .dial .ribs {
+  position: absolute;
+  inset: 1px;
+  border-radius: 50%;
+  background: repeating-conic-gradient(#ffffff49 1deg, #0000 3deg 5deg);
+  mask:
+    radial-gradient(closest-side, transparent 88%, #000 89%) intersect,
+    conic-gradient(
+      transparent 0deg 131deg,
+      #000 132deg 159deg,
+      transparent 160deg 200deg,
+      #000 201deg 228deg,
+      transparent 229deg
+    );
+  pointer-events: none;
+}
+.silver-remote .machine .dial .trace {
+  width: 100%;
+  height: 76%;
+  position: absolute;
+  inset: 0;
+  opacity: 0.85;
+  mask: linear-gradient(90deg, #fff 5%, #fff 20%, #fff0 36% 64%, #fff 81%);
+  pointer-events: none;
+}
+.silver-remote .machine[data-mute='true'] .trace {
+  display: none;
+}
+.silver-remote .machine .display,
+.silver-remote .sr-content .bar,
+.silver-remote .sr-content .caption {
+  position: absolute;
+  left: var(--gx);
+  width: var(--gw);
+  top: var(--gy);
+}
+.silver-remote .machine .display {
+  height: 124px;
+  text-shadow: 0 1px 1px #000;
+}
+.silver-remote .machine .tops {
+  position: absolute;
+  inset: 6px 6px auto;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  height: 60px;
+}
+.silver-remote .machine .channel {
+  position: relative;
+  display: flex;
+  align-items: start;
+  flex-flow: column;
+  gap: 3px;
+  padding: 4px var(--pad) 6px;
+  border-radius: 15px 0 0 0;
+  color: var(--tone);
+  text-align: left;
+  background: linear-gradient(to bottom, transparent 96%, #bdfff421 96%, #060c0a 100%);
+}
+.silver-remote .machine .channel.a {
+  --tone: var(--air);
+  border-right: 1px solid #add5bd30;
+}
+.silver-remote .machine .channel.b {
+  --tone: var(--cue);
+  border-radius: 0 15px 0 0;
+}
+.silver-remote .machine .channel[data-current='true'] {
+  background: linear-gradient(0deg, color-mix(in srgb, var(--tone) 12%, transparent), transparent 93%);
+}
+.silver-remote .machine .channel[data-current='true']:after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  height: 1.5px;
+  left: 5%;
+  width: 90%;
+  border-radius: 100%;
+  background: linear-gradient(90deg, transparent, var(--tone) 20%, var(--tone) 80%, transparent);
+  box-shadow: 0 0 7px color-mix(in srgb, var(--tone) 54%, transparent);
+}
+.silver-remote .machine .channel .flag,
+.silver-remote .machine .caption {
+  font:
+    650 11px/18px 'SFMono-Regular',
+    Menlo,
+    Consolas,
+    monospace;
+  letter-spacing: 0.075em;
+  text-transform: uppercase;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.silver-remote .machine .channel .flag i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 40% 30%, #fff9de, var(--air) 40%, #c68e18);
+  box-shadow: 0 0 8px #ffce48aa;
+}
+.silver-remote .machine .channel.b .flag i {
+  border-radius: 0;
+  background: var(--cue);
+  box-shadow: none;
+  clip-path: polygon(0 0, 100% 50%, 0 100%);
+}
+.silver-remote .machine .channel .ref {
+  line-height: 1.2;
+  font-size: var(--reftype);
+  white-space: nowrap;
+  letter-spacing: -0.036em;
+  font-weight: 610;
+  text-shadow: 0 0 12px color-mix(in srgb, var(--tone) 22%, transparent);
+}
+.silver-remote .machine[data-cleared='true'] .channel.a {
+  --tone: #bcc5c2;
+}
+.silver-remote .machine[data-cleared='true'] .channel.a .flag i {
+  background: currentColor;
+  box-shadow: none;
+}
+.silver-remote .machine .peek {
+  position: absolute;
+  left: 7px;
+  right: 7px;
+  top: 66px;
+  height: 54px;
+  padding: 0 10px 1px var(--pad);
+  justify-content: space-between;
+  gap: 5px;
+  text-align: left;
+  border-radius: 0 0 14px 14px;
+}
+.silver-remote .machine .peek span {
+  font-size: var(--copy);
+  font-weight: 460;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  text-wrap: pretty;
+}
+.silver-remote .machine .peek svg {
+  border-radius: 50%;
+  color: var(--cue);
+  width: 22px !important;
+  height: 22px !important;
+  padding: 2px;
+  background: linear-gradient(#28473c, #091914);
+  box-shadow:
+    0 1px 1px #000,
+    inset 0 1px 1px #c7ffda8a,
+    inset 0 -1px 1px #c7ffda33;
+  transition: transform 160ms var(--ease-out);
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .silver-remote .machine .peek:hover svg {
+    transform: translateY(2px);
+  }
+}
+.silver-remote .sr-content {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+.silver-remote .sr-content button {
+  pointer-events: auto;
+}
+.silver-remote .sr-content .bar {
+  top: calc(var(--gy) + 72px);
+  height: 35px;
+  align-items: center;
+  justify-content: space-between;
+  display: flex;
+  gap: 6px;
+  padding: 0 16px;
+  color: #f5fff9;
+  font-weight: 600;
+  font-size: 15px;
+  letter-spacing: -0.02em;
+}
+.silver-remote .sr-content .caption {
+  opacity: var(--intro, 1);
+  top: calc(var(--gy) + 116px);
+  justify-content: center;
+  color: var(--cue);
+  text-align: center;
+  line-height: 22px;
+  text-transform: none;
+  font-size: 13px;
+  letter-spacing: 0.01em;
+}
+.silver-remote .machine[data-mode='live'] .sr-content .caption {
+  color: var(--air);
+}
+.silver-remote .sr-content .group {
+  display: flex;
+  gap: 3px;
+  padding: 2px;
+  background: #040a08;
+  border-radius: 10px;
+  box-shadow:
+    inset 0 1px 3px #000,
+    0 1px 0 #f4fff429;
+}
+.silver-remote .sr-content .group button,
+.silver-remote .sr-content .exit {
+  color: #c4dbce;
+  height: 29px;
+  gap: 5px;
+  font-size: 13px;
+  border-radius: 8px;
+  letter-spacing: 0;
+  font-weight: 550;
+  padding: 0 10px;
+}
+.silver-remote .sr-content .exit {
+  width: 31px;
+  height: 31px;
+  padding: 0;
+  border-radius: 50%;
+  background: var(--graphite);
+  color: #f3fff9;
+  box-shadow:
+    0 0 0 1px #000c,
+    inset 0 1px 1px #fff8,
+    inset 0 -1px 1px #fff3;
+}
+.silver-remote .sr-content .group [aria-pressed='true'] {
+  color: var(--cue);
+  background: var(--glasskey);
+  box-shadow:
+    inset 0 1px 1px #d5fff8a1,
+    inset 0 -1px 1px #3de99078;
+}
+.silver-remote .sr-content .detail {
+  position: absolute;
+  left: var(--margin);
+  right: var(--margin);
+  top: calc(var(--gy) + 151px);
+  opacity: var(--rise, 1);
+  display: grid;
+  gap: 7px;
+  text-shadow: 0 1px 1px #000;
+  overflow-wrap: anywhere;
+}
+.silver-remote .machine .versecopy {
+  font-size: var(--reading);
+  font-weight: 480;
+  letter-spacing: -0.012em;
+  line-height: 1.42;
+  text-align: center;
+  text-wrap: balance;
+  margin: 0;
+  padding: 0 1%;
+  color: #f3fcf5;
+}
+.silver-remote .machine .quote {
+  font-size: clamp(15px, calc(var(--reading) * 0.89), 20px);
+  line-height: 1.39;
+  letter-spacing: 0;
+  color: #f6fdf9;
+  text-align: left;
+  padding: 0 4px 6px;
+}
+.silver-remote .sr-content .row,
+.silver-remote .sr-content .history {
+  width: 100%;
+  justify-content: space-between;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 10px 13px;
+  text-align: left;
+  border-radius: 12px;
+  min-height: 42px;
+  background: linear-gradient(168deg, #22312b, #101c19 68%, #192621);
+  box-shadow:
+    inset 0 1px 1px #d4ffef40,
+    inset 0 -1px 1px #add9bc24,
+    0 1px 3px #0008;
+  line-height: 1.28;
+  font-size: 14px;
+  letter-spacing: -0.012em;
+}
+.silver-remote .sr-content .row[aria-pressed='true'],
+.silver-remote .sr-content .row.chosen {
+  color: var(--cue);
+  background: var(--glasskey);
+  box-shadow:
+    inset 0 0 0 1px #68ffc578,
+    inset 0 1px 1px #b4ffe599,
+    0 1px 2px #0009;
+}
+.silver-remote .machine .row .item {
+  display: grid;
+  gap: 4px;
+  flex: 1;
+}
+.silver-remote .machine .row .item b {
+  color: var(--cue);
+  font-weight: 640;
+}
+.silver-remote .machine .row small {
+  font: inherit;
+  font-size: 13px;
+  line-height: 1.37;
+  color: #dfede7;
+}
+.silver-remote .machine .row em {
+  font:
+    650 12px/1.3 Menlo,
+    monospace;
+  letter-spacing: 0.04em;
+  color: var(--air);
+  font-style: normal;
+}
+.silver-remote .sr-content .meta {
+  color: #b1d2c3;
+  font-size: 13px;
+}
+.silver-remote .sr-content .stop {
+  font-weight: 600;
+  color: var(--air);
+  justify-content: center;
+  gap: 6px;
+  background: linear-gradient(#403c2e, #191b13);
+  box-shadow:
+    inset 0 1px 1px #fff6d16b,
+    inset 0 -1px 2px #fff6d11c;
+}
+.silver-remote .machine .level {
+  height: 13px;
+  width: 95%;
+  background: linear-gradient(90deg, #00d494 1%, #79f89e 65%, #ffdc45 90%);
+  mask: repeating-linear-gradient(90deg, #fff 0 3px, transparent 3px 5px);
+  position: relative;
+}
+.silver-remote .machine .level:after {
+  content: '';
+  position: absolute;
+  inset: 0 0 0 var(--l, 0%);
+  background: #1a322a;
+}
+.silver-remote .machine .a11y {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(100%);
+  white-space: nowrap;
+}
+.silver-remote .reopen:not([hidden]) {
+  display: block;
+  margin: 14px auto;
+  background: linear-gradient(#3b4644, #161d1b);
+  color: #d0ffde;
+  border: 1px solid #161817;
+  border-radius: 12px;
+  padding: 10px 18px;
+  font: 600 14px/1.2 system-ui;
+  box-shadow:
+    inset 0 1px 1px #fff9,
+    0 3px 6px #0004;
+}
+.silver-remote .machine[data-small='true'] .channel .flag {
+  font-size: 11px;
+  gap: 4px;
+  letter-spacing: 0.015em;
+}
+.silver-remote .machine[data-small='true'] .cap {
+  gap: 2px;
+}
+.silver-remote .machine[data-short='true'] .wheel {
+  top: var(--dialy);
+}
+.silver-remote .machine .wheel:before {
+  content: '';
+  position: absolute;
+  inset: -10px;
+  border-radius: 50%;
+  z-index: -1;
+  background:
+    repeating-radial-gradient(circle closest-side, #0000 0px, #0002 0.55px, #fff2 0.86px, #fff0 1.23px),
+    conic-gradient(
+      from -40deg,
+      #fcfcf9,
+      #8e8d8b 8%,
+      #fff 17%,
+      #666765 27%,
+      #e0e1e0 32%,
+      #797a7d 43%,
+      #eee 48%,
+      #fff 51%,
+      #8b8b8c 57%,
+      #373739 66%,
+      #cececb 75%,
+      #636364 84%,
+      #fff 99%
+    );
+  box-shadow:
+    0 1px 1px #fff,
+    inset 0 1px 1px 1px #fff,
+    inset 0 -1px 1px #000d,
+    inset 0 0 0 2px #363834ad,
+    inset 0 0 0 3px #fff7,
+    0 0 0 0.75px #282929,
+    0 2px 0 #555657,
+    0 3px 0 #434445,
+    0 5px 0 #222422,
+    0 6px 2px #000b,
+    0 11px 13px #010b0645;
+}
+.silver-remote .machine .wheel:after {
+  content: '';
+  pointer-events: none;
+  position: absolute;
+  inset: -2px;
+  border-radius: 50%;
+  border: 1px solid #3d3d3c;
+  box-shadow:
+    0 0 0 1px #ffffff94,
+    0 -1px 2px 1px #434546,
+    inset 0 1px 1px #fff6;
+}
+.silver-remote .machine[data-short='true'] .wheel:before {
+  inset: -7px;
+}
+.silver-remote .machine[data-short='true'] .mic-label {
+  z-index: 1;
+}
+.silver-remote .machine[data-ash='true'] .wheel:before {
+  filter: brightness(0.52);
+}
+.silver-remote .machine[data-short='true'] .dial:after {
+  display: none;
+}
+.silver-remote .machine[data-short='true'] .dial .mic-icon svg {
+  width: 20px !important;
+  height: 20px !important;
+}
+.silver-remote .machine[data-short='true'] .mic-label {
+  position: absolute;
+  top: calc(100% + 14px);
+  border-radius: 10px;
+  padding: 4px 5px 5px;
+  background: linear-gradient(#17201c, #080b09);
+  box-shadow:
+    0 -1px 2px #111,
+    0 1px 1px #fff;
+  white-space: nowrap;
+  font-size: 11px;
+}
+.silver-remote .machine[data-short='true'] .dial:before {
+  inset: 1px;
+}
+.silver-remote .machine[data-short='true'] .dial .tick i:before {
+  width: 2px;
+}
+.silver-remote .machine[data-small='true'] .keys .cap svg {
+  width: 13px !important;
+  height: 13px !important;
+}
+.silver-remote .machine[data-small='true']:not([data-short='true']) .mic-label {
+  letter-spacing: -0.035em;
+  transform: scaleX(0.93);
+}
+.silver-remote .machine[data-small='true'] .dial .tick i:before {
+  width: 2.3px;
+}
+.silver-remote .machine[data-short='true'] .dial .tick i:before {
+  width: 1.6px;
+}
+.silver-remote .machine[data-small='true'] .dial {
+  padding-top: 0;
+  gap: 0;
+}
+.silver-remote .machine[data-short='true'] .dial .trace {
+  display: none;
+}
+.silver-remote .machine .channel .ref.long-ref {
+  font-size: clamp(14px, calc((var(--gw) - 49px) / 13.1), 20px);
+  letter-spacing: -0.035em;
+}
+.silver-remote .machine .group button {
+  white-space: nowrap;
+}
+.silver-remote .machine .caption .level {
+  width: 76%;
+  max-width: 264px;
+}
+.silver-remote .machine[data-cleared='true'][data-mode='live'] .sr-content .caption {
+  color: #c3d2ca;
+}
+.silver-remote .machine[data-tiny='true'][data-cleared='true'] .sr-content .group button {
+  font-size: 12px;
+  padding-inline: 4px;
+}
+.silver-remote .machine[data-tiny='true'] .sr-content .group svg {
+  display: none;
+}
+.silver-remote .machine[data-tiny='true'] .channel .flag {
+  gap: 3px;
+  letter-spacing: 0;
+}
+.silver-remote .machine[data-tiny='true'] .keys .cap {
+  letter-spacing: -0.045em;
+}
+.silver-remote .machine[data-tiny='true'] .keys .cap[data-act='next'] {
+  padding-right: 3px;
+}
+.silver-remote .machine[data-tiny='true'] .keys .cap[data-act='clear'] {
+  padding-right: 4px;
+}
+.silver-remote .machine .mic-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.silver-remote .machine[data-small='true'] .keys .cap svg {
+  width: 14px;
+}
+.silver-remote .machine[data-small='true'] .tools .hear {
+  font-size: 11px;
+}
+.silver-remote .machine[data-small='true'] .sr-content .bar {
+  padding: 0 12px;
+}
+.silver-remote .machine[data-small='true'] .sr-content .group button {
+  padding: 0 7px;
+}
+.silver-remote .machine[data-small='true'] .row .item {
+  font-size: 13px;
+}
+.silver-remote .machine[data-small='true'] .sr-content .row {
+  padding: 9px 10px;
+}
+@media (pointer: coarse) {
+  .silver-remote .machine .cap:after {
+    inset-block: -2px;
+  }
+  .silver-remote .machine .exit:before {
+    position: absolute;
+    content: '';
+    inset: -5px -2px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .silver-remote .machine *,
+  .silver-remote .machine *:before,
+  .silver-remote .machine *:after {
+    transition: none !important;
+  }
+}
+.silver-remote .machine[data-solo='true'] .tops {
+  grid-template-columns: 1fr;
+}
+.silver-remote .machine[data-solo='true'] .channel.a {
+  border: 0;
+  flex-direction: row;
+  align-items: center;
+  justify-content: flex-start;
+  border-radius: 15px 15px 0 0;
+  gap: 12px;
+  padding-right: var(--pad);
+}
+.silver-remote .machine[data-solo='true'] .channel .ref {
+  font-size: clamp(18px, calc((var(--gw) - 80px) / 10.4), 23px);
+}
+.silver-remote .machine[data-solo='true'] .channel .ref.long-ref {
+  font-size: clamp(15px, calc((var(--gw) - 84px) / 11.7), 22px);
+}
+.silver-remote .machine[data-solo='true'][data-mode='idle'] .tops {
+  height: 43px;
+}
+.silver-remote .machine[data-solo='true'][data-mode='idle'] .peek {
+  top: 49px;
+  height: 71px;
+}
+.silver-remote .machine[data-solo='true'][data-mode='idle'] .peek span {
+  -webkit-line-clamp: 3;
+  line-height: 1.28;
+}
+.silver-remote .machine[data-solo='true'] .send:disabled {
+  filter: brightness(0.75) saturate(0.19);
+  box-shadow: inset 0 1px 2px #000;
+}
+.silver-remote .machine[data-solo='true'] .send:disabled:before {
+  background: var(--graphite);
+  box-shadow:
+    inset 0 1px 1px #fff4,
+    inset 0 -1px 1px #fff2;
+}
+.silver-remote .machine[data-solo='true'] .send:disabled:after {
+  opacity: 0.1;
+}
+.silver-remote .machine[data-tiny='true'][data-solo='true'] .channel.a {
+  gap: 7px;
+}
+.silver-remote .machine .cap .legend {
+  display: inline-block;
+}
+.silver-remote .machine .cap .knurl {
+  display: block;
+  position: absolute;
+  inset: 33% auto 33% 10%;
+  width: 10px;
+  pointer-events: none;
+  opacity: 0.7;
+  mask-image: linear-gradient(#0000, #000 18% 82%, #0000);
+  background: repeating-linear-gradient(90deg, #011209bf 0 1px, #eafffc8c 1px 2px, transparent 2px 4px);
+  border-radius: 2px;
+  transform: skew(-9deg);
+}
+.silver-remote .machine .cap .knurl:last-child {
+  inset-inline: auto 10%;
+  transform: skew(9deg);
+}
+.silver-remote .machine .send:enabled .knurl {
+  background: repeating-linear-gradient(90deg, #0112099e 0 1px, #b8ffbdaf 1px 2px, transparent 2px 4px);
+}
+.silver-remote .machine .cap:after {
+  transition:
+    opacity 125ms ease,
+    transform 160ms var(--ease-out);
+}
+.silver-remote .machine .cap:enabled:active:after {
+  opacity: 0.36;
+  transform: translateY(1px);
+}
+.silver-remote .machine .cap[aria-expanded='true']:after {
+  opacity: 0.33;
+}
+.silver-remote .machine .cap[aria-expanded='true'] {
+  box-shadow:
+    0 0 1px #000,
+    inset 0 2px 3px #000;
+}
+.silver-remote .machine[data-cleared='true'] [data-act='clear'] {
+  color: var(--air);
+  text-shadow: 0 0 6px #ffd84c44;
+}
+.silver-remote .machine[data-cleared='true'] [data-act='clear']:before {
+  background: linear-gradient(#574722, #231c09 72%, #49361a);
+  box-shadow:
+    inset 0 1px 1px #fff6bdce,
+    inset 0 0 0 1px #d5b765,
+    inset 0 -2px 2px #cf9a1d73,
+    0 0 6px #ffda5640;
+}
+.silver-remote .machine .cap:not(.send):active:enabled {
+  text-shadow: 0 1px 1px #0002;
+}
+.silver-remote .machine .dial .tick i.peak:not(.on):before {
+  background: linear-gradient(#fff6ba, #ffb833);
+  box-shadow: 0 0 3px #ffb8339e;
+}
+.silver-remote .machine .rail {
+  position: absolute;
+  top: -3px;
+  left: 11%;
+  width: 78%;
+  height: 4px;
+  overflow: hidden;
+  border-radius: 5px;
+  pointer-events: none;
+  isolation: isolate;
+  box-shadow:
+    inset 0 1px 1px #050706b3,
+    0 1px 0 #ffffff1c;
+}
+.silver-remote .machine .rail span {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  background: radial-gradient(ellipse 31% 68% at 50% 50%, #fffced 0%, var(--lit) 26%, transparent 100%);
+}
+.silver-remote .machine .tops .channel .flag i {
+  transition: opacity 125ms ease;
+}
+.silver-remote .machine .cap svg {
+  transition: transform 160ms var(--ease-out);
+}
+.silver-remote .machine .send:enabled {
+  color: #fafff6;
+}
+.silver-remote .machine .dial .mic-icon {
+  transition: transform 160ms var(--ease-out);
+}
+.silver-remote .machine .sr-content .row[aria-pressed='true'] svg {
+  color: var(--cue);
+}
+.silver-remote .machine .sr-content .row:enabled:active {
+  box-shadow:
+    inset 0 1px 3px #000b,
+    0 1px 1px #f7fff442;
+}
+.silver-remote .machine .sr-content .row .meta {
+  font-size: 12px;
+}
+.silver-remote .machine .channel .flag i {
+  position: relative;
+}
+.silver-remote .machine[data-mode='find'] .hear svg {
+  color: var(--air);
+}
+.silver-remote .machine .level {
+  isolation: isolate;
+}
+.silver-remote .machine .level:before {
+  content: '';
+  background: var(--air);
+  width: 4px;
+  inset: 0 auto 0 var(--peak, 0%);
+  position: absolute;
+  z-index: 1;
+}
+.silver-remote .machine[data-mute='true'] .level:before {
+  display: none;
+}
+@media (hover: hover) and (pointer: fine) {
+  .silver-remote .machine .sr-content .row:enabled:hover {
+    background: linear-gradient(#253e34, #18251f);
+  }
+  .silver-remote .machine .channel:enabled:hover .ref {
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 3px;
+    text-decoration-color: color-mix(in srgb, var(--tone), transparent 60%);
+  }
+  .silver-remote .machine .cap:enabled:hover:after {
+    opacity: 0.95;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .silver-remote .machine[data-input='pointer'] .cap:active:enabled {
+    transform: translateY(1px) scale(0.97);
+    transition-duration: 100ms;
+  }
+  .silver-remote .machine[data-input='pointer'] .dial:active .optic {
+    transform: scale(0.97);
+  }
+  .silver-remote .machine[data-input='pointer'] .dial:active .mic-icon {
+    transform: translateY(1px) scale(0.97);
+  }
+  .silver-remote .machine[data-input='pointer'] .sr-content .exit:active {
+    transform: scale(0.97);
+  }
+  .silver-remote .machine[data-input='pointer'] .tools button[aria-expanded='true'] svg {
+    transform: translateY(1px);
+  }
+  .silver-remote .machine[data-input='pointer'] .cap[data-act='prev']:enabled:active svg {
+    transform: translateX(-1.5px);
+  }
+  .silver-remote .machine[data-input='pointer'] .cap[data-act='next']:enabled:active svg {
+    transform: translateX(1.5px);
+  }
+}
+.silver-remote .machine[data-input='keyboard'] *,
+.silver-remote .machine[data-input='keyboard'] *:after,
+.silver-remote .machine[data-input='keyboard'] *:before {
+  transition: none !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  .silver-remote .machine .cap:active:enabled:before,
+  .silver-remote .machine .cap:active:enabled:after {
+    transform: none;
+  }
+}
+
+/* The upper plate stays put. Only text and long lists scroll inside the glass. */
+.silver-remote .machine .remote-grip {
+  position: absolute;
+  left: var(--toolx);
+  right: 40px;
+  top: 4px;
+  height: 16px;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+.silver-remote .machine .remote-grip:active {
+  cursor: grabbing;
+}
+.silver-remote .machine button:disabled {
+  opacity: 1;
+}
+.silver-remote .machine .channel .ref {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  display: block;
+}
+.silver-remote .machine .peek span {
+  overflow-wrap: anywhere;
+}
+.silver-remote .machine [data-notice='true'] {
+  color: #ffdf83;
+}
+.silver-remote .machine .sr-content .caption {
+  overflow: hidden;
+  max-height: 28px;
+  overflow-wrap: anywhere;
+}
+.silver-remote .machine .sr-content .detail {
+  pointer-events: auto;
+  max-height: 324px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: #4b7f6b transparent;
+  overscroll-behavior: contain;
+  padding: 3px;
+  grid-template-columns: minmax(0, 1fr);
+  grid-auto-rows: max-content;
+}
+.silver-remote .machine .sr-content .row {
+  flex-shrink: 0;
+}
+.silver-remote .machine .sr-content .versecopy {
+  white-space: pre-line;
+}
+.silver-remote .machine .credit {
+  color: #bad2c9;
+  text-align: center;
+}
+.silver-remote .machine .sr-content .row .item {
+  text-align: left;
+}
+.silver-remote .machine .sr-content .row .meta {
+  overflow-wrap: anywhere;
+  max-width: 55%;
+}
+.silver-remote .machine .sr-content .row:focus-visible {
+  outline-offset: -2px;
+}
+.silver-remote .machine .sr-content .tc-song {
+  min-width: 0;
+  padding: 5px;
+}
+.silver-remote .machine .sr-content .tc-song button {
+  justify-content: center;
+}
+.silver-remote .machine .sr-content .tc-teach button {
+  padding: 4px 8px;
+}
+.silver-remote .machine .sr-content .tc-targets > div > div {
+  display: grid !important;
+  width: 100%;
+}
+.silver-remote .machine .sr-content .tc-targets button {
+  justify-content: start;
+}
+.silver-remote .machine .sr-content .tc-targets button[aria-pressed='true'] {
+  color: #06251a !important;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .silver-remote .machine[data-input='pointer'] .sr-content:not([hidden]) .bar {
+    animation: sr-arrive 150ms var(--ease-out) both;
+  }
+  @keyframes sr-arrive {
+    from {
+      opacity: 0;
+      transform: translateY(-3px);
+    }
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .silver-remote .machine *,
+  .silver-remote .machine *::before,
+  .silver-remote .machine *::after {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+.silver-remote .remote-grip > span {
+  position: absolute;
+  top: 5px;
+  right: 10%;
+  max-width: 70%;
+  padding: 0 12px;
+  background: #1b2825;
+  border-radius: 3px;
+  box-shadow: inset 0 1px 2px #0009;
+  color: var(--air);
+  font:
+    600 11px/13px system-ui,
+    sans-serif;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.silver-remote .machine .channel .flag > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 6ch;
+  letter-spacing: 0;
+}
+.silver-remote .machine .channel .flag {
+  max-width: 100%;
+  white-space: nowrap;
+}
+.silver-remote .machine .channel .flag i {
+  flex-shrink: 0;
+}
+.silver-remote .machine .channel .flag > span {
+  min-width: 0;
+}

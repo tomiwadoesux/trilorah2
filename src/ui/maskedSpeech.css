@@ -1,0 +1,32 @@
+/* The line occupies the measured width. Its ends extend beyond the grey fill
+   without clipping the next word or changing the height of the caption row. */
+.tri-speech-mask {
+  position: relative;
+  display: inline-block;
+  height: .76em;
+  vertical-align: -.025em;
+  flex-shrink: 0;
+  pointer-events: none;
+  user-select: none;
+}
+.tri-speech-mask::before, .tri-speech-mask::after {
+  content: '';
+  position: absolute;
+}
+.tri-speech-mask::before {
+  inset: 0 .2em;
+  background: #818386;
+  border-radius: .095em;
+}
+.tri-speech-mask::after {
+  inset-inline: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  height: max(1.5px, .105em);
+  border-radius: 1px;
+  background: #d1d3d4;
+}
+@media (forced-colors: active) {
+  .tri-speech-mask::before { background: GrayText; forced-color-adjust: none }
+  .tri-speech-mask::after { background: CanvasText; forced-color-adjust: none }
+}

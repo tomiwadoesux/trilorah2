@@ -1,3 +1,5 @@
+import { MaskedSpeech, speechNodes } from '../../../ui/MaskedSpeech';
+import { maskSpeech } from '../../../lib/speechMask';
 import { useCallback, useEffect, useId, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent as ReactKeyboardEvent, type ReactNode } from 'react';
 import {
   BIBLE_SHELF,
@@ -457,8 +459,8 @@ function Intro({
 }
 
 const ENGINES: { id: TrainingEngine; title: string; desc: string }[] = [
-  { id: 'whisper-local', title: 'Offline speech', desc: 'Free, and works without the internet. A little slower to judge each try, and the first round may download it once.' },
-  { id: 'deepgram', title: 'Online speech', desc: 'Quicker to judge each try. Needs the internet, and a round costs a few cents.' },
+  { id: 'whisper-local', title: 'Offline speech', desc: 'Uses the offline model selected in Audio & speech. The first round may download it once.' },
+  { id: 'deepgram', title: 'Online speech', desc: 'Sends audio to Deepgram over the internet. Usage charges may apply.' },
 ];
 
 /*
@@ -537,7 +539,7 @@ const HEAR_WORD: Record<HearState, string> = { wait: 'getting ready', listening:
 const ACTION_GUIDE: Partial<Record<Action, string>> = { again: 'training-again', skip: 'training-skip', undo: 'training-undo' };
 
 function FixToken({ heard, means }: { heard: string; means: string }) {
-  return <span className="vt-fix"><span className="vt-fix-heard">“{heard}”</span><ArrowIcon size={11} aria-hidden /><b>{means}</b></span>;
+  return <span className="vt-fix"><span className="vt-fix-heard">“<MaskedSpeech text={heard} />”</span><ArrowIcon size={11} aria-hidden /><b>{means}</b></span>;
 }
 
 /*
@@ -639,7 +641,7 @@ function Session({ state, name, split, waiting, onAct, error }: {
 
   const pct = state.status === 'starting' ? /(\d{1,3})\s*%/.exec(state.message) : null;
   const fix = state.learned ?? (result?.learned ? { heard: result.learned, means: result.book } : null);
-  const words = state.heard.split(/\s+/).filter(Boolean);
+  const words = maskSpeech(state.heard).split(/\s+/).filter(Boolean);
 
   const icon = {
     wait: <LoadingIcon size={15} className="vt-spin" />, idle: <MicIcon size={15} />, undone: <UndoIcon size={15} />,
@@ -689,7 +691,7 @@ function Session({ state, name, split, waiting, onAct, error }: {
               </div>
               <div className="vt-heard-text">
                 {words.length || state.live
-                  ? <p key={gen.current.n}>{words.map((w, i) => <span key={i} className="vt-word">{w} </span>)}{state.live && <span className="vt-live-words">{state.live}</span>}</p>
+                  ? <p key={gen.current.n}>{words.map((w, i) => <span key={i} className="vt-word">{speechNodes(w)} </span>)}{state.live && <span className="vt-live-words"><MaskedSpeech text={state.live} partial /></span>}</p>
                   : <p className="vt-placeholder">{state.status === 'starting' ? 'The microphone opens in a moment.' : 'Words appear here as Trilorah hears them.'}</p>}
               </div>
             </div>
@@ -892,7 +894,7 @@ function Summary({ state, p, standings, error, busy, onAgain, onNext, onDone }: 
                     <p className="vt-info-main"><b>{pr.say}</b>
                       <span className={r ? `vt-ink--${OUTCOME_TONE[r.outcome]}` : 'vt-ink--unheard'}>{r ? OUTCOME_WORD[r.outcome] : 'not reached'}</span></p>
                     <p className={cx('vt-info-sub', r?.heard && 'vt-info-heard')}>
-                      {r?.heard ? r.heard : !r ? 'Not reached before the round stopped.' : r.outcome === 'skipped' ? 'Skipped before anything was heard.' : 'Nothing was heard.'}
+                      {r?.heard ? <MaskedSpeech text={r.heard} /> : !r ? 'Not reached before the round stopped.' : r.outcome === 'skipped' ? 'Skipped before anything was heard.' : 'Nothing was heard.'}
                     </p>
                   </>;
                 }} />
@@ -910,16 +912,16 @@ function Summary({ state, p, standings, error, busy, onAgain, onNext, onDone }: 
                   return (
                     <li key={heard} data-removed={gone || undefined}>
                       <span className="vt-mini" aria-hidden />
-                      <span className="vt-fix-heard">“{heard}”</span>
+                      <span className="vt-fix-heard">“<MaskedSpeech text={heard} />”</span>
                       <ArrowIcon size={11} aria-hidden className="vt-fix-arrow" />
                       <span className="vt-fix-book">{r.book}</span>
                       <span className="vt-fix-end">
                         {pending === heard || (!kept && !synced) ? 'saving…'
                           : kept ? <button type="button" className="vt-fix-action" data-guide="training-fix-remove" disabled={!!pending}
-                            aria-label={`Remove the fix “${heard}” for ${r.book}`}
+                            aria-label={`Remove the fix “${maskSpeech(heard)}” for ${r.book}`}
                             onClick={() => void save(heard, p.soundsLike.filter((a) => a.heard !== heard))}>remove</button>
                             : <>removed ·<button type="button" className="vt-fix-action" data-kind="restore" data-guide="training-fix-restore" disabled={!!pending}
-                              aria-label={`Put back the fix “${heard}” for ${r.book}`}
+                              aria-label={`Put back the fix “${maskSpeech(heard)}” for ${r.book}`}
                               onClick={() => void save(heard, [...p.soundsLike.filter((a) => a.heard !== heard), { heard, means: r.book, source: 'learned', hits: 0 }])}>put back</button></>}
                       </span>
                     </li>

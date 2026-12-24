@@ -1,0 +1,33 @@
+{
+  "description": "Cut the prepared 16 kHz recordings in the order below. Offsets and cut boundaries are seconds. Keep the original call labels and only add timings for the three missing range endings. The four follow-ups hear the earlier chapter in this file. The shortened intervals are not a test of retaining context through lengthy commentary.",
+  "recordedSeconds": 195.85,
+  "gapSeconds": 1.1,
+  "replayWavSha256": "9c30dd5bd10c561551092fb177075903be9dc7208dbbf57c37d23e05a31f3c53",
+  "clips": [
+    { "source": "continuous", "start": 6, "end": 17.65, "offset": 0 },
+    { "source": "continuous", "start": 159.5, "end": 169, "offset": 12.75 },
+    { "source": "continuous", "start": 175.3, "end": 184.5, "offset": 23.35 },
+    { "source": "continuous", "start": 214, "end": 220.5, "offset": 33.65, "control": "Commentary on Lazarus in the reading just called" },
+    { "source": "continuous", "start": 237, "end": 247, "offset": 41.25 },
+    { "source": "continuous", "start": 260.8, "end": 272.6, "offset": 52.35 },
+    { "source": "continuous", "start": 338.75, "end": 347.5, "offset": 65.25 },
+    { "source": "continuous", "start": 384.4, "end": 392.5, "offset": 75.1 },
+    { "source": "continuous", "start": 419.4, "end": 428, "offset": 84.3 },
+    { "source": "continuous", "start": 500.5, "end": 511.2, "offset": 94 },
+    { "source": "continuous", "start": 638.3, "end": 647.3, "offset": 105.8 },
+    { "source": "new-a", "start": 2, "end": 12, "offset": 115.9 },
+    { "source": "new-a", "start": 19, "end": 25, "offset": 127 },
+    { "source": "new-a", "start": 36, "end": 45, "offset": 134.1 },
+    { "source": "new-a", "start": 53.75, "end": 66, "offset": 144.2 },
+    { "source": "new-a", "start": 74, "end": 83, "offset": 157.55 },
+    { "source": "heldout", "start": 0, "end": 14, "offset": 167.65 },
+    { "source": "heldout", "start": 21, "end": 27.5, "offset": 182.75 },
+    { "source": "heldout", "start": 41, "end": 50, "offset": 190.35 },
+    { "source": "heldout", "start": 59.7, "end": 76, "offset": 200.45 }
+  ],
+  "rangeEndSecondsInSource": {
+    "Psalms 30:4": 12.65,
+    "John 11:39": 179.7,
+    "Mark 5:25": 242.8
+  }
+}

@@ -24,6 +24,8 @@ const external = [
   'yauzl',
   // NDI®, for sound between computers — a native addon plus the NDI library.
   'grandi',
+  'koffi',
+  'sherpa-onnx-node',
   // optional on-device notes model — installed only by user opt-in,
   // imported lazily behind try/catch in notesProvider.ts
   '@xenova/transformers',
@@ -37,7 +39,11 @@ export default defineConfig({
     tailwindcss(),
     electron({
       main: {
-        entry: 'electron/main.ts',
+        entry: {
+          main: 'electron/main.ts',
+          speechWorker: 'electron/asr/speechWorker.ts',
+          numberWorker: 'electron/asr/numberWorker.ts',
+        },
         vite: {
           build: {
             outDir: 'dist-electron',
@@ -72,6 +78,9 @@ export default defineConfig({
         sender: resolve(__dirname, 'sender.html'),
         // The pop-up console (electron/main.ts createConsoleWindow).
         console: resolve(__dirname, 'console.html'),
+        // The chassis lab — the skeuomorphic redesign built beside the app
+        // (electron/main.ts createSkinWindow, opened by SKIN=1).
+        skin: resolve(__dirname, 'skin.html'),
       },
     },
   },

@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "product": "Trilorah",
   "reviewedOn": "2026-10-18",
-  "packageVersion": "0.4.11",
+  "packageVersion": "0.4.18",
   "baseCommit": "f91b813dc2fa6547d4455d96990baa9863fa3822",
   "includesWorkingTreeChanges": true,
   "scope": "Source-reviewed user task families across the current desktop, phone, and web surfaces. This is the first product map, not an exhaustive control registry or a runtime-certified walkthrough library.",
@@ -132,9 +132,10 @@
       "id": "audio.choose-input",
       "title": "Choose a microphone or soundboard input",
       "area": "audio",
-      "entry": "Audio menu beneath the operator preview; existing notification destination audio",
+      "entry": "Audio beneath the operator preview or Listening / Mic off on the Silver Remote",
       "controls": [
         "audio input trigger",
+        "Silver Remote → Listening or Mic off → Microphone input",
         "system default or enumerated input radio option"
       ],
       "preconditions": [
@@ -155,6 +156,10 @@
         {
           "path": "src/components/MicPicker.tsx",
           "symbol": "MicPicker / choose"
+        },
+        {
+          "path": "src/design/screens/FloatingConsole.tsx",
+          "symbol": "audioInputs / chooseInput"
         },
         {
           "path": "src/lib/micCapture.ts",
@@ -204,7 +209,7 @@
         {
           "id": "audio-open",
           "say": [
-            "Audio sits at the preview’s bottom left.",
+            "Open Audio below preview. On the Silver Remote, press Listening or Mic off.",
             "Look at the preview’s bottom left. That’s Audio.",
             "Audio: the small button at the preview’s bottom left.",
             "Find Audio at the preview’s bottom left."
@@ -253,17 +258,18 @@
       "id": "audio.phone-microphone",
       "title": "Use a phone as the microphone",
       "area": "audio",
-      "entry": "Audio beneath the operator preview -> phone (over wi-fi), or notification destination phone",
+      "entry": "Mobile → Microphone, Audio beneath Preview → phone (over wi-fi), or notification destination phone",
       "controls": [
         "connect phone",
+        "Close phone microphone (×, Escape or click outside)",
+        "Cancel pairing",
         "QR / connection code",
-        "let it in",
-        "not this one",
+        "Allow microphone",
+        "Decline",
         "use phone audio",
         "disconnect",
         "Scan code",
         "Phone connect to the laptop",
-        "Desktop let it in / not this one",
         "Phone mute / unmute",
         "Phone play a video or song"
       ],
@@ -288,6 +294,7 @@
       ],
       "limitations": [
         "Connecting phone and selecting phone as active input are separate steps",
+        "Closing setup leaves pairing or a connection active. Use Cancel pairing or Disconnect to stop it.",
         "Code can expire; connection can be declined or ended",
         "Phone microphone is different from phone remote control",
         "Connected does not mean selected as listening source",
@@ -368,10 +375,8 @@
         {
           "id": "phone-scan",
           "say": [
-            "Scan the code with the phone.",
-            "Same Wi-Fi. Scan the QR.",
-            "Phone and laptop on one Wi-Fi. Scan.",
-            "Point the phone camera at this code."
+            "Choose Connect phone, then scan the code with your camera.",
+            "Connect phone shows the code. Keep both devices on the same Wi-Fi."
           ],
           "anchor": "phone-panel",
           "do": "point"
@@ -1071,8 +1076,12 @@
         "media shelf",
         "media card",
         "picture/video thumbnail cards with visible names and type labels",
+        "card checkboxes, Shift-click, Command/Ctrl-click and drag selection",
+        "Add to run, right-click menu, Clear selection and Undo",
         "use as a background",
-        "remove from library"
+        "remove from library",
+        "Add media or Cancel after a size warning",
+        "Storage and file sizes on local cards"
       ],
       "preconditions": [
         "Desktop file picker bridge for import",
@@ -1081,14 +1090,19 @@
       "completion": [
         "Imported cards appear",
         "Import progress resolves with result notice",
-        "Single imported or selected media item is staged",
+        "A single imported file or a clicked thumbnail is staged",
         "The shelf switches to pictures or videos to match what was added",
-        "Selected standalone media has a preview badge; selecting it does not send it live"
+        "The preview badge and ticked cards show independent states",
+        "Adding ticked cards to Run of Show keeps Preview and Live unchanged"
       ],
       "limitations": [
         "Cancellation is not success.",
         "A mixed import shows whichever kind came in more; the status line says how many of the others are under pictures or videos.",
-        "Theme-shelf clicks stage backgrounds instead of standalone content."
+        "Theme-shelf clicks stage backgrounds instead of standalone content.",
+        "Selection is local to the current set of picture or video results. Only a single card can be dropped onto a screen or Themes.",
+        "Undo applies to consecutive media additions until another run edit or reload.",
+        "A size review shows source sizes. Converted pictures or files already on disk can take less or more space than the selection suggests.",
+        "Removing a media card leaves its local file in place."
       ],
       "status": "wired",
       "sources": [
@@ -1098,7 +1112,19 @@
         },
         {
           "path": "src/design/screens/MediaLibraryCards.tsx",
-          "symbol": "MediaLibraryCard"
+          "symbol": "MediaLibraryGrid"
+        },
+        {
+          "path": "src/ui/primitives/useCollectionSelection.ts",
+          "symbol": "useCollectionSelection"
+        },
+        {
+          "path": "src/design/screens/drag.tsx",
+          "symbol": "DragProvider"
+        },
+        {
+          "path": "electron/collectionMenu.ts",
+          "symbol": "installCollectionMenus"
         },
         {
           "path": "src/design/screens/mediaLibrary.ts",
@@ -1111,13 +1137,22 @@
         {
           "path": "src/components/ProductGuide.tsx",
           "symbol": "ProductGuide"
+        },
+        {
+          "path": "electron/media/mediaImport.ts",
+          "symbol": "mediaSizeWarning"
         }
       ],
       "runtimeTested": false,
       "guideReady": false,
       "guideAnchors": [
         "library-media",
-        "media-import"
+        "media-import",
+        "media-card",
+        "media-select",
+        "media-add-run",
+        "media-clear-selection",
+        "media-undo"
       ],
       "execution": "Opens Media and local filter; points at Add from laptop and prompts for user file choice.",
       "since": "0.4.6",
@@ -1164,7 +1199,7 @@
           "say": [
             "Add from laptop opens your files.",
             "Press Add from laptop. The file picker is yours.",
-            "Choose your picture or video. Then click its card.",
+            "Check any size warning before choosing Add media. Cancel stops the import.",
             "Add from laptop. Then click the card to preview."
           ],
           "anchor": "media-import",
@@ -1173,8 +1208,9 @@
         {
           "id": "media-preview",
           "say": [
-            "Choose a thumbnail to preview it. The name stays beneath the picture.",
-            "Picture and video cards show their type. Select one to preview."
+            "Click a thumbnail to preview. Tick cards to queue them together.",
+            "Preview one picture or tick several and choose Add to run.",
+            "Drag across cards from a gap. Right-click to add the selection."
           ],
           "anchor": "media-card",
           "do": "choose"
@@ -1735,7 +1771,7 @@
       "preconditions": [
         "Selected preacher profile",
         "Service microphone input",
-        "Offline engine (first round can download) or the online key"
+        "The selected offline speech model, or online access for Deepgram"
       ],
       "completion": [
         "TrainingState results saved to the preacher training log",
@@ -2034,7 +2070,9 @@
         "remove",
         "default order of service",
         "List / Grid view",
-        "expand / collapse section in List view"
+        "expand / collapse section in List view",
+        "select sections from a gap, Shift-click a range or Command/Ctrl-click individual sections",
+        "right-click or Shift+F10 for section actions"
       ],
       "preconditions": [
         "Operator surface",
@@ -2247,6 +2285,7 @@
       ],
       "completion": [
         "run.segments[].items contains queued content or edited note",
+        "Add to run queues selected media in library order in the first matching section, creating one if needed. Dropping on a section queues the selection there.",
         "Expanded List sections show image, song, and presentation cards two per row, with preview and available live controls"
       ],
       "limitations": [
@@ -2261,7 +2300,11 @@
         },
         {
           "path": "src/design/screens/Live.tsx",
-          "symbol": "SegmentAdd"
+          "symbol": "RunDragBridge"
+        },
+        {
+          "path": "src/lib/runAdditions.ts",
+          "symbol": "createRunAdditions"
         },
         {
           "path": "src/design/screens/run/RunRail.tsx",
@@ -2455,12 +2498,14 @@
     },
     {
       "id": "scripture.catch-and-project",
+      "reviewedOn": "2026-12-23",
       "title": "Recognize a spoken scripture and send it live",
       "area": "scripture",
       "entry": "Operator view -> listening, catches and preview/live controls",
       "controls": [
         "Start listening",
         "Reference tabs and +N",
+        "Possible book or chapter, choose a chapter, browse verses, dismiss",
         "Save scripture",
         "Dismiss tab",
         "Catch live",
@@ -2481,9 +2526,18 @@
         "New scripture suggestions require an explicit send; opt-in Auto advance follows an already-live reading.",
         "auto-mode-set enabled is rejected; readiness/auto labels do not unlock projection",
         "Incomplete/misheard/generic speech can be missed or withdrawn",
-        "KJV/BSB wording index does not imply identical quotation accuracy for all translations",
+        "With Moonshine Small for English, a second offline listener checks spoken references across all 66 books. A repeated verse number can continue a recent reading in the same chapter. These checks leave the transcript unchanged.",
+        "In the development build, online and offline speech can identify a verse named before the book and chapter. “Nahum verse seven” needs a chapter or a quotation that identifies exactly one matching verse seven in Nahum.",
+        "In the development build, offline Moonshine can use distinctive words from the live English reading as hints. Separate corrections to the operator transcript cannot trigger suggestions or voice commands.",
+        "A range continuation must directly follow the reference within 12 seconds. It updates the suggestion and leaves a live verse alone.",
+        "While scripture is live, broad story and meaning suggestions are suppressed. Explicit references, named passages and distinctive quotations remain available.",
+        "English quotations use local KJV, BSB, NKJV, NLT (1996), WEB, ASV and BBE wording as available. Choosing a display Bible does not add an online translation to this search.",
+        "Shared phrases and loose paraphrases may need more context before a suggestion appears.",
         "Prayer following pauses on configured prayer phrases and resumes after amen; this is not general prayer understanding.",
         "Duplicate references wholly within the currently live passage are suppressed.",
+        "Words from the live or recently called reading can update operator emphasis without a new suggestion. Explicit ranges retain their endpoints.",
+        "In the development build, local English description matching can suggest a book or chapter. Browsing this hint leaves the queue, Preview and Live unchanged.",
+        "Auto advance waits for the next opening. With English voice commands enabled, a standalone next or previous needs live scripture. Repeating the direction within three seconds counts once.",
         "Unfinished spoken references retain context for up to 90 seconds; one-chapter shorthand such as Jude 20 means Jude 1:20."
       ],
       "status": "wired",
@@ -2494,7 +2548,67 @@
         },
         {
           "path": "electron/main.ts",
-          "symbol": "manualOnly: true / auto-mode-set / pushPreviewToLive"
+          "symbol": "manualOnly: true / auto-mode-set / pushPreviewToLive / versionForCatch / syncSpeechReading / onHeard / handleDescription / offerScope"
+        },
+        {
+          "path": "electron/engine/descriptionFlow.ts",
+          "symbol": "DescriptionFlow.finish / broadScope"
+        },
+        {
+          "path": "src/design/screens/ScriptureScope.tsx",
+          "symbol": "ScriptureHint / BrowseScripture"
+        },
+        {
+          "path": "electron/engine/quoteMatcher.ts",
+          "symbol": "QuoteMatcher.loadIndex / setServiceBible / findAllQuotedVerses"
+        },
+        {
+          "path": "electron/engine/readingContext.ts",
+          "symbol": "ReadingContext / focusPassage"
+        },
+        {
+          "path": "electron/engine/voiceCommands.ts",
+          "symbol": "VoiceCommandEngine.process / navigate"
+        },
+        {
+          "path": "src/lib/scriptureMatchHighlight.ts",
+          "symbol": "caughtPhrase"
+        },
+        {
+          "path": "src/lib/readAlong.ts",
+          "symbol": "readOn / ReadAlong.locate / nav"
+        },
+        {
+          "path": "electron/asr/verseNumbers.ts",
+          "symbol": "VerseNumberTracker"
+        },
+        {
+          "path": "electron/asr/bookCues.ts",
+          "symbol": "BookCueTracker / bookGrammar"
+        },
+        {
+          "path": "electron/engine/referenceResolver.ts",
+          "symbol": "SpokenReferenceResolver.processNumber / processBookCue"
+        },
+        {
+          "path": "electron/engine/verseOrder.ts",
+          "symbol": "VerseOrder.read / chapterFromWords"
+        },
+        {
+          "path": "electron/asr/streamingLocal.ts",
+          "symbol": "streamingProvider / setReadingHints"
+        },
+        {
+          "path": "electron/asr/contextualCaption.ts",
+          "symbol": "contextualCaption"
+        },
+        {
+          "path": "electron/engine/quoteWording.ts",
+          "symbol": "additionalEnglish / sameEnglishForm / quoteForVersion"
+        },
+        {
+          "path": "electron/engine/allusionFinder.ts",
+          "symbol": "AllusionFinder.suggest"
         },
         {
           "path": "electron/engine/verseDelivery.ts",
@@ -2520,6 +2634,13 @@
       "since": "0.4.8",
       "asks": [
         "where are the scripture catches",
+        "can the preacher quote NLT while we show NKJV",
+        "why did a quotation get no suggestion",
+        "why is the verse number different from the transcript",
+        "can the preacher say the verse before the book and chapter",
+        "why did Nahum verse seven need more words",
+        "why did Lazarus stay in the same reading",
+        "how do next verse and previous verse work",
         "how does auto advance work",
         "save a caught scripture"
       ],
@@ -2531,8 +2652,43 @@
         {
           "id": "reference-tabs",
           "say": [
-            "Choose a reference tab to preview it; choose it again to close. Double-click puts it live.",
+            "The transcript can change. Shared quotations need more words to identify the verse.",
+            "After verse 23, “to verse 26” can extend the suggestion.",
+            "Choose a tab to preview or close it. Double-click sends the verse live.",
             "+N shows the rest. Clear all can be undone until you press show fewer."
+          ],
+          "anchor": "[data-guide-area=\"catches\"]",
+          "do": "point"
+        },
+        {
+          "id": "verse-first",
+          "say": [
+            "In the development build, try “verse seven, Nahum chapter one.” Check Nahum 1:7.",
+            "Every chapter in Nahum has a verse seven.",
+            "Listen for the chapter or words unique to one of those verses.",
+            "Check the suggestion in Preview before sending it live."
+          ],
+          "anchor": "[data-guide-area=\"catches\"]",
+          "do": "point"
+        },
+        {
+          "id": "check-quotation",
+          "say": [
+            "Check the verse in your chosen Bible, even when the preacher quotes another.",
+            "Trilorah checks local English translations together. Your display choice stays the same.",
+            "Keep your English speech model when you change English Bible versions.",
+            "Confirm the verse in Preview even when the transcript shows a different number."
+          ],
+          "anchor": "[data-guide-area=\"catches\"]",
+          "do": "point"
+        },
+        {
+          "id": "reading-context",
+          "say": [
+            "Highlighted words help you check a quotation. The audience sees your usual styling.",
+            "“Lazarus, come forth” belongs to John 11:43.",
+            "Already reading John 11:39–45? Keep the passage in place.",
+            "Check both ends of a suggested passage before you send it live."
           ],
           "anchor": "[data-guide-area=\"catches\"]",
           "do": "point"
@@ -2540,8 +2696,10 @@
         {
           "id": "follow-live",
           "say": [
-            "Auto advance follows an already-live reading. Prayer mode pauses it.",
-            "The arrows move through passage pages before the next verse."
+            "Auto advance waits for the next verse to start. Prayer pauses it.",
+            "The arrows move through passage pages before the next verse.",
+            "Reading verse 15 on a shared page? “Next verse” brings up 16.",
+            "Repeated directions within three seconds count once. “Stay on this verse” holds it."
           ],
           "anchor": "scripture-auto-advance",
           "do": "point"
@@ -2550,6 +2708,7 @@
     },
     {
       "id": "scripture.phrase-topic-search",
+      "reviewedOn": "2026-12-23",
       "title": "Find scripture from a remembered phrase, person, event, or topic",
       "area": "scripture",
       "entry": "Operator -> verses -> second search field",
@@ -2558,6 +2717,7 @@
         "Enter",
         "use original",
         "edit searched words",
+        "Choose a chapter or browse verses",
         "result cards",
         "close"
       ],
@@ -2567,18 +2727,27 @@
       ],
       "completion": [
         "Results or honest no-close-match shown",
-        "Selecting result invokes pushReference and closes overlay on accepted action"
+        "Choosing a chapter opens the verse list without changing Preview or Live.",
+        "Selecting a passage card invokes pushReference and closes the overlay on acceptance."
       ],
       "limitations": [
-        "Meaning search can be unavailable; UI reports checking names/wording",
+        "When meaning search is unavailable, the desk still checks names and descriptions.",
         "Typo correction can be reverted using original",
-        "Result-card click is an explicit live projection action"
+        "Selecting a passage card sends it live. A book or chapter result is for browsing only."
       ],
       "status": "wired",
       "sources": [
         {
           "path": "src/design/screens/ScriptureCatches.tsx",
           "symbol": "ScriptureSearch / ScriptureFindOverlay"
+        },
+        {
+          "path": "electron/engine/descriptionFlow.ts",
+          "symbol": "findDescription"
+        },
+        {
+          "path": "src/design/screens/ScriptureScope.tsx",
+          "symbol": "BrowseScripture"
         },
         {
           "path": "src/design/screens/engine.tsx",
@@ -2588,15 +2757,54 @@
       "runtimeTested": false,
       "guideReady": false,
       "guideAnchors": [],
-      "execution": "Companion quick help and supported navigation. Registered library topics offer tab/control orientation; no arbitrary actions are inferred from text."
+      "execution": "Point out the search field. Leave browsing, preview and sending to the operator.",
+      "since": "unreleased",
+      "consequential": true,
+      "near": ["scripture", "catches"],
+      "asks": [
+        "how do I search for a Bible story without a reference",
+        "what does possible book mean",
+        "how do I browse a suggested chapter"
+      ],
+      "lesson": [
+        {
+          "id": "search-description",
+          "say": [
+            "In Verses, type a detail you remember into the second field. Press Enter.",
+            "If several accounts fit, add a detail that sets them apart."
+          ],
+          "anchor": "scripture-search",
+          "do": "point"
+        },
+        {
+          "id": "browse-suggestion",
+          "say": [
+            "For a book, choose a chapter. For a chapter, select browse verses.",
+            "Browsing leaves Preview and Live unchanged. Click a verse once to preview it."
+          ],
+          "anchor": "[data-guide-area=\"scripture\"]",
+          "do": "point"
+        },
+        {
+          "id": "review-passage",
+          "say": [
+            "Read the passage card before selecting it. Selecting a card sends it live.",
+            "Press Escape to close the results without sending anything."
+          ],
+          "anchor": "scripture-search",
+          "do": "choose"
+        }
+      ]
     },
     {
       "id": "scripture.recent-speech-search",
+      "reviewedOn": "2026-12-23",
       "title": "Find the passage the preacher just mentioned",
       "area": "scripture",
-      "entry": "Operator transcript → find reference",
+      "entry": "Operator transcript → find reference or Silver Remote → Find ref",
       "controls": [
         "find reference",
+        "Silver Remote → Find ref → Stage → Ready → Go live",
         "Result cards with matched wording",
         "Edit searched words",
         "Close or click outside"
@@ -2606,13 +2814,17 @@
         "Desktop findHeardScripture API"
       ],
       "completion": [
-        "Recent heard text and matches in overlay or no-recent-speech message"
+        "Recent heard text and matches in overlay or no-recent-speech message",
+        "The operator transcript and heard excerpts replace flagged profanity with a grey block crossed by a line. The original letters stay hidden."
       ],
       "limitations": [
         "Search covers recent speech, not arbitrary entire sermon history",
-        "If not listening and no recent text, starts listening and asks user to press again after speech",
+        "This display filter can miss words or flag a transcription error. It leaves saved text, speech matching and scripture unchanged.",
+        "The desk can start listening if there is no recent text. The Silver Remote offers Resume listening.",
+        "Stage on the Silver Remote prepares a result for review. Go live sends the staged item. Typed search stays on the main desk.",
+        "In the development build, a book or chapter result on the Silver Remote directs you to choose a verse on the desk.",
         "Weak or unrelated matches rejected; not guaranteed to find any allusion",
-        "Joins nearby transcript fragments up to 80 words; gaps over six seconds stop the join.",
+        "Checks up to 60 words of recent speech. Gaps over six seconds separate phrases.",
         "Highlighted words indicate shared wording, not certainty about a semantic result."
       ],
       "status": "wired",
@@ -2620,6 +2832,14 @@
         {
           "path": "src/design/screens/ScriptureCatches.tsx",
           "symbol": "ScriptureCatches / find"
+        },
+        {
+          "path": "src/lib/speechMask.ts",
+          "symbol": "maskSpeech"
+        },
+        {
+          "path": "src/ui/console/SilverRemote.tsx",
+          "symbol": "SilverRemote / find / matchRows"
         },
         {
           "path": "electron/engine/heardWindow.ts",
@@ -2632,18 +2852,104 @@
       "execution": "Companion quick help and supported navigation. Registered library topics offer tab/control orientation; no arbitrary actions are inferred from text."
     },
     {
+      "id": "files.import-other-apps",
+      "title": "Import songs and media from another app",
+      "area": "service files",
+      "entry": "Run of Show → Import → From another app → Choose files",
+      "controls": [
+        "Import",
+        "Choose files",
+        "Import selected"
+      ],
+      "preconditions": [
+        "Trilorah desktop app",
+        "A supported export or library",
+        "Use Songs.DB with Songs.MB for EasyWorship 2007 or 2009, or Songs.db with SongWords.db for 6 or 7."
+      ],
+      "completion": [
+        "The selected resources appear in the library."
+      ],
+      "limitations": [
+        "EasyWorship brings in songs and packaged media. Arrange the service order in Run of Show."
+      ],
+      "status": "wired",
+      "sources": [
+        {
+          "path": "src/design/screens/Live.tsx",
+          "symbol": "tri-package"
+        },
+        {
+          "path": "src/design/screens/run/TriPackageActions.tsx",
+          "symbol": "inspectForeign"
+        },
+        {
+          "path": "electron/importers/easyworshipLegacy.ts",
+          "symbol": "legacySongRows"
+        },
+        {
+          "path": "electron/packages/triIpc.ts",
+          "symbol": "EasyWorship"
+        }
+      ],
+      "runtimeTested": false,
+      "guideReady": false,
+      "guideAnchors": [
+        "tri-package",
+        "tri-choose-files"
+      ],
+      "execution": "Show the file choices. The operator chooses the files and confirms the selection.",
+      "since": "0.4.21",
+      "near": [
+        "run",
+        "operator"
+      ],
+      "asks": [
+        "Import EasyWorship files",
+        "Easy Worship",
+        "OpenLP",
+        "ProPresenter",
+        "songs from another app",
+        "import .ewsx",
+        "Songs.DB and Songs.MB",
+        "SongKeys.DB",
+        "SongWords.db",
+        "EasyWorship 2009 database"
+      ],
+      "lesson": [
+        {
+          "id": "files-open-import",
+          "say": [
+            "Press Import beside Run of Show."
+          ],
+          "anchor": "tri-package",
+          "do": "click",
+          "done": "tri-choose-files"
+        },
+        {
+          "id": "files-choose-source",
+          "say": [
+            "Choose files. For EasyWorship songs, select the matching pair shown below."
+          ],
+          "anchor": "tri-choose-files",
+          "do": "choose"
+        }
+      ],
+      "consequential": false
+    },
+    {
       "id": "files.save-open-transfer",
       "title": "Save, open, or transfer a service",
       "area": "service files",
-      "entry": "Run header or empty rail → .tri → desired file action",
+      "entry": "Run of Show → Import → desired file action",
       "controls": [
         "save",
         "save as…",
-        "open .tri",
+        "open service",
         "import from .tri",
         "export selected…",
         "resource selection",
-        "replacement consent"
+        "replacement consent",
+        "Review storage and files inside a package"
       ],
       "preconditions": [
         "Desktop .tri API",
@@ -2660,7 +2966,8 @@
         "Open replaces the selected service; import appends selected service and copies resources.",
         "Imported layouts stage in preview.",
         "Local files can travel; remote links are not guaranteed offline copies.",
-        "Autosave starts only after initial save and tracks current included content."
+        "Autosave starts only after initial save and tracks current included content.",
+        "Files inside lists all embedded files before import, including any you leave unchecked."
       ],
       "status": "wired",
       "sources": [
@@ -2700,10 +3007,8 @@
         {
           "id": "tri-open",
           "say": [
-            ".tri is your service file.",
-            "Press .tri. That’s save, open and export.",
-            "Service files live behind .tri.",
-            "The .tri button. Everything about files is in there."
+            "Press Import beside Run of Show to open service files.",
+            "Import also holds Save, Open service and Export selected."
           ],
           "anchor": "tri-package",
           "do": "click",
@@ -2714,11 +3019,145 @@
           "say": [
             "Save keeps the whole service in one file.",
             "Press save. One file, the whole Sunday.",
-            "Save. Take the file to any laptop.",
+            "Choose Review storage to find saved services and see their file sizes.",
             "Save as… if you want a new name."
           ],
           "anchor": "tri-save",
           "do": "choose"
+        }
+      ],
+      "consequential": false
+    },
+    {
+      "id": "files.storage",
+      "title": "Find Trilorah files and check large images and services",
+      "area": "service files",
+      "entry": "Settings → Storage, Media → Storage or Run of Show → Import → Review storage",
+      "controls": [
+        "Storage folders and Open folder",
+        "Per file and Combined size warnings",
+        "Large files and location filters",
+        "Search, files inside, Show in folder and Refresh"
+      ],
+      "preconditions": [
+        "Trilorah desktop app",
+        "Access to the drive containing each file"
+      ],
+      "completion": [
+        "Files appear largest first with sizes and locations. Search also finds named files inside readable services.",
+        "The selected warning levels persist on this computer.",
+        "Show in folder asks the system file manager to reveal the file."
+      ],
+      "limitations": [
+        "Checks the default Services folder and active or recent .tri files, plus local media, backgrounds, rendered slides and imported copies. Does not search the whole drive.",
+        "Counts each .tri once. A copy in the library uses additional space. File totals exclude unavailable files.",
+        "The initial warning levels are 10 MB per file and 1 GB combined. Warnings do not remove files or change the package format limits.",
+        "Desktop checks use temporary files and simulated native dialog and folder responses. Confirm Finder and File Explorer in the target release."
+      ],
+      "status": "wired",
+      "sources": [
+        {
+          "path": "src/design/screens/FileStorage.tsx",
+          "symbol": "FileStorage and PackageFiles"
+        },
+        {
+          "path": "src/stores/fileStorage.ts",
+          "symbol": "watchFileStorage and publishStorage"
+        },
+        {
+          "path": "shared/fileStorage.ts",
+          "symbol": "fileWarnings, packageContents and storageTotals"
+        },
+        {
+          "path": "electron/packages/fileStorage.ts",
+          "symbol": "scanFileStorage and storageTarget"
+        },
+        {
+          "path": "electron/packages/triIpc.ts",
+          "symbol": "triStorage and triShowInFolder"
+        },
+        {
+          "path": "electron/packages/triArchive.ts",
+          "symbol": "listTriContents"
+        },
+        {
+          "path": "src/design/screens/Settings.tsx",
+          "symbol": "S-10o"
+        }
+      ],
+      "runtimeTested": true,
+      "guideReady": false,
+      "guideAnchors": [
+        "storage-summary",
+        "storage-folders",
+        "storage-warnings",
+        "storage-search",
+        "storage-large",
+        "storage-refresh",
+        "media-storage",
+        "tri-storage"
+      ],
+      "execution": "Open Storage and point at controls. The operator chooses which folders to open and which thresholds to change.",
+      "since": "unreleased",
+      "near": [
+        "settings",
+        "media",
+        "run"
+      ],
+      "asks": [
+        "where are my Trilorah files",
+        "show in folder",
+        "file location",
+        "file sizes",
+        "storage",
+        "disk space",
+        "large files",
+        "heavy files",
+        "find a picture in a service",
+        "large images",
+        "size warnings",
+        "what is taking up space"
+      ],
+      "lesson": [
+        {
+          "id": "files-folders",
+          "say": [
+            "Expand Storage folders to see where Trilorah keeps services and media."
+          ],
+          "anchor": "storage-folders",
+          "do": "point"
+        },
+        {
+          "id": "files-search",
+          "say": [
+            "Search for a picture to see which saved services include it."
+          ],
+          "anchor": "storage-search",
+          "do": "point"
+        },
+        {
+          "id": "files-large",
+          "say": [
+            "Tick Large files, then choose Show in folder beside a file."
+          ],
+          "anchor": "storage-large",
+          "do": "point"
+        },
+        {
+          "id": "files-warnings",
+          "say": [
+            "Set separate warnings for one file and the combined size."
+          ],
+          "anchor": "storage-warnings",
+          "do": "point"
+        },
+        {
+          "id": "files-refresh",
+          "say": [
+            "Choose Refresh after reconnecting a drive or moving files."
+          ],
+          "anchor": "storage-refresh",
+          "do": "point"
         }
       ],
       "consequential": false
@@ -2815,8 +3254,9 @@
       "controls": [
         "App colour swatches",
         "Colour mode",
-        "Scripture font",
-        "Advanced default weight / text colour"
+        "Scripture font including Bold for projection",
+        "Boldness",
+        "Advanced text colour"
       ],
       "preconditions": [
         "Desktop required for persisted engine settings"
@@ -2829,7 +3269,8 @@
       "limitations": [
         "App colour follows a separate local-storage path",
         "Advanced reset button has no handler",
-        "Rendered scripture font effect not runtime-tested"
+        "Font changes here affect live output immediately. Use Themes for a preview first.",
+        "Physical projection remains unverified."
       ],
       "status": "wired",
       "sources": [
@@ -2922,17 +3363,18 @@
       "area": "settings",
       "entry": "Settings > API keys; Deepgram is under Audio & speech",
       "controls": [
-        "Inspect configured provider availability"
+        "Inspect configured provider availability",
+        "Audio & speech → Cloud speech → Save key"
       ],
       "preconditions": [
         "Chosen provider and a functioning credential entry path"
       ],
       "completion": [
-        "No supported completion path for entering secrets in these current generic rows"
+        "Saved credentials show a confirmation. Only using the service verifies access."
       ],
       "limitations": [
         "Pixabay and Pexels now support masked entry and save through existing local settings. Provider presence is not proof of key validity; a successful search confirms acceptance.",
-        "Generic Hugging Face Secret and KeyList controls remain presentational.",
+        "Saving a Deepgram key leaves offline speech selected until the operator chooses Use Deepgram.",
         "The guide does not read, type, capture or store credential values. Actual credential save and provider search still require release verification."
       ],
       "status": "partial",
@@ -2942,8 +3384,8 @@
           "symbol": "Secret"
         },
         {
-          "path": "src/design/screens/settingsRows.tsx",
-          "symbol": "KeyList"
+          "path": "src/design/screens/SpeechModels.tsx",
+          "symbol": "SpeechModels"
         },
         {
           "path": "src/design/screens/Settings.tsx",
@@ -3001,7 +3443,7 @@
       "id": "slides.import-deck",
       "title": "Import a presentation",
       "area": "slides",
-      "entry": "Slides → Import slides → choose PPTX/PPT/ODP",
+      "entry": "Slides → Import slides → choose PPTX, PPT, ODP or PDF",
       "controls": [
         "import slides",
         "slide preview panel",
@@ -3010,8 +3452,7 @@
       ],
       "preconditions": [
         "Desktop importPresentation API",
-        "LibreOffice",
-        "Poppler",
+        "Bundled offline slide renderer",
         "Readable supported presentation file"
       ],
       "completion": [
@@ -3023,8 +3464,8 @@
       ],
       "limitations": [
         "Failure is surfaced through importNote.",
-        "Rendered slide images do not preserve all original presentation animations or interactivity.",
-        "Only rendered pages can be previewed; partially rendered decks show their ready count."
+        "Animations and video become still images. Check fonts and diagrams against the source.",
+        "A revised file keeps queued slide numbers. Remove cues for missing pages before saving a shorter replacement."
       ],
       "status": "wired",
       "sources": [
@@ -3038,7 +3479,11 @@
         },
         {
           "path": "electron/media/pptxConverter.ts",
-          "symbol": "convertPptxToImages"
+          "symbol": "convertPresentationToImages"
+        },
+        {
+          "path": "electron/media/slideWorker.mjs",
+          "symbol": "convert"
         }
       ],
       "runtimeTested": false,
@@ -3072,7 +3517,7 @@
         {
           "id": "slides-import",
           "say": [
-            "Choose Import slides, then select your presentation in the desktop file picker."
+            "Choose Import slides and select a PowerPoint, ODP or PDF. Trilorah prepares the slides offline."
           ],
           "anchor": "toolbar-presentations-import",
           "do": "choose"
@@ -3088,7 +3533,8 @@
         {
           "id": "slides-preview",
           "say": [
-            "Use arrows or page numbers to preview. Go live sends the prepared page."
+            "Use arrows or page numbers to preview. Go live sends the prepared page.",
+            "For a revision, use the pencil and choose replace file. Check the page order before saving."
           ],
           "anchor": "slides-preview",
           "do": "point"
@@ -3419,88 +3865,200 @@
     },
     {
       "id": "speech.configure-engine",
-      "title": "Choose and configure speech recognition",
+      "reviewedOn": "2026-12-22",
+      "title": "Choose and check a speech model",
       "area": "speech",
-      "entry": "Settings -> Audio & speech; existing destination speech -> S-10b",
+      "entry": "Settings → Audio & speech (S-10b)",
       "controls": [
-        "Speech engine whisper-local/deepgram",
-        "Whisper model",
-        "Deepgram keys"
+        "Service language",
+        "Recommended for this computer",
+        "Free storage on the drive where models are stored",
+        "Download, Download & use, Cancel, Check, Use, Remove",
+        "Advanced · Other offline models",
+        "Cloud speech · Deepgram Nova-3",
+        "Use Deepgram",
+        "Switch to offline"
       ],
       "preconditions": [
-        "Desktop settings API",
-        "Local engine/model available or downloadable",
-        "Deepgram key and connectivity for cloud option"
+        "Stop listening and finish voice training before changing speech settings.",
+        "Use an internet connection for the first download.",
+        "Confirm the service language and default Bible."
       ],
       "completion": [
-        "Settings save succeeds",
-        "Listening starts through chosen provider and emits transcript"
+        "One recommendation explains the choice. The selected offline model shows its size on disk.",
+        "The recommendation shows free storage when available. A model that needs more space shows the amount to free up.",
+        "Check shows the words heard from the sample and the processing speed.",
+        "Start listening with the service microphone and confirm fresh words appear."
       ],
       "limitations": [
-        "Saving provider is not an end-to-end engine test",
-        "Local model preparation may delay first use",
-        "Deepgram usage can incur charges",
-        "Current Deepgram keys UI is sample/local state only: key selection changes component state, reveal/add have no persistence handler. Do not guide first-time cloud-key setup through this UI as working.",
-        "Provider/model selectors persist, but cloud onboarding requires a separate verified key-entry path or implementation."
+        "The English speed check uses a recording. It cannot test the soundboard or predict recognition accuracy for a preacher.",
+        "Installation requires more free space than the download size. If Trilorah can’t measure storage, you can still try the download.",
+        "A hardware estimate can change after a sample or a live backlog. The app keeps an installed selection until the operator chooses a different one.",
+        "The other service languages share a multilingual Whisper Base download.",
+        "Deepgram requires internet and access through a configured service or a valid key. Selecting it sends audio and vocabulary to Deepgram. Usage charges may apply.",
+        "Verified offline using synthetic speech on Apple Silicon in the working tree. Windows hardware and live cloud service still need release testing."
       ],
-      "status": "partial",
+      "status": "wired",
       "sources": [
         {
           "path": "src/design/screens/Settings.tsx",
-          "symbol": "S-10b / SettingsPage"
+          "symbol": "S-10b"
         },
         {
-          "path": "src/design/screens/Live.tsx",
-          "symbol": "settings[target]"
+          "path": "src/design/screens/SpeechModels.tsx",
+          "symbol": "SpeechModels"
+        },
+        {
+          "path": "electron/asr/speechLibrary.ts",
+          "symbol": "speechAction / libraryState / computerStats"
+        },
+        {
+          "path": "electron/asr/speechFiles.ts",
+          "symbol": "freeSpeechBytes / downloadPack"
+        },
+        {
+          "path": "electron/asr/streamingLocal.ts",
+          "symbol": "streamingProvider / startNumberProcess"
+        },
+        {
+          "path": "scripts/fetch-speech-runtime.mjs",
+          "symbol": "ensureArchive"
+        },
+        {
+          "path": "shared/speechModels.ts",
+          "symbol": "offlineSelection / speechInstallBytes / speechSpaceWarning"
         },
         {
           "path": "electron/asr/provider.ts",
           "symbol": "resolveASRProvider"
         },
         {
-          "path": "src/design/screens/settingsRows.tsx",
-          "symbol": "KeyList / SettingRow keys"
+          "path": "electron/main.ts",
+          "symbol": "speechFor"
+        },
+        {
+          "path": "scripts/speech-models-smoke.cjs",
+          "symbol": "run"
         }
       ],
-      "runtimeTested": false,
+      "runtimeTested": true,
       "guideReady": false,
-      "guideAnchors": [],
-      "execution": "Companion quick help and supported navigation. Registered library topics offer tab/control orientation; no arbitrary actions are inferred from text."
+      "guideAnchors": [
+        "settings-asrProvider",
+        "settings-serviceLanguage",
+        "speech-recommendation",
+        "speech-offline-models",
+        "speech-storage",
+        "speech-speed",
+        "settings-whisperModelSize",
+        "speech-online-options"
+      ],
+      "execution": "Open Audio & speech. The guide only points. The operator chooses downloads, switching, cloud access and removal.",
+      "since": "0.4.18",
+      "near": [
+        "settings"
+      ],
+      "asks": [
+        "download a speech model",
+        "check offline speech",
+        "switch to Moonshine Small",
+        "try Nemotron",
+        "use Whisper",
+        "set up Deepgram",
+        "can I listen without internet",
+        "which speech model suits this computer",
+        "how much free space is left for speech models",
+        "not enough storage to download the model",
+        "speech fell behind",
+        "download a smaller model"
+      ],
+      "lesson": [
+        {
+          "id": "speech-selected",
+          "say": [
+            "Stop listening, then choose the language your preacher speaks.",
+            "Check the default Bible underneath."
+          ],
+          "anchor": "settings-serviceLanguage",
+          "do": "point"
+        },
+        {
+          "id": "speech-space",
+          "say": [
+            "Check the free space on the drive where models are stored.",
+            "If space runs low, the model shows how much more you need.",
+            "You can remove unused models under Advanced."
+          ],
+          "anchor": "speech-storage",
+          "do": "point"
+        },
+        {
+          "id": "speech-download",
+          "say": [
+            "Check the recommendation for this computer. Download before the service.",
+            "Download & use switches models once the download finishes.",
+            "With Moonshine Small, Trilorah checks English verse numbers offline without a separate download."
+          ],
+          "anchor": "speech-offline-models",
+          "do": "point"
+        },
+        {
+          "id": "speech-check",
+          "say": [
+            "Choose Check while projecting. Then test the preacher’s microphone on Live.",
+            "Check times an English recording on this computer."
+          ],
+          "anchor": "speech-speed",
+          "do": "point"
+        },
+        {
+          "id": "speech-switch",
+          "say": [
+            "Open Advanced for other models. Choose Use when you’re ready to switch.",
+            "If speech falls behind, try Moonshine Tiny for English.",
+            "You can search manually while automatic paraphrase suggestions pause."
+          ],
+          "anchor": "settings-whisperModelSize",
+          "do": "point"
+        },
+        {
+          "id": "speech-cloud",
+          "say": [
+            "Cloud speech is optional. Deepgram receives audio and vocabulary over the internet."
+          ],
+          "anchor": "speech-online-options",
+          "do": "point"
+        }
+      ]
     },
     {
       "id": "speech.configure-language",
-      "title": "Set the spoken language and default Bible",
+      "title": "Choose a service language and default Bible",
       "area": "speech",
-      "entry": "Settings -> Language; existing destination language -> S-10c",
+      "entry": "Settings → Language (S-10c) or Settings → Audio & speech (S-10b)",
       "controls": [
-        "Engine language",
-        "Speech language",
-        "Default Bible on the projector"
+        "Service language",
+        "Default Bible on the projector",
+        "Advanced",
+        "Reference and command language",
+        "Speech language code"
       ],
       "preconditions": [
-        "Installed engine language pack",
-        "Transcriber support for supplied speech language",
-        "Bible version available locally or unlocked online",
-        "Available language pack",
-        "Selected Bible available in the running build",
-        "Speech-provider support for requested speech language"
+        "Stop listening and finish voice training, downloads and checks.",
+        "Choose a language offered by the installed reference packs.",
+        "Prepare compatible speech and check Bible availability before the service."
       ],
       "completion": [
-        "Settings save succeeds",
-        "Next recognition/service reads configured language/version",
-        "Selected settings saved",
-        "Bible selector sourced from available engine versions",
-        "Unavailable Bible options visibly disabled"
+        "The service language and default Bible appear together.",
+        "Speech, references, commands and song matching use the selected language.",
+        "Changing back restores the saved dialect, available Bible and installed model."
       ],
       "limitations": [
-        "Engine language and speech language are separate settings",
-        "Language choices must use getAvailableLanguages; do not infer support from hardcoded fallback list",
-        "UI remains English-only",
-        "Unavailable Bibles are disabled, not promised",
-        "NKJV and NLT (1996) are local translations when present in bible.db; missing copies stay disabled rather than loading chapters online",
-        "Interface language is explicitly not implemented; UI remains English",
-        "Speech language is a free-text provider code, not proof the provider supports it",
-        "Provider-specific behavior requires runtime verification"
+        "Menus stay in English. Lyrics must be in the local song library.",
+        "Hindi has no bundled Bible. A missing translation leaves another available default in place.",
+        "A Bible selected on Live stays in effect for that service.",
+        "Advanced overrides may use a dialect or another speech language. Check provider support before the service.",
+        "Selecting a language does not download a model. A speed check uses English audio."
       ],
       "status": "wired",
       "sources": [
@@ -3509,22 +4067,84 @@
           "symbol": "S-10c / withLiveOptions"
         },
         {
-          "path": "src/design/screens/Live.tsx",
-          "symbol": "settings[target]"
+          "path": "src/design/screens/SpeechModels.tsx",
+          "symbol": "changeLanguage / getAvailableLanguages"
         },
         {
-          "path": "src/design/screens/Settings.tsx",
-          "symbol": "PAGES S-10c; withLiveOptions; getAvailableLanguages; getBibleVersions"
+          "path": "shared/serviceLanguage.ts",
+          "symbol": "serviceLanguages"
         },
         {
-          "path": "src/design/screens/dashboard/index.tsx",
-          "symbol": "choose language"
+          "path": "electron/asr/speechLibrary.ts",
+          "symbol": "changeServiceLanguage"
+        },
+        {
+          "path": "electron/main.ts",
+          "symbol": "set-service-language / applyLanguageAndConfig"
+        },
+        {
+          "path": "electron/engine/quoteMatcher.ts",
+          "symbol": "setServiceBible"
+        },
+        {
+          "path": "shared/songMatch.ts",
+          "symbol": "lyricScore"
+        },
+        {
+          "path": "scripts/speech-models-smoke.cjs",
+          "symbol": "choose"
         }
       ],
-      "runtimeTested": false,
+      "runtimeTested": true,
       "guideReady": false,
-      "guideAnchors": [],
-      "execution": "Companion quick help and supported navigation. Registered library topics offer tab/control orientation; no arbitrary actions are inferred from text."
+      "guideAnchors": [
+        "settings-serviceLanguage",
+        "setting-displayVersion",
+        "settings-advanced"
+      ],
+      "execution": "Open Language. The operator chooses the language, Bible and any dialect override.",
+      "reviewedOn": "2026-12-21",
+      "since": "0.4.18",
+      "near": [
+        "settings"
+      ],
+      "asks": [
+        "change service language",
+        "set the language for a sermon",
+        "listen in Spanish",
+        "choose French Portuguese Chinese or Hindi",
+        "change the default Bible",
+        "change my speech language code"
+      ],
+      "lesson": [
+        {
+          "id": "language-select",
+          "say": [
+            "Choose the language your preacher speaks. Check the Bible underneath.",
+            "The same setting guides Bible references, commands and lyric matching."
+          ],
+          "anchor": "settings-serviceLanguage",
+          "do": "point"
+        },
+        {
+          "id": "language-bible",
+          "say": [
+            "Choose the Bible your church wants at the start of each service.",
+            "A Bible chosen on Live stays for that service."
+          ],
+          "anchor": "setting-displayVersion",
+          "do": "point"
+        },
+        {
+          "id": "language-dialect",
+          "say": [
+            "Open Advanced if you need a different dialect or reference language.",
+            "Prepare offline speech in Audio & speech before rehearsal."
+          ],
+          "anchor": "settings-advanced",
+          "do": "point"
+        }
+      ]
     },
     {
       "id": "themes.adjust-text-layout",
@@ -3533,6 +4153,8 @@
       "entry": "Themes library tab",
       "controls": [
         "DisplayFontPicker",
+        "Bold for projection",
+        "Boldness",
         "text size",
         "reference size",
         "shadow strength",
@@ -3550,7 +4172,9 @@
       ],
       "completion": [
         "Updated previewTheme",
-        "Rendered preview reflects requested settings"
+        "Rendered preview reflects requested settings",
+        "Lexend and Bitter start at 800. Archivo, League Spartan, Nunito and Roboto Condensed start at 900.",
+        "The six projection fonts load offline. Lyrics use at least 700."
       ],
       "limitations": [
         "Draft theme changes publish through preview Go live. Ordinary scripture sends and navigation retain the current live theme.",
@@ -3561,6 +4185,14 @@
         {
           "path": "src/design/screens/Live.tsx",
           "symbol": "ThemesEditor"
+        },
+        {
+          "path": "shared/displayFont.ts",
+          "symbol": "PROJECTION_FACES"
+        },
+        {
+          "path": "src/lib/outputTheme.ts",
+          "symbol": "outputThemeSettings"
         }
       ],
       "runtimeTested": false,
@@ -3766,6 +4398,41 @@
       "guideReady": false,
       "guideAnchors": [],
       "execution": "Companion quick help and supported navigation. Registered library topics offer tab/control orientation; no arbitrary actions are inferred from text."
+    },
+    {
+      "id": "web.site-links",
+      "title": "Find a page on the Trilorah website",
+      "area": "web marketing",
+      "entry": "/links",
+      "controls": [
+        "Search by page name or address",
+        "Filter by type",
+        "Open a page or copy its address"
+      ],
+      "preconditions": [
+        "A website build that includes the directory"
+      ],
+      "completion": [
+        "The most recently edited pages appear first",
+        "The visible development directory picks up new, changed and removed pages without a manual refresh"
+      ],
+      "limitations": [
+        "The deployed list is generated at build time and excludes drafts",
+        "A shared file edit can affect multiple pages",
+        "Service pages use the preview and signed-in service list in place of individual identifiers"
+      ],
+      "status": "wired",
+      "sources": [
+        { "path": "web/src/app/links/page.tsx", "symbol": "LinksPage" },
+        { "path": "web/src/app/links/catalogue.ts", "symbol": "collectLinks" },
+        { "path": "web/src/app/links/history.ts", "symbol": "sourceHistory" },
+        { "path": "web/src/app/links/Directory.tsx", "symbol": "Directory" },
+        { "path": "web/src/app/link/page.tsx", "symbol": "LinkPage" }
+      ],
+      "runtimeTested": true,
+      "guideReady": false,
+      "guideAnchors": [],
+      "execution": "Website directory with manual navigation."
     },
     {
       "id": "web.marketing-demo",
@@ -4151,6 +4818,12 @@
         "Remote trouble."
       ],
       "task": "remote.pair"
+    },
+    "file-storage": {
+      "say": [
+        "You can check file sizes and locations in Storage."
+      ],
+      "task": "files.storage"
     },
     "target:storage": {
       "say": [

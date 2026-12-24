@@ -21,12 +21,10 @@ export const sizeFromScale = (scale: number) => round2((scale * 27 - 27) / 2)
  * either, so writing 'cover'/'center' on every push only undid what Settings →
  * Projector text had set, the moment the next verse went up.
  *
- * `facePreset` is the church's Settings → Appearance face. The theme says
- * serif or sans; the preset says WHICH serif or sans — so a push no longer
- * flattens a chosen Cormorant or Inter back to Georgia/Roboto.
+ * A face chosen in the theme takes priority over the Appearance fallback.
  */
 export function outputThemeSettings(theme: SlideTheme, backgroundUrl: string, facePreset?: unknown) {
-  const face = scriptureFaceForKind(facePreset, theme.font === 'serif' ? 'serif' : 'sans')
+  const face = scriptureFaceForKind(theme.facePreset ?? facePreset, theme.font === 'serif' ? 'serif' : 'sans')
   return {
     defaultFontFamily: face.stack,
     scriptureFontPreset: face.id,

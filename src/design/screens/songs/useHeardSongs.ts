@@ -24,6 +24,7 @@ const CHECK_MS = 800;
  */
 export function useHeardSongs(): void {
   const engine = useEngine();
+  const language = engine.serviceLanguage;
   const projector = useProjector();
   const asked = useSongListeningStore((s) => s.active);
   const hear = useSongListeningStore((s) => s.hear);
@@ -81,8 +82,8 @@ export function useHeardSongs(): void {
       const text = latest.current;
       if (looking || !text || text === checked) return;
       checked = text;
-      if (readsAsVerse(text, versesRef.current)) return;
-      const best = matchSongs(text, library, HEARD_BAR).find((m) => m.song.id !== onWallRef.current);
+      if (readsAsVerse(text, versesRef.current, language)) return;
+      const best = matchSongs(text, library, HEARD_BAR, language).find((m) => m.song.id !== onWallRef.current);
       if (!best) return;
       // Already offered: it passed the Bible's check when it first came.
       if (offeredRef.current.split('\n').includes(best.song.id)) {
@@ -90,12 +91,12 @@ export function useHeardSongs(): void {
         return;
       }
       looking = true;
-      void inTheBible(text, best)
+      void inTheBible(text, best, language)
         .then((verse) => { if (!verse) hear(best, Date.now()); })
         .finally(() => { looking = false; });
     }, CHECK_MS);
     return () => window.clearInterval(timer);
-  }, [listening, asked, library, hear]);
+  }, [listening, asked, library, hear, language]);
 
   /* Put up — by this list or any other way — it has been answered. */
   useEffect(() => {
@@ -115,11 +116,13 @@ export function useHeardSongs(): void {
  * (every one must be in a verse to find it), and each verse it finds is
  * held to the same bar as the song.
  */
-async function inTheBible(heard: string, song: SongMatch): Promise<boolean> {
+async function inTheBible(heard: string, song: SongMatch, language: string): Promise<boolean> {
   const search = window.api?.searchBibleText;
   if (!search) return false;
-  const query = sharedWords(heard, song.lines.join(' ')).slice(0, 6);
+  const query = sharedWords(heard, song.lines.join(' '), language).slice(0, 6);
   if (query.length < 3) return false;
-  const hits = await search(query.join(' '), { limit: 8 }).catch(() => []);
-  return readsAsVerse(heard, hits.map((hit) => hit.text));
+  // A church may be projecting an English Bible while reading in Spanish.
+  // Compare the words in the language that was heard as well.
+  const hits = await search(query.join(' '), { limit: 8, includeServiceBible: true }).catch(() => []);
+  return readsAsVerse(heard, hits.map((hit) => hit.text), language);
 }

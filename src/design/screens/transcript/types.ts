@@ -8,8 +8,9 @@
 import type { VoiceCommandEvent } from '../../../../shared/types';
 
 export type Spoken = {
-  lines: { id: number; text: string; commands?: VoiceCommandEvent[] }[];
+  lines: { id: number; text: string; caption?: string; commands?: VoiceCommandEvent[] }[];
   partial: string;
+  partialCaption?: string;
   partialCommands?: VoiceCommandEvent[];
 };
 

@@ -1,0 +1,532 @@
+{
+  "model": "moonshine-small",
+  "timing": "Seconds of audio from the start of the joined WAV. These are reference resolver and quotation matcher results before preview filtering.",
+  "before": {
+    "named": {
+      "hits": 5,
+      "count": 6
+    },
+    "followUps": {
+      "hits": 0,
+      "count": 4
+    },
+    "quotations": {
+      "hits": 10,
+      "count": 11
+    },
+    "quoteWindowsWithAnotherHit": 1,
+    "calls": [
+      {
+        "speaker": "Adeboye",
+        "kind": "named",
+        "ref": "Psalms 30:4",
+        "at": 11.1,
+        "first": 11.776,
+        "beforeRepeat": true,
+        "fullRange": true
+      },
+      {
+        "speaker": "Adeboye",
+        "kind": "named",
+        "ref": "John 11:25",
+        "at": 164.5,
+        "first": 164.864,
+        "beforeRepeat": true,
+        "fullRange": null
+      },
+      {
+        "speaker": "Adeboye",
+        "kind": "named",
+        "ref": "John 11:39",
+        "at": 178.8,
+        "first": 181.248,
+        "beforeRepeat": true,
+        "fullRange": true
+      },
+      {
+        "speaker": "Adeboye",
+        "kind": "named",
+        "ref": "Mark 5:25",
+        "at": 241.7,
+        "first": 245.76,
+        "beforeRepeat": false,
+        "fullRange": true
+      },
+      {
+        "speaker": "Kumuyi",
+        "kind": "named",
+        "ref": "Isaiah 40:28",
+        "at": 268.1,
+        "first": null,
+        "beforeRepeat": null,
+        "fullRange": null
+      },
+      {
+        "speaker": "Kumuyi",
+        "kind": "context",
+        "ref": "Isaiah 40:29",
+        "at": 342.5,
+        "first": null,
+        "beforeRepeat": false,
+        "fullRange": null
+      },
+      {
+        "speaker": "Kumuyi",
+        "kind": "context",
+        "ref": "Isaiah 40:30",
+        "at": 387.6,
+        "first": null,
+        "beforeRepeat": false,
+        "fullRange": null
+      },
+      {
+        "speaker": "Kumuyi",
+        "kind": "context",
+        "ref": "Isaiah 40:31",
+        "at": 423.3,
+        "first": null,
+        "beforeRepeat": false,
+        "fullRange": null
+      },
+      {
+        "speaker": "Kumuyi",
+        "kind": "named",
+        "ref": "Jeremiah 33:3",
+        "at": 506.7,
+        "first": 508.416,
+        "beforeRepeat": null,
+        "fullRange": null
+      },
+      {
+        "speaker": "Kumuyi",
+        "kind": "context",
+        "ref": "Jeremiah 33:6",
+        "at": 642.6,
+        "first": null,
+        "beforeRepeat": false,
+        "fullRange": null
+      }
+    ],
+    "quotes": [
+      {
+        "speaker": "Adeboye",
+        "ref": "Psalms 30:4",
+        "start": 18.8,
+        "end": 26,
+        "first": 19.968,
+        "other": []
+      },
+      {
+        "speaker": "Adeboye",
+        "ref": "Psalms 30:5",
+        "start": 27.1,
+        "end": 39.6,
+        "first": 31.744,
+        "other": []
+      },
+      {
+        "speaker": "Adeboye",
+        "ref": "Psalms 30:5",
+        "start": 86.4,
+        "end": 92.1,
+        "first": 92.16,
+        "other": []
+      },
+      {
+        "speaker": "Adeboye",
+        "ref": "John 11:25",
+        "start": 168,
+        "end": 171.3,
+        "first": 169.472,
+        "other": []
+      },
+      {
+        "speaker": "Kumuyi",
+        "ref": "Isaiah 40:28",
+        "start": 269,
+        "end": 300.9,
+        "first": 286.72,
+        "other": []
+      },
+      {
+        "speaker": "Kumuyi",
+        "ref": "Isaiah 40:29",
+        "start": 345,
+        "end": 364.4,
+        "first": null,
+        "other": []
+      },
+      {
+        "speaker": "Kumuyi",
+        "ref": "Isaiah 40:30",
+        "start": 390.1,
+        "end": 401.8,
+        "first": 399.872,
+        "other": []
+      },
+      {
+        "speaker": "Kumuyi",
+        "ref": "Isaiah 40:31",
+        "start": 425.6,
+        "end": 486,
+        "first": 466.944,
+        "other": []
+      },
+      {
+        "speaker": "Kumuyi",
+        "ref": "Jeremiah 33:3",
+        "start": 606,
+        "end": 615.7,
+        "first": 606.208,
+        "other": []
+      },
+      {
+        "speaker": "Kumuyi",
+        "ref": "Jeremiah 33:3",
+        "start": 632.5,
+        "end": 641.5,
+        "first": 639.488,
+        "other": []
+      },
+      {
+        "speaker": "Kumuyi",
+        "ref": "Jeremiah 33:6",
+        "start": 645.8,
+        "end": 651.1,
+        "first": 650.24,
+        "other": [
+          "Jeremiah 33:3"
+        ]
+      }
+    ],
+    "emitted": [
+      {
+        "at": 11.776,
+        "ref": "Psalms 30:4",
+        "end": null
+      },
+      {
+        "at": 13.824,
+        "ref": "Psalms 30:4",
+        "end": 5
+      },
+      {
+        "at": 17.408,
+        "ref": "Psalms 30:4",
+        "end": 5
+      },
+      {
+        "at": 164.864,
+        "ref": "John 11:25",
+        "end": null
+      },
+      {
+        "at": 181.248,
+        "ref": "John 11:39",
+        "end": 45
+      },
+      {
+        "at": 182.784,
+        "ref": "John 11:39",
+        "end": 45
+      },
+      {
+        "at": 245.76,
+        "ref": "Mark 5:25",
+        "end": 34
+      },
+      {
+        "at": 245.76,
+        "ref": "Mark 10:25",
+        "end": 34
+      },
+      {
+        "at": 345.6,
+        "ref": "1 John 2:1",
+        "end": 9
+      },
+      {
+        "at": 345.6,
+        "ref": "1 John 2:29",
+        "end": null
+      },
+      {
+        "at": 508.416,
+        "ref": "Jeremiah 33:3",
+        "end": null
+      }
+    ],
+    "invalid": [
+      {
+        "at": 268.8,
+        "ref": "Isaiah 4:28",
+        "end": null
+      },
+      {
+        "at": 344.576,
+        "ref": "1 John 1:29",
+        "end": null
+      }
+    ],
+    "recovered": []
+  },
+  "after": {
+    "named": {
+      "hits": 5,
+      "count": 6
+    },
+    "followUps": {
+      "hits": 2,
+      "count": 4
+    },
+    "quotations": {
+      "hits": 10,
+      "count": 11
+    },
+    "quoteWindowsWithAnotherHit": 1,
+    "calls": [
+      {
+        "speaker": "Adeboye",
+        "kind": "named",
+        "ref": "Psalms 30:4",
+        "at": 11.1,
+        "first": 11.776,
+        "beforeRepeat": true,
+        "fullRange": true
+      },
+      {
+        "speaker": "Adeboye",
+        "kind": "named",
+        "ref": "John 11:25",
+        "at": 164.5,
+        "first": 164.864,
+        "beforeRepeat": true,
+        "fullRange": null
+      },
+      {
+        "speaker": "Adeboye",
+        "kind": "named",
+        "ref": "John 11:39",
+        "at": 178.8,
+        "first": 180.224,
+        "beforeRepeat": true,
+        "fullRange": true
+      },
+      {
+        "speaker": "Adeboye",
+        "kind": "named",
+        "ref": "Mark 5:25",
+        "at": 241.7,
+        "first": 243.712,
+        "beforeRepeat": true,
+        "fullRange": true
+      },
+      {
+        "speaker": "Kumuyi",
+        "kind": "named",
+        "ref": "Isaiah 40:28",
+        "at": 268.1,
+        "first": null,
+        "beforeRepeat": null,
+        "fullRange": null
+      },
+      {
+        "speaker": "Kumuyi",
+        "kind": "context",
+        "ref": "Isaiah 40:29",
+        "at": 342.5,
+        "first": 348.16,
+        "beforeRepeat": false,
+        "fullRange": null
+      },
+      {
+        "speaker": "Kumuyi",
+        "kind": "context",
+        "ref": "Isaiah 40:30",
+        "at": 387.6,
+        "first": null,
+        "beforeRepeat": false,
+        "fullRange": null
+      },
+      {
+        "speaker": "Kumuyi",
+        "kind": "context",
+        "ref": "Isaiah 40:31",
+        "at": 423.3,
+        "first": null,
+        "beforeRepeat": false,
+        "fullRange": null
+      },
+      {
+        "speaker": "Kumuyi",
+        "kind": "named",
+        "ref": "Jeremiah 33:3",
+        "at": 506.7,
+        "first": 508.416,
+        "beforeRepeat": null,
+        "fullRange": null
+      },
+      {
+        "speaker": "Kumuyi",
+        "kind": "context",
+        "ref": "Jeremiah 33:6",
+        "at": 642.6,
+        "first": 645.12,
+        "beforeRepeat": false,
+        "fullRange": null
+      }
+    ],
+    "quotes": [
+      {
+        "speaker": "Adeboye",
+        "ref": "Psalms 30:4",
+        "start": 18.8,
+        "end": 26,
+        "first": 19.968,
+        "other": []
+      },
+      {
+        "speaker": "Adeboye",
+        "ref": "Psalms 30:5",
+        "start": 27.1,
+        "end": 39.6,
+        "first": 31.744,
+        "other": []
+      },
+      {
+        "speaker": "Adeboye",
+        "ref": "Psalms 30:5",
+        "start": 86.4,
+        "end": 92.1,
+        "first": 92.16,
+        "other": []
+      },
+      {
+        "speaker": "Adeboye",
+        "ref": "John 11:25",
+        "start": 168,
+        "end": 171.3,
+        "first": 169.472,
+        "other": []
+      },
+      {
+        "speaker": "Kumuyi",
+        "ref": "Isaiah 40:28",
+        "start": 269,
+        "end": 300.9,
+        "first": 286.72,
+        "other": []
+      },
+      {
+        "speaker": "Kumuyi",
+        "ref": "Isaiah 40:29",
+        "start": 345,
+        "end": 364.4,
+        "first": null,
+        "other": []
+      },
+      {
+        "speaker": "Kumuyi",
+        "ref": "Isaiah 40:30",
+        "start": 390.1,
+        "end": 401.8,
+        "first": 399.872,
+        "other": []
+      },
+      {
+        "speaker": "Kumuyi",
+        "ref": "Isaiah 40:31",
+        "start": 425.6,
+        "end": 486,
+        "first": 466.944,
+        "other": []
+      },
+      {
+        "speaker": "Kumuyi",
+        "ref": "Jeremiah 33:3",
+        "start": 606,
+        "end": 615.7,
+        "first": 607.232,
+        "other": []
+      },
+      {
+        "speaker": "Kumuyi",
+        "ref": "Jeremiah 33:3",
+        "start": 632.5,
+        "end": 641.5,
+        "first": 637.44,
+        "other": []
+      },
+      {
+        "speaker": "Kumuyi",
+        "ref": "Jeremiah 33:6",
+        "start": 645.8,
+        "end": 651.1,
+        "first": 650.24,
+        "other": [
+          "Jeremiah 33:3"
+        ]
+      }
+    ],
+    "emitted": [
+      {
+        "at": 11.776,
+        "ref": "Psalms 30:4",
+        "end": null
+      },
+      {
+        "at": 13.824,
+        "ref": "Psalms 30:4",
+        "end": 5
+      },
+      {
+        "at": 17.408,
+        "ref": "Psalms 30:4",
+        "end": 5
+      },
+      {
+        "at": 164.864,
+        "ref": "John 11:25",
+        "end": null
+      },
+      {
+        "at": 180.224,
+        "ref": "John 11:39",
+        "end": 45
+      },
+      {
+        "at": 243.712,
+        "ref": "Mark 5:25",
+        "end": 34
+      },
+      {
+        "at": 348.16,
+        "ref": "Isaiah 40:29",
+        "end": null
+      },
+      {
+        "at": 508.416,
+        "ref": "Jeremiah 33:3",
+        "end": null
+      },
+      {
+        "at": 645.12,
+        "ref": "Jeremiah 33:6",
+        "end": null
+      }
+    ],
+    "invalid": [
+      {
+        "at": 268.8,
+        "ref": "Isaiah 4:28",
+        "end": null
+      }
+    ],
+    "recovered": [
+      {
+        "at": 288.768,
+        "ref": "Isaiah 40:28"
+      }
+    ]
+  }
+}

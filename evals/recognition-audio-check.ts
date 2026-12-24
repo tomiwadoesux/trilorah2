@@ -13,6 +13,7 @@ import { execFileSync } from 'node:child_process'
 import { performance } from 'node:perf_hooks'
 import { parse } from 'dotenv'
 import { createClient, LiveTranscriptionEvents } from '@deepgram/sdk'
+import { loadLocalIndex } from './reference-precision/local-index'
 import { QuoteMatcher } from '../electron/engine/quoteMatcher'
 import { PassageMatcher } from '../electron/engine/passageMatcher'
 
@@ -62,13 +63,13 @@ async function main() {
   if (!key) throw new Error('No configured Deepgram key is available')
   const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'trilorah-synthetic-speech-'))
   const quote = new QuoteMatcher()
-  if (!quote.loadIndex()) throw new Error('Quote index unavailable')
+  if (!loadLocalIndex(quote)) throw new Error('Quote index unavailable')
   const passage = new PassageMatcher()
   const deepgram = createClient(key)
   const report: { provenance: string; caveats: string[]; provider: Record<string, unknown>; cases: unknown[]; directory: string } = {
     provenance: 'Synthetic macOS say speech streamed in real time; not human preaching or microphone audio.',
     caveats: ['Four illustrative cases do not establish production accuracy.', 'Timing starts at the first PCM frame sent and excludes microphone capture.', 'Word-end delay includes ASR processing, network transit, local scheduling, and matching.', 'Audio frames contain a short interval of upcoming audio; provider word timestamps have their own rounding, so tiny negative word-end differences are measurement granularity rather than negative latency.'],
-    provider: { model: 'nova-2', language: 'en-US', no_delay: true, endpointing: 350, sample_rate: SAMPLE_RATE, encoding: 'linear16', channels: 1 },
+    provider: { model: 'nova-3', language: 'en-US', no_delay: true, endpointing: 350, sample_rate: SAMPLE_RATE, encoding: 'linear16', channels: 1 },
     cases: [], directory,
   }
   for (const fixture of fixtures) {

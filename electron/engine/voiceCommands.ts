@@ -23,7 +23,7 @@ import type { VoiceCommandEvent } from '../../shared/types'
 import { longestCommandPhrase } from '../../shared/voiceCommandText'
 import { normalizeWords } from './referenceResolver'
 import { parseSpokenNumber } from './referenceResolver'
-import { DEFAULT_COMMANDS, type CommandPhraseConfig } from './commandConfig'
+import { DEFAULT_COMMANDS, LIVE_NAV_WORDS, type CommandPhraseConfig } from './commandConfig'
 
 export interface DisplayedRef {
   book: string
@@ -40,6 +40,7 @@ export type SpokenNumberParser = (
 export interface VoiceCommandCallbacks {
   /** The verse currently (or very recently) on screen, if any. */
   getDisplayedRef: () => DisplayedRef | null
+  hasLiveReading?: () => boolean
   /** Which translations exist in bible.db (upper-case codes). */
   getAvailableVersions: () => string[]
   onVersionSwitch: (version: string) => void
@@ -71,6 +72,47 @@ export interface VoiceCommandOptions {
 /** How long after a verse leaves the screen its context still counts. */
 const CONTEXT_WINDOW_MS = 60_000
 const COMMAND_DEDUP_MS = 3000
+type Direction = keyof typeof LIVE_NAV_WORDS
+type RequestKind = 'navNext' | 'navPrevious' | 'hold' | 'dismiss'
+
+// English defaults must form an instruction, not just occur in a sentence.
+// Keep the church's own phrases and language packs outside this grammar.
+function requestPhrases(config: CommandPhraseConfig, kind: RequestKind) {
+  const phrases = config[kind]
+  const defaults = DEFAULT_COMMANDS[kind]
+  return {
+    english: phrases.filter(p => defaults.includes(p))
+      .map(p => normalizeWords(p).join(' ')).sort((a, b) => b.length - a.length),
+    other: phrases.filter(p => !defaults.includes(p) && !Object.values(LIVE_NAV_WORDS).some(w => w === p))
+  }
+}
+
+const COURTESY = /^(?:(?:please|kindly|okay|ok|now|and|media team|media) )+/
+const REQUEST = /^(?:(?:can|could|would) (?:you|we) |let(?:s| s| us) )?(?:please )?/
+const ACTION = /^(?:go to|move to|look at|show(?: me| us)?|give (?:me|us)|put up|bring up|project|read(?! on )|go back to) /
+const DISPLAY = /^(?:you can )?(?:just )?/
+const DISPLAY_DURATION = /^(?:(?:right )?there |on (?:the )?screen )?(?:for (?:a (?:moment|second|minute|while)|a few (?:seconds|minutes)) )?/
+const END_REQUEST = /^(?:(?:please|now|sir|thank you|for me|for us|quickly) )*$/
+
+function directRequest(sentence: string, phrases: string[], display: boolean): boolean {
+  let rest = sentence + ' '
+  // "Next verse, please, next verse" is still one instruction.
+  while (rest) {
+    rest = rest.replace(COURTESY, '').replace(REQUEST, '').replace(display ? DISPLAY : ACTION, '')
+    const match = phrases.find(p => rest.startsWith(p + ' '))
+    if (!match) return false
+    rest = rest.slice(match.length + 1)
+    if (display) rest = rest.replace(DISPLAY_DURATION, '')
+    if (END_REQUEST.test(rest)) return true
+  }
+  return false
+}
+
+function liveShortcut(words: string[]): Direction | undefined {
+  const request = words.filter(word => word !== 'please')
+  if (!request.length) return undefined
+  return Object.values(LIVE_NAV_WORDS).find(direction => request.every(word => word === direction))
+}
 
 export class VoiceCommandEngine {
   private cb: VoiceCommandCallbacks
@@ -80,12 +122,21 @@ export class VoiceCommandEngine {
   private substringMode: boolean
   private isSuppressed: (utterance: string) => boolean
   private inPrayer = false
+  private navigatedDuringPartial = false
+  private lastNavigation?: { direction: Direction; at: number }
+  private requests: Record<RequestKind, ReturnType<typeof requestPhrases>>
   private lastFired: Record<string, number> = {}
 
   constructor(cb: VoiceCommandCallbacks, opts: VoiceCommandOptions = {}) {
     this.cb = cb
     this.now = opts.now ?? Date.now
     this.config = opts.config ?? DEFAULT_COMMANDS
+    this.requests = {
+      navNext: requestPhrases(this.config, 'navNext'),
+      navPrevious: requestPhrases(this.config, 'navPrevious'),
+      hold: requestPhrases(this.config, 'hold'),
+      dismiss: requestPhrases(this.config, 'dismiss')
+    }
     this.parseNum = opts.numberParser ?? parseSpokenNumber
     this.substringMode = opts.substringMode ?? false
     this.isSuppressed = opts.isSuppressed ?? (() => false)
@@ -106,16 +157,52 @@ export class VoiceCommandEngine {
     return phrases.some((p) => this.hasPhrase(padded, raw, p))
   }
 
-  /** Feed final ASR chunks. Returns true if a command consumed the text. */
-  process(text: string): boolean {
+  private requested(kind: RequestKind, padded: string, raw: string): boolean {
+    const { english, other } = this.requests[kind]
+    if (this.hasAny(padded, raw, other)) return true
+    if (!english.some(p => padded.includes(' ' + p + ' '))) return false
+    // A recogniser can deliver the end of the sermon sentence and the
+    // request together, as in "Amen. Next verse please."
+    const last = raw.trim().replace(/[.?!]+$/, '').split(/[.?!]\s+/).at(-1)!
+    return directRequest(normalizeWords(last).join(' '), english, kind === 'hold' || kind === 'dismiss')
+  }
+
+  resetUtterance(): void {
+    this.navigatedDuringPartial = false
+    this.lastNavigation = undefined
+    this.lastFired = {}
+  }
+
+  /** Partials and finals share one navigation latch and one debounce. */
+  process(text: string, isFinal = true): boolean {
     const words = normalizeWords(text)
     const padded = ' ' + words.join(' ') + ' '
     const raw = text.toLowerCase()
     const now = this.now()
     const c = this.config
 
-    if (this.isSuppressed(text)) return false
+    const alreadyMoved = this.navigatedDuringPartial
+    if (isFinal) this.navigatedDuringPartial = false
+    if (alreadyMoved && !isFinal) return true
+    if (alreadyMoved && (liveShortcut(words) || this.requested('navNext', padded, raw) || this.requested('navPrevious', padded, raw))) {
+      // Moonshine may commit the command seconds after its first draft.
+      // Cover a second utterance immediately after that delayed commit.
+      // A new reference or hold following it still gets processed below.
+      if (this.lastNavigation) this.lastNavigation.at = now
+      return true
+    }
+    if (!isFinal) {
+      // A partial such as "what is the next" can grow into ordinary
+      // preaching. Only act early on a direct, complete verse instruction.
+      if (!/^(?:(?:now|okay|please) )*(?:(?:go to|read) (?:the )?)?(next|previous) verse(?: (?:please )?\1 verse)*(?: please)?$/.test(words.join(' '))) return false
+      if (this.isSuppressed(text)) return false
+      const ref = this.cb.getDisplayedRef()
+      if (!(ref && now - ref.displayedAt < CONTEXT_WINDOW_MS) && !this.cb.hasLiveReading?.()) return false
+      this.navigatedDuringPartial = this.navigate(text, padded, raw, now)
+      return this.navigatedDuringPartial
+    }
 
+    if (this.isSuppressed(text)) return false
     // ---- prayer mode ----
     if (!this.inPrayer && this.hasAny(padded, raw, c.prayerStart)) {
       this.inPrayer = true
@@ -134,12 +221,12 @@ export class VoiceCommandEngine {
     // Context guard: only while a verse is (or was recently) displayed —
     // "King James" in a history anecdote with nothing on screen does nothing.
     const displayed = this.cb.getDisplayedRef()
-    const hasContext =
-      displayed !== null && now - displayed.displayedAt < CONTEXT_WINDOW_MS
+    const live = !!this.cb.hasLiveReading?.()
+    const hasContext = displayed !== null && (now - displayed.displayedAt < CONTEXT_WINDOW_MS || live)
     if (hasContext) {
       for (const { phrases, code } of c.versionPhrases) {
         if (this.hasAny(padded, raw, phrases)) {
-          if (this.dedup('version:' + code, now)) return false
+          if (this.dedup('version:' + code, now)) return true
           const available = this.cb.getAvailableVersions()
           if (!available.includes(code)) {
             console.log(`🗣️ Version "${code}" requested but not installed (have: ${available.join(', ')})`)
@@ -167,7 +254,7 @@ export class VoiceCommandEngine {
         if (chapterWordSet.has(words[i])) {
           const n = this.parseNum(words, i + 1)
           if (n && n.value !== displayed!.chapter) {
-            if (this.dedup('correct-ch:' + n.value, now)) return false
+            if (this.dedup('correct-ch:' + n.value, now)) return true
             this.fire({ kind: 'correction-chapter', utterance: text, phrase: words.slice(trig.start, i + 1 + n.consumed).join(' '), value: n.value, ts: now })
             this.cb.onChapterCorrection(n.value)
             return true
@@ -176,7 +263,7 @@ export class VoiceCommandEngine {
         if (verseWordSet.has(words[i])) i++
         const n = this.parseNum(words, i)
         if (n && n.value !== displayed!.verse) {
-          if (this.dedup('correct:' + n.value, now)) return false
+          if (this.dedup('correct:' + n.value, now)) return true
           console.log(`🗣️ Correction: "${text.trim()}" → verse ${n.value}`)
           this.fire({ kind: 'correction-verse', utterance: text, phrase: words.slice(trig.start, i + n.consumed).join(' '), value: n.value, ts: now })
           this.cb.onVerseCorrection(n.value)
@@ -203,7 +290,7 @@ export class VoiceCommandEngine {
               j + second.consumed >= words.length && // correction ends the utterance
               second.value !== displayed!.verse
             ) {
-              if (this.dedup('correct:' + second.value, now)) return false
+              if (this.dedup('correct:' + second.value, now)) return true
               console.log(`🗣️ Correction: not ${first.value}, ${second.value}`)
               this.fire({ kind: 'correction-verse', utterance: text, phrase: words.slice(notIdx, j + second.consumed).join(' '), value: second.value, ts: now })
               this.cb.onVerseCorrection(second.value)
@@ -212,37 +299,42 @@ export class VoiceCommandEngine {
           }
         }
       }
+    }
 
-      // ---- display control ----
-      if (this.hasAny(padded, raw, c.dismiss)) {
-        if (this.dedup('dismiss', now)) return false
+    // A manual reading can be live before the first recognised reference.
+    if (hasContext || live) {
+      if (this.requested('dismiss', padded, raw)) {
+        if (this.dedup('dismiss', now)) return true
         this.fire({ kind: 'display-dismiss', utterance: text, ts: now })
         this.cb.onDismiss()
         return true
       }
-      if (this.hasAny(padded, raw, c.hold)) {
-        if (this.dedup('hold', now)) return false
+      if (this.requested('hold', padded, raw)) {
+        if (this.dedup('hold', now)) return true
         this.fire({ kind: 'display-hold', utterance: text, ts: now })
         this.cb.onHold()
         return true
       }
-      if (this.hasAny(padded, raw, c.navNext)) {
-        if (this.dedup('nav:next', now)) return false
-        console.log('🗣️ Voice command: next verse')
-        this.fire({ kind: 'navigate-next', utterance: text, ts: now })
-        this.cb.onNavigate('next')
-        return true
-      }
-      if (this.hasAny(padded, raw, c.navPrevious)) {
-        if (this.dedup('nav:previous', now)) return false
-        console.log('🗣️ Voice command: previous verse')
-        this.fire({ kind: 'navigate-previous', utterance: text, ts: now })
-        this.cb.onNavigate('previous')
-        return true
-      }
     }
+    return (hasContext || live) && this.navigate(text, padded, raw, now, live ? liveShortcut(words) : undefined)
+  }
 
-    return false
+  private navigate(text: string, padded: string, raw: string, now: number, shortcut?: Direction): boolean {
+    if (this.inPrayer) return false
+    const next = shortcut === 'next' || this.requested('navNext', padded, raw)
+    const previous = shortcut === 'previous' || this.requested('navPrevious', padded, raw)
+    if (next === previous) return false
+    const direction = next ? 'next' : 'previous'
+    // A burst counts once even when it straddles the three-second boundary.
+    // An intentional reversal still works immediately.
+    const last = this.lastNavigation
+    this.lastNavigation = { direction, at: now }
+    if (last?.direction === direction && now - last.at < COMMAND_DEDUP_MS) return true
+    delete this.lastFired.hold
+    this.fire({ kind: next ? 'navigate-next' : 'navigate-previous', utterance: text, ts: now,
+      phrase: shortcut })
+    this.cb.onNavigate(direction)
+    return true
   }
 
   /** Token span of the first matching correction trigger. */
@@ -261,8 +353,8 @@ export class VoiceCommandEngine {
   }
 
   private dedup(key: string, now: number): boolean {
-    const last = this.lastFired[key] ?? 0
-    if (now - last < COMMAND_DEDUP_MS) return true
+    const last = this.lastFired[key]
+    if (last !== undefined && now - last < COMMAND_DEDUP_MS) return true
     this.lastFired[key] = now
     return false
   }

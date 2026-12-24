@@ -1,6 +1,7 @@
 import { useLibraryNavigation } from '../../stores/libraryNavigation';
 import { isEmptyPreview } from '../emptyPreviewMode';
-import { importAndSavePresentation, presentationImageSrc } from '../../lib/presentationImport';
+import { importAndSavePresentation, preparePresentation, presentationImageSrc, relinkPresentation, type ImportedPresentation } from '../../lib/presentationImport';
+import { operatorRunStore } from '../../stores/operatorRunStore';
 import { useProjector, type LiveItem } from './projector';
 import { SlidesPreview } from './SlidesPreview';
 import { useEffect, useMemo, useRef, useState } from 'react';
@@ -14,37 +15,15 @@ import { useDrag } from './drag';
 import { deckPage, type DeckPageSpec } from './deckPage';
 import { readTriLocal, TRI_DECKS_KEY, TRI_DECKS_EVENT } from '../../lib/triClient';
 
-/*
- * S-05 — imported presentation slides.
- *
- * The songs grid with a different noun in the middle, which is the whole
- * claim library.tsx makes: search narrows a grid of cards, a card is a
- * picture of what the congregation would see, one click looks and a second
- * gesture shows. A deck is a container of ordered pages exactly as a song is
- * a container of ordered sections, so the card pages in place and the arrows
- * mean the same thing they mean over a chorus.
- *
- * What is genuinely different is that a deck's picture is not ours. A song
- * card draws its own slide and is always ready to; a deck card is waiting on
- * a file somebody handed the church on a memory stick, which LibreOffice has
- * to open and pdftoppm has to render before there is anything to show. So
- * this grid has a state the songs grid does not: a card that is a real deck
- * with a real page count and no picture yet.
- *
- * That state is why `rendered` is a COUNT and not a done/not-done flag. The
- * import converts page one first and returns, then fills in the rest behind
- * the operator's back — so the honest model of a deck mid-import is "nine of
- * forty pages exist", and every part of the card reads off that one number:
- * the picture appears at one, the pager can only reach what has been made,
- * and the line under the name counts up. A boolean would have forced the
- * card to lie in one direction or the other — claiming a deck was ready when
- * page thirty is not there, or blank when page one is.
- */
+// Imported decks become available once all images are ready. The shelf uses
+// thumbnails, while the preview and projector use the full-resolution files.
 
 interface Deck {
   /** The file's own name. Not retitled on import: the operator recognises
       the deck by whatever it was called on the stick it arrived on. */
   paths?: string[];
+  thumbnailPaths?: string[];
+  slideTexts?: string[];
   title: string;
   pages: number;
   /**
@@ -226,7 +205,7 @@ const DECK_SEED: Deck[] = [
 interface QuickSlideModalProps {
   isOpen: boolean;
   onClose: () => void;
-  onCreate: (deck: Deck) => void | Promise<void>;
+  onCreate: (deck: Deck, replacement?: ImportedPresentation) => void | Promise<void>;
   /** A quick slide being edited: its words fill the fields, and Save replaces it. */
   editing?: Deck | null;
 }
@@ -237,13 +216,47 @@ function QuickSlideModal({ isOpen, onClose, onCreate, editing = null }: QuickSli
   const [bodyText, setBodyText] = useState('');
   const [align, setAlign] = useState<'left' | 'center' | 'right'>('center');
   const [saving, setSaving] = useState(false);
+  const [candidate, setCandidate] = useState<ImportedPresentation>();
+  const [page, setPage] = useState(0);
+  const [progress, setProgress] = useState('');
+  const pending = useRef<ImportedPresentation | undefined>(undefined);
+  const active = useRef(false);
+  const discard = () => {
+    const deck = pending.current;
+    pending.current = undefined;
+    if (deck) void window.api?.deletePresentation({ id: deck.id, slides: deck.slides }).catch(() => {});
+  };
+  useEffect(() => {
+    active.current = isOpen;
+    return () => { active.current = false; discard(); };
+  }, [isOpen]);
+  const replaceFile = async () => {
+    setSaving(true);
+    setError(null);
+    setProgress('Preparing slides…');
+    try {
+      const deck = await preparePresentation(window.api, setProgress);
+      if (deck) {
+        discard();
+        pending.current = deck;
+        if (!active.current) { discard(); return; }
+        setCandidate(deck);
+        setPage(0);
+      }
+    } catch (error) {
+      setError(error instanceof Error ? error.message : 'Could not read this file.');
+    } finally {
+      setSaving(false);
+      setProgress('');
+    }
+  };
   const [error, setError] = useState<string | null>(null);
   const nameOnly = !!editing && (!!editing.paths || editing.pages > 1);
 
   const titleRef = useRef<HTMLInputElement>(null);
   /* Each open starts clean, or on the slide being edited. */
   useEffect(() => {
-    if (!isOpen) return;
+    if (!isOpen) { discard(); setCandidate(undefined); return; }
     setTitle(nameOnly ? editing!.title : editing?.spec.title ?? '');
     setError(null);
     setSubtitle(editing?.spec.subtitle ?? '');
@@ -280,10 +293,15 @@ function QuickSlideModal({ isOpen, onClose, onCreate, editing = null }: QuickSli
 
     setSaving(true);
     setError(null);
+    // Closing the library while the save is in flight must not remove files
+    // that are becoming part of the persisted deck.
+    pending.current = undefined;
     try {
-      await onCreate(newDeck);
+      await onCreate(newDeck, candidate);
       onClose();
     } catch (error) {
+      pending.current = candidate;
+      if (!active.current) discard();
       setError(error instanceof Error ? error.message : 'Could not save this slide. Try again.');
     } finally {
       setSaving(false);
@@ -305,18 +323,30 @@ function QuickSlideModal({ isOpen, onClose, onCreate, editing = null }: QuickSli
         <div>
           <h2 className="text-[20px] font-semibold tracking-tight text-[var(--tri-ink)]">{nameOnly ? 'edit presentation' : editing ? 'edit slide' : 'quick slide'}</h2>
           <p className="mt-1 text-[length:var(--tri-size-xs)] leading-relaxed text-[rgb(229_243_242_/_0.5)]">
-            {nameOnly ? editing?.paths ? 'change the library name. to change the slide content, edit the original file and import it again.' : 'change the presentation name. all pages are kept.' : 'a title, a line under it, and a few points. it joins your decks as a one-page slide.'}
+            {nameOnly ? editing?.paths ? 'Rename the deck or choose a revised file. Queued slides keep their page numbers. Check the order before saving.' : 'change the presentation name. all pages are kept.' : 'a title, a line under it, and a few points. it joins your decks as a one-page slide.'}
           </p>
         </div>
       }
       footer={
         <footer className="flex shrink-0 justify-end px-6 pb-5">
-          <Button guideId="slides-save" label={saving ? 'saving…' : nameOnly ? 'save presentation' : editing ? 'save slide' : 'create slide'} tone="go" icon={<SparkleIcon size={12} />} disabled={!title.trim() || saving} onClick={() => void handleCreate()} />
+          <Button guideId="slides-save" label={progress || (saving ? 'saving…' : candidate ? 'save replacement' : nameOnly ? 'save presentation' : editing ? 'save slide' : 'create slide')} tone="go" icon={<SparkleIcon size={12} />} disabled={!title.trim() || saving} onClick={() => void handleCreate()} />
         </footer>
       }
     >
       <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto px-6 pb-4 pt-4">
         <input ref={titleRef} data-guide="slides-title" value={title} onChange={(e) => setTitle(e.target.value)} placeholder="title — welcome to church" aria-label="slide title" className={cx(input, 'h-[var(--tri-field-h)] shrink-0')} />
+        {editing?.paths && <div className="flex items-center gap-3">
+          <Button guideId="slides-replace" label="replace file" icon={<ImportIcon size={13} />} disabled={saving} onClick={() => void replaceFile()} />
+          <span className="min-w-0 truncate text-xs text-[var(--tri-ink-muted)]">{candidate?.title ?? 'PowerPoint, ODP or PDF'}</span>
+        </div>}
+        {candidate && <div className="flex flex-col items-center gap-2">
+          <img className="h-36 w-full rounded-md bg-black object-contain" src={presentationImageSrc(candidate.slides[page])} alt={`Replacement slide ${page + 1}`} />
+          <div className="flex items-center gap-3 text-xs">
+            <Button label="previous" disabled={page === 0} onClick={() => setPage(p => p - 1)} />
+            <span role="status">{page + 1} of {candidate.slides.length}</span>
+            <Button label="next" disabled={page >= candidate.slides.length - 1} onClick={() => setPage(p => p + 1)} />
+          </div>
+        </div>}
         {!nameOnly && <>
         <input data-guide="slides-subtitle" value={subtitle} onChange={(e) => setSubtitle(e.target.value)} placeholder="line under it (optional) — sunday service · 10:00" aria-label="subtitle" className={cx(input, 'h-[var(--tri-field-h)] shrink-0')} />
         <SegmentedControl
@@ -355,6 +385,7 @@ export function SlidesBrowser() {
   const projector = useProjector();
   const [query, setQuery] = useState('');
   const [importNote, setImportNote] = useState<string | null>(null);
+  const [importing, setImporting] = useState(false);
   const [quickModalOpen, setQuickModalOpen] = useState(false);
   const [editingDeck, setEditingDeck] = useState<LoadedDeck | null>(null);
   const [customDecks, setCustomDecks] = useState<LoadedDeck[]>(() => {
@@ -374,8 +405,9 @@ export function SlidesBrowser() {
     return () => window.removeEventListener(TRI_DECKS_EVENT, reload);
   }, []);
   useEffect(() => {
-    const reload = () => { void window.api?.loadPresentations().then(items => setImportedDecks(items.map(d => ({
+    const reload = () => { void window.api?.loadPresentations().then(items => setImportedDecks([...items].reverse().map(d => ({
       id: d.id, title: d.title, paths: d.slides, pages: d.slides.length, rendered: d.slides.length,
+      thumbnailPaths: d.thumbnailPaths, slideTexts: d.slideTexts,
       seed: 0, excerpt: '', sample: [], spec: { title: d.title, sections: [] },
     })))).catch(() => setImportNote('Could not load presentations. Try reopening Slides.')); };
     reload();
@@ -384,13 +416,37 @@ export function SlidesBrowser() {
   }, []);
   const allDecks = useMemo(() => [...importedDecks, ...customDecks, ...(isEmptyPreview ? [] : DECKS.filter(deck => !hiddenDecks.includes(deck.id) && !customDecks.some(custom => custom.id === deck.id)))], [importedDecks, customDecks, hiddenDecks]);
 
-  const handleCreateQuickDeck = async (deck: Deck) => {
+  const handleCreateQuickDeck = async (deck: Deck, replacement?: ImportedPresentation) => {
     if (editingDeck && importedDecks.some(item => item.id === editingDeck.id)) {
       if (!window.api?.loadPresentations || !window.api?.savePresentations) throw new Error('Editing this presentation needs the desktop app.');
       const current = await window.api.loadPresentations();
-      const result = await window.api.savePresentations(current.map(item => item.id === editingDeck.id ? { ...item, title: deck.title } : item));
+      const previous = current.find(item => item.id === editingDeck.id);
+      if (!previous) throw new Error('This deck is no longer in the library.');
+      const run = operatorRunStore.getSnapshot();
+      const revisedRun = replacement ? relinkPresentation(run, previous.slides, replacement) : run;
+      const revised = { ...(replacement || previous), id: previous.id, title: deck.title };
+      const result = await window.api.savePresentations(current.map(item => item.id === editingDeck.id ? revised : item));
       if (!result?.success) throw new Error(result?.error || 'Could not save this presentation.');
-      setImportedDecks(prev => prev.map(item => item.id === editingDeck.id ? { ...item, title: deck.title } : item));
+      if (replacement) {
+        try {
+          operatorRunStore.update(current => current === run ? revisedRun : relinkPresentation(current, previous.slides, replacement));
+        } catch {
+          // The service changed during the save. Preserve its old image files.
+          setImportNote('The new deck is saved. The service changed during import. Check its queued slides before going live.');
+          window.dispatchEvent(new Event('presentations-updated'));
+          return;
+        }
+        const at = previous.slides.indexOf(projector.preview?.path);
+        if (at >= 0) {
+          const i = Math.min(at, revised.slides.length - 1);
+          projector.stage({ source: 'presentation', id: `${previous.id}:${i}`, label: `${deck.title} — slide ${i + 1}`,
+            title: deck.title, path: revised.slides[i], deckId: previous.id, deckIndex: i, deckPaths: revised.slides, mediaKind: 'photo', origin: 'operator' });
+        }
+        // A live output may still need every page of the previous version.
+        if (!previous.slides.includes(projector.live?.path)) {
+          void window.api.deletePresentation({ id: previous.id, slides: previous.slides }).catch(() => {});
+        }
+      }
       window.dispatchEvent(new Event('presentations-updated'));
       return;
     }
@@ -412,16 +468,16 @@ export function SlidesBrowser() {
   const removeDeck = async (deck: LoadedDeck) => {
     if (importedDecks.some(item => item.id === deck.id)) {
       try {
-        const deleted = await window.api?.deletePresentation({ id: deck.id, slides: deck.paths });
-        if (!deleted?.success) throw new Error(deleted?.error || 'Could not delete that presentation.');
         const remaining = ((await window.api?.loadPresentations()) ?? []).filter((d: { id: string }) => d.id !== deck.id);
         const saved = await window.api?.savePresentations(remaining);
         if (!saved?.success) throw new Error(saved?.error || 'Could not save the presentation library.');
+        window.dispatchEvent(new Event('presentations-updated'));
+        const deleted = await window.api?.deletePresentation({ id: deck.id, slides: deck.paths });
+        if (!deleted?.success) throw new Error(deleted?.error || 'Could not delete that presentation.');
       } catch (error) {
         setImportNote(error instanceof Error ? error.message : 'Could not delete that presentation.');
         return;
       }
-      window.dispatchEvent(new Event('presentations-updated'));
       return;
     }
     try {
@@ -484,10 +540,14 @@ export function SlidesBrowser() {
 
   const searchRow = useRef<HTMLDivElement>(null);
   const importSlides = () => {
-    setImportNote('importing…');
-    void importAndSavePresentation().then(deck => {
-      setImportNote(deck ? `Imported ${deck.slides.length} slides. Select the deck to preview.` : null);
-    }).catch(error => setImportNote(error instanceof Error ? error.message : 'Import failed. Try another file.'));
+    if (importing) return;
+    setImporting(true);
+    setImportNote('Preparing slides…');
+    void importAndSavePresentation(window.api, setImportNote).then(deck => {
+      if (deck) setQuery('');
+      setImportNote(deck ? `Imported ${deck.slides.length} ${deck.slides.length === 1 ? 'slide' : 'slides'}. Select the deck to preview it before going live.` : null);
+    }).catch(error => setImportNote(error instanceof Error ? error.message : 'Import failed. Try another file.'))
+      .finally(() => setImporting(false));
   };
 
   const needle = query.trim().toLowerCase();
@@ -497,6 +557,7 @@ export function SlidesBrowser() {
         if (needle === '') return true;
         const hay = [
           d.title,
+          ...(d.slideTexts ?? []),
           d.excerpt,
           ...d.sample,
           d.spec.title,
@@ -538,7 +599,7 @@ export function SlidesBrowser() {
       <LibraryBrowser
         searchInset="var(--tri-card-gap)"
         gap={16}
-        search={importNote ? <span role="status" className="truncate text-[length:var(--tri-size-xs)] text-[var(--tri-ink-muted)]">{importNote}</span> : null}
+        search={importNote ? <span role="status" className="text-[length:var(--tri-size-xs)] text-[var(--tri-ink-muted)]">{importNote}</span> : null}
         dock={
           <LibraryToolbar
             label="presentations"
@@ -551,10 +612,10 @@ export function SlidesBrowser() {
             actions={[
               {
                 id: 'import',
-                label: window.api?.importPresentation ? 'import slides — pptx, ppt or odp' : 'importing slides needs the desktop app',
+                label: window.api?.importPresentation ? 'import slides — pptx, ppt, odp or pdf' : 'importing slides needs the desktop app',
                 text: 'import slides',
                 icon: <ImportIcon size={13} />,
-                disabled: !window.api?.importPresentation,
+                disabled: importing || !window.api?.importPresentation,
                 onClick: importSlides,
               },
               {
@@ -576,7 +637,7 @@ export function SlidesBrowser() {
               hint={allDecks.length === 0 ? 'import a deck or create your first slide' : 'try a different deck name or a line from a slide'}
               below={<div className="mt-4 flex gap-2">
                 {allDecks.length === 0 ? <>
-                  {window.api?.importPresentation && <Button guideId="slides-import-empty" label="import slides" icon={<ImportIcon size={14} />} onClick={importSlides} />}
+                  {window.api?.importPresentation && <Button guideId="slides-import-empty" label="import slides" disabled={importing} icon={<ImportIcon size={14} />} onClick={importSlides} />}
                   <Button guideId="slides-quick-empty" label="quick slide" tone="go" icon={<PresentationIcon size={14} />} onClick={() => setQuickModalOpen(true)} />
                 </> : <Button guideId="slides-clear-search" label="clear search" onClick={() => setQuery('')} />}
               </div>}
@@ -591,7 +652,7 @@ export function SlidesBrowser() {
                 const ready = deck.rendered > 0;
                 const live = sel.isLive(i);
                 const selected = previewDeckId === deck.id;
-                const preview = ready ? (deck.paths ? presentationImageSrc(deck.paths[at]) : deckPage(deck.seed, at, deck.spec)) : undefined;
+                const preview = ready ? (deck.paths ? presentationImageSrc(deck.thumbnailPaths?.[at] || deck.paths[at]) : deckPage(deck.seed, at, deck.spec)) : undefined;
                 return (
                   <div
                     key={deck.id}
@@ -613,6 +674,7 @@ export function SlidesBrowser() {
                          then the wash carries the words off the front of the
                          deck, as the song card carries its verse. */
                       preview={preview}
+                      fitSlide={!!deck.paths}
                       stanzas={ready ? undefined : [deck.sample]}
                       backdropStyle={BACKDROP_BY_CONTENT.presentation}
                       /* Only what exists can be paged to. A count of 34 over

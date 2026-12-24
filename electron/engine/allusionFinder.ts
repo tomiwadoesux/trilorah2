@@ -51,8 +51,13 @@ export const SERMON_LINE = -6
  */
 export function isPrayerTalk(speech: string): boolean {
   const s = speech.toLowerCase()
+  const invocation = s.trim().replace(/^(?:(?:please|oh?|dear|church|brethren|people of god)[,!.\s]+)+/, '')
   return /\b(?:let us pray|let's pray|in jesus'? name|in the name of jesus|amen)\b/.test(s)
+    || /^(?:oh?[,! ]+)?(?:all )?glory (?:be )?to (?:god|the lord)[.!\s]*$/.test(s.trim())
+    || /^(?:(?:praise|bless) (?:the lord|god)|hallelujah)[,!.\s]*$/.test(invocation)
+    || /^(?:ah[,!.\s]+)?(?:we |i )?thank you[,!.\s]+(?:holy spirit|lord|jesus|father|god)\b/.test(invocation)
     || /\b(?:father|lord|god),? (?:we|i) (?:thank|praise|ask|come|bless)\b/.test(s)
+    || /^(?:father|lord|god almighty)\b/.test(invocation)
     || /^(?:father|lord|dear (?:god|lord|father))\b/.test(s.trim())
 }
 
@@ -73,7 +78,7 @@ export class AllusionFinder {
   constructor(private parts: {
     semantic: SemanticMatcher | null
     judge: Judge | null
-    detectStory: (text: string) => PassageCandidate | null
+    detectStory: (text: string) => Pick<PassageCandidate, 'book' | 'chapter' | 'verse' | 'endVerse' | 'title' | 'evidence'> | null
   }) {}
 
   /** The models load after startup; names and stories work before they do. */
@@ -90,7 +95,7 @@ export class AllusionFinder {
     return carried ? [text, `${carried} ${text}`] : [text]
   }
 
-  async find(heardWords: string[], now = Date.now(), options: { spoken?: boolean } = {}): Promise<FoundPassage[]> {
+  async find(heardWords: string[], now = Date.now(), options: { spoken?: boolean; isolated?: boolean; checkedStory?: boolean } = {}): Promise<FoundPassage[]> {
     const words = heardWords.slice(options.spoken ? -60 : -25)
     if (!words.length) return []
     const sentence = words.join(' ')
@@ -98,11 +103,11 @@ export class AllusionFinder {
     const found: FoundPassage[] = []
     /* Each meaning match keeps the words that found it, for the judge. */
     const byMeaning: { hit: SemanticCandidate; query: string }[] = []
-    const boost = (book: string, chapter: number) => this.sermon.boost(book, chapter, now)
-    for (const heard of this.readings(words.join(' '), now)) {
+    const boost = (book: string, chapter: number) => options.isolated ? 0 : this.sermon.boost(book, chapter, now)
+    for (const heard of options.isolated ? [sentence] : this.readings(sentence, now)) {
       const named = findNamedPassage(heard)
       if (named) found.push({ book: named.book, chapter: named.chapter, verse: named.verse, endVerse: named.end, title: named.name, evidence: [named.name], kind: 'named' })
-      const story = this.parts.detectStory(heard)
+      const story = options.checkedStory && heard === sentence ? null : this.parts.detectStory(heard)
       if (story) found.push({ book: story.book, chapter: story.chapter, verse: story.verse, endVerse: story.endVerse ?? story.verse, title: story.title, evidence: story.evidence, kind: 'story' })
       if (!this.parts.semantic?.ready) continue
       // The last sentence on its own, and with what led up to it: an allusion
@@ -132,7 +137,7 @@ export class AllusionFinder {
       const asked = queryOf.get(hit)
       if (asked) {
         if (this.parts.judge) {
-          const line = options.spoken ? SPOKEN_LINE : this.sermon.boost(hit.book, hit.chapter, now) ? SERMON_LINE : ASKED_LINE
+          const line = options.spoken ? SPOKEN_LINE : boost(hit.book, hit.chapter) ? SERMON_LINE : ASKED_LINE
           const relevance = await this.parts.judge(asked.query, asked.text)
           if (!Number.isFinite(relevance) || relevance < line) continue
         } else if (options.spoken && !asked.confident) {
@@ -148,11 +153,17 @@ export class AllusionFinder {
   /** One passage worth suggesting unasked for this finished sentence, or null. */
   async suggest(heard: string, now = Date.now()): Promise<SemanticCandidate | null> {
     const { semantic, judge } = this.parts
-    if (!semantic?.ready || isContemporaryTalk(heard.toLowerCase()) || isPrayerTalk(heard)) return null
+    if (!semantic?.ready || isContemporaryTalk(heard.toLowerCase()) || isPrayerTalk(heard) || hasKnownStoryContradiction(heard)) return null
     let best: { hit: SemanticCandidate; score: number } | null = null
     for (const reading of this.readings(heard, now)) {
-      const [hit] = await semantic.search(reading, 1)
+      const carriedName = reading !== heard
+      const [hit, next] = await semantic.search(reading, carriedName ? 2 : 1)
       if (!hit) continue
+      // A remembered name can make an ordinary anecdote resemble two
+      // stories. If retrieval is close, require corroboration from the
+      // sentence itself or several distinctive details besides the name.
+      if (carriedName && next && hit.score - next.score < 0.10 &&
+          hit.evidence.length < 5 && best?.hit.ref !== hit.ref) continue
       // Without the judge installed, fall back to the two-score thresholds.
       const score = judge ? await judge(reading, hit.text) : hit.confident ? JUDGE_LINE + 1 : 0
       if (score > JUDGE_LINE && (!best || score > best.score)) best = { hit, score }

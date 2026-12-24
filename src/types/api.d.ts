@@ -321,7 +321,8 @@ interface AppSettings {
   givingCustomUrl?: string;
   givingNote?: string;
   /* Keys expected from today's main-process work (names guessed). */
-  asrProvider?: 'deepgram' | 'whisper-local' | (string & {});
+  offlineSpeechModel?: import('../../shared/speechModels').LocalSpeechId;
+  asrProvider?: 'offline' | 'deepgram' | 'whisper-local' | (string & {});
   notesProvider?: 'cloud' | 'local' | (string & {});
   defaultVersion?: string;
   seasonalThemingEnabled?: boolean;
@@ -528,6 +529,7 @@ interface SongsApi {
 
 type TriPackageApi = import('../../shared/triBridge').TriApi;
 interface WindowApi extends Partial<TriPackageApi> {
+  popupCollectionMenu?(request: import('../../shared/collectionMenu').CollectionMenuRequest): Promise<string | null>;
   getServiceNotices?(): Promise<import('../../shared/serviceNotice').ServiceNotice[]>;
   onServiceNotice?(callback: (notice: import('../../shared/serviceNotice').ServiceNotice) => void): Unsubscribe;
   retryPublishing?(): Promise<{ pending: number; lastError: string | null }>;
@@ -565,7 +567,7 @@ interface WindowApi extends Partial<TriPackageApi> {
   /* Engine events --------------------------------------------------- */
   onTranscriptUpdate(callback: (text: string) => void): Unsubscribe;
   /** Punctuated transcript lines, each marked final or still growing. */
-  onTranscriptLine?(callback: (line: { text: string; isFinal: boolean }) => void): Unsubscribe;
+  onTranscriptLine?(callback: (line: { text: string; isFinal: boolean; caption?: string }) => void): Unsubscribe;
   onVersePreview(callback: (detection: VerseDetection) => void): Unsubscribe;
   onRecognitionWithdrawn?(callback: (withdrawal: import('../../shared/recognitionWithdrawal').RecognitionWithdrawal) => void): Unsubscribe;
   onVerseDetected(callback: (detection: VerseDetection) => void): Unsubscribe;
@@ -593,6 +595,7 @@ interface WindowApi extends Partial<TriPackageApi> {
 
   /* Presentations ---------------------------------------------------- */
   importPresentation(): Promise<any>;
+  onPresentationProgress?(callback: (page: number, total: number) => void): () => void;
   importGeneratedPresentation(payload: any): Promise<any>;
   deletePresentation(payload: any): Promise<any>;
   savePresentations(presentations: any[]): Promise<any>;
@@ -617,6 +620,9 @@ interface WindowApi extends Partial<TriPackageApi> {
 
   /* Settings ---------------------------------------------------------- */
   getSettings(): Promise<AppSettings>;
+  getSpeechLibrary(): Promise<import('../../shared/speechModels').SpeechLibrary>;
+  setServiceLanguage(code: import('../../shared/serviceLanguage').ServiceLanguage): Promise<import('../../shared/speechModels').SpeechLibrary>;
+  speechModelAction(action: import('../../shared/speechModels').SpeechAction, id?: import('../../shared/speechModels').LocalSpeechId): Promise<void>;
   getSetting(key: string): Promise<unknown>;
   setSetting(key: string, value: unknown): Promise<boolean>;
 
@@ -708,6 +714,7 @@ interface WindowApi extends Partial<TriPackageApi> {
     heard: string;
     corrections?: { from: string; to: string }[];
     meaning: boolean;
+    scope?: import('../../shared/scriptureScope').ScriptureScope;
     matches: { reference: string; title: string; text: string; version: string; evidence: string[]; kind: 'named' | 'story' | 'meaning' }[];
   }>;
   setDisplayVersion?(version: string): Promise<void>;
@@ -745,7 +752,9 @@ interface WindowApi extends Partial<TriPackageApi> {
   phoneMicSignal(message: import('../../shared/phoneMic').PhoneMicMessage): void;
   phoneMicPeerState(state: 'connected' | 'failed', detail?: string): void;
   phoneMicPhoneState(state: string): void;
-  controlCommand(command: import('../../shared/control/schema').ControlCommand): Promise<import('../../shared/control/schema').ControlResult>;
+  controlCommand(command: import('../../shared/control/schema').ControlCommand, revision?: string): Promise<import('../../shared/control/schema').ControlResult>;
+  publishConsoleDesk?(desk: import('../../shared/control/schema').ConsoleDesk | null): void;
+  fitConsole?(height: number): void;
   controllerApps(): Promise<{ ok: boolean; apps?: Array<{ name: string; id: string; pid: number }>; platform?: 'macos' | 'windows'; error?: string }>;
   controllerCheck(): Promise<{ ok: boolean; trusted?: boolean; note?: string }>;
   controllerWatch(pid: number, clicks: number, seconds: number): Promise<{ ok: boolean; recorded: Array<Record<string, unknown>>; error?: string; cancelled?: boolean }>;
@@ -764,6 +773,7 @@ interface WindowApi extends Partial<TriPackageApi> {
   /** The native dialog, many files at once — paths only; nothing is copied yet. */
   pickMediaPaths?(): Promise<{ canceled: boolean; paths: string[] }>;
   /** Copies into userData/media, deduped by content (electron/media/mediaImport.ts). Folders open one level. */
+  reviewMediaSize?(paths: string[]): Promise<boolean>;
   importMediaFiles?(paths: string[]): Promise<import('../../shared/importedMedia').MediaImportResult>;
   /** A clip's poster (a jpeg data: URL) as a file in userData/media/posters → its local-media:// URL, or null. */
   saveClipPoster?(id: string, dataUrl: string): Promise<string | null>;
@@ -835,7 +845,7 @@ interface WindowApi extends Partial<TriPackageApi> {
   onAlert?(callback: (alert: ScreenAlert | null) => void): Unsubscribe;
   /** The engine's newer channels — 'on-candidates', 'on-auto-mode-event' and the rest (see preload). */
   onEngineEvent?(channel: string, callback: (payload: unknown) => void): Unsubscribe;
-  searchBibleText?(query: string, opts?: { version?: string; limit?: number }): Promise<BibleSearchHit[]>;
+  searchBibleText?(query: string, opts?: { version?: string; limit?: number; includeServiceBible?: boolean }): Promise<BibleSearchHit[]>;
 
   /* Library folders (BUILD-MAP 1.12) */
   folders?: LibraryFoldersApi;

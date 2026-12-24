@@ -1,7 +1,10 @@
+import { maskSpeech } from '../../../lib/speechMask';
+import { speechNodes } from '../../../ui/MaskedSpeech';
 import { memo, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { Panel } from '../parts';
 import { useEngine } from '../engine';
 import { nextLineId } from '../transcript/words';
+import { useTranscriptCaptions } from '../transcript/useTranscriptCaptions';
 import { transcriptBookMentions, transcriptReferences, type TranscriptReference } from '../../../lib/transcriptReferences';
 import { BOOKS } from '../../../lib/books';
 import { transcriptCommands, transcriptSearchText } from '../../../lib/transcriptCommands';
@@ -14,8 +17,7 @@ import { ScriptureQuoteArt } from '../ScriptureQuoteArt';
 import { cx, surface, ArrowIcon, BookIcon, Button, ChevronDownIcon, ChevronLeftIcon, ChevronRightIcon, CloseIcon, PauseIcon, PencilIcon, PlayIcon, PrayerIcon, SearchField } from '../../../ui';
 import './preachingTile.css';
 
-const CAPTION_LINE_PX = 24;
-const CAPTION_HOLD_MS = 1500;
+const CAPTION_SCROLL_MS = 100;
 
 const verifiedChapters = new WeakMap<object, Map<string, Promise<Set<number> | null>>>();
 function verifiedChapter(book: string, chapter: number): Promise<Set<number> | null> {
@@ -37,7 +39,7 @@ function verifiedChapter(book: string, chapter: number): Promise<Set<number> | n
 
 function markedWords(text: string, offset: number, state: string = 'plain'): ReactNode[] {
   return [...text.matchAll(/\s+|\S+/g)].map((match) => /^\s+$/.test(match[0]) ? match[0] :
-    <span key={offset + match.index!} className="transcript-word" data-reference-state={state}>{match[0]}</span>);
+    <span key={offset + match.index!} className="transcript-word" data-reference-state={state}>{speechNodes(match[0])}</span>);
 }
 
 function ReferencePhrase({ text, offset, reference }: { text: string; offset: number; reference?: TranscriptReference }) {
@@ -71,12 +73,16 @@ const COMMAND_ICONS = { book: BookIcon, next: ChevronRightIcon, previous: Chevro
   pen: PencilIcon, close: CloseIcon, pause: PauseIcon, prayer: PrayerIcon, play: PlayIcon };
 
 export const Marked = memo(function Marked({ text, dim, partial = false, commands }: { text: string; dim?: boolean; partial?: boolean; commands?: VoiceCommandEvent[] }) {
+  text = maskSpeech(text, partial);
   const ranges = transcriptReferences(text, partial);
   const out: ReactNode[] = [];
   let at = 0;
   // A book's wrapper exists from its first mention, even for an ordinary
   // name. Confirmation forms the pill around the same text and icon slot.
-  const mentions = transcriptBookMentions(text).map((mention) => ({ ...mention, command: null }));
+  const mentions = transcriptBookMentions(text).map((mention) => {
+    const phrase = ranges.find(r => r.book === mention.book && r.start <= mention.start && r.end >= mention.end);
+    return { ...mention, start: phrase?.start ?? mention.start, command: null };
+  });
   const actions = transcriptCommands(text, commands).map((command) => ({ start: command.start, end: command.end, command }));
   for (const segment of [...mentions, ...actions].sort((a, b) => a.start - b.start || Number(!!b.command) - Number(!!a.command) || b.end - a.end)) {
     if (segment.start < at) continue;
@@ -89,7 +95,7 @@ export const Marked = memo(function Marked({ text, dim, partial = false, command
       out.push(<span key={`command:${segment.start}`} className={cx(surface({ tone: 'caution', stroke: 'none' }), 'transcript-command')} data-command={event.kind} data-icon={icon}
         title={text.slice(segment.start, end)}>
         <span className="transcript-command__icon" aria-hidden><Icon size={14} /></span>
-        <span className="transcript-command__label">{label}</span>
+        <span className="transcript-command__label">{speechNodes(maskSpeech(label))}</span>
       </span>);
     } else {
       out.push(<ReferencePhrase key={`book:${segment.start}`} text={text.slice(segment.start, end)} offset={segment.start} reference={reference} />);
@@ -115,22 +121,24 @@ export function PreachingTile({ className }: { className?: string }) {
 
 /** Final sentences stay in normal text flow. Only the fixed live-caption area
  * changes when ASR revises its hypothesis; no word remounts, blur or roll animations. */
-export function TranscriptFace({ spoken, asr, className, onOpen, rail = false }: {
+export function TranscriptFace({ spoken: heard, asr, className, onOpen, rail = false }: {
   spoken: Spoken; asr: string; className?: string; onOpen: () => void;
   /** Drawn inside the operator rail's catches card: no card of its own, no
    *  footer, and the rail's margins rather than the dashboard tile's. */
   rail?: boolean;
 }) {
+  const spoken = useTranscriptCaptions(heard);
   const history = useRef<HTMLDivElement>(null);
   const historyArea = useRef<HTMLDivElement>(null);
   const sentences = useRef<HTMLDivElement>(null);
   const [quietSpace, setQuietSpace] = useState({ height: 0, opacity: 0 });
   const followHistory = useRef(true);
   const caption = useRef<HTMLDivElement>(null);
+  const visibleWords = useRef(new WeakSet<HTMLElement>());
+  const mounted = useRef(false);
   // Start near live speech when opening the dashboard. After that, completed
   // utterances stay in the caption until the reader has scrolled past them.
   const [retiredThrough, setRetiredThrough] = useState(() => spoken.lines.at(-2)?.id ?? -1);
-  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const afterRetire = useRef<number | null>(null);
   const settled = spoken.lines.filter((line) => line.id <= retiredThrough);
   const captionLines = spoken.lines.filter((line) => line.id > retiredThrough);
@@ -171,18 +179,35 @@ export function TranscriptFace({ spoken, asr, className, onOpen, rail = false }:
   useLayoutEffect(() => {
     const el = caption.current;
     if (!el) return;
+    // Give only newly added words a short stagger. The same elements
+    // survive recognition revisions and the commit of the draft.
+    const animate = mounted.current && !window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    let added = 0;
+    for (const word of el.querySelectorAll<HTMLElement>('.transcript-word')) {
+      if (visibleWords.current.has(word)) continue;
+      visibleWords.current.add(word);
+      if (animate) word.animate?.([{ opacity: 0.35 }, { opacity: 1 }], {
+        duration: 110, delay: Math.min(added++, 4) * 30, fill: 'backwards', easing: 'ease-out',
+      });
+    }
+    mounted.current = true;
     // Removing a sentence above the viewport must not move the words in view.
     if (afterRetire.current !== null) {
       el.scrollTop = afterRetire.current;
       afterRetire.current = null;
     }
+  }, [spoken.lines, spoken.partial, retiredThrough]);
+  useLayoutEffect(() => {
+    const box = caption.current;
+    if (!box) return;
+    let timer: ReturnType<typeof setTimeout> | undefined;
     const step = () => {
-      timer.current = null;
-      const box = caption.current;
-      if (!box) return;
+      timer = undefined;
       const overflow = box.scrollHeight - box.clientHeight;
       if (overflow <= box.scrollTop + 1) return;
-      box.scrollTop = Math.min(overflow, box.scrollTop + CAPTION_LINE_PX);
+      // Always catch up to the newest words, including a multi-line
+      // update from an offline recognizer or a resized rail.
+      box.scrollTop = overflow;
       const paragraphs = [...box.querySelectorAll<HTMLElement>('[data-caption-id]')];
       let lastRetired: number | null = null;
       let removedHeight = 0;
@@ -198,17 +223,17 @@ export function TranscriptFace({ spoken, asr, className, onOpen, rail = false }:
         afterRetire.current = box.scrollTop - removedHeight;
         setRetiredThrough(lastRetired);
       }
-      if (overflow > box.scrollTop + 1) timer.current = setTimeout(step, CAPTION_HOLD_MS);
     };
-    // New words update immediately. Scrolling has its own pace, so rapid ASR
-    // revisions cannot repeatedly restart it or shove several lines away.
-    if (el.scrollHeight > el.clientHeight + el.scrollTop + 1 && timer.current === null) {
-      timer.current = setTimeout(step, CAPTION_HOLD_MS);
-    }
-  }, [spoken.lines, spoken.partial, retiredThrough]);
-  useEffect(() => () => {
-    if (timer.current !== null) clearTimeout(timer.current);
-    timer.current = null;
+    // A narrower rail, a font loading or a reference becoming a pill
+    // can wrap the last word even without another speech event.
+    const observer = new ResizeObserver(() => {
+      if (!timer && box.scrollHeight > box.clientHeight + box.scrollTop + 1) {
+        timer = setTimeout(step, CAPTION_SCROLL_MS);
+      }
+    });
+    observer.observe(box);
+    if (box.firstElementChild) observer.observe(box.firstElementChild);
+    return () => { observer.disconnect(); clearTimeout(timer); };
   }, []);
   return (
     <Panel bare={rail} className={cx('preaching-card', !spoken.lines.length && !spoken.partial && 'preaching-card--empty', rail && 'preaching-card--rail', className)} bodyStyle={{ padding: 0 }}>
@@ -261,14 +286,15 @@ function FullTranscript() {
   return <FullTranscriptView spoken={spoken} asr={asr} />;
 }
 
-export function FullTranscriptView({ spoken, asr }: { spoken: Spoken; asr: string }) {
+export function FullTranscriptView({ spoken: heard, asr }: { spoken: Spoken; asr: string }) {
+  const spoken = useTranscriptCaptions(heard);
   const [query, setQuery] = useState('');
   const [following, setFollowing] = useState(true);
   const follow = useRef(true);
   const lines = spoken.partial
     ? [...spoken.lines, { id: nextLineId(spoken), text: spoken.partial, commands: spoken.partialCommands }]
     : spoken.lines;
-  const visible = query.trim() ? lines.filter((line) => transcriptSearchText(line.text, line.commands).includes(query.trim().toLowerCase())) : lines;
+  const visible = query.trim() ? lines.filter((line) => transcriptSearchText(maskSpeech(line.text, !!spoken.partial && line.id === nextLineId(spoken)), line.commands).includes(query.trim().toLowerCase())) : lines;
   const box = useRef<HTMLDivElement>(null);
   const tail = lines[lines.length - 1]?.text ?? '';
   useLayoutEffect(() => {

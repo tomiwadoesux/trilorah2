@@ -1,0 +1,3335 @@
+{
+  "books": [
+    {
+      "book": "Genesis",
+      "summary": "God creates the heavens, the earth and humanity in His image, and the story runs through the forbidden fruit, the ark and rainbow, Babel, Abram's call and faith, Jacob renamed Israel, and Joseph sold by his brothers yet raised over Egypt.",
+      "spoken": [
+        "This is the one where everything started o: God made heaven and earth, one man was told to coat an ark with pitch, and the brother they sold ended up ruling Egypt.",
+        "It opens with creation, then the rainbow promise, the place where languages got confused, a man told to leave his country, and a dreamer who sees a ladder reaching up to heaven."
+      ],
+      "anchors": [
+        "Genesis 1:1",
+        "Genesis 1:27",
+        "Genesis 3:6",
+        "Genesis 6:14",
+        "Genesis 9:13",
+        "Genesis 11:9",
+        "Genesis 12:1",
+        "Genesis 14:18",
+        "Genesis 14:19",
+        "Genesis 14:20",
+        "Genesis 14:22",
+        "Genesis 15:6",
+        "Genesis 22:13",
+        "Genesis 28:12",
+        "Genesis 32:28",
+        "Genesis 37:28",
+        "Genesis 41:41",
+        "Genesis 50:20"
+      ],
+      "points": [
+        {
+          "ref": "Genesis 9:13",
+          "words": "My rainbow in the clouds",
+          "cue": "God puts a coloured bow in the sky as a sign of His covenant with the earth."
+        },
+        {
+          "ref": "Genesis 11:9",
+          "words": "confused the language of the whole world",
+          "cue": "The place where everybody's speech got mixed up and people were scattered everywhere."
+        },
+        {
+          "ref": "Genesis 22:13",
+          "words": "a ram in a thicket",
+          "cue": "A father looks up and finds an animal caught by its horns to offer instead of his son."
+        },
+        {
+          "ref": "Genesis 50:20",
+          "words": "God intended for good",
+          "cue": "What they planned for evil, God turned around to preserve many lives."
+        }
+      ],
+      "contrast": {
+        "here": "Genesis 14:20",
+        "other": "Hebrews 7:2",
+        "shared": "Abraham giving Melchizedek a tenth of everything",
+        "distinct": "Melchizedek is still speaking a blessing to God Most High for delivering Abram's enemies",
+        "wait": "Wait to hear whether the preacher stays with the blessing after battle or starts explaining what the king's name and title mean."
+      },
+      "origin": "claude-fable-5-2"
+    },
+    {
+      "book": "Exodus",
+      "summary": "Israel is worked ruthlessly in Egypt until God sends Moses from the burning bush, strikes Egypt, passes over the blood-marked houses, divides the sea, feeds the people with bread from heaven, gives His covenant and commands, and fills the tabernacle with His glory.",
+      "spoken": [
+        "That one where the people were suffering under hard labour in Egypt, then God showed up in a bush that was burning but not finishing, and the sea divided into dry land.",
+        "A baby drawn out of the water grows up to stand before Pharaoh, the Nile turns to blood, bread rains from heaven, and the people still end up making a golden calf."
+      ],
+      "anchors": [
+        "Exodus 1:13",
+        "Exodus 2:10",
+        "Exodus 3:2",
+        "Exodus 3:14",
+        "Exodus 7:20",
+        "Exodus 12:13",
+        "Exodus 14:21",
+        "Exodus 16:4",
+        "Exodus 19:5",
+        "Exodus 20:3",
+        "Exodus 25:8",
+        "Exodus 32:4",
+        "Exodus 40:34"
+      ],
+      "points": [
+        {
+          "ref": "Exodus 3:2",
+          "words": "the bush ablaze with fire",
+          "cue": "A man sees a shrub on fire that keeps burning without being burnt up."
+        },
+        {
+          "ref": "Exodus 12:13",
+          "words": "when I see the blood",
+          "cue": "The marked houses are skipped when the plague strikes the land of Egypt."
+        },
+        {
+          "ref": "Exodus 16:4",
+          "words": "rain down bread from heaven",
+          "cue": "Food falls from the sky and they must gather only enough for each day."
+        },
+        {
+          "ref": "Exodus 32:4",
+          "words": "fashioned it into a molten calf",
+          "cue": "Their gold is shaped into an idol, and they credit it with bringing them out of Egypt."
+        }
+      ],
+      "contrast": {
+        "here": "Exodus 16:4",
+        "other": "Deuteronomy 8:3",
+        "shared": "God feeding His people with bread they did not know in their hunger",
+        "distinct": "God announces it beforehand as a daily gathering that tests whether they follow His instructions",
+        "wait": "Wait to hear if it is a promise of daily gathering or a look back teaching that man does not live on bread alone."
+      },
+      "origin": "claude-fable-5-2"
+    },
+    {
+      "book": "Leviticus",
+      "summary": "It sets out unblemished offerings, an altar fire that never goes out, the anointing of Aaron, atonement through blood and the goat sent away, appointed feasts and the Jubilee, all under the call to be holy because the LORD is holy.",
+      "spoken": [
+        "It is that portion full of instructions for the priests: the altar fire must never go off, the animal must be without blemish, and God keeps saying be holy because He is holy.",
+        "Think offerings and holiness rules: a goat sent off into the wilderness carrying the people's sins, appointed feasts, a fiftieth year of liberty, and the command to love your neighbor as yourself."
+      ],
+      "anchors": [
+        "Leviticus 1:3",
+        "Leviticus 6:13",
+        "Leviticus 8:12",
+        "Leviticus 10:1",
+        "Leviticus 11:45",
+        "Leviticus 16:21",
+        "Leviticus 17:11",
+        "Leviticus 19:2",
+        "Leviticus 19:18",
+        "Leviticus 23:4",
+        "Leviticus 25:10",
+        "Leviticus 26:12"
+      ],
+      "points": [
+        {
+          "ref": "Leviticus 6:13",
+          "words": "kept burning on the altar continually",
+          "cue": "The flame on the altar must never be allowed to go out."
+        },
+        {
+          "ref": "Leviticus 10:1",
+          "words": "offered unauthorized fire before the LORD",
+          "cue": "Two sons of the priest bring incense fire that God never commanded."
+        },
+        {
+          "ref": "Leviticus 16:21",
+          "words": "send it away into the wilderness",
+          "cue": "Hands are laid on a live goat, sins confessed over it, and it is led away."
+        },
+        {
+          "ref": "Leviticus 25:10",
+          "words": "proclaim liberty in the land",
+          "cue": "Every fiftieth year people return to their own property and their clan."
+        }
+      ],
+      "contrast": {
+        "here": "Leviticus 17:11",
+        "other": "Exodus 12:13",
+        "shared": "blood that God provides for His people's protection or covering",
+        "distinct": "the life of the flesh is in the blood, given on the altar to make atonement for the soul",
+        "wait": "Wait to hear whether the blood is on the altar for atonement or on houses so that a plague passes over."
+      },
+      "origin": "claude-fable-5-2"
+    },
+    {
+      "book": "Numbers",
+      "summary": "Israel is counted by clans, blessed, and led by the cloud, yet craves Egypt's food, fears the land's giants, bears forty years of guilt, and sees rebels swallowed, water from the rock, the bronze snake, Balaam's donkey and star oracle, and Joshua chosen.",
+      "spoken": [
+        "The one where they counted all the men one by one, then the people started complaining that they miss the fish, onions and garlic of Egypt, and they carried their guilt for forty years.",
+        "It's the one where the camp follows a cloud, spies come back feeling like grasshoppers, the ground swallows a rebel's men, and a donkey actually talks back to the man beating her."
+      ],
+      "anchors": [
+        "Numbers 1:2",
+        "Numbers 6:24",
+        "Numbers 9:17",
+        "Numbers 11:5",
+        "Numbers 13:33",
+        "Numbers 14:34",
+        "Numbers 16:32",
+        "Numbers 20:11",
+        "Numbers 21:9",
+        "Numbers 22:28",
+        "Numbers 24:17",
+        "Numbers 26:2",
+        "Numbers 27:18"
+      ],
+      "points": [
+        {
+          "ref": "Numbers 9:17",
+          "words": "wherever the cloud settled",
+          "cue": "They only moved when the cloud lifted and camped wherever it came down."
+        },
+        {
+          "ref": "Numbers 13:33",
+          "words": "seemed like grasshoppers in our own sight",
+          "cue": "The report where they felt as small as insects beside the giants they saw."
+        },
+        {
+          "ref": "Numbers 21:9",
+          "words": "mounted it on a pole",
+          "cue": "Anyone bitten who looked up at the bronze snake stayed alive."
+        },
+        {
+          "ref": "Numbers 22:28",
+          "words": "beaten me these three times",
+          "cue": "An animal is given speech and asks her master why he keeps hitting her."
+        }
+      ],
+      "contrast": {
+        "here": "Numbers 27:18",
+        "other": "Deuteronomy 31:7",
+        "shared": "Joshua being set apart to lead after Moses",
+        "distinct": "the LORD tells Moses to lay hands on Joshua, a man with the Spirit in him",
+        "wait": "Wait to hear whether it is God's instruction about laying on hands or Moses charging Joshua to be strong and courageous before all Israel."
+      },
+      "origin": "claude-fable-5-2"
+    },
+    {
+      "book": "Deuteronomy",
+      "summary": "Moses speaks to all Israel east of the Jordan, urging them to hear and keep the statutes, love the one LORD with all their heart, remember the manna, choose life and blessing, and follow Joshua into the land, before Moses dies in Moab.",
+      "spoken": [
+        "This is Moses talking to all Israel east of the Jordan, reminding them to love God with all their heart, and telling them to choose life, before he died there in Moab.",
+        "A leader's speeches before the people enter the land: hear, obey, be set high above the nations, expect a prophet like him, and Joshua must be strong and courageous."
+      ],
+      "anchors": [
+        "Deuteronomy 1:1",
+        "Deuteronomy 4:1",
+        "Deuteronomy 5:6",
+        "Deuteronomy 6:4",
+        "Deuteronomy 6:5",
+        "Deuteronomy 8:3",
+        "Deuteronomy 18:15",
+        "Deuteronomy 28:1",
+        "Deuteronomy 30:19",
+        "Deuteronomy 31:7",
+        "Deuteronomy 32:1",
+        "Deuteronomy 34:5"
+      ],
+      "points": [
+        {
+          "ref": "Deuteronomy 6:4",
+          "words": "the LORD is One",
+          "cue": "The call for Israel to listen and confess that their God is one."
+        },
+        {
+          "ref": "Deuteronomy 8:3",
+          "words": "man does not live on bread alone",
+          "cue": "Hunger and manna were a lesson that life depends on every word God speaks."
+        },
+        {
+          "ref": "Deuteronomy 30:19",
+          "words": "Therefore choose life",
+          "cue": "Heaven and earth are called as witnesses while life and death are set before the people."
+        },
+        {
+          "ref": "Deuteronomy 34:5",
+          "words": "died there in the land of Moab",
+          "cue": "The LORD's servant ends his days in Moab, just as God had said."
+        }
+      ],
+      "contrast": {
+        "here": "Deuteronomy 5:6",
+        "other": "Leviticus 11:45",
+        "shared": "I am the LORD who brought you out of the land of Egypt",
+        "distinct": "adds that Egypt was the house of slavery",
+        "wait": "Wait to hear whether the sentence ends with the house of slavery or goes on to be holy because I am holy."
+      },
+      "origin": "claude-fable-5-2"
+    },
+    {
+      "book": "Joshua",
+      "summary": "A leader told to be strong and courageous sees the nation cross the Jordan on dry ground, a city wall collapse at a shout, the land divided as an inheritance, and the people challenged to choose whom they will serve.",
+      "spoken": [
+        "It is that book where the priests stood inside the river and everybody crossed on dry ground, then they shouted and the city wall fell, and the land was shared among the tribes.",
+        "The one with the red cord tied in a window, the sun stopping in the sky for a day, and a leader telling everyone to pick today whom they'll serve."
+      ],
+      "anchors": [
+        "Joshua 1:6",
+        "Joshua 2:18",
+        "Joshua 3:17",
+        "Joshua 4:7",
+        "Joshua 6:20",
+        "Joshua 7:21",
+        "Joshua 10:13",
+        "Joshua 13:7",
+        "Joshua 21:45",
+        "Joshua 24:15"
+      ],
+      "points": [
+        {
+          "ref": "Joshua 2:18",
+          "words": "tied this scarlet cord in the",
+          "cue": "A red rope in the window is the sign that keeps one household safe."
+        },
+        {
+          "ref": "Joshua 6:20",
+          "words": "and the wall collapsed",
+          "cue": "Horns blew, the crowd roared, and the city's defences simply came down."
+        },
+        {
+          "ref": "Joshua 10:13",
+          "words": "the sun stood still",
+          "cue": "Daylight was held back in the sky until the nation had dealt with its enemies."
+        },
+        {
+          "ref": "Joshua 24:15",
+          "words": "choose for yourselves this day whom",
+          "cue": "A leader tells the people to decide today, declaring his own household's loyalty."
+        }
+      ],
+      "contrast": {
+        "here": "Joshua 3:17",
+        "other": "2 Kings 5:14",
+        "shared": "a miracle at the Jordan river",
+        "distinct": "priests with the ark stand on dry ground while the whole nation crosses",
+        "wait": "when only the Jordan and God's power are mentioned, before crossing or washing is specified"
+      },
+      "origin": "claude-fable-5-2"
+    },
+    {
+      "book": "Judges",
+      "summary": "The LORD keeps raising deliverers such as Deborah, Gideon, Jephthah and Samson, yet after each one dies the people return to other gods, in days with no king when everyone did what was right in his own eyes.",
+      "spoken": [
+        "That time when there was no king and everybody was just doing what they liked, God kept raising deliverers, but once the deliverer died, the people went back to other gods again.",
+        "It's the one with a woman prophet leading the nation, an army cut down to three hundred men who lapped water, and a strongman who brings a temple down on himself."
+      ],
+      "anchors": [
+        "Judges 2:16",
+        "Judges 2:19",
+        "Judges 4:4",
+        "Judges 6:36",
+        "Judges 7:7",
+        "Judges 11:30",
+        "Judges 14:14",
+        "Judges 16:30",
+        "Judges 21:25"
+      ],
+      "points": [
+        {
+          "ref": "Judges 2:19",
+          "words": "even more corrupt than their fathers",
+          "cue": "Once their deliverer was gone, the people sank lower than the generation before."
+        },
+        {
+          "ref": "Judges 7:7",
+          "words": "three hundred men who lapped the water",
+          "cue": "God promises victory with only a small band and sends everyone else home."
+        },
+        {
+          "ref": "Judges 14:14",
+          "words": "out of the strong came something sweet",
+          "cue": "A puzzle about food from an eater that nobody could solve for three days."
+        },
+        {
+          "ref": "Judges 21:25",
+          "words": "right in his own eyes",
+          "cue": "With no ruler in the land, each person followed his own judgment."
+        }
+      ],
+      "contrast": {
+        "here": "Judges 21:25",
+        "other": "1 Samuel 8:5",
+        "shared": "Israel and the question of having a king",
+        "distinct": "no king exists and everyone does what is right in his own eyes",
+        "wait": "when kingship is mentioned, until the people are heard asking an aged leader to appoint one"
+      },
+      "origin": "claude-fable-5-2"
+    },
+    {
+      "book": "Ruth",
+      "summary": "A Moabite woman pledges herself to Naomi's people and God, gleans grain in the fields, asks a kinsman-redeemer to cover her, and after a public purchase before the elders a son is born in the line leading to David.",
+      "spoken": [
+        "That story of the Moabite woman who told the older woman, where you go I will go, went to pick grain in the field, and a relative bought the family property before the elders.",
+        "A story where a foreign woman takes refuge under God's wings, asks a redeemer to spread his garment over her, and it ends with a newborn who becomes David's grandfather."
+      ],
+      "anchors": [
+        "Ruth 1:4",
+        "Ruth 1:16",
+        "Ruth 2:2",
+        "Ruth 2:12",
+        "Ruth 3:9",
+        "Ruth 4:9",
+        "Ruth 4:17"
+      ],
+      "points": [
+        {
+          "ref": "Ruth 1:16",
+          "words": "your people will be my people",
+          "cue": "She refuses to turn back, pledging to share the other woman's home, nation and God."
+        },
+        {
+          "ref": "Ruth 2:2",
+          "words": "glean heads of grain after someone",
+          "cue": "She asks permission to gather grain behind whoever will look kindly on her."
+        },
+        {
+          "ref": "Ruth 3:9",
+          "words": "for you are a kinsman-redeemer",
+          "cue": "She identifies herself and asks a relative to cover her with his garment."
+        },
+        {
+          "ref": "Ruth 4:17",
+          "words": "they named him Obed",
+          "cue": "Neighbours celebrate a baby whose line leads on to a famous descendant."
+        }
+      ],
+      "contrast": {
+        "here": "Ruth 1:16",
+        "other": "1 Samuel 18:3",
+        "shared": "a deep personal pledge of loyalty between two people",
+        "distinct": "a Moabite woman vows to share another's home, people and God",
+        "wait": "when only devoted loyalty or love is mentioned, until the two people are identified"
+      },
+      "origin": "claude-fable-5-2"
+    },
+    {
+      "book": "1 Samuel",
+      "summary": "A son asked for from the LORD hears His call and anoints first Saul and then David, as the people demand a king, obedience is set above sacrifice, a slung stone fells a Philistine, and Saul falls on his own sword.",
+      "spoken": [
+        "That book where one woman asked God for a son and got him, the son later told God, speak, your servant is listening, and the people insisted they must have a king like other nations.",
+        "The one where oil gets poured on two different men, a single stone from a bag drops a Philistine, and the first anointed man ends up falling on his own sword."
+      ],
+      "anchors": [
+        "1 Samuel 1:20",
+        "1 Samuel 3:10",
+        "1 Samuel 4:11",
+        "1 Samuel 8:5",
+        "1 Samuel 10:1",
+        "1 Samuel 15:22",
+        "1 Samuel 16:13",
+        "1 Samuel 17:49",
+        "1 Samuel 18:3",
+        "1 Samuel 24:4",
+        "1 Samuel 31:4"
+      ],
+      "points": [
+        {
+          "ref": "1 Samuel 3:10",
+          "words": "for Your servant is listening",
+          "cue": "A voice calls his name twice, and he answers that he is ready to hear."
+        },
+        {
+          "ref": "1 Samuel 15:22",
+          "words": "obedience is better than sacrifice",
+          "cue": "The prophet says God values doing what He says above offerings."
+        },
+        {
+          "ref": "1 Samuel 17:49",
+          "words": "striking the Philistine on the forehead",
+          "cue": "One shot from a sling hits the enemy's head and he falls facedown."
+        },
+        {
+          "ref": "1 Samuel 24:4",
+          "words": "crept up secretly and cut off",
+          "cue": "Told his enemy is in his hand, he quietly slices a piece of his garment."
+        }
+      ],
+      "contrast": {
+        "here": "1 Samuel 10:1",
+        "other": "1 Kings 1:39",
+        "shared": "oil poured to anoint a ruler",
+        "distinct": "a flask of oil, a kiss, and a question about the LORD's inheritance",
+        "wait": "when only an anointing with oil is described, until the one anointing or the one anointed is named"
+      },
+      "origin": "claude-fable-5-2"
+    },
+    {
+      "book": "2 Samuel",
+      "summary": "David laments Saul and Jonathan, is anointed king over Israel, dances before the LORD, receives the promise of a throne established forever, is told he is the man, flees from Absalom and weeps for him, and insists on a costly offering.",
+      "spoken": [
+        "That book where the king danced before God, later a man speaking for God told him point-blank, you are that man, and he ran from his own son and still cried for him.",
+        "It opens with a lament for a father and his son, promises a throne that lasts forever, and includes a seat at the royal table given for the sake of a man's father."
+      ],
+      "anchors": [
+        "2 Samuel 1:17",
+        "2 Samuel 5:3",
+        "2 Samuel 6:14",
+        "2 Samuel 7:16",
+        "2 Samuel 9:7",
+        "2 Samuel 11:4",
+        "2 Samuel 12:7",
+        "2 Samuel 15:14",
+        "2 Samuel 18:33",
+        "2 Samuel 24:24"
+      ],
+      "points": [
+        {
+          "ref": "2 Samuel 6:14",
+          "words": "danced with all his might",
+          "cue": "Dressed in a linen garment, the king celebrates before God without holding back."
+        },
+        {
+          "ref": "2 Samuel 12:7",
+          "words": "You are that man",
+          "cue": "The king is confronted and told the man being spoken about is himself."
+        },
+        {
+          "ref": "2 Samuel 18:33",
+          "words": "If only I had died instead",
+          "cue": "A shaken father weeps aloud, wishing he had died in his son's place."
+        },
+        {
+          "ref": "2 Samuel 24:24",
+          "words": "burnt offerings that cost me nothing",
+          "cue": "He insists on paying for the threshing floor before offering anything to God."
+        }
+      ],
+      "contrast": {
+        "here": "2 Samuel 5:3",
+        "other": "1 Samuel 16:13",
+        "shared": "David being anointed",
+        "distinct": "the elders of Israel anoint him king at Hebron after a covenant",
+        "wait": "when only David's anointing is mentioned, until his brothers or the elders at Hebron are specified"
+      },
+      "origin": "claude-fable-5-2"
+    },
+    {
+      "book": "1 Kings",
+      "summary": "Solomon is anointed, asks for an understanding heart and builds the house of the LORD, but the kingdom is to be torn away and Israel walks out on David's house, while ravens feed a man by a brook, fire falls on a sacrifice, and a vineyard is seized.",
+      "spoken": [
+        "That book where the new ruler asked God for an understanding heart, built God's house, a queen came to test him with hard questions, but later God said He will tear the kingdom from him.",
+        "The one where birds deliver bread and meat by a brook, fire falls and licks up a trench of water, then a still small voice follows, and a man is stoned over a vineyard."
+      ],
+      "anchors": [
+        "1 Kings 1:39",
+        "1 Kings 3:9",
+        "1 Kings 6:1",
+        "1 Kings 8:27",
+        "1 Kings 10:1",
+        "1 Kings 11:11",
+        "1 Kings 12:16",
+        "1 Kings 17:6",
+        "1 Kings 18:38",
+        "1 Kings 19:12",
+        "1 Kings 21:15"
+      ],
+      "points": [
+        {
+          "ref": "1 Kings 3:9",
+          "words": "give Your servant an understanding heart",
+          "cue": "Faced with governing a great people, he asks for discernment between good and evil."
+        },
+        {
+          "ref": "1 Kings 12:16",
+          "words": "What portion do we have in",
+          "cue": "Ignored by their ruler, the people walk away from the royal family and go home."
+        },
+        {
+          "ref": "1 Kings 19:12",
+          "words": "the LORD was not in the fire",
+          "cue": "After shaking and flames pass without God in them, a quiet whisper arrives."
+        },
+        {
+          "ref": "1 Kings 21:15",
+          "words": "take possession of the vineyard of",
+          "cue": "A woman tells a man to seize the land now that its stubborn owner is dead."
+        }
+      ],
+      "contrast": {
+        "here": "1 Kings 18:38",
+        "other": "2 Kings 2:11",
+        "shared": "supernatural fire from the LORD",
+        "distinct": "fire falls and consumes a sacrifice, wood, stones, dust and trench water",
+        "wait": "when only heavenly fire is mentioned, until a sacrifice or a chariot is described"
+      },
+      "origin": "claude-fable-5-2"
+    },
+    {
+      "book": "2 Kings",
+      "summary": "Elijah is taken up in a whirlwind, the man of God works wonders with oil, the Jordan and floating iron, Samaria is carried off to Assyria, Hezekiah trusts and an angel strikes the Assyrian camp, the Book of the Law is found, and the house of the LORD is burned.",
+      "spoken": [
+        "That book where the man of God told a woman to sell oil and clear her debt, made iron float, and somebody dipped seven times in the river and came out clean.",
+        "It starts with a fiery chariot and a whirlwind, and ends in disaster: one people hauled off to Assyria, a law book found in the temple, and finally that temple and the city burned."
+      ],
+      "anchors": [
+        "2 Kings 2:11",
+        "2 Kings 4:7",
+        "2 Kings 5:14",
+        "2 Kings 6:6",
+        "2 Kings 17:6",
+        "2 Kings 18:5",
+        "2 Kings 19:35",
+        "2 Kings 22:8",
+        "2 Kings 23:3",
+        "2 Kings 25:9"
+      ],
+      "points": [
+        {
+          "ref": "2 Kings 2:11",
+          "words": "went up into heaven in a whirlwind",
+          "cue": "Two men walking and talking are parted by blazing horses, and one is taken up."
+        },
+        {
+          "ref": "2 Kings 5:14",
+          "words": "dipped himself in the Jordan seven times",
+          "cue": "He goes down into the river repeatedly and his skin comes back like a child's."
+        },
+        {
+          "ref": "2 Kings 22:8",
+          "words": "found the Book of the Law",
+          "cue": "A priest reports a discovery in the temple and hands it to a scribe to read."
+        },
+        {
+          "ref": "2 Kings 25:9",
+          "words": "burned down the house of the LORD",
+          "cue": "The temple, the palace and every important building in the city go up in flames."
+        }
+      ],
+      "contrast": {
+        "here": "2 Kings 23:3",
+        "other": "Joshua 24:15",
+        "shared": "a leader publicly committing the people to serve the LORD",
+        "distinct": "a king stands by the pillar pledging to keep the words written in a book",
+        "wait": "when only a public covenant or commitment is mentioned, until a pillar, a book, or a household declaration appears"
+      },
+      "origin": "claude-fable-5-2"
+    },
+    {
+      "book": "1 Chronicles",
+      "summary": "Genealogies from Adam lead to David's anointing at Hebron, the ark and its Levite praise, a promised everlasting throne, and lavish preparations and willing gifts for the house of the LORD.",
+      "spoken": [
+        "That book that starts with plenty names from Adam, then David is anointed king, puts Levites before the ark to give thanks, and gathers plenty things for God's house before he dies.",
+        "It opens with family records, then follows a king who hears of a throne established forever, sets musicians apart with harps and cymbals, and prepares lavishly because his son is young."
+      ],
+      "anchors": [
+        "1 Chronicles 1:1",
+        "1 Chronicles 4:10",
+        "1 Chronicles 9:1",
+        "1 Chronicles 11:3",
+        "1 Chronicles 13:10",
+        "1 Chronicles 16:4",
+        "1 Chronicles 17:14",
+        "1 Chronicles 22:5",
+        "1 Chronicles 25:1",
+        "1 Chronicles 29:9"
+      ],
+      "points": [
+        {
+          "ref": "1 Chronicles 4:10",
+          "words": "enlarge my territory",
+          "cue": "A man asks God to bless him, widen his borders and keep him from pain."
+        },
+        {
+          "ref": "1 Chronicles 13:10",
+          "words": "put his hand on the ark",
+          "cue": "Someone reaches out to touch the sacred chest and dies right there."
+        },
+        {
+          "ref": "1 Chronicles 17:14",
+          "words": "his throne will be established forever",
+          "cue": "God promises to set someone over his house with a throne that never ends."
+        },
+        {
+          "ref": "1 Chronicles 29:9",
+          "words": "given to the LORD freely and wholeheartedly",
+          "cue": "Leaders give so willingly that the people and the king both rejoice."
+        }
+      ],
+      "contrast": {
+        "here": "1 Chronicles 13:10",
+        "other": "2 Chronicles 26:16",
+        "shared": "a man judged for overstepping with holy things",
+        "distinct": "he put his hand on the ark and died there before God",
+        "wait": "Wait if the preacher only mentions judgment for mishandling something sacred; listen for the ark versus incense in the temple."
+      },
+      "origin": "claude-fable-5-2"
+    },
+    {
+      "book": "2 Chronicles",
+      "summary": "Solomon asks for wisdom and draws the queen of Sheba, then Judah's kings rise or fall by prayer, praise, pride and reform until Cyrus's decree to build a house at Jerusalem.",
+      "spoken": [
+        "That one where the king asks God for wisdom and knowledge to lead the people, a queen comes with camels and gold to test him, and later singers walk in front of the army.",
+        "It carries the promise that if God's people humble themselves and pray he will heal their land, and it tells of a law book found while money was brought out of the temple."
+      ],
+      "anchors": [
+        "2 Chronicles 1:10",
+        "2 Chronicles 7:14",
+        "2 Chronicles 9:1",
+        "2 Chronicles 14:11",
+        "2 Chronicles 20:21",
+        "2 Chronicles 26:16",
+        "2 Chronicles 29:3",
+        "2 Chronicles 34:14",
+        "2 Chronicles 36:23"
+      ],
+      "points": [
+        {
+          "ref": "2 Chronicles 7:14",
+          "words": "humble themselves and pray",
+          "cue": "God says he will hear and heal the land if his people turn back."
+        },
+        {
+          "ref": "2 Chronicles 20:21",
+          "words": "appointed those who would sing",
+          "cue": "A king puts singers ahead of the soldiers, giving thanks as they march out."
+        },
+        {
+          "ref": "2 Chronicles 26:16",
+          "words": "his arrogance led to his own destruction",
+          "cue": "A king grows strong, becomes proud, and walks into the temple to burn incense."
+        },
+        {
+          "ref": "2 Chronicles 34:14",
+          "words": "found the Book of the Law",
+          "cue": "While temple money is being brought out, a priest discovers a scroll of Moses' law."
+        }
+      ],
+      "contrast": {
+        "here": "2 Chronicles 36:23",
+        "other": "Ezra 1:2",
+        "shared": "Cyrus's proclamation to build a house at Jerusalem",
+        "distinct": "adds the invitation that whoever belongs to His people may go up",
+        "wait": "Wait if only the Persian king's decree is described; listen for whether it closes the account of the kings or opens the return story."
+      },
+      "origin": "claude-fable-5-2"
+    },
+    {
+      "book": "Ezra",
+      "summary": "Under Cyrus's decree the exiles return, lay the temple foundation amid weeping and joy, endure a halt until Darius, complete the temple, and are led by a teacher of the Law into fasting, confession and a covenant about foreign wives.",
+      "spoken": [
+        "The one where the people come back from Babylon, and when they lay the foundation the elders are crying loudly while others are shouting for joy, then the work stops for some time.",
+        "A scholar who set his heart to study and teach God's law calls a fast by a canal for a safe journey, then prays in shame over his people's guilt."
+      ],
+      "anchors": [
+        "Ezra 1:2",
+        "Ezra 2:1",
+        "Ezra 3:12",
+        "Ezra 4:24",
+        "Ezra 6:15",
+        "Ezra 7:10",
+        "Ezra 8:21",
+        "Ezra 9:6",
+        "Ezra 10:3"
+      ],
+      "points": [
+        {
+          "ref": "Ezra 3:12",
+          "words": "wept loudly when they saw",
+          "cue": "Old men who remembered the former house cry aloud while others shout for joy."
+        },
+        {
+          "ref": "Ezra 4:24",
+          "words": "remained at a standstill until",
+          "cue": "The building work on God's house stops until a later Persian king's second year."
+        },
+        {
+          "ref": "Ezra 7:10",
+          "words": "set his heart to study",
+          "cue": "A man resolves to study God's law, live it, and teach it."
+        },
+        {
+          "ref": "Ezra 9:6",
+          "words": "our guilt has reached the heavens",
+          "cue": "Someone prays, too ashamed to lift his face, saying their sins are over their heads."
+        }
+      ],
+      "contrast": {
+        "here": "Ezra 10:3",
+        "other": "Nehemiah 9:2",
+        "shared": "separating from foreigners",
+        "distinct": "a covenant to send away foreign wives and their children",
+        "wait": "Wait if only separation is mentioned; listen for a covenant about wives versus people standing to confess their sins."
+      },
+      "origin": "claude-fable-5-2"
+    },
+    {
+      "book": "Nehemiah",
+      "summary": "News of Jerusalem's broken wall moves a king's servant to ask leave to rebuild, and armed laborers finish the wall in fifty-two days, followed by the reading of the Law, joy, confession and guarding the gates on the Sabbath.",
+      "spoken": [
+        "The one where they tell the man that the city wall has broken down and the gates are burnt, so he begs the king to send him, and they finish it in fifty-two days.",
+        "Builders carry materials in one hand and a weapon in the other, a governor refuses to burden the people, and the crowd is told that the joy of the Lord is their strength."
+      ],
+      "anchors": [
+        "Nehemiah 1:3",
+        "Nehemiah 2:5",
+        "Nehemiah 4:17",
+        "Nehemiah 5:15",
+        "Nehemiah 6:15",
+        "Nehemiah 8:8",
+        "Nehemiah 8:10",
+        "Nehemiah 9:2",
+        "Nehemiah 13:19"
+      ],
+      "points": [
+        {
+          "ref": "Nehemiah 1:3",
+          "words": "its gates are burned with fire",
+          "cue": "A report comes that survivors are in disgrace and the city wall lies broken."
+        },
+        {
+          "ref": "Nehemiah 4:17",
+          "words": "held a weapon with the other",
+          "cue": "Workers carry loads with one hand while staying armed with the other."
+        },
+        {
+          "ref": "Nehemiah 6:15",
+          "words": "completed in fifty-two days",
+          "cue": "The whole wall gets finished in under two months."
+        },
+        {
+          "ref": "Nehemiah 8:10",
+          "words": "the joy of the LORD is",
+          "cue": "People are told to feast, share with those who have nothing, and stop grieving."
+        }
+      ],
+      "contrast": {
+        "here": "Nehemiah 8:8",
+        "other": "Ezra 7:10",
+        "shared": "teaching the Law to the people",
+        "distinct": "the book is read aloud and explained so the people can understand",
+        "wait": "Wait if only teaching the Law is mentioned; listen for a public reading versus one man's resolve to study and practice it."
+      },
+      "origin": "claude-fable-5-2"
+    },
+    {
+      "book": "Esther",
+      "summary": "After a queen is removed for refusing the king, a new queen risks perishing to stop a plot to destroy the Jews, a sleepless night intervenes, the plotter hangs on his own gallows, and the days are called Purim.",
+      "spoken": [
+        "That story where the first queen refuses the king's call, another woman now wears the crown, and she says if I perish, I perish before going in to see the king.",
+        "A king can't sleep and has the records read to him, a man who sought to destroy a whole people is hanged on the gallows he prepared for another, and the days get a special name."
+      ],
+      "anchors": [
+        "Esther 1:12",
+        "Esther 2:17",
+        "Esther 3:6",
+        "Esther 4:14",
+        "Esther 4:16",
+        "Esther 5:2",
+        "Esther 6:1",
+        "Esther 7:10",
+        "Esther 9:26"
+      ],
+      "points": [
+        {
+          "ref": "Esther 1:12",
+          "words": "his anger burned within him",
+          "cue": "A queen will not appear when summoned, and the king is enraged."
+        },
+        {
+          "ref": "Esther 4:14",
+          "words": "for such a time as this",
+          "cue": "She is warned that silence won't save her; maybe this is why she became royalty."
+        },
+        {
+          "ref": "Esther 5:2",
+          "words": "extended the gold scepter",
+          "cue": "The king sees the queen in the court and holds out his golden rod."
+        },
+        {
+          "ref": "Esther 7:10",
+          "words": "the gallows he had prepared for",
+          "cue": "The schemer dies on the very structure he set up for his enemy."
+        }
+      ],
+      "contrast": {
+        "here": "Esther 4:16",
+        "other": "Ezra 8:21",
+        "shared": "calling a fast before a risky step",
+        "distinct": "three days without food or drink before going to the king against the law",
+        "wait": "Wait if only a proclaimed fast is mentioned; listen for approaching a king versus asking for a safe journey by a canal."
+      },
+      "origin": "claude-fable-5-2"
+    },
+    {
+      "book": "Job",
+      "summary": "A blameless man in Uz suffers loss and terrible boils, curses his birth and is visited by friends yet clings to hope in a living Redeemer, until the LORD questions him and restores double.",
+      "spoken": [
+        "The upright man that sores covered from foot to head, his three friends came to console him, and at the end God gave him back double of what he had.",
+        "A sufferer curses the day he was born yet insists his Redeemer lives, and then God asks where he was when the earth's foundations were laid."
+      ],
+      "anchors": [
+        "Job 1:1",
+        "Job 1:21",
+        "Job 2:7",
+        "Job 2:11",
+        "Job 3:3",
+        "Job 13:15",
+        "Job 19:25",
+        "Job 32:2",
+        "Job 38:4",
+        "Job 42:5",
+        "Job 42:10"
+      ],
+      "points": [
+        {
+          "ref": "Job 1:21",
+          "words": "the LORD has taken away",
+          "cue": "A man says he came with nothing, will leave with nothing, and still blesses God."
+        },
+        {
+          "ref": "Job 13:15",
+          "words": "Though He slay me, I will hope",
+          "cue": "Even if God kills him, he will keep hoping and argue his case."
+        },
+        {
+          "ref": "Job 38:4",
+          "words": "laid the foundations of the earth",
+          "cue": "God asks the sufferer where he was when the world was founded."
+        },
+        {
+          "ref": "Job 42:10",
+          "words": "doubled his former possessions",
+          "cue": "After praying for his friends, he gets back twice what he had before."
+        }
+      ],
+      "contrast": {
+        "here": "Job 13:15",
+        "other": "Esther 4:16",
+        "shared": "resolve in the face of death",
+        "distinct": "he hopes in God even if slain and defends his ways to His face",
+        "wait": "Wait if only willingness to die is mentioned; listen for arguing a case before God versus going in to a king."
+      },
+      "origin": "claude-fable-5-2"
+    },
+    {
+      "book": "Psalms",
+      "summary": "These prayers and praises move from the shepherd's care, refuge under the Most High and longing for God to cries of forsakenness, pleas for a clean heart, the LORD's decree to His Son and sworn priest, weeping by Babylon, and a final call for everything that breathes to praise the LORD.",
+      "spoken": [
+        "The one we are always praying from: the Lord is my shepherd, he who dwells in the shelter of the Most High, I lift my eyes to the hills, everything that has breath praise Him.",
+        "A collection of heartfelt cries and praise: a tree planted by streams, a deer panting for water, a plea for a clean heart, weeping by Babylon's rivers, and a lamp for my feet."
+      ],
+      "anchors": [
+        "Psalms 1:3",
+        "Psalms 2:7",
+        "Psalms 8:4",
+        "Psalms 22:1",
+        "Psalms 23:1",
+        "Psalms 23:4",
+        "Psalms 27:1",
+        "Psalms 42:1",
+        "Psalms 46:10",
+        "Psalms 51:10",
+        "Psalms 73:28",
+        "Psalms 90:12",
+        "Psalms 91:1",
+        "Psalms 103:1",
+        "Psalms 110:1",
+        "Psalms 110:4",
+        "Psalms 119:105",
+        "Psalms 121:1",
+        "Psalms 137:1",
+        "Psalms 150:6"
+      ],
+      "points": [
+        {
+          "ref": "Psalms 23:1",
+          "words": "The LORD is my shepherd",
+          "cue": "Because God looks after me like a shepherd, I will lack nothing."
+        },
+        {
+          "ref": "Psalms 42:1",
+          "words": "As the deer pants for streams",
+          "cue": "A soul longing for God the way a thirsty animal longs for water."
+        },
+        {
+          "ref": "Psalms 51:10",
+          "words": "Create in me a clean heart",
+          "cue": "A prayer asking God for a pure heart and a right spirit renewed inside."
+        },
+        {
+          "ref": "Psalms 137:1",
+          "words": "By the rivers of Babylon",
+          "cue": "They sat down beside foreign rivers and wept when they remembered Zion."
+        }
+      ],
+      "contrast": {
+        "here": "Psalms 110:4",
+        "other": "Hebrews 7:17",
+        "shared": "You are a priest forever in the order of Melchizedek",
+        "distinct": "given as the LORD's own sworn word that He will not change His mind",
+        "wait": "Wait to hear whether it stands as the LORD's oath in a prayer-song or is introduced as testimony inside an argument about priesthood."
+      },
+      "origin": "claude-fable-5-2"
+    },
+    {
+      "book": "Proverbs",
+      "summary": "Short sayings teach that the fear of the LORD is the beginning of wisdom, urging trust in Him, a guarded heart, gentle and careful speech, diligence like the ant, training of children and noble character.",
+      "spoken": [
+        "That book of wise sayings where the lazy person is told to go and learn from the ant, and you should train up your child well so he will not depart later.",
+        "It's the one full of short sayings about wisdom starting with fearing God, guarding your heart, iron sharpening iron, and the tongue holding life and death."
+      ],
+      "anchors": [
+        "Proverbs 1:7",
+        "Proverbs 3:5",
+        "Proverbs 4:23",
+        "Proverbs 6:6",
+        "Proverbs 8:1",
+        "Proverbs 9:10",
+        "Proverbs 15:1",
+        "Proverbs 18:21",
+        "Proverbs 22:6",
+        "Proverbs 27:17",
+        "Proverbs 31:10"
+      ],
+      "points": [
+        {
+          "ref": "Proverbs 6:6",
+          "words": "manner of the ant, O slacker",
+          "cue": "The lazy person is sent to watch a tiny insect and learn sense from it."
+        },
+        {
+          "ref": "Proverbs 15:1",
+          "words": "A gentle answer turns away wrath",
+          "cue": "Replying softly cools somebody's anger, while a rough reply makes the quarrel worse."
+        },
+        {
+          "ref": "Proverbs 27:17",
+          "words": "As iron sharpens iron",
+          "cue": "One person makes another better, the way one piece of metal sharpens another."
+        },
+        {
+          "ref": "Proverbs 31:10",
+          "words": "far more precious than rubies",
+          "cue": "A woman of excellent character is hard to find and worth more than costly jewels."
+        }
+      ],
+      "contrast": {
+        "here": "Proverbs 9:10",
+        "other": "Ecclesiastes 12:13",
+        "shared": "fearing God as the heart of wise living",
+        "distinct": "fear of the LORD is called the beginning of wisdom, with knowing the Holy One as understanding",
+        "wait": "Wait if the preacher only says 'fear God'; listen for 'beginning' versus 'conclusion of the matter'."
+      },
+      "origin": "claude-fable-5-2"
+    },
+    {
+      "book": "Ecclesiastes",
+      "summary": "The Teacher finds toil, wealth and everything under the sun futile, notes a season for every purpose, and concludes that one should remember the Creator, fear God and keep His commandments.",
+      "spoken": [
+        "The Teacher who checked all his hustle and said everything is futile, chasing wind; nothing new under the sun, and money can never satisfy the person that loves it.",
+        "It's where there's a season and a time for everything, two are better than one, and the final conclusion is to fear God and keep his commandments."
+      ],
+      "anchors": [
+        "Ecclesiastes 1:2",
+        "Ecclesiastes 1:9",
+        "Ecclesiastes 2:11",
+        "Ecclesiastes 3:1",
+        "Ecclesiastes 4:9",
+        "Ecclesiastes 5:10",
+        "Ecclesiastes 9:10",
+        "Ecclesiastes 11:1",
+        "Ecclesiastes 12:1",
+        "Ecclesiastes 12:13"
+      ],
+      "points": [
+        {
+          "ref": "Ecclesiastes 1:2",
+          "words": "Everything is futile",
+          "cue": "A teacher opens by crying out, twice over, that absolutely everything is empty and pointless."
+        },
+        {
+          "ref": "Ecclesiastes 3:1",
+          "words": "a time for every purpose",
+          "cue": "Everything in life has its own season and proper moment under heaven."
+        },
+        {
+          "ref": "Ecclesiastes 11:1",
+          "words": "Cast your bread upon the waters",
+          "cue": "Throw your food onto the water, and after many days it comes back to you."
+        },
+        {
+          "ref": "Ecclesiastes 12:13",
+          "words": "the whole duty of man",
+          "cue": "After hearing everything, the final word is to fear God and obey His commands."
+        }
+      ],
+      "contrast": {
+        "here": "Ecclesiastes 4:9",
+        "other": "Proverbs 27:17",
+        "shared": "one person benefiting from another's company",
+        "distinct": "two are better than one because their labor gives a good return",
+        "wait": "Wait if only companionship is mentioned; listen for shared labor and reward versus iron sharpening."
+      },
+      "origin": "claude-fable-5-2"
+    },
+    {
+      "book": "Song of Solomon",
+      "summary": "A poetic exchange between lovers celebrates delight, beauty, seeking and belonging, warns against awakening love too early, and declares love as strong as death and unquenchable by mighty waters.",
+      "spoken": [
+        "That love poem where the lady is searching for her beloved in the night, and they say mighty waters cannot quench love, even if a man brings all his wealth.",
+        "The romantic one with the rose of Sharon, little foxes spoiling the vineyards, and a warning not to awaken love until the time is right."
+      ],
+      "anchors": [
+        "Song of Solomon 1:2",
+        "Song of Solomon 2:1",
+        "Song of Solomon 2:7",
+        "Song of Solomon 2:15",
+        "Song of Solomon 3:1",
+        "Song of Solomon 4:7",
+        "Song of Solomon 5:2",
+        "Song of Solomon 6:3",
+        "Song of Solomon 8:6",
+        "Song of Solomon 8:7"
+      ],
+      "points": [
+        {
+          "ref": "Song of Solomon 2:1",
+          "words": "a lily of the valley",
+          "cue": "The speaker describes herself as two flowers, one from Sharon and one from the valley."
+        },
+        {
+          "ref": "Song of Solomon 2:15",
+          "words": "the little foxes that ruin",
+          "cue": "Small animals must be caught because they are spoiling the vineyards that are blooming."
+        },
+        {
+          "ref": "Song of Solomon 5:2",
+          "words": "My beloved is knocking",
+          "cue": "She is asleep but her heart is awake, and her lover stands outside asking to enter."
+        },
+        {
+          "ref": "Song of Solomon 8:7",
+          "words": "Mighty waters cannot quench love",
+          "cue": "No flood can put love out, and all a man's household wealth cannot buy it."
+        }
+      ],
+      "contrast": {
+        "here": "Song of Solomon 5:2",
+        "other": "Daniel 4:33",
+        "shared": "someone left outside, drenched with dew",
+        "distinct": "a beloved knocking at night, asking his darling to open the door",
+        "wait": "Wait if only dew-soaked hair is mentioned; listen for a knocking lover or a king eating grass."
+      },
+      "origin": "claude-fable-5-2"
+    },
+    {
+      "book": "Isaiah",
+      "summary": "A prophet who answers God's call announces cleansing for scarlet sins, a promised child and Branch from Jesse, a suffering one pierced for our transgressions, renewed strength, free waters for the thirsty and new heavens and a new earth.",
+      "spoken": [
+        "The prophet that answered God, 'Here am I, send me,' and also spoke about the child to be born, Prince of Peace, and the one pierced for our healing.",
+        "It promises scarlet sins turning white as snow, strength renewed like eagles' wings, a voice in the wilderness, and finally new heavens and a new earth."
+      ],
+      "anchors": [
+        "Isaiah 1:18",
+        "Isaiah 6:8",
+        "Isaiah 7:14",
+        "Isaiah 9:6",
+        "Isaiah 11:1",
+        "Isaiah 40:3",
+        "Isaiah 40:31",
+        "Isaiah 53:5",
+        "Isaiah 53:7",
+        "Isaiah 55:1",
+        "Isaiah 61:1",
+        "Isaiah 65:17"
+      ],
+      "points": [
+        {
+          "ref": "Isaiah 1:18",
+          "words": "as white as snow",
+          "cue": "God invites people to reason with Him, promising deep red sins will be made clean."
+        },
+        {
+          "ref": "Isaiah 6:8",
+          "words": "Here am I. Send me!",
+          "cue": "The Lord asks who will go, and the prophet volunteers himself immediately."
+        },
+        {
+          "ref": "Isaiah 40:31",
+          "words": "mount up with wings like eagles",
+          "cue": "Those who wait on God get fresh strength, running without tiring and walking without fainting."
+        },
+        {
+          "ref": "Isaiah 53:5",
+          "words": "by His stripes we are healed",
+          "cue": "Someone is pierced and crushed for our wrongs, and his punishment brings us peace."
+        }
+      ],
+      "contrast": {
+        "here": "Isaiah 6:8",
+        "other": "Jeremiah 1:5",
+        "shared": "God commissioning a prophet to be sent",
+        "distinct": "God asks who will go and the prophet volunteers",
+        "wait": "Wait if only a prophet's calling is mentioned; listen for volunteering versus being chosen before birth."
+      },
+      "origin": "claude-fable-5-2"
+    },
+    {
+      "book": "Jeremiah",
+      "summary": "A prophet appointed before birth warns a people who forsook the fountain of living water of seventy years under Babylon and the burning of the LORD's house, suffers in a muddy cistern, yet promises a future, a hope and a new covenant written on hearts.",
+      "spoken": [
+        "The prophet God knew before the womb, the one they threw inside a muddy cistern, yet he still said the word was like fire shut up in his bones.",
+        "It's the one with the potter and the clay, seventy years serving Babylon, plans for a future and a hope, and a new covenant written on hearts."
+      ],
+      "anchors": [
+        "Jeremiah 1:5",
+        "Jeremiah 2:13",
+        "Jeremiah 18:6",
+        "Jeremiah 20:9",
+        "Jeremiah 25:11",
+        "Jeremiah 29:11",
+        "Jeremiah 31:31",
+        "Jeremiah 31:33",
+        "Jeremiah 31:34",
+        "Jeremiah 32:9",
+        "Jeremiah 38:6",
+        "Jeremiah 52:13"
+      ],
+      "points": [
+        {
+          "ref": "Jeremiah 1:5",
+          "words": "Before I formed you in the womb",
+          "cue": "God says He knew and set apart this prophet even before he was born."
+        },
+        {
+          "ref": "Jeremiah 18:6",
+          "words": "this potter treats his clay",
+          "cue": "God compares His people to soft material in a craftsman's hand, shaped as He chooses."
+        },
+        {
+          "ref": "Jeremiah 29:11",
+          "words": "a future and a hope",
+          "cue": "God declares He knows His plans for them, to prosper and not to harm."
+        },
+        {
+          "ref": "Jeremiah 38:6",
+          "words": "sank down into the mud",
+          "cue": "They lowered the prophet with ropes into a waterless pit in the guard's courtyard."
+        }
+      ],
+      "contrast": {
+        "here": "Jeremiah 52:13",
+        "other": "Lamentations 1:1",
+        "shared": "the ruin of Jerusalem",
+        "distinct": "a plain report of the LORD's house, the palace and every significant building being burned",
+        "wait": "Wait if only the fallen city is mentioned; listen for a burning report versus a mourning poem."
+      },
+      "origin": "claude-fable-5-2"
+    },
+    {
+      "book": "Lamentations",
+      "summary": "Poems of grief mourn a once-great city now lonely like a widow, with weeping over fainting children and scattered temple gems, yet affirm the LORD's mercies are new every morning and plead for restoration.",
+      "spoken": [
+        "The crying song over the city that was full of people before but now sits like a widow, yet in the middle they say His mercies are new every morning.",
+        "A set of grief poems about a ruined city, tarnished gold and children fainting in the streets, ending with a plea for God to restore them."
+      ],
+      "anchors": [
+        "Lamentations 1:1",
+        "Lamentations 1:12",
+        "Lamentations 2:11",
+        "Lamentations 3:22",
+        "Lamentations 3:23",
+        "Lamentations 4:1",
+        "Lamentations 5:21"
+      ],
+      "points": [
+        {
+          "ref": "Lamentations 1:1",
+          "words": "How lonely lies the city",
+          "cue": "A once crowded, great city is pictured as a widow and a princess turned slave."
+        },
+        {
+          "ref": "Lamentations 2:11",
+          "words": "My eyes fail from weeping",
+          "cue": "The speaker cries until his eyes give out because little ones faint in the streets."
+        },
+        {
+          "ref": "Lamentations 3:23",
+          "words": "They are new every morning",
+          "cue": "In the middle of sorrow, God's faithfulness is called great, with mercies fresh each day."
+        },
+        {
+          "ref": "Lamentations 5:21",
+          "words": "renew our days as of old",
+          "cue": "A closing prayer asks the LORD to bring them back to Himself like before."
+        }
+      ],
+      "contrast": {
+        "here": "Lamentations 5:21",
+        "other": "Isaiah 40:31",
+        "shared": "the LORD renewing His people",
+        "distinct": "a prayer asking to be restored and have former days renewed",
+        "wait": "Wait if only renewal is mentioned; listen for a plea to return versus strength like eagles."
+      },
+      "origin": "claude-fable-5-2"
+    },
+    {
+      "book": "Ezekiel",
+      "summary": "A prophet addressed as son of man sees wheels within wheels, eats a scroll, is made a watchman, sees the LORD's glory leave the temple, hears of personal responsibility and a new heart, and envisions dry bones living, water flowing from the temple and a city named THE LORD IS THERE.",
+      "spoken": [
+        "The prophet that saw wheel inside wheel, ate the scroll that was sweet like honey, and prophesied to dry bones until they stood up as a vast army.",
+        "It's where God's glory leaves the temple, selfish shepherds are rebuked, a heart of stone becomes flesh, and water flows out from the temple threshold."
+      ],
+      "anchors": [
+        "Ezekiel 1:16",
+        "Ezekiel 3:3",
+        "Ezekiel 3:17",
+        "Ezekiel 10:18",
+        "Ezekiel 18:20",
+        "Ezekiel 34:2",
+        "Ezekiel 36:26",
+        "Ezekiel 37:4",
+        "Ezekiel 37:10",
+        "Ezekiel 47:1",
+        "Ezekiel 48:35"
+      ],
+      "points": [
+        {
+          "ref": "Ezekiel 1:16",
+          "words": "a wheel within a wheel",
+          "cue": "He describes four identical gleaming wheels, each looking like one set inside another."
+        },
+        {
+          "ref": "Ezekiel 3:17",
+          "words": "made you a watchman",
+          "cue": "God appoints him as a lookout who must pass on every warning he hears."
+        },
+        {
+          "ref": "Ezekiel 37:4",
+          "words": "Dry bones, hear the word",
+          "cue": "He is told to preach to lifeless skeleton remains and command them to listen to God."
+        },
+        {
+          "ref": "Ezekiel 47:1",
+          "words": "water flowing from under the threshold",
+          "cue": "A guide brings him to the temple entrance, where a stream runs out toward the east."
+        }
+      ],
+      "contrast": {
+        "here": "Ezekiel 36:26",
+        "other": "Jeremiah 31:33",
+        "shared": "God changing His people's hearts from within",
+        "distinct": "a heart of stone removed and replaced with a heart of flesh and a new spirit",
+        "wait": "Wait if only a changed heart is mentioned; listen for stone and flesh versus law written in a covenant."
+      },
+      "origin": "claude-fable-5-2"
+    },
+    {
+      "book": "Daniel",
+      "summary": "A man who resolves not to defile himself in a king's court sees God deliver from fire and lions and humble a king, interprets a statue dream and a written inscription, and receives visions of one like the Son of Man, seventy weeks and the dead awaking.",
+      "spoken": [
+        "The young man that refused the king's food, and his God shut the lions' mouths; the same book where four men were walking inside the fire, nothing touched them.",
+        "It has a king's dream of a dazzling statue, a mysterious written inscription, a king driven out to eat grass like an ox, and one like a son of man coming with clouds."
+      ],
+      "anchors": [
+        "Daniel 1:8",
+        "Daniel 2:31",
+        "Daniel 3:25",
+        "Daniel 4:33",
+        "Daniel 5:25",
+        "Daniel 6:22",
+        "Daniel 7:13",
+        "Daniel 9:24",
+        "Daniel 12:2"
+      ],
+      "points": [
+        {
+          "ref": "Daniel 1:8",
+          "words": "would not defile himself with",
+          "cue": "He decides firmly not to take the royal food or wine and asks permission."
+        },
+        {
+          "ref": "Daniel 3:25",
+          "words": "walking around in the fire",
+          "cue": "The king sees four men loose and unhurt in the flames, the fourth looking divine."
+        },
+        {
+          "ref": "Daniel 5:25",
+          "words": "MENE, MENE, TEKEL, PARSIN",
+          "cue": "Strange words appear as a written inscription, with one of the words repeated twice."
+        },
+        {
+          "ref": "Daniel 6:22",
+          "words": "shut the mouths of the lions",
+          "cue": "He tells the king an angel kept the wild beasts from hurting him because he was innocent."
+        }
+      ],
+      "contrast": {
+        "here": "Daniel 9:24",
+        "other": "Jeremiah 25:11",
+        "shared": "a period of seventy set by God",
+        "distinct": "seventy weeks decreed for the people and holy city to end sin and bring everlasting righteousness",
+        "wait": "Wait if only 'seventy' is mentioned; listen for weeks and atonement versus years serving Babylon's king."
+      },
+      "origin": "claude-fable-5-2"
+    },
+    {
+      "book": "Hosea",
+      "summary": "A prophet is told to marry an unfaithful wife as a picture of a land departing from the LORD, yet God promises to betroth, heal and freely love a people destroyed for lack of knowledge.",
+      "spoken": [
+        "God told this prophet to go and marry a woman who was not faithful, then take her back again, just to show how He still loves people who keep running after idols.",
+        "It's the one where people are destroyed for lack of knowledge, God wants mercy rather than sacrifice, and He promises to heal their turning away and love them freely."
+      ],
+      "anchors": [
+        "Hosea 1:2",
+        "Hosea 2:19",
+        "Hosea 3:1",
+        "Hosea 4:6",
+        "Hosea 6:6",
+        "Hosea 11:1",
+        "Hosea 14:4"
+      ],
+      "points": [
+        {
+          "ref": "Hosea 1:2",
+          "words": "take a prostitute as your wife",
+          "cue": "God's first instruction to the prophet was a shocking marriage picturing the land's unfaithfulness."
+        },
+        {
+          "ref": "Hosea 4:6",
+          "words": "destroyed for lack of knowledge",
+          "cue": "God's people perish because they rejected knowing, so He rejects them as priests."
+        },
+        {
+          "ref": "Hosea 6:6",
+          "words": "I desire mercy, not sacrifice",
+          "cue": "God says He prefers mercy and knowing Him over burnt offerings."
+        },
+        {
+          "ref": "Hosea 11:1",
+          "words": "out of Egypt I called My son",
+          "cue": "God remembers loving the nation as a child and calling His son from Egypt."
+        }
+      ],
+      "contrast": {
+        "here": "Hosea 6:6",
+        "other": "Micah 6:8",
+        "shared": "God wants mercy more than religious ritual",
+        "distinct": "Sets mercy and the knowledge of God against sacrifice and burnt offerings",
+        "wait": "When the preacher only says God wants mercy; listen for sacrifice or for walking humbly"
+      },
+      "origin": "claude-fable-5-2"
+    },
+    {
+      "book": "Joel",
+      "summary": "Wave after wave of locusts devours the land, prompting a call to rend hearts and return to a gracious LORD who promises to repay the lost years, pour out His Spirit and save all who call on His name as the Day of the LORD nears.",
+      "spoken": [
+        "Locust upon locust finished everything in the land, but God said He will pay back those eaten years and pour His Spirit so that sons and daughters will prophesy.",
+        "It's the one telling people to tear their hearts, not their clothes, with old men dreaming dreams and huge crowds gathered in the valley of decision."
+      ],
+      "anchors": [
+        "Joel 1:4",
+        "Joel 2:13",
+        "Joel 2:25",
+        "Joel 2:28",
+        "Joel 2:32",
+        "Joel 3:14"
+      ],
+      "points": [
+        {
+          "ref": "Joel 1:4",
+          "words": "the swarming locust has eaten",
+          "cue": "Whatever one kind of locust left behind, the next kind came and finished."
+        },
+        {
+          "ref": "Joel 2:13",
+          "words": "rend your hearts and not your garments",
+          "cue": "Tear your heart instead of your clothes and come back to a gracious God."
+        },
+        {
+          "ref": "Joel 2:28",
+          "words": "pour out My Spirit on all people",
+          "cue": "Afterward the Spirit comes on everyone; young men see visions, old men dream."
+        },
+        {
+          "ref": "Joel 3:14",
+          "words": "in the valley of decision",
+          "cue": "Crowds upon crowds gather in a valley as the Day of the LORD draws near."
+        }
+      ],
+      "contrast": {
+        "here": "Joel 2:32",
+        "other": "Obadiah 1:17",
+        "shared": "Deliverance on Mount Zion",
+        "distinct": "Everyone who calls on the name of the LORD will be saved, among the remnant He calls",
+        "wait": "When only deliverance on Mount Zion is mentioned; listen for calling on the name or the house of Jacob"
+      },
+      "origin": "claude-fable-5-2"
+    },
+    {
+      "book": "Amos",
+      "summary": "A sheepherder from Tekoa who was no prophet's son sees a plumb line, calls for justice to roll like a river, warns of a famine of hearing the LORD's words, and promises the fallen tent of David will be restored.",
+      "spoken": [
+        "This man was just a herdsman looking after sycamore-fig trees, not a prophet's son, yet God showed him a plumb line and warned that famine of hearing His word was coming.",
+        "The one asking whether two can walk together without agreeing, calling for justice to roll like a river, and promising David's fallen tent will be rebuilt."
+      ],
+      "anchors": [
+        "Amos 1:1",
+        "Amos 3:3",
+        "Amos 5:24",
+        "Amos 7:7",
+        "Amos 7:14",
+        "Amos 8:11",
+        "Amos 9:11"
+      ],
+      "points": [
+        {
+          "ref": "Amos 3:3",
+          "words": "Can two walk together without agreeing",
+          "cue": "A question about whether two people can travel together unless they agree where to go."
+        },
+        {
+          "ref": "Amos 5:24",
+          "words": "let justice roll on like a river",
+          "cue": "Justice should flow like a river and righteousness like a stream that never stops."
+        },
+        {
+          "ref": "Amos 7:7",
+          "words": "a plumb line in His hand",
+          "cue": "He was shown the Lord standing beside a straight wall holding a builder's line."
+        },
+        {
+          "ref": "Amos 8:11",
+          "words": "a famine of hearing the words",
+          "cue": "A coming hunger that is not for bread or water but for hearing God's words."
+        }
+      ],
+      "contrast": {
+        "here": "Amos 5:24",
+        "other": "Micah 6:8",
+        "shared": "God calls for justice",
+        "distinct": "Justice and righteousness pictured as a rolling river and an ever-flowing stream",
+        "wait": "When the preacher only says God demands justice; listen for the river image or for mercy and walking humbly"
+      },
+      "origin": "claude-fable-5-2"
+    },
+    {
+      "book": "Obadiah",
+      "summary": "A vision about Edom brings down the proud dwellers in the rock clefts for violence against brother Jacob, declaring that what they did will be done to them, while Mount Zion sees deliverance and the kingdom becomes the LORD's.",
+      "spoken": [
+        "Those people were living high up inside the rocks, boasting that nobody can bring them down, but because of what they did to their own brother, shame will cover them.",
+        "A vision against Edom: as you have done, it will be done to you, yet deliverers go up Mount Zion and the kingdom ends up belonging to the LORD."
+      ],
+      "anchors": [
+        "Obadiah 1:1",
+        "Obadiah 1:3",
+        "Obadiah 1:10",
+        "Obadiah 1:15",
+        "Obadiah 1:17",
+        "Obadiah 1:21"
+      ],
+      "points": [
+        {
+          "ref": "Obadiah 1:3",
+          "words": "The pride of your heart has deceived",
+          "cue": "People living high in the rocks were fooled by pride, thinking no one could bring them down."
+        },
+        {
+          "ref": "Obadiah 1:10",
+          "words": "violence against your brother Jacob",
+          "cue": "Shame and being cut off forever for harming their own brother."
+        },
+        {
+          "ref": "Obadiah 1:15",
+          "words": "As you have done, it will",
+          "cue": "Whatever you did to others comes back on your own head."
+        },
+        {
+          "ref": "Obadiah 1:21",
+          "words": "the kingdom will belong to the LORD",
+          "cue": "Deliverers go up Mount Zion to rule Esau's mountains, and the kingdom is the LORD's."
+        }
+      ],
+      "contrast": {
+        "here": "Obadiah 1:15",
+        "other": "Joel 3:14",
+        "shared": "The Day of the LORD is near",
+        "distinct": "Near for all the nations, with your deeds returning on your own head",
+        "wait": "When only the nearness of the Day of the LORD is mentioned; listen for payback in kind or the valley of decision"
+      },
+      "origin": "claude-fable-5-2"
+    },
+    {
+      "book": "Jonah",
+      "summary": "A man fleeing the LORD by ship is swallowed by a great fish for three days and nights, prays from inside it, sees Nineveh believe and be spared, and is taught through a shade vine about God's care for that great city.",
+      "spoken": [
+        "The man paid his fare and entered a ship to run from God, but a big fish swallowed him for three days and three nights, and he prayed from inside there.",
+        "A whole city fasts in sackcloth and God relents, then a shade plant becomes a lesson about caring for over 120,000 people and their cattle."
+      ],
+      "anchors": [
+        "Jonah 1:3",
+        "Jonah 1:17",
+        "Jonah 2:1",
+        "Jonah 3:5",
+        "Jonah 3:10",
+        "Jonah 4:6",
+        "Jonah 4:11"
+      ],
+      "points": [
+        {
+          "ref": "Jonah 1:3",
+          "words": "found a ship bound for Tarshish",
+          "cue": "He went down to the port and paid to sail away from God's presence."
+        },
+        {
+          "ref": "Jonah 1:17",
+          "words": "three days and three nights",
+          "cue": "God arranged a huge fish to swallow him, and he stayed in its belly."
+        },
+        {
+          "ref": "Jonah 3:5",
+          "words": "proclaimed a fast and dressed in sackcloth",
+          "cue": "The city's people believed God and fasted, from the greatest to the least."
+        },
+        {
+          "ref": "Jonah 4:6",
+          "words": "the LORD God appointed a vine",
+          "cue": "A plant grew up to shade his head, and he was very pleased with it."
+        }
+      ],
+      "contrast": {
+        "here": "Jonah 3:10",
+        "other": "Joel 2:13",
+        "shared": "God relents from sending disaster",
+        "distinct": "God saw a city's actions as they turned from their evil ways and withheld the threatened disaster",
+        "wait": "When the preacher only says God relents; listen for a city that turned or for rending hearts"
+      },
+      "origin": "claude-fable-5-2"
+    },
+    {
+      "book": "Micah",
+      "summary": "Woe falls on those who plot evil on their beds, yet swords become plowshares, a ruler comes from small Bethlehem, the LORD requires justice, mercy and a humble walk, and He pardons iniquity rather than staying angry forever.",
+      "spoken": [
+        "Some people will lie on their bed planning wickedness, but this prophet said a ruler will come out from small Bethlehem, and what God requires is to walk humbly with Him.",
+        "Swords get hammered into plowshares, nations stop training for war, and it asks who is a God like this, pardoning sin and not staying angry forever."
+      ],
+      "anchors": [
+        "Micah 2:1",
+        "Micah 4:3",
+        "Micah 5:2",
+        "Micah 6:8",
+        "Micah 7:18"
+      ],
+      "points": [
+        {
+          "ref": "Micah 2:1",
+          "words": "plot evil on their beds",
+          "cue": "Powerful people scheme wrong while lying down, then carry it out when morning comes."
+        },
+        {
+          "ref": "Micah 4:3",
+          "words": "beat their swords into plowshares",
+          "cue": "Weapons are turned into farming tools and nations no longer train for war."
+        },
+        {
+          "ref": "Micah 5:2",
+          "words": "small among the clans of Judah",
+          "cue": "A little town will produce a ruler for Israel whose origins are from ancient days."
+        },
+        {
+          "ref": "Micah 6:8",
+          "words": "to walk humbly with your God",
+          "cue": "What God requires is simple: do justice, love mercy, and walk humbly with Him."
+        }
+      ],
+      "contrast": {
+        "here": "Micah 7:18",
+        "other": "Joel 2:13",
+        "shared": "God's anger gives way to loving devotion",
+        "distinct": "Asks who is a God like You, pardoning iniquity for the remnant of His inheritance",
+        "wait": "When the preacher only says God is not angry forever; listen for the question about a God like Him or for rending hearts"
+      },
+      "origin": "claude-fable-5-2"
+    },
+    {
+      "book": "Nahum",
+      "summary": "A vision of burden against Nineveh, the cruel city of blood whose palace collapses and whose wound cannot be healed, set beside the assurance that the LORD is good and a stronghold for those who trust Him.",
+      "spoken": [
+        "It is that prophecy against one cruel city o; the river gates open, the palace collapses, people clap at its fall, yet God stays a stronghold for whoever trusts Him.",
+        "A vision announcing doom on a bloodthirsty city full of lies and plunder, its wound beyond healing, while reminding listeners that the Lord is good and shelters people in distress."
+      ],
+      "anchors": [
+        "Nahum 1:1",
+        "Nahum 1:7",
+        "Nahum 2:6",
+        "Nahum 3:1",
+        "Nahum 3:19"
+      ],
+      "points": [
+        {
+          "ref": "Nahum 1:7",
+          "words": "a stronghold in the day of distress",
+          "cue": "God is good and a safe fortress when trouble comes for those trusting Him"
+        },
+        {
+          "ref": "Nahum 2:6",
+          "words": "The river gates are thrown open",
+          "cue": "The water gates burst open and the royal palace gives way"
+        },
+        {
+          "ref": "Nahum 3:1",
+          "words": "Woe to the city of blood",
+          "cue": "Sorrow pronounced on a bloodstained town packed with lies and endless looting"
+        },
+        {
+          "ref": "Nahum 3:19",
+          "words": "There is no healing for your injury",
+          "cue": "An injury that cannot be cured, and everyone claps at the cruel one's fall"
+        }
+      ],
+      "contrast": {
+        "here": "Nahum 1:7",
+        "other": "Zephaniah 2:3",
+        "shared": "God as shelter in a day of trouble",
+        "distinct": "Calls the LORD good, a stronghold who cares for those who trust Him",
+        "wait": "Wait if the preacher has only mentioned shelter in a hard day, without saying stronghold or seek humility"
+      },
+      "origin": "claude-fable-5-2"
+    },
+    {
+      "book": "Habakkuk",
+      "summary": "A prophet cries out over unanswered violence, hears that the ruthless Chaldeans are being raised up, waits on the ramparts for God's reply, learns the righteous will live by faith, and resolves to rejoice in God even when crops and herds fail.",
+      "spoken": [
+        "The prophet that was asking God, how long will I be crying and You are not answering? He climbed his watch post to wait, and heard that the righteous will live by faith.",
+        "A complaint about unanswered cries over violence, met with news of a ruthless invading nation, ending in a vow to rejoice in God even when fig trees, vines and stalls are empty."
+      ],
+      "anchors": [
+        "Habakkuk 1:2",
+        "Habakkuk 1:6",
+        "Habakkuk 2:1",
+        "Habakkuk 2:4",
+        "Habakkuk 3:17",
+        "Habakkuk 3:18"
+      ],
+      "points": [
+        {
+          "ref": "Habakkuk 1:2",
+          "words": "must I call for help",
+          "cue": "The prophet asks how long he must cry about violence without rescue"
+        },
+        {
+          "ref": "Habakkuk 2:1",
+          "words": "station myself on the ramparts",
+          "cue": "He takes his place on the wall to watch for God's reply"
+        },
+        {
+          "ref": "Habakkuk 2:4",
+          "words": "the righteous will live by faith",
+          "cue": "The proud soul is crooked, but the upright person lives by trusting"
+        },
+        {
+          "ref": "Habakkuk 3:17",
+          "words": "Though the fig tree does not bud",
+          "cue": "No figs, no grapes, no olives, empty fields and empty animal pens"
+        }
+      ],
+      "contrast": {
+        "here": "Habakkuk 3:18",
+        "other": "Zephaniah 3:17",
+        "shared": "Rejoicing linked with God who saves",
+        "distinct": "The speaker himself vows to rejoice in God; God is not the one rejoicing",
+        "wait": "Wait until it is clear who is rejoicing, the person in God or God over His people"
+      },
+      "origin": "claude-fable-5-2"
+    },
+    {
+      "book": "Zephaniah",
+      "summary": "The great Day of the LORD is near and bitter, the humble are urged to seek Him for shelter, and afterward He restores pure lips to the peoples, gathers the captives, and rejoices over His own with singing.",
+      "spoken": [
+        "The one that keeps warning that the great day of God's anger is near and coming quickly o, so the humble should seek Him, then it ends with God singing over His people.",
+        "It moves from a bitter, fast-approaching day of judgment to a promise of purified lips, captives restored, and nations serving side by side while God quiets His people with love."
+      ],
+      "anchors": [
+        "Zephaniah 1:14",
+        "Zephaniah 2:3",
+        "Zephaniah 3:9",
+        "Zephaniah 3:17",
+        "Zephaniah 3:20"
+      ],
+      "points": [
+        {
+          "ref": "Zephaniah 1:14",
+          "words": "near and coming quickly",
+          "cue": "The great day is close and rushing in, and strong men cry bitterly"
+        },
+        {
+          "ref": "Zephaniah 2:3",
+          "words": "Perhaps you will be sheltered",
+          "cue": "Humble people urged to seek God and maybe be hidden from His anger"
+        },
+        {
+          "ref": "Zephaniah 3:9",
+          "words": "serve Him shoulder to shoulder",
+          "cue": "Peoples given clean speech to call on God and serve side by side"
+        },
+        {
+          "ref": "Zephaniah 3:17",
+          "words": "He will quiet you with His love",
+          "cue": "God in your midst, saving, calming you with love and singing over you"
+        }
+      ],
+      "contrast": {
+        "here": "Zephaniah 1:14",
+        "other": "Malachi 4:5",
+        "shared": "The great Day of the LORD approaching",
+        "distinct": "Stresses that it is near and coming quickly, with the bitter cry of the mighty",
+        "wait": "Wait if only the great day is mentioned, until you hear either the bitter cry or Elijah being sent"
+      },
+      "origin": "claude-fable-5-2"
+    },
+    {
+      "book": "Haggai",
+      "summary": "The people are rebuked for living in paneled houses while the LORD's house lies in ruins, told to bring lumber and build, and promised a greater latter glory, peace, and Zerubbabel chosen as a signet ring.",
+      "spoken": [
+        "Where God is asking the people, you people are enjoying your fine paneled houses while My own house is lying in ruins? Go and bring wood from the hills and build it.",
+        "A call to rebuild a ruined house of worship, with a promise that its later glory will outshine the former and that a chosen servant will be like God's signet ring."
+      ],
+      "anchors": [
+        "Haggai 1:4",
+        "Haggai 1:8",
+        "Haggai 2:9",
+        "Haggai 2:23"
+      ],
+      "points": [
+        {
+          "ref": "Haggai 1:4",
+          "words": "live in your paneled houses",
+          "cue": "People living in fine panelled homes while God's house stays in ruins"
+        },
+        {
+          "ref": "Haggai 1:8",
+          "words": "Go up into the hills",
+          "cue": "Climb the hills, fetch timber, and build so God is pleased and honoured"
+        },
+        {
+          "ref": "Haggai 2:9",
+          "words": "The latter glory of this house",
+          "cue": "The house's later splendour will exceed the earlier, with peace given there"
+        },
+        {
+          "ref": "Haggai 2:23",
+          "words": "make you like My signet ring",
+          "cue": "God takes His chosen servant and makes him like a seal ring"
+        }
+      ],
+      "contrast": {
+        "here": "Haggai 2:23",
+        "other": "Zechariah 4:6",
+        "shared": "A word from the LORD of Hosts addressed to Zerubbabel",
+        "distinct": "Zerubbabel is called My servant and made like a signet ring",
+        "wait": "Wait if only Zerubbabel is named, until you hear signet ring or not by might"
+      },
+      "origin": "claude-fable-5-2"
+    },
+    {
+      "book": "Zechariah",
+      "summary": "Night visions of horses among myrtle trees, filthy clothes replaced with splendid robes, and a word that it is by God's Spirit rather than might lead on to a humble King on a donkey, thirty pieces of silver, mourning for the pierced One, and the LORD as King over all the earth.",
+      "spoken": [
+        "It is that prophet now, the one who saw a rider on a red horse among myrtle trees, and later spoke of a humble king entering on a donkey and wages of thirty silver pieces.",
+        "Night visions, a man's filthy clothes swapped for splendid robes, not by might but by My Spirit, mourning for one who was pierced, and the Lord finally king over all the earth."
+      ],
+      "anchors": [
+        "Zechariah 1:8",
+        "Zechariah 3:4",
+        "Zechariah 4:6",
+        "Zechariah 9:9",
+        "Zechariah 11:12",
+        "Zechariah 12:10",
+        "Zechariah 14:9"
+      ],
+      "points": [
+        {
+          "ref": "Zechariah 1:8",
+          "words": "a man riding on a red horse",
+          "cue": "A night vision of a horseman among myrtle trees with coloured horses behind"
+        },
+        {
+          "ref": "Zechariah 4:6",
+          "words": "Not by might nor by power",
+          "cue": "A word to Zerubbabel that God's Spirit, not human strength, accomplishes it"
+        },
+        {
+          "ref": "Zechariah 9:9",
+          "words": "humble and riding on a donkey",
+          "cue": "Zion told to shout because her king arrives lowly on a young donkey"
+        },
+        {
+          "ref": "Zechariah 11:12",
+          "words": "thirty pieces of silver",
+          "cue": "He asks for his pay and they weigh out thirty silver coins"
+        }
+      ],
+      "contrast": {
+        "here": "Zechariah 14:9",
+        "other": "Zephaniah 3:9",
+        "shared": "The whole earth honouring the LORD's name",
+        "distinct": "The LORD becomes King over all the earth, His name alone",
+        "wait": "Wait if only all peoples and God's name are mentioned, until you hear kingship or pure lips"
+      },
+      "origin": "claude-fable-5-2"
+    },
+    {
+      "book": "Malachi",
+      "summary": "The LORD confronts priests who despise His name, declares He hates divorce and faithlessness, calls for the full tithe with a promise of opened windows of heaven, and announces a messenger, the sun of righteousness, and Elijah before the great Day.",
+      "spoken": [
+        "The one where God is asking the priests, if I am your father, where is My honour? Then He says bring the full tithe and see whether heaven's windows will not open.",
+        "A back-and-forth where God challenges dishonoring priests and broken marriages, promises a messenger to prepare His way, and pictures a sun of righteousness rising with healing, with Elijah sent ahead."
+      ],
+      "anchors": [
+        "Malachi 1:6",
+        "Malachi 2:16",
+        "Malachi 3:1",
+        "Malachi 3:10",
+        "Malachi 4:2",
+        "Malachi 4:5"
+      ],
+      "points": [
+        {
+          "ref": "Malachi 1:6",
+          "words": "where is My honor",
+          "cue": "Sons honour fathers and servants masters, yet priests give God no respect"
+        },
+        {
+          "ref": "Malachi 2:16",
+          "words": "do not break faith",
+          "cue": "God says He hates divorce and warns husbands to stay faithful"
+        },
+        {
+          "ref": "Malachi 3:10",
+          "words": "open the windows of heaven",
+          "cue": "Bring the whole tenth to the storehouse and test God for overflowing blessing"
+        },
+        {
+          "ref": "Malachi 4:2",
+          "words": "leap like calves from the stall",
+          "cue": "Those who revere God see righteousness rise like the sun, bringing healing"
+        }
+      ],
+      "contrast": {
+        "here": "Malachi 3:10",
+        "other": "Haggai 1:4",
+        "shared": "God's house lacking what the people should supply",
+        "distinct": "Asks for the full tithe in the storehouse and promises opened windows of heaven",
+        "wait": "Wait if only neglect of God's house is mentioned, until you hear tithes or paneled houses and ruins"
+      },
+      "origin": "claude-fable-5-2"
+    },
+    {
+      "book": "Matthew",
+      "summary": "A genealogy from David and Abraham opens an account of fulfilled prophecy, Magi and Egypt, kingdom blessings and prayer, parables, Peter and the church, a gentle King on a donkey, and a commission to all nations.",
+      "spoken": [
+        "You know that one now, where they first trace the family line from Abraham and David, wise men come from the east, and it ends with go and make disciples of all nations.",
+        "It's the one that points to prophecy being fulfilled, has the blessing on the poor in spirit, the prayer to our Father in heaven, and Peter stepping out onto the water."
+      ],
+      "anchors": [
+        "Matthew 1:1",
+        "Matthew 1:23",
+        "Matthew 2:1",
+        "Matthew 2:15",
+        "Matthew 5:3",
+        "Matthew 5:17",
+        "Matthew 6:9",
+        "Matthew 13:3",
+        "Matthew 14:29",
+        "Matthew 16:18",
+        "Matthew 21:5",
+        "Matthew 25:40",
+        "Matthew 27:46",
+        "Matthew 28:19"
+      ],
+      "points": [
+        {
+          "ref": "Matthew 2:15",
+          "words": "Out of Egypt I called My Son",
+          "cue": "A stay abroad until a ruler died, then a prophet's word about a called Son comes true."
+        },
+        {
+          "ref": "Matthew 6:9",
+          "words": "this is how you should pray",
+          "cue": "The teacher gives a pattern for prayer, addressing a heavenly Father whose name is holy."
+        },
+        {
+          "ref": "Matthew 16:18",
+          "words": "on this rock I will build",
+          "cue": "A disciple is told who he is, and a church is promised victory over Hades' gates."
+        },
+        {
+          "ref": "Matthew 28:19",
+          "words": "make disciples of all nations",
+          "cue": "A send-off to every people, with baptism in the threefold name."
+        }
+      ],
+      "contrast": {
+        "here": "Matthew 27:46",
+        "other": "Mark 15:34",
+        "shared": "the loud cry asking why God has forsaken Him",
+        "distinct": "worded 'Eli, Eli' and timed 'about the ninth hour'",
+        "wait": "Wait for the exact opening words or surrounding details before choosing between the two accounts."
+      },
+      "origin": "claude-fable-5-2"
+    },
+    {
+      "book": "Mark",
+      "summary": "The gospel of the Son of God begins with a voice in the wilderness and shows Jesus calming the sea, raising a little girl, counting five loaves and two fish, and giving His life as a ransom, before a centurion's confession and His being taken up to heaven.",
+      "spoken": [
+        "That one now where the Spirit drove Him into the wilderness at once, He rebuked wind and sea till everywhere was calm, and one man said people looked like trees walking.",
+        "It's the account where a young man in a linen cloth gets grabbed, a little girl is told to get up, and a centurion calls Him the Son of God."
+      ],
+      "anchors": [
+        "Mark 1:1",
+        "Mark 1:3",
+        "Mark 1:12",
+        "Mark 2:4",
+        "Mark 4:39",
+        "Mark 5:41",
+        "Mark 6:38",
+        "Mark 8:24",
+        "Mark 10:45",
+        "Mark 14:51",
+        "Mark 15:34",
+        "Mark 15:39",
+        "Mark 16:19"
+      ],
+      "points": [
+        {
+          "ref": "Mark 1:12",
+          "words": "the Spirit drove Jesus into",
+          "cue": "Straight away He is pushed out into a desolate place by the Spirit."
+        },
+        {
+          "ref": "Mark 5:41",
+          "words": "Taking her by the hand",
+          "cue": "He holds a young girl's hand and speaks foreign-sounding words telling her to rise."
+        },
+        {
+          "ref": "Mark 8:24",
+          "words": "they look like trees walking around",
+          "cue": "A man's sight is partly there; people appear to him as moving trees."
+        },
+        {
+          "ref": "Mark 10:45",
+          "words": "a ransom for many",
+          "cue": "He came not for others to wait on Him, but to serve and pay with His life."
+        }
+      ],
+      "contrast": {
+        "here": "Mark 2:4",
+        "other": "Luke 5:19",
+        "shared": "a man on a mat lowered through a roof past the crowd",
+        "distinct": "they uncovered the roof and made an opening; he is called the paralytic",
+        "wait": "Wait until the preacher mentions tiles or other surrounding events before choosing between the two accounts."
+      },
+      "origin": "claude-fable-5-2"
+    },
+    {
+      "book": "Luke",
+      "summary": "A carefully investigated, orderly account written for Theophilus brings together Mary's praise, shepherds at night, good news to the poor, a compassionate Samaritan and a running father, Zacchaeus, a promise of Paradise, and recognition on the way to Emmaus.",
+      "spoken": [
+        "It is the one the writer investigated carefully and addressed to one Theophilus, where the father sighted his son from afar, ran, embraced him, and a beggar lay at somebody's gate.",
+        "Think of the account with shepherds watching flocks at night, a traveling Samaritan moved with compassion, a man told to hurry down, and two people walking to a village seven miles away."
+      ],
+      "anchors": [
+        "Luke 1:3",
+        "Luke 1:46",
+        "Luke 2:8",
+        "Luke 4:18",
+        "Luke 5:19",
+        "Luke 10:33",
+        "Luke 15:20",
+        "Luke 16:20",
+        "Luke 19:5",
+        "Luke 23:43",
+        "Luke 24:13",
+        "Luke 24:31"
+      ],
+      "points": [
+        {
+          "ref": "Luke 1:3",
+          "words": "to write an orderly account",
+          "cue": "The author explains he researched everything from the start before writing to a named reader."
+        },
+        {
+          "ref": "Luke 4:18",
+          "words": "good news to the poor",
+          "cue": "He declares Himself anointed to free captives, restore sight, and release the oppressed."
+        },
+        {
+          "ref": "Luke 15:20",
+          "words": "He ran to his son",
+          "cue": "A returning child is spotted far off and met with a running hug and kiss."
+        },
+        {
+          "ref": "Luke 24:31",
+          "words": "their eyes were opened and they",
+          "cue": "They finally realise who He is, and immediately He vanishes from view."
+        }
+      ],
+      "contrast": {
+        "here": "Luke 5:19",
+        "other": "Mark 2:4",
+        "shared": "a man on a mat lowered through a roof past the crowd",
+        "distinct": "they went up and lowered him through the tiles, right in front of Jesus",
+        "wait": "Wait until the preacher mentions tiles, an opening made in the roof, or the word paralytic before choosing."
+      },
+      "origin": "claude-fable-5-2"
+    },
+    {
+      "book": "John",
+      "summary": "Jesus is presented as the Word made flesh, revealing His glory through signs and 'I am' sayings about bread, the shepherd and the way, in a book written so that people may believe and have life in His name.",
+      "spoken": [
+        "It is the one that begins from the very beginning with the Word, where He carried basin and towel to wash their feet, and asked Simon three good times if he loved Him.",
+        "It's the one full of 'I am' statements — bread, shepherd, the way — plus water that ends thirst for good, a first sign at Cana, and a two-word line about Him weeping."
+      ],
+      "anchors": [
+        "John 1:1",
+        "John 1:14",
+        "John 2:11",
+        "John 3:16",
+        "John 4:14",
+        "John 6:35",
+        "John 10:11",
+        "John 11:35",
+        "John 13:5",
+        "John 14:6",
+        "John 19:30",
+        "John 20:31",
+        "John 21:17"
+      ],
+      "points": [
+        {
+          "ref": "John 1:14",
+          "words": "The Word became flesh and made",
+          "cue": "The Word takes on a body and lives among people, showing the Father's glory."
+        },
+        {
+          "ref": "John 4:14",
+          "words": "a fount of water springing up",
+          "cue": "A drink is offered that satisfies permanently and wells up inside toward unending life."
+        },
+        {
+          "ref": "John 13:5",
+          "words": "poured water into a basin",
+          "cue": "He fills a bowl, cleans His followers' feet, and dries them with the towel He wore."
+        },
+        {
+          "ref": "John 19:30",
+          "words": "He yielded up His spirit",
+          "cue": "After sour wine, He declares it finished, bows His head, and gives up His spirit."
+        }
+      ],
+      "contrast": {
+        "here": "John 20:31",
+        "other": "Mark 1:1",
+        "shared": "Jesus named as the Christ, the Son of God",
+        "distinct": "gives the reason for writing: that you may believe and have life in His name",
+        "wait": "Wait to hear whether the preacher means an opening announcement of the gospel or the stated purpose for writing."
+      },
+      "origin": "claude-fable-5-2"
+    },
+    {
+      "book": "Acts",
+      "summary": "Spirit-empowered witnesses carry the message outward from Jerusalem through tongues, healing in Jesus' name, Stephen's stoning, Saul's encounter with a voice, the acceptance of Gentiles, hymns in prison and a shipwreck, ending with bold proclamation of the kingdom of God.",
+      "spoken": [
+        "That one where they were all filled and started speaking in other tongues, Peter said he did not have silver or gold, and Paul and Silas were singing hymns around midnight.",
+        "It's the story of witnesses heading to the ends of the earth: a man falls down hearing a voice ask why he persecutes, and a ship breaks apart on a sandbar."
+      ],
+      "anchors": [
+        "Acts 1:8",
+        "Acts 2:4",
+        "Acts 2:17",
+        "Acts 2:34",
+        "Acts 3:6",
+        "Acts 7:59",
+        "Acts 8:32",
+        "Acts 9:4",
+        "Acts 10:15",
+        "Acts 13:2",
+        "Acts 15:19",
+        "Acts 16:25",
+        "Acts 27:41",
+        "Acts 28:31"
+      ],
+      "points": [
+        {
+          "ref": "Acts 2:4",
+          "words": "began to speak in other tongues",
+          "cue": "Everyone present is filled and starts talking in other languages as the Spirit enables."
+        },
+        {
+          "ref": "Acts 7:59",
+          "words": "Lord Jesus, receive my spirit",
+          "cue": "Under a hail of stones, a man hands his spirit over to the Lord."
+        },
+        {
+          "ref": "Acts 10:15",
+          "words": "anything impure that God has made",
+          "cue": "A voice repeats that what God has cleansed must not be labelled unclean."
+        },
+        {
+          "ref": "Acts 16:25",
+          "words": "praying and singing hymns to God",
+          "cue": "In the middle of the night, two men worship while fellow prisoners listen."
+        }
+      ],
+      "contrast": {
+        "here": "Acts 1:8",
+        "other": "Matthew 28:19",
+        "shared": "followers sent out with the message to the whole world",
+        "distinct": "promises power when the Holy Spirit comes and names Jerusalem, Judea and Samaria",
+        "wait": "Wait to hear whether the preacher mentions receiving power and being witnesses, or baptizing and making disciples."
+      },
+      "origin": "claude-fable-5-2"
+    },
+    {
+      "book": "Romans",
+      "summary": "A letter declaring that all have sinned yet are justified through faith as Abraham was, freed from condemnation, grafted in like a wild olive shoot, and urged to offer their bodies as living sacrifices.",
+      "spoken": [
+        "That letter where the writer says he is not ashamed of the good news, that everybody has sinned, but once you believe, no condemnation again, and God is working everything for your good.",
+        "It's the one that argues we're made right by faith like Abraham, buried and raised to a new life, then pictures outsiders as wild branches grafted into an olive tree."
+      ],
+      "anchors": [
+        "Romans 1:16",
+        "Romans 1:17",
+        "Romans 3:23",
+        "Romans 4:3",
+        "Romans 5:1",
+        "Romans 6:4",
+        "Romans 7:24",
+        "Romans 8:1",
+        "Romans 8:28",
+        "Romans 8:34",
+        "Romans 10:17",
+        "Romans 11:17",
+        "Romans 12:1",
+        "Romans 16:1"
+      ],
+      "points": [
+        {
+          "ref": "Romans 3:23",
+          "words": "fall short of the glory",
+          "cue": "The preacher says every single person has sinned and missed God's glory."
+        },
+        {
+          "ref": "Romans 7:24",
+          "words": "What a wretched man I am",
+          "cue": "The writer cries out in misery, asking who will rescue him from this body of death."
+        },
+        {
+          "ref": "Romans 11:17",
+          "words": "a wild olive shoot",
+          "cue": "Some branches were broken off and a wild one was joined in to feed from the root."
+        },
+        {
+          "ref": "Romans 12:1",
+          "words": "offer your bodies as living sacrifices",
+          "cue": "Because of God's mercy, present your own body as a holy sacrifice that is still alive."
+        }
+      ],
+      "contrast": {
+        "here": "Romans 4:3",
+        "other": "Galatians 3:6",
+        "shared": "Abraham believed God and it was credited as righteousness",
+        "distinct": "Introduced with the question of what the Scripture says",
+        "wait": "Wait when only Abraham's faith is mentioned; listen for peace with God and no condemnation versus a curse or a yoke of slavery."
+      },
+      "origin": "claude-fable-5-2"
+    },
+    {
+      "book": "1 Corinthians",
+      "summary": "A letter correcting a divided and disorderly congregation, covering rival loyalties, sexual immorality, food sacrificed to idols, the body with many parts, patient love, orderly conduct and the necessity of Christ being raised.",
+      "spoken": [
+        "That letter where people were forming camps, this one for Paul, that one for Apollos, and he told them love is patient and everything must be done in order.",
+        "It's the one about a divided congregation, with the body made of many parts, bread broken in remembrance, and the warning that without the resurrection faith is worthless."
+      ],
+      "anchors": [
+        "1 Corinthians 1:12",
+        "1 Corinthians 3:6",
+        "1 Corinthians 5:1",
+        "1 Corinthians 6:19",
+        "1 Corinthians 8:1",
+        "1 Corinthians 11:24",
+        "1 Corinthians 12:12",
+        "1 Corinthians 13:4",
+        "1 Corinthians 14:40",
+        "1 Corinthians 15:14"
+      ],
+      "points": [
+        {
+          "ref": "1 Corinthians 1:12",
+          "words": "Individuals among you are saying",
+          "cue": "Members were each claiming a different leader, one for this teacher and another for that one."
+        },
+        {
+          "ref": "1 Corinthians 3:6",
+          "words": "but God made it grow",
+          "cue": "One person planted, another watered, but the increase came from God alone."
+        },
+        {
+          "ref": "1 Corinthians 8:1",
+          "words": "Knowledge puffs up, but love builds up",
+          "cue": "On food offered to idols, knowing plenty only swells the head while love strengthens people."
+        },
+        {
+          "ref": "1 Corinthians 15:14",
+          "words": "our preaching is worthless",
+          "cue": "If Christ never rose, then the preaching and your believing are both empty."
+        }
+      ],
+      "contrast": {
+        "here": "1 Corinthians 12:12",
+        "other": "Ephesians 4:4",
+        "shared": "Believers as one body",
+        "distinct": "Stresses many parts forming a single unit",
+        "wait": "Wait when only 'one body' is said; listen for many parts versus one Spirit and one hope."
+      },
+      "origin": "claude-fable-5-2"
+    },
+    {
+      "book": "2 Corinthians",
+      "summary": "A personal letter about comfort in troubles, new covenant ministry of the Spirit, treasure in jars of clay, new creation and reconciliation, cheerful giving, and grace that is sufficient in weakness despite lashes and a thorn.",
+      "spoken": [
+        "The one where he says we are carrying treasure inside clay pots, he was flogged five times, a thorn was troubling him, and the answer was, my grace is enough for you.",
+        "It's the letter about being comforted so you can comfort others, becoming a new creation, acting as ambassadors pleading for reconciliation, and giving cheerfully rather than under pressure."
+      ],
+      "anchors": [
+        "2 Corinthians 1:4",
+        "2 Corinthians 3:6",
+        "2 Corinthians 4:7",
+        "2 Corinthians 5:17",
+        "2 Corinthians 5:20",
+        "2 Corinthians 8:9",
+        "2 Corinthians 9:7",
+        "2 Corinthians 11:24",
+        "2 Corinthians 12:7",
+        "2 Corinthians 12:9"
+      ],
+      "points": [
+        {
+          "ref": "2 Corinthians 1:4",
+          "words": "comforts us in all our troubles",
+          "cue": "God consoles us in hardship so we can pass that same consolation to others."
+        },
+        {
+          "ref": "2 Corinthians 4:7",
+          "words": "this treasure in jars of clay",
+          "cue": "Something precious is kept in ordinary clay containers to show the power is God's, not ours."
+        },
+        {
+          "ref": "2 Corinthians 9:7",
+          "words": "God loves a cheerful giver",
+          "cue": "Give what you decided in your heart, not from regret or because someone forced you."
+        },
+        {
+          "ref": "2 Corinthians 12:7",
+          "words": "a thorn in my flesh",
+          "cue": "To stop him becoming proud over great revelations, something painful was given to torment him."
+        }
+      ],
+      "contrast": {
+        "here": "2 Corinthians 12:9",
+        "other": "Philippians 4:13",
+        "shared": "Christ's power strengthening the believer",
+        "distinct": "Grace is sufficient and he boasts in weaknesses",
+        "wait": "Wait when only strength from Christ is mentioned; listen for boasting in weakness versus being able to do all things."
+      },
+      "origin": "claude-fable-5-2"
+    },
+    {
+      "book": "Galatians",
+      "summary": "An urgent letter rebuking a quick turn to a different gospel, insisting on justification by faith and not works of the law, freedom from a yoke of slavery, oneness in Christ, the fruit of the Spirit, and reaping what is sown.",
+      "spoken": [
+        "That letter where he was shocked that the people had quickly left grace for another gospel, and he said Christ has freed us, so don't go and carry slavery yoke again.",
+        "It's the one insisting nobody is made right by works of the law, that all are one whether slave or free, and it lists the fruit the Spirit produces."
+      ],
+      "anchors": [
+        "Galatians 1:6",
+        "Galatians 2:16",
+        "Galatians 2:20",
+        "Galatians 3:6",
+        "Galatians 3:13",
+        "Galatians 3:28",
+        "Galatians 5:1",
+        "Galatians 5:22",
+        "Galatians 6:7"
+      ],
+      "points": [
+        {
+          "ref": "Galatians 1:6",
+          "words": "turning to a different gospel",
+          "cue": "The writer is amazed at how fast they abandoned the One who called them by grace."
+        },
+        {
+          "ref": "Galatians 2:20",
+          "words": "I have been crucified with Christ",
+          "cue": "He says he no longer lives; Christ lives in him, the One who loved him."
+        },
+        {
+          "ref": "Galatians 5:1",
+          "words": "a yoke of slavery",
+          "cue": "Christ freed us for freedom, so stand firm and refuse to be loaded down again."
+        },
+        {
+          "ref": "Galatians 6:7",
+          "words": "Whatever a man sows",
+          "cue": "Don't fool yourself, God cannot be mocked; you harvest exactly what you plant."
+        }
+      ],
+      "contrast": {
+        "here": "Galatians 2:16",
+        "other": "Romans 5:1",
+        "shared": "Justified by faith",
+        "distinct": "Repeats 'not by works of the law' three times",
+        "wait": "Wait when only justification by faith is mentioned; listen for works of the law versus peace with God."
+      },
+      "origin": "claude-fable-5-2"
+    },
+    {
+      "book": "Ephesians",
+      "summary": "A letter about being chosen before the world's foundation, saved by grace as a gift, Gentiles made fellow heirs as the dividing wall falls, one body with given leaders, husbands loving like Christ, and the full armor of God.",
+      "spoken": [
+        "The one that says God chose us before the world was founded, salvation is a gift not our own doing, and we should wear the full armour to stand against the devil.",
+        "It's the letter where a dividing wall gets torn down, outsiders become fellow heirs in one body, apostles and pastors are given, and husbands are told to love like Christ."
+      ],
+      "anchors": [
+        "Ephesians 1:4",
+        "Ephesians 2:8",
+        "Ephesians 2:14",
+        "Ephesians 3:6",
+        "Ephesians 4:4",
+        "Ephesians 4:11",
+        "Ephesians 5:25",
+        "Ephesians 6:11"
+      ],
+      "points": [
+        {
+          "ref": "Ephesians 1:4",
+          "words": "before the foundation of the world",
+          "cue": "We were picked in Him long before creation, to be holy and without blame."
+        },
+        {
+          "ref": "Ephesians 2:14",
+          "words": "the dividing wall of hostility",
+          "cue": "He Himself is our peace, making two groups one by breaking down the barrier between them."
+        },
+        {
+          "ref": "Ephesians 4:11",
+          "words": "some to be pastors and teachers",
+          "cue": "He handed out different roles: apostles, prophets, evangelists, and those who shepherd and teach."
+        },
+        {
+          "ref": "Ephesians 6:11",
+          "words": "the full armor of God",
+          "cue": "Dress yourself in God's complete battle gear so you can stand against the devil's schemes."
+        }
+      ],
+      "contrast": {
+        "here": "Ephesians 3:6",
+        "other": "Colossians 1:27",
+        "shared": "A mystery concerning the Gentiles",
+        "distinct": "Gentiles are fellow heirs, fellow members and fellow partakers",
+        "wait": "Wait when only 'mystery' and Gentiles are mentioned; listen for fellow heirs versus Christ in you, the hope of glory."
+      },
+      "origin": "claude-fable-5-2"
+    },
+    {
+      "book": "Philippians",
+      "summary": "A joyful letter in which hard circumstances advance the gospel, living is Christ and dying is gain, Christ empties Himself and is honored by every knee, and believers press on, rejoice, pray instead of worrying, and trust God's supply.",
+      "spoken": [
+        "That letter where he says his own situation has even helped the gospel move forward, whether he lives or dies he gains, and we should rejoice and not be worrying.",
+        "It's the one with Christ emptying himself to become a servant, every knee bowing at his name, pressing on toward the prize, and God supplying every need."
+      ],
+      "anchors": [
+        "Philippians 1:12",
+        "Philippians 1:21",
+        "Philippians 2:7",
+        "Philippians 2:10",
+        "Philippians 3:14",
+        "Philippians 4:4",
+        "Philippians 4:6",
+        "Philippians 4:13",
+        "Philippians 4:19"
+      ],
+      "points": [
+        {
+          "ref": "Philippians 1:12",
+          "words": "served to advance the gospel",
+          "cue": "He wants them to know that what happened to him actually pushed the message forward."
+        },
+        {
+          "ref": "Philippians 1:21",
+          "words": "to die is gain",
+          "cue": "For him, staying alive means Christ, and death would only be profit."
+        },
+        {
+          "ref": "Philippians 3:14",
+          "words": "I press on toward the goal",
+          "cue": "Like a runner, he keeps pushing forward to win the prize of God's heavenly calling."
+        },
+        {
+          "ref": "Philippians 4:6",
+          "words": "Be anxious for nothing",
+          "cue": "Don't worry about anything; bring every request to God with prayer and thanksgiving."
+        }
+      ],
+      "contrast": {
+        "here": "Philippians 2:7",
+        "other": "2 Corinthians 8:9",
+        "shared": "Christ lowering Himself for others",
+        "distinct": "He emptied Himself and took a servant's form",
+        "wait": "Wait when only Christ's humbling is mentioned; listen for servant and human likeness versus rich becoming poor."
+      },
+      "origin": "claude-fable-5-2"
+    },
+    {
+      "book": "Colossians",
+      "summary": "A letter exalting the Son as the image of the invisible God in whom all things hold together, warning against empty philosophy, celebrating the debt nailed to the cross, and urging minds set above, wholehearted work and gracious speech.",
+      "spoken": [
+        "The one that says the Son is the image of the God nobody can see, everything holds together in him, so don't let anybody capture you with empty philosophy.",
+        "It's the letter where a debt gets cancelled and nailed to the cross, you're told to seek things above, work wholeheartedly for the Lord, and keep your speech seasoned with salt."
+      ],
+      "anchors": [
+        "Colossians 1:15",
+        "Colossians 1:17",
+        "Colossians 1:27",
+        "Colossians 2:8",
+        "Colossians 2:14",
+        "Colossians 3:1",
+        "Colossians 3:23",
+        "Colossians 4:6"
+      ],
+      "points": [
+        {
+          "ref": "Colossians 1:15",
+          "words": "the image of the invisible God",
+          "cue": "The Son shows us exactly the God we cannot see, and is firstborn over creation."
+        },
+        {
+          "ref": "Colossians 2:8",
+          "words": "philosophy and empty deception",
+          "cue": "Watch out so nobody kidnaps your mind with human tradition instead of Christ."
+        },
+        {
+          "ref": "Colossians 3:23",
+          "words": "for the Lord and not for men",
+          "cue": "Whatever job you are doing, put your whole being into it as serving God, not people."
+        },
+        {
+          "ref": "Colossians 4:6",
+          "words": "seasoned with salt",
+          "cue": "Let your talk always be gracious and flavoured, so you know how to answer everyone."
+        }
+      ],
+      "contrast": {
+        "here": "Colossians 2:14",
+        "other": "Galatians 3:13",
+        "shared": "The cross removing what stood against us",
+        "distinct": "A debt in decrees is canceled and nailed up",
+        "wait": "Wait when only the cross removing a charge is mentioned; listen for a canceled debt versus becoming a curse on a tree."
+      },
+      "origin": "claude-fable-5-2"
+    },
+    {
+      "book": "1 Thessalonians",
+      "summary": "A warm letter to converts who turned from idols, recalling gentle care and Timothy's good report, urging holiness and constant prayer, and teaching that the Lord will descend with a trumpet on a day that comes like a thief.",
+      "spoken": [
+        "You know that letter now, where the people left idols to serve the living God, and he said the Lord will come down with trumpet and the dead will rise first.",
+        "It's the letter where he remembers being gentle like a nursing mother, rejoices at Timothy's good report, and warns that the day will arrive like a thief at night."
+      ],
+      "anchors": [
+        "1 Thessalonians 1:9",
+        "1 Thessalonians 2:7",
+        "1 Thessalonians 3:6",
+        "1 Thessalonians 4:3",
+        "1 Thessalonians 4:16",
+        "1 Thessalonians 5:2",
+        "1 Thessalonians 5:17"
+      ],
+      "points": [
+        {
+          "ref": "1 Thessalonians 1:9",
+          "words": "turned to God from idols",
+          "cue": "People everywhere were reporting how these converts abandoned idols to serve the living God."
+        },
+        {
+          "ref": "1 Thessalonians 2:7",
+          "words": "like a nursing mother caring",
+          "cue": "The writer says he treated them tenderly, the way a mother nurses her little ones."
+        },
+        {
+          "ref": "1 Thessalonians 4:16",
+          "words": "with the trumpet of God",
+          "cue": "The Lord comes down with a shout, an archangel's voice, and the dead rise first."
+        },
+        {
+          "ref": "1 Thessalonians 5:2",
+          "words": "like a thief in the night",
+          "cue": "The great day arrives unannounced, the way a burglar comes while people sleep."
+        }
+      ],
+      "contrast": {
+        "here": "1 Thessalonians 5:2",
+        "other": "2 Thessalonians 2:2",
+        "shared": "the Day of the Lord",
+        "distinct": "it comes suddenly, like a thief in the night",
+        "wait": "Wait if the preacher has not yet said whether the day surprises people or is falsely claimed to have come already."
+      },
+      "origin": "claude-fable-5-2"
+    },
+    {
+      "book": "2 Thessalonians",
+      "summary": "A letter praising a church's perseverance under persecution, correcting the alarm that the Day of the Lord has already come by pointing to the rebellion and the man of lawlessness, and commanding the unwilling to work quietly for their own living.",
+      "spoken": [
+        "That short letter now, where some people were saying the day has already come, and he said no, the lawless man must first show, and anybody not ready to work should not eat.",
+        "He praises a church holding up under persecution, calms their panic over a fake message about the end, and tells the idlers to quietly earn their own living."
+      ],
+      "anchors": [
+        "2 Thessalonians 1:4",
+        "2 Thessalonians 2:2",
+        "2 Thessalonians 2:3",
+        "2 Thessalonians 2:7",
+        "2 Thessalonians 3:10",
+        "2 Thessalonians 3:12"
+      ],
+      "points": [
+        {
+          "ref": "2 Thessalonians 1:4",
+          "words": "your perseverance and faith",
+          "cue": "He brags to other churches about how they are standing firm under persecution."
+        },
+        {
+          "ref": "2 Thessalonians 2:3",
+          "words": "until the rebellion occurs",
+          "cue": "Don't be fooled; a rebellion and a lawless figure must be revealed first."
+        },
+        {
+          "ref": "2 Thessalonians 2:7",
+          "words": "the one who now restrains it",
+          "cue": "A hidden lawlessness is already working, but something holds it back for now."
+        },
+        {
+          "ref": "2 Thessalonians 3:10",
+          "words": "unwilling to work, he shall not eat",
+          "cue": "The rule he gave in person: whoever refuses to work should not be fed."
+        }
+      ],
+      "contrast": {
+        "here": "2 Thessalonians 2:2",
+        "other": "1 Thessalonians 5:2",
+        "shared": "the Day of the Lord",
+        "distinct": "a message or letter falsely claims it has already come",
+        "wait": "Wait if only the day is named, without mention of alarm, a false letter, or a thief."
+      },
+      "origin": "claude-fable-5-2"
+    },
+    {
+      "book": "1 Timothy",
+      "summary": "Instructions to a young leader left at Ephesus to stop false doctrines, covering prayer for everyone, the character required of overseers and deacons, setting an example despite youth, honoring true widows, and the danger of loving money.",
+      "spoken": [
+        "The one where the young man was told to stay back in Ephesus and correct wrong teaching, with the full list for overseer and deacons, and that warning about loving money.",
+        "A mentor's instructions for running a church: pray for everyone, choose leaders who are above reproach, honor real widows, and don't let anyone look down on you for being young."
+      ],
+      "anchors": [
+        "1 Timothy 1:3",
+        "1 Timothy 2:1",
+        "1 Timothy 3:2",
+        "1 Timothy 3:8",
+        "1 Timothy 4:12",
+        "1 Timothy 5:3",
+        "1 Timothy 6:10"
+      ],
+      "points": [
+        {
+          "ref": "1 Timothy 1:3",
+          "words": "stay on at Ephesus",
+          "cue": "He was asked to remain in that city and stop certain men teaching error."
+        },
+        {
+          "ref": "1 Timothy 3:2",
+          "words": "the husband of but one wife",
+          "cue": "The list for an overseer: blameless, one wife, self-controlled, hospitable, and able to teach."
+        },
+        {
+          "ref": "1 Timothy 4:12",
+          "words": "Let no one despise your youth",
+          "cue": "Being young is no excuse; be the example in speech, conduct, love, faith, and purity."
+        },
+        {
+          "ref": "1 Timothy 6:10",
+          "words": "the love of money is the root",
+          "cue": "Craving wealth has pulled some from the faith and pierced them with many sorrows."
+        }
+      ],
+      "contrast": {
+        "here": "1 Timothy 3:2",
+        "other": "Titus 1:5",
+        "shared": "choosing qualified church leaders",
+        "distinct": "a character list for an overseer, including hospitable and able to teach",
+        "wait": "Wait to hear whether the preacher names Ephesus or Crete, or mentions deacons."
+      },
+      "origin": "claude-fable-5-2"
+    },
+    {
+      "book": "2 Timothy",
+      "summary": "A personal charge recalling the faith of Lois and Eunice, urging courage instead of fear, passing teaching on to faithful men, handling God-breathed Scripture accurately, and preaching in every season, from a writer who has finished his race and asks for his cloak and parchments.",
+      "spoken": [
+        "That letter where he remembered the faith of the grandmother and the mother, said God did not give us spirit of fear, and declared he has fought the good fight.",
+        "A farewell-sounding note: pass the teaching on to reliable people, handle the word accurately, preach whether it's convenient or not, and please bring my cloak and the parchments."
+      ],
+      "anchors": [
+        "2 Timothy 1:5",
+        "2 Timothy 1:7",
+        "2 Timothy 2:2",
+        "2 Timothy 2:15",
+        "2 Timothy 3:16",
+        "2 Timothy 4:2",
+        "2 Timothy 4:7",
+        "2 Timothy 4:13"
+      ],
+      "points": [
+        {
+          "ref": "2 Timothy 1:5",
+          "words": "your grandmother Lois and your mother",
+          "cue": "Sincere faith lived first in his grandmother, then his mother, and now in him."
+        },
+        {
+          "ref": "2 Timothy 2:15",
+          "words": "an unashamed workman who accurately handles",
+          "cue": "Be a worker God approves, with no shame, treating the word of truth correctly."
+        },
+        {
+          "ref": "2 Timothy 3:16",
+          "words": "All Scripture is God-breathed",
+          "cue": "Every scripture comes from God's breath and is useful for teaching, correcting, and training."
+        },
+        {
+          "ref": "2 Timothy 4:7",
+          "words": "I have finished the race",
+          "cue": "He looks back and says the fight is fought and the faith kept."
+        }
+      ],
+      "contrast": {
+        "here": "2 Timothy 4:2",
+        "other": "Titus 2:1",
+        "shared": "a charge to keep teaching rightly",
+        "distinct": "preach the word in season and out of season, with patient rebuke",
+        "wait": "Wait if the preacher only says to teach sound doctrine, without mentioning seasons or readiness."
+      },
+      "origin": "claude-fable-5-2"
+    },
+    {
+      "book": "Titus",
+      "summary": "Directions to a helper left in Crete to set things in order and appoint elders who hold to sound teaching, grounded in the grace of God that has appeared, salvation by mercy and not righteous deeds, and believers devoting themselves to good deeds.",
+      "spoken": [
+        "The one where he left his helper in Crete to finish the remaining work and put elders in every town, and said it is mercy that saved us, not our deeds.",
+        "A short set of orders about sound teaching: appoint elders, answer those who contradict, remember grace has appeared for everyone, and make sure believers devote themselves to good deeds."
+      ],
+      "anchors": [
+        "Titus 1:5",
+        "Titus 1:9",
+        "Titus 2:1",
+        "Titus 2:11",
+        "Titus 3:5",
+        "Titus 3:8"
+      ],
+      "points": [
+        {
+          "ref": "Titus 1:5",
+          "words": "appoint elders in every town",
+          "cue": "He was left behind to finish what was undone and install leaders town by town."
+        },
+        {
+          "ref": "Titus 1:9",
+          "words": "refute those who contradict it",
+          "cue": "A leader must grip the trusted message, encourage with it, and answer those opposing it."
+        },
+        {
+          "ref": "Titus 2:11",
+          "words": "the grace of God has appeared",
+          "cue": "God's grace has shown up, carrying salvation for all people."
+        },
+        {
+          "ref": "Titus 3:5",
+          "words": "the washing of new birth",
+          "cue": "We were rescued by mercy, not by our good record, through a washing and renewal."
+        }
+      ],
+      "contrast": {
+        "here": "Titus 3:5",
+        "other": "James 2:17",
+        "shared": "how faith and deeds relate",
+        "distinct": "saved by mercy, not righteous deeds, through washing of new birth and the Spirit's renewal",
+        "wait": "Wait to hear whether the stress is on mercy saving us or on faith being dead without action."
+      },
+      "origin": "claude-fable-5-2"
+    },
+    {
+      "book": "Philemon",
+      "summary": "A prisoner's personal appeal to a beloved fellow worker on behalf of Onesimus, asking that he be regarded no longer as a slave but as a beloved brother, offering to cover any debt, and expressing confidence of even more than was asked.",
+      "spoken": [
+        "That personal letter where he was begging one man to see his slave as a beloved brother now, and said if he owes you anything, put it on my account.",
+        "A prisoner writes on behalf of someone he calls his child, born to him in chains, offering to cover any debt and trusting his friend will do even more."
+      ],
+      "anchors": [
+        "Philemon 1:1",
+        "Philemon 1:10",
+        "Philemon 1:16",
+        "Philemon 1:18",
+        "Philemon 1:21"
+      ],
+      "points": [
+        {
+          "ref": "Philemon 1:10",
+          "words": "whose father I became",
+          "cue": "He pleads for a man he calls his own child, gained while he was chained."
+        },
+        {
+          "ref": "Philemon 1:16",
+          "words": "no longer as a slave",
+          "cue": "The man's standing changes from slave to a dearly loved brother."
+        },
+        {
+          "ref": "Philemon 1:18",
+          "words": "charge it to my account",
+          "cue": "Whatever wrong or debt there is, the writer says to bill him instead."
+        },
+        {
+          "ref": "Philemon 1:21",
+          "words": "even more than I ask",
+          "cue": "He writes sure of obedience, expecting his friend to go beyond the request."
+        }
+      ],
+      "contrast": {
+        "here": "Philemon 1:10",
+        "other": "1 Thessalonians 2:7",
+        "shared": "the writer speaking as a parent to those he cares for",
+        "distinct": "he became father to one named man, Onesimus, while in chains",
+        "wait": "Wait to hear whether the parental picture is about one person or a whole congregation."
+      },
+      "origin": "claude-fable-5-2"
+    },
+    {
+      "book": "Hebrews",
+      "summary": "God who once spoke through prophets has now spoken by His Son, Jesus the great high priest forever in the order of Melchizedek, whose oath and one sacrifice guarantee a better covenant, so believers approach the throne of grace, hold their hope as an anchor, and run by faith with endurance.",
+      "spoken": [
+        "That one that keeps saying Jesus is our great high priest who offered one sacrifice for all time and sat down at God's right hand, so we can come with confidence for mercy.",
+        "It starts with God speaking through prophets and then by His Son, spends a long time on Melchizedek and a better covenant, says what faith is, and urges us to run the race."
+      ],
+      "anchors": [
+        "Hebrews 1:1",
+        "Hebrews 1:2",
+        "Hebrews 4:14",
+        "Hebrews 4:16",
+        "Hebrews 6:19",
+        "Hebrews 7:1",
+        "Hebrews 7:2",
+        "Hebrews 7:7",
+        "Hebrews 7:9",
+        "Hebrews 7:10",
+        "Hebrews 7:12",
+        "Hebrews 7:17",
+        "Hebrews 7:21",
+        "Hebrews 7:22",
+        "Hebrews 7:25",
+        "Hebrews 8:11",
+        "Hebrews 10:12",
+        "Hebrews 11:1",
+        "Hebrews 12:1",
+        "Hebrews 13:25"
+      ],
+      "points": [
+        {
+          "ref": "Hebrews 4:16",
+          "words": "approach the throne of grace",
+          "cue": "Come with confidence to receive mercy and find help in time of need."
+        },
+        {
+          "ref": "Hebrews 7:9",
+          "words": "paid the tenth through Abraham",
+          "cue": "The tribe that collects tithes is said to have given one through its ancestor."
+        },
+        {
+          "ref": "Hebrews 11:1",
+          "words": "assurance of what we hope for",
+          "cue": "Faith described as being sure of things hoped for and things not seen."
+        },
+        {
+          "ref": "Hebrews 12:1",
+          "words": "great cloud of witnesses",
+          "cue": "With so many witnesses around us, drop every weight and run with endurance."
+        }
+      ],
+      "contrast": {
+        "here": "Hebrews 7:1",
+        "other": "Genesis 14:18",
+        "shared": "Melchizedek, king of Salem and priest of God Most High",
+        "distinct": "he meets Abraham returning from the slaughter of the kings and blesses him",
+        "wait": "Wait to hear whether bread and wine are brought out or the preacher moves on to name meanings, Levi and a changed priesthood."
+      },
+      "origin": "claude-fable-5-2"
+    },
+    {
+      "book": "James",
+      "summary": "Practical counsel to count trials as joy, ask God for wisdom, do the word and not only hear it, avoid favoritism, see that faith without action is dead, watch the small but fiery tongue, draw near to God, and call the elders to pray for the sick.",
+      "spoken": [
+        "The one that says faith without action is dead, that you should not just be hearing the word without doing it, and that the tongue is small but can burn a forest.",
+        "Practical, blunt advice: count trials as joy, ask God for wisdom, show no favoritism, draw near to God, and call the elders to pray and anoint the sick with oil."
+      ],
+      "anchors": [
+        "James 1:2",
+        "James 1:5",
+        "James 1:22",
+        "James 2:1",
+        "James 2:17",
+        "James 3:5",
+        "James 4:8",
+        "James 5:14"
+      ],
+      "points": [
+        {
+          "ref": "James 1:2",
+          "words": "trials of many kinds",
+          "cue": "When all sorts of hardship meet you, he says to treat it as pure joy."
+        },
+        {
+          "ref": "James 1:22",
+          "words": "Be doers of the word",
+          "cue": "Listening alone is self-deception; the message must actually be put into practice."
+        },
+        {
+          "ref": "James 3:5",
+          "words": "small a spark sets a great forest",
+          "cue": "A tiny body part boasts big, like a little flame burning down whole woods."
+        },
+        {
+          "ref": "James 5:14",
+          "words": "anoint him with oil",
+          "cue": "Anyone ill should send for the church elders to pray and apply oil."
+        }
+      ],
+      "contrast": {
+        "here": "James 2:17",
+        "other": "Titus 3:8",
+        "shared": "believers must show good deeds",
+        "distinct": "faith by itself, without action, is called dead",
+        "wait": "Wait to hear whether faith is called dead or believers are simply urged to devote themselves to good deeds."
+      },
+      "origin": "claude-fable-5-2"
+    },
+    {
+      "book": "1 Peter",
+      "summary": "A letter of living hope through Christ's resurrection, where faith proven more precious than gold, believers built as living stones into a royal priesthood, and suffering shared with Christ lead to casting all anxiety on a God who cares.",
+      "spoken": [
+        "You know that letter telling suffering brethren that their faith is costlier than gold sef, that we are living stones and royal priesthood, so carry all your worries and drop them with God.",
+        "It's the letter about being born again into a living hope, being ready to explain that hope gently to anyone who asks, and being glad even when you suffer alongside Christ."
+      ],
+      "anchors": [
+        "1 Peter 1:3",
+        "1 Peter 1:7",
+        "1 Peter 2:5",
+        "1 Peter 2:9",
+        "1 Peter 2:24",
+        "1 Peter 3:15",
+        "1 Peter 4:13",
+        "1 Peter 5:7"
+      ],
+      "points": [
+        {
+          "ref": "1 Peter 1:7",
+          "words": "more precious than gold",
+          "cue": "Faith that has been tested is worth more than gold that passes through fire"
+        },
+        {
+          "ref": "1 Peter 2:9",
+          "words": "a royal priesthood, a holy nation",
+          "cue": "Believers described as a chosen people called out of darkness into marvelous light"
+        },
+        {
+          "ref": "1 Peter 2:24",
+          "words": "bore our sins in His body",
+          "cue": "He carried our sins on the tree and by His stripes we are healed"
+        },
+        {
+          "ref": "1 Peter 5:7",
+          "words": "Cast all your anxiety on Him",
+          "cue": "Throw every worry onto God because He cares for you"
+        }
+      ],
+      "contrast": {
+        "here": "1 Peter 2:5",
+        "other": "Jude 1:20",
+        "shared": "believers being built up in holiness",
+        "distinct": "living stones built into a spiritual house and holy priesthood offering sacrifices",
+        "wait": "Wait when only 'being built up' is said, until stones and priesthood or praying in the Holy Spirit is mentioned"
+      },
+      "origin": "claude-fable-5-2"
+    },
+    {
+      "book": "2 Peter",
+      "summary": "A letter urging believers to add virtue and knowledge to faith, resting on eyewitness testimony and Spirit-carried prophecy, while warning of false teachers and last-days scoffers and explaining the Lord's patience before His Day comes like a thief.",
+      "spoken": [
+        "This one warns that false teachers will enter among us quietly-quietly, mockers will be laughing in the last days, but God is not slow; He is just being patient with us.",
+        "This letter says 'we didn't follow clever made-up stories, we saw His majesty ourselves', tells you to keep adding to your faith, and says the heavens will vanish with a roar."
+      ],
+      "anchors": [
+        "2 Peter 1:5",
+        "2 Peter 1:16",
+        "2 Peter 1:21",
+        "2 Peter 2:1",
+        "2 Peter 3:3",
+        "2 Peter 3:9",
+        "2 Peter 3:10"
+      ],
+      "points": [
+        {
+          "ref": "2 Peter 1:16",
+          "words": "we were eyewitnesses of His majesty",
+          "cue": "Not clever invented stories; the writers personally saw His majesty"
+        },
+        {
+          "ref": "2 Peter 2:1",
+          "words": "secretly introduce destructive heresies",
+          "cue": "False teachers will quietly bring in ruinous teaching and deny the Master who bought them"
+        },
+        {
+          "ref": "2 Peter 3:9",
+          "words": "not wanting anyone to perish",
+          "cue": "God is not delaying His promise; He is patiently waiting for everyone to repent"
+        },
+        {
+          "ref": "2 Peter 3:10",
+          "words": "will come like a thief",
+          "cue": "That day arrives unannounced like a burglar, and the heavens vanish with a roar"
+        }
+      ],
+      "contrast": {
+        "here": "2 Peter 3:10",
+        "other": "Revelation 21:1",
+        "shared": "the present heavens and earth passing away",
+        "distinct": "the Day of the Lord coming like a thief, with a roar and elements destroyed by fire",
+        "wait": "Wait when only the heavens passing away is mentioned, until thief and fire or a new heaven, new earth and no sea is described"
+      },
+      "origin": "claude-fable-5-2"
+    },
+    {
+      "book": "1 John",
+      "summary": "A letter from those who heard, saw and touched the Word of life, promising forgiveness to those who confess and an advocate before the Father, and calling for love in action, testing of spirits, and assurance of eternal life.",
+      "spoken": [
+        "The writer is calling us 'my little children', saying love is not by mouth but by action, and that we should not just believe every spirit anyhow; test them first.",
+        "It opens with someone who heard, saw and touched the Word of life, promises forgiveness if we confess, says God is love, and wants believers sure they have eternal life."
+      ],
+      "anchors": [
+        "1 John 1:1",
+        "1 John 1:9",
+        "1 John 2:1",
+        "1 John 3:18",
+        "1 John 4:1",
+        "1 John 4:8",
+        "1 John 5:13"
+      ],
+      "points": [
+        {
+          "ref": "1 John 1:9",
+          "words": "faithful and just to forgive us",
+          "cue": "Admit your sins and He will forgive and cleanse from all unrighteousness"
+        },
+        {
+          "ref": "1 John 3:18",
+          "words": "but in action and truth",
+          "cue": "Love should be shown by what we do, not just by talking"
+        },
+        {
+          "ref": "1 John 4:8",
+          "words": "because God is love",
+          "cue": "Anyone who does not love does not know God, whose nature is love"
+        },
+        {
+          "ref": "1 John 5:13",
+          "words": "know that you have eternal life",
+          "cue": "Written so that believers in the Son of God can be sure of eternal life"
+        }
+      ],
+      "contrast": {
+        "here": "1 John 4:1",
+        "other": "2 John 1:7",
+        "shared": "many deceptive voices have gone out into the world",
+        "distinct": "false prophets, with a command to test the spirits to see whether they are from God",
+        "wait": "Wait when only 'many have gone out into the world' is said, until testing spirits or denying Christ's coming in the flesh is mentioned"
+      },
+      "origin": "claude-fable-5-2"
+    },
+    {
+      "book": "2 John",
+      "summary": "A letter from the elder to a chosen lady and her children, urging the commandment held from the beginning to love one another, warning against deceivers who refuse to confess Jesus Christ coming in the flesh, and hoping to speak face to face.",
+      "spoken": [
+        "It is the letter the elder wrote to one chosen lady and her children: love one another, and if anybody brings different teaching, don't even welcome him inside your house.",
+        "The writer warns about deceivers who deny Jesus came in the flesh, then sets aside paper and ink, hoping instead to visit and talk face to face."
+      ],
+      "anchors": [
+        "2 John 1:1",
+        "2 John 1:5",
+        "2 John 1:7",
+        "2 John 1:10",
+        "2 John 1:12"
+      ],
+      "points": [
+        {
+          "ref": "2 John 1:5",
+          "words": "not as a new commandment",
+          "cue": "An old instruction held from the beginning: love one another"
+        },
+        {
+          "ref": "2 John 1:7",
+          "words": "the deceiver and the antichrist",
+          "cue": "Many deceivers have gone out refusing to confess Jesus Christ coming in the flesh"
+        },
+        {
+          "ref": "2 John 1:10",
+          "words": "do not receive him into your home",
+          "cue": "Do not host or even greet anyone who arrives without this teaching"
+        },
+        {
+          "ref": "2 John 1:12",
+          "words": "with paper and ink",
+          "cue": "Much more to say, but better in person than written with paper and ink"
+        }
+      ],
+      "contrast": {
+        "here": "2 John 1:1",
+        "other": "3 John 1:1",
+        "shared": "the elder greeting someone loved in the truth",
+        "distinct": "addressed to the chosen lady and her children, loved by all who know the truth",
+        "wait": "Wait when only 'the elder' and 'love in the truth' are said, until the recipient is a lady or Gaius"
+      },
+      "origin": "claude-fable-5-2"
+    },
+    {
+      "book": "3 John",
+      "summary": "A letter from the elder to the beloved Gaius, rejoicing over children walking in the truth, urging support for fellow workers for the truth, naming Diotrephes who loves to be first, and commending Demetrius for his good testimony.",
+      "spoken": [
+        "That letter to Gaius where the elder is reporting one man who likes to be first and won't take instruction, but another man, everybody is giving good testimony about him.",
+        "A personal note to a dear friend saying nothing brings more joy than hearing the children are walking in the truth, and that we should support those working for the truth."
+      ],
+      "anchors": [
+        "3 John 1:1",
+        "3 John 1:4",
+        "3 John 1:8",
+        "3 John 1:9",
+        "3 John 1:12"
+      ],
+      "points": [
+        {
+          "ref": "3 John 1:1",
+          "words": "To the beloved Gaius",
+          "cue": "The elder greets a beloved man by name, loved in the truth"
+        },
+        {
+          "ref": "3 John 1:8",
+          "words": "fellow workers for the truth",
+          "cue": "We should support such men and so become partners working for the truth"
+        },
+        {
+          "ref": "3 John 1:9",
+          "words": "Diotrephes, who loves to be first",
+          "cue": "A man who loves being number one refuses to accept the elder's instruction"
+        },
+        {
+          "ref": "3 John 1:12",
+          "words": "Demetrius has received a good testimony",
+          "cue": "A man everyone speaks well of, and even the truth itself vouches for him"
+        }
+      ],
+      "contrast": {
+        "here": "3 John 1:4",
+        "other": "2 John 1:12",
+        "shared": "the elder speaking about joy",
+        "distinct": "no greater joy than hearing that the children are walking in the truth",
+        "wait": "Wait when only the writer's joy is mentioned, until children walking in truth or a face-to-face visit is described"
+      },
+      "origin": "claude-fable-5-2"
+    },
+    {
+      "book": "Jude",
+      "summary": "A letter urging believers to contend earnestly for the faith against ungodly men who crept in unnoticed, recalling Michael's dispute with the devil and Enoch's prophecy, and pointing to praying in the Holy Spirit and the One able to keep them from stumbling.",
+      "spoken": [
+        "The writer wanted to write about salvation but changed to say we must fight for the faith, because some people have entered unnoticed, turning God's grace to licence for immorality.",
+        "It mentions the archangel Michael arguing with the devil over Moses' body, quotes Enoch about the Lord coming with His holy ones, and praises the One who keeps you from stumbling."
+      ],
+      "anchors": [
+        "Jude 1:3",
+        "Jude 1:4",
+        "Jude 1:9",
+        "Jude 1:14",
+        "Jude 1:20",
+        "Jude 1:24"
+      ],
+      "points": [
+        {
+          "ref": "Jude 1:3",
+          "words": "contend earnestly for the faith",
+          "cue": "Planned to write about shared salvation but instead urged fighting hard for the faith"
+        },
+        {
+          "ref": "Jude 1:9",
+          "words": "the body of Moses",
+          "cue": "An archangel arguing with the devil over Moses' body simply said the Lord rebuke you"
+        },
+        {
+          "ref": "Jude 1:14",
+          "words": "Enoch, the seventh from Adam",
+          "cue": "An ancient figure, seventh in line from Adam, prophesied the Lord coming with countless holy ones"
+        },
+        {
+          "ref": "Jude 1:24",
+          "words": "to keep you from stumbling",
+          "cue": "Praise to the One able to keep you from falling and present you unblemished"
+        }
+      ],
+      "contrast": {
+        "here": "Jude 1:4",
+        "other": "2 Peter 2:1",
+        "shared": "intruders slipping in secretly and denying the Master",
+        "distinct": "men who crept in unnoticed, turning God's grace into a license for immorality",
+        "wait": "Wait when only secret intruders denying the Master are mentioned, until grace turned to license or false teachers with destructive heresies is said"
+      },
+      "origin": "claude-fable-5-2"
+    },
+    {
+      "book": "Revelation",
+      "summary": "A vision received on Patmos of seven churches as lampstands, a throne in heaven, the slain Lamb opening seven seals, the dragon hurled down and the beast's number, along with judgment from open books, a new heaven and earth, and the promise 'I am coming soon'.",
+      "spoken": [
+        "Somebody on Patmos island saw seven golden lampstands, a throne in heaven, a Lamb looking like it was slain opening seven seals, and the beast with that number, six-six-six.",
+        "It's the vision where a dragon gets thrown down, the dead stand before a throne with books open, and then there's a new heaven and earth with no more tears or death."
+      ],
+      "anchors": [
+        "Revelation 1:9",
+        "Revelation 1:20",
+        "Revelation 4:2",
+        "Revelation 5:5",
+        "Revelation 5:6",
+        "Revelation 6:1",
+        "Revelation 12:9",
+        "Revelation 13:18",
+        "Revelation 20:12",
+        "Revelation 21:1",
+        "Revelation 21:4",
+        "Revelation 22:20"
+      ],
+      "points": [
+        {
+          "ref": "Revelation 1:20",
+          "words": "the seven golden lampstands",
+          "cue": "Seven stars in His right hand are angels; seven lampstands are seven churches"
+        },
+        {
+          "ref": "Revelation 5:5",
+          "words": "the Lion of the tribe of Judah",
+          "cue": "Told not to weep because the Lion has triumphed to open the sealed scroll"
+        },
+        {
+          "ref": "Revelation 13:18",
+          "words": "calculate the number of the beast",
+          "cue": "A call for wisdom to calculate a man's number, six hundred sixty-six"
+        },
+        {
+          "ref": "Revelation 21:4",
+          "words": "wipe away every tear from their eyes",
+          "cue": "Every tear wiped away, with no more death, mourning, crying or pain"
+        }
+      ],
+      "contrast": {
+        "here": "Revelation 22:20",
+        "other": "Jude 1:14",
+        "shared": "the Lord is coming",
+        "distinct": "the one testifying says 'Yes, I am coming soon', answered with 'Amen. Come, Lord Jesus!'",
+        "wait": "Wait when only the Lord's coming is mentioned, until 'coming soon' with Amen or Enoch and myriads of holy ones is said"
+      },
+      "origin": "claude-fable-5-2"
+    }
+  ],
+  "reviewed": [
+    {
+      "ref": "Hebrews",
+      "summary": "Hebrews presents Jesus, the Son by whom God has now spoken, as the great high priest in the order of Melchizedek who offered one sacrifice for sins, sat down at God's right hand and mediates a better covenant.",
+      "spoken": [
+        "There's a whole letter that keeps coming back to one thing: Jesus is our great high priest. He offered one sacrifice for sins, and then He sat down at the right hand of God.",
+        "You see, in those days God spoke to our fathers through the prophets. Now He has spoken to us by His Son. And this same Son is our high priest, the one mediating a better covenant."
+      ]
+    },
+    {
+      "ref": "Hebrews",
+      "summary": "Hebrews repeatedly calls its readers to respond: hold firmly to what they profess, approach the throne of grace with confidence, keep the hope that anchors the soul, and run with endurance with their eyes fixed on Jesus, with faith described as assurance of what is hoped for.",
+      "spoken": [
+        "This is the letter that keeps saying 'let us'. Let us hold firmly. Let us come to the throne of grace with confidence. Let us run the race with endurance and keep our eyes on Jesus.",
+        "Don't let go of what you are confessing. This hope we have is like an anchor for the soul. So drop every load weighing you down and run the race set before you, with your eyes on Jesus."
+      ]
+    },
+    {
+      "ref": "Hebrews 7",
+      "summary": "The writer shows Melchizedek’s greatness through the blessing and Abraham’s tenth, counts Levi as paying through Abraham, asks why another priest from Judah was needed if the Levitical priesthood could bring perfection, and explains how the oath makes Jesus the guarantee of a better covenant and His enduring life enables Him to save and intercede.",
+      "spoken": [
+        "Follow the reasoning. The one who blesses is greater than the one who is blessed, and Abraham gave this man a tenth. So if the old priesthood could have made things perfect, why would another priest be needed? God's oath makes Jesus the guarantee of a better covenant. He can save completely those who come to God through Him because He lives to intercede for them.",
+        "See how the writer is arguing it. Abraham himself paid the tenth and received a blessing, and it is the greater person that blesses the lesser one. So if Levi's priesthood was enough, why did God still bring another priest? This one, God swore concerning Him, and He is alive forever, interceding for all of us that come to God through Him."
+      ]
+    },
+    {
+      "ref": "Genesis 14:18-20",
+      "summary": "Melchizedek, king of Salem and priest of God Most High, brings out bread and wine, blesses Abram and praises God for delivering Abram’s enemies into his hand, and Abram gives Melchizedek a tenth of everything.",
+      "spoken": [
+        "This king of Salem, a priest of God Most High, came out with bread and wine and blessed Abram. He said God Most High had delivered Abram’s enemies into his hand. Then Abram gave that priest a tenth of everything.",
+        "See what Melchizedek did. He brought out bread and wine and blessed Abram. He said it was God Most High that delivered Abram’s enemies into his hand. Then Abram gave him a tenth of everything."
+      ]
+    },
+    {
+      "ref": "Psalms 110:4",
+      "summary": "The LORD swears, and will not change His mind, that the one He addresses is a priest forever in the order of Melchizedek.",
+      "spoken": [
+        "The LORD has sworn it and He will not take it back: you are a priest forever, in the order of Melchizedek.",
+        "God has sworn it, and He is not changing His mind on this matter. He said you are a priest forever in the order of Melchizedek."
+      ]
+    },
+    {
+      "ref": "Hebrews 7:2",
+      "summary": "Abraham gave Melchizedek a tenth of everything, and the writer explains the king's titles: his name means king of righteousness, and king of Salem means king of peace.",
+      "spoken": [
+        "Look at what his name means. First, king of righteousness. And then king of Salem, which means king of peace.",
+        "Do you know what that man's name means? King of righteousness. And when they call him king of Salem, what does that one mean? King of peace."
+      ]
+    },
+    {
+      "ref": "Hebrews 7:9-10",
+      "summary": "Levi, who collects the tenth, in a sense paid it through Abraham, because he was still in his ancestor when Melchizedek met Abraham.",
+      "spoken": [
+        "In a manner of speaking, even Levi paid the tenth. He's the one who collects it, but he was still in his ancestor when Abraham met Melchizedek, so he paid through Abraham.",
+        "Even Levi himself, the one collecting tithe, paid it too, so to speak. How did he pay it? Through Abraham. When Melchizedek met Abraham, Levi was still inside his forefather."
+      ]
+    },
+    {
+      "ref": "Hebrews 7:12-14",
+      "summary": "A change of priesthood requires a change of law, because the one spoken of belongs to a different tribe: our Lord descended from Judah, a tribe from which no one served at the altar and about which Moses said nothing concerning priests.",
+      "spoken": [
+        "If you change the priesthood, you have to change the law too. Our Lord came from Judah, and nobody from that tribe ever served at the altar. Moses said nothing about priests from there.",
+        "Our Lord is not from the priests' tribe at all. He came out of Judah, and from Judah nobody has ever served at the altar. Moses did not talk about priests from that side. So once the priesthood has changed, the law too must change."
+      ]
+    },
+    {
+      "ref": "Hebrews 7:24-25",
+      "summary": "Because Jesus lives forever He has a permanent priesthood, so He is able to save completely those who draw near to God through Him, since He always lives to intercede for them.",
+      "spoken": [
+        "He's alive forever, so His priesthood is permanent. That's why He can save completely everyone who comes to God through Him. He is always living to intercede for them.",
+        "Jesus is alive forevermore, so that priesthood is permanently His own. That is why anybody that comes to God through Him, He is able to save that person completely. Even now as I'm talking, He is there interceding for us."
+      ]
+    }
+  ]
+}

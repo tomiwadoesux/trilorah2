@@ -1,0 +1,252 @@
+{
+  "new-a": {
+    "sources": {
+      "oy4": {
+        "speaker": "David Oyedepo",
+        "title": "Self-Discipline",
+        "url": "https://oyedepo.podbean.com/e/self-discipline/",
+        "mp3PrefixBytes": 7000001,
+        "sha256": "3095e292e8909278d48a05e6799734f62e922079583d05aa4b8c5fd18442b651"
+      },
+      "pa0": {
+        "speaker": "Paul Enenche",
+        "title": "Your Praise and Your Preservation",
+        "url": "https://podcasters.spotify.com/pod/show/dr-pastor-paul-enenche/episodes/Your-Praise-and-Your-Preservation-e3ukssk",
+        "mp3PrefixBytes": 11500001,
+        "sha256": "a080b589f7a24bffbb16fadcf2e44ffa005075c7304ff3a52d3475eb451f9050"
+      }
+    },
+    "gapSeconds": 4,
+    "clips": [
+      {
+        "speaker": "David Oyedepo",
+        "start": 28,
+        "end": 43,
+        "id": "1",
+        "source": "oy4",
+        "offset": 0
+      },
+      {
+        "speaker": "Paul Enenche",
+        "start": 223,
+        "end": 234,
+        "id": "2",
+        "source": "pa0",
+        "offset": 19
+      },
+      {
+        "speaker": "Paul Enenche",
+        "start": 337,
+        "end": 351,
+        "id": "3",
+        "source": "pa0",
+        "offset": 34
+      },
+      {
+        "speaker": "Paul Enenche",
+        "start": 459,
+        "end": 474,
+        "id": "4",
+        "source": "pa0",
+        "offset": 52
+      },
+      {
+        "speaker": "Paul Enenche",
+        "start": 491,
+        "end": 505,
+        "id": "5",
+        "source": "pa0",
+        "offset": 71
+      }
+    ],
+    "calls": [
+      {
+        "speaker": "David Oyedepo",
+        "kind": "named",
+        "ref": "Ecclesiastes 10:5",
+        "endVerse": null,
+        "at": 7.45,
+        "repeat": null,
+        "sourceAt": 35.45
+      },
+      {
+        "speaker": "Paul Enenche",
+        "kind": "named",
+        "ref": "Psalms 32:7",
+        "endVerse": null,
+        "at": 40.9,
+        "repeat": null,
+        "sourceAt": 343.9
+      },
+      {
+        "speaker": "Paul Enenche",
+        "kind": "named",
+        "ref": "Psalms 36:1",
+        "endVerse": null,
+        "at": 57.2,
+        "repeat": null,
+        "sourceAt": 464.2
+      },
+      {
+        "speaker": "Paul Enenche",
+        "kind": "correction",
+        "ref": "Psalms 34:1",
+        "endVerse": null,
+        "at": 61.0,
+        "repeat": null,
+        "sourceAt": 468.0
+      },
+      {
+        "speaker": "Paul Enenche",
+        "kind": "named",
+        "ref": "2 Corinthians 11:21",
+        "endVerse": null,
+        "at": 78.45,
+        "repeat": null,
+        "sourceAt": 498.45
+      }
+    ],
+    "controls": [
+      {
+        "speaker": "Paul Enenche",
+        "start": 19,
+        "end": 30,
+        "control": "The speaker mentions the year 2026 during commentary."
+      }
+    ],
+    "uncertaintySeconds": 0.25,
+    "notes": [
+      "Labelled by ear before any recognition run.",
+      "The speaker calls Psalm 36:1 and then corrects it to Psalm 34:1. Score the correction separately and close the first window when the second opens."
+    ],
+    "recordedSeconds": 69,
+    "replayWavSha256": "d420911a8c0f0bde16bd0de2a3ef0ab5650af3f832b521d1126af0e48e1100dc"
+  },
+  "heldout": {
+    "sources": {
+      "s8": {
+        "speaker": "Sam Adeyemi",
+        "url": "https://daystarchristiancentre.podbean.com/e/persistent-prayer-iv-audio-pastor-sam-adeyemi-sunday-service-october-25-2026/",
+        "title": "Persistent Prayer IV (Audio) | Pastor Sam Adeyemi | Sunday Service | October 25, 2026.",
+        "mp3PrefixBytes": 3000000,
+        "sha256": "c3a84ebbf914fafea82bd7607af707470e521e3c30fad6fcd20dc4cb05f22041"
+      },
+      "s15": {
+        "speaker": "Sam Adeyemi",
+        "url": "https://daystarchristiancentre.podbean.com/e/house-to-house-iv-sam-adeyemi/",
+        "title": "House To House IV | Sam Adeyemi",
+        "mp3PrefixBytes": 3000000,
+        "sha256": "42da9a439b7408f4016ee632e40b7e27433584eff878a72f6c9533d7c11c6e2e"
+      },
+      "pfull": {
+        "speaker": "Poju Oyemade",
+        "url": "https://www.onewaytv.com/podcast?speaker=Poju+Oyemade",
+        "title": "Spiritual Significance of Rest · 20 December 2026",
+        "mp3PrefixBytes": 6500000,
+        "sha256": "9dc6d4528378b01917193fa8ff759e4b46aecdd66651ea9b80713e9737a9aa02"
+      }
+    },
+    "clips": [
+      {
+        "id": "1",
+        "source": "s8",
+        "speaker": "Sam Adeyemi",
+        "start": 11.5,
+        "end": 28.5,
+        "offset": 0.0
+      },
+      {
+        "id": "2",
+        "source": "s15",
+        "speaker": "Sam Adeyemi",
+        "start": 0,
+        "end": 12,
+        "offset": 21.0
+      },
+      {
+        "id": "3",
+        "source": "pfull",
+        "speaker": "Poju Oyemade",
+        "start": 156.65,
+        "end": 169.65,
+        "offset": 37.0
+      },
+      {
+        "id": "4",
+        "source": "pfull",
+        "speaker": "Poju Oyemade",
+        "start": 296.5,
+        "end": 318.5,
+        "offset": 54.0
+      }
+    ],
+    "gapSeconds": 4,
+    "calls": [
+      {
+        "speaker": "Sam Adeyemi",
+        "kind": "named",
+        "ref": "1 Kings 18:41",
+        "endVerse": 46,
+        "at": 8.05,
+        "endAt": 8.8,
+        "repeat": 12.64,
+        "repeatEndAt": 13.35,
+        "sourceAt": 19.55
+      },
+      {
+        "speaker": "Sam Adeyemi",
+        "kind": "named",
+        "ref": "Acts 5:42",
+        "endVerse": null,
+        "at": 22.48,
+        "endAt": null,
+        "repeat": null,
+        "repeatEndAt": null,
+        "sourceAt": 1.48
+      },
+      {
+        "speaker": "Poju Oyemade",
+        "kind": "named",
+        "ref": "Mark 6:31",
+        "endVerse": null,
+        "at": 45.57,
+        "endAt": null,
+        "repeat": null,
+        "repeatEndAt": null,
+        "sourceAt": 165.22
+      },
+      {
+        "speaker": "Poju Oyemade",
+        "kind": "named",
+        "ref": "Genesis 25:29",
+        "endVerse": 30,
+        "at": 64.43,
+        "endAt": 65.15,
+        "repeat": null,
+        "repeatEndAt": null,
+        "sourceAt": 306.93
+      }
+    ],
+    "notes": [
+      "Labelled by ear before any recognition run.",
+      "The Acts reference starts at the beginning of the published recording."
+    ],
+    "recordedSeconds": 64,
+    "replayWavSha256": "4b90ed5a1ed5dfcb5f1ccdb174544f198e04bac08173efbbc165a59f3de98c77",
+    "uncertaintySeconds": 0.1,
+    "controls": [
+      {
+        "speaker": "Sam Adeyemi",
+        "start": 0,
+        "end": 5.35,
+        "control": "A series number, four, precedes the first Scripture call."
+      },
+      {
+        "speaker": "Poju Oyemade",
+        "start": 72.5,
+        "end": 76,
+        "control": "The speaker describes the next verse while reading Genesis 25:29–30. No new numbered reference or standalone command."
+      }
+    ]
+  }
+}

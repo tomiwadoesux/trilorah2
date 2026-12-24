@@ -1,0 +1,21 @@
+{
+  "description": "New synthetic pairs written for the 0.10 retrieval margin experiment. Both sentences follow the same Bible name. The second sentence describes a contemporary event, including some deliberate echoes. The expected chapter applies only to the first sentence. No audio or user data.",
+  "pairs": [
+    ["Abigail", "she loaded up bread and wine and hurried out to stop him from shedding blood", "she loaded bread and wine into the van before the morning service", "1 Samuel", 25],
+    ["David", "he secretly cut off a corner of the king's robe in the cave", "he hid in a cave during the hiking trip and tore his jacket on a rock", "1 Samuel", 24],
+    ["Ruth", "she picked up grain left behind by the harvesters to feed her mother in law", "she works on a farm and sends money home to her mother in law each month", "Ruth", 2],
+    ["Abraham", "when the visitors arrived he hurried to get a calf ready and stood under the tree while they ate", "he brought a whole meal out under the tree for the visiting missionaries", "Genesis", 18],
+    ["Elisha", "he threw a stick into the river and the borrowed iron axe head floated", "he borrowed an axe from his neighbor and lost it near the river during a camping trip", "2 Kings", 6],
+    ["Samuel", "he kept running to the old priest at night thinking the priest was calling him", "he kept waking up in the night because he thought his dad was calling him on the phone", "1 Samuel", 3],
+    ["Esther", "she went into the inner court without being summoned and the king held out the gold scepter", "she stood in the court for hours before the attorney called her inside", "Esther", 5],
+    ["Mary", "she was weeping near the empty tomb and mistook him for the gardener", "she stood crying at the grave while the gardener mowed the grass around her", "John", 20],
+    ["Moses", "he struck the rock twice with his staff and water came out for the whole congregation", "he hit a rock twice while drilling a well for the village and finally found water", "Numbers", 20],
+    ["Paul", "they were singing hymns in prison at midnight when the earthquake shook the place and the chains came loose", "he led a group singing hymns during a prison ministry visit and the inmates joined in", "Acts", 16],
+    ["Martha", "she told the Lord her brother would still be alive if he had arrived earlier", "she said her brother would still be alive if the ambulance had arrived a little earlier", "John", 11],
+    ["Peter", "an angel woke him up in the cell and the chains fell from his wrists", "he finally walked out of prison and his entire family was waiting outside with balloons", "Acts", 12],
+    ["Solomon", "he asked for a heart that could tell right from wrong instead of a long life and riches", "he was offered a much higher salary but he asked for more time with the family instead", "1 Kings", 3],
+    ["Joseph", "he asked the cupbearer to mention him to the king when he got his position back", "his brothers would not talk to him for years after the funeral because of the inheritance", "Genesis", 40],
+    ["Jonah", "he paid the fare and went down below deck to sleep as the storm raged", "he fell asleep on the ferry and woke up when the storm hit the coast", "Jonah", 1],
+    ["Daniel", "he asked for just vegetables and water for ten days instead of the royal food", "he drank only water and ate vegetables for ten days because his doctor changed his diet", "Daniel", 1]
+  ]
+}

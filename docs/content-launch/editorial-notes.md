@@ -85,15 +85,15 @@ Sources: [src/components/MicPicker.tsx](../../src/components/MicPicker.tsx), [sr
 
 **Question:** How do spoken references and quotations become scripture suggestions, and who controls projection?
 
-**Implemented task coverage:** `scripture.catch-and-project`, `scripture.recent-speech-search`, `scripture.phrase-topic-search`, `preacher.review-recognition`.
+**Implemented task coverage:** `speech.configure-language`, `speech.configure-engine`, `scripture.catch-and-project`, `scripture.recent-speech-search`, `scripture.phrase-topic-search`, `preacher.review-recognition`.
 
-**Evidence:** main.ts stages detections with manualOnly and rejects enabling auto mode. VerseDelivery blocks automatic promotion of scripture suggestions. QuoteMatcher indexes KJV/BSB wording. ScriptureCatches result selection directly publishes. Configured voice commands are a separate screen-control path.
+**Evidence:** main.ts stages detections with manualOnly and rejects enabling auto mode. VerseDelivery blocks automatic promotion of scripture suggestions. QuoteMatcher checks up to seven local English translations and waits on shared wording. The service Bible for display is resolved separately by versionForCatch. ScriptureCatches result selection directly publishes. Configured voice commands are a separate screen-control path.
 
-Sources: [electron/main.ts](../../electron/main.ts), [electron/engine/verseDelivery.ts](../../electron/engine/verseDelivery.ts), [electron/engine/quoteMatcher.ts](../../electron/engine/quoteMatcher.ts), [src/design/screens/ScriptureCatches.tsx](../../src/design/screens/ScriptureCatches.tsx).
+Sources: [electron/main.ts](../../electron/main.ts), [electron/engine/verseDelivery.ts](../../electron/engine/verseDelivery.ts), [electron/engine/quoteMatcher.ts](../../electron/engine/quoteMatcher.ts), [electron/engine/quoteWording.ts](../../electron/engine/quoteWording.ts), [src/design/screens/ScriptureCatches.tsx](../../src/design/screens/ScriptureCatches.tsx).
 
 **Visuals:**
 
-1. A real captured reference with the transcript clue and candidate reference visible. Caption the example and tested Bible translation. Proposed alt text: “A spoken Bible reference and its suggested passage in Trilorah.”
+1. A real captured reference with the transcript clue and candidate reference visible. Identify the translation read aloud and the translation in preview. Proposed alt text: “A spoken Bible reference and its suggested passage in Trilorah.”
 2. Two frames from the same test: candidate in preview, then the chosen verse live after the operator press. A short captioned clip is preferable if available. Proposed alt text: “The operator checks the candidate before sending the verse live.”
 
 **Before publication:** Record explicit-reference and quotation examples on the release build. If a quotation example does not match, show the failure/fallback or choose a verified example; do not fake the UI. Reconfirm auto-mode prohibition before publishing.
@@ -232,9 +232,9 @@ Sources: [src/design/screens/ScriptureCatches.tsx](../../src/design/screens/Scri
 
 **Implemented task coverage:** `slides.create-quick-slide`, `slides.import-deck`, `output.publish-preview`, `run.queue-content-note`.
 
-**Evidence:** QuickSlideModal supports title/subtitle/points. Presentation import converts PPTX/PPT/ODP through LibreOffice and Poppler to static slide images; imported decks are not a native editable presentation. Missing conversion dependencies produce explicit errors.
+**Evidence**  QuickSlideModal supports a title, subtitle and points. The bundled renderer imports PPTX, PPT, ODP and PDF files offline as static images. Operators can rename a deck and preview a replacement before saving. Edit the slide contents in the original application.
 
-Sources: [src/design/screens/presentations.tsx](../../src/design/screens/presentations.tsx), [electron/media/pptxConverter.ts](../../electron/media/pptxConverter.ts), [src/design/screens/Live.tsx](../../src/design/screens/Live.tsx), [electron/main.ts](../../electron/main.ts).
+Sources: [src/design/screens/presentations.tsx](../../src/design/screens/presentations.tsx), [electron/media/pptxConverter.ts](../../electron/media/pptxConverter.ts), [slideWorker.mjs](../../electron/media/slideWorker.mjs), [src/design/screens/Live.tsx](../../src/design/screens/Live.tsx), [electron/main.ts](../../electron/main.ts).
 
 **Visuals:**
 

@@ -89,7 +89,7 @@ export function MicPicker({ compact = false }: { compact?: boolean } = {}) {
   useEffect(() => {
     const navigation = useNoticeNavigation.getState();
     if (navigation.target === 'audio') { setOpen(true); navigation.clear(); }
-    if (navigation.target === 'phone') { setPhoneOpen(true); navigation.clear(); }
+    if (navigation.target === 'phone') { setOpen(false); setPhoneOpen(true); navigation.clear(); }
   }, [noticeRequest, compact]);
   const phone = usePhoneMicStore((s) => s.status);
   const phoneLabel = phone.state === 'connected' && phone.phoneName ? `phone · ${phone.phoneName}` : 'phone (over wi-fi)';
@@ -261,7 +261,10 @@ export function MicPicker({ compact = false }: { compact?: boolean } = {}) {
         </div>,
         document.body,
       )}
-      <PhoneMicPanel open={phoneOpen} onClose={() => setPhoneOpen(false)} />
+      <PhoneMicPanel open={phoneOpen} onClose={() => {
+        setPhoneOpen(false);
+        triggerRef.current?.focus({ preventScroll: true });
+      }} />
     </>
   );
 }

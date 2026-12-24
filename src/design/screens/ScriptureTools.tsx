@@ -54,7 +54,7 @@ export function ScriptureTools({ children }: { children: ReactNode }) {
   return <section className="scripture-tools" aria-label="Scripture controls">
     <div className="scripture-tools__bar">
       <Button label="auto advance" icon={<PlayIcon size={12} />} pressed={enabled} tone={enabled ? 'gold' : 'ash'}
-        guideId="scripture-auto-advance" title="Move on after the live verse is read through. Pauses during prayer. A spoken next verse just after an automatic move counts as the same step."
+        guideId="scripture-auto-advance" title="Follow the reading when the preacher starts the next verse. Pauses during prayer. An immediate “next verse” counts as the same step."
         onClick={() => { setEnabled(!enabled); if (!enabled && engine.asr !== 'listening' && engine.caps.bridge) engine.listen(true); }} />
       <button type="button" className="scripture-nav" aria-label="Previous scripture page" title="Previous page or verse" disabled={projector.preview?.source !== 'scripture' && projector.live?.source !== 'scripture'} onClick={() => void projector.stepScripture(-1).catch(() => setError('Could not load the previous verse.'))}><ChevronLeftIcon size={14} /><ChevronLeftIcon size={14} /></button>
       <button type="button" className="scripture-nav" aria-label="Next scripture page" title="Next page or verse" disabled={projector.preview?.source !== 'scripture' && projector.live?.source !== 'scripture'} onClick={() => void projector.stepScripture(1).catch(() => setError('Could not load the next verse.'))}><ChevronRightIcon size={14} /><ChevronRightIcon size={14} /></button>

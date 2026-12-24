@@ -19,6 +19,16 @@ function makeDb() {
 }
 
 describe('toFtsQuery', () => {
+  it.each([true, false])('matches Chinese speech and shared lyric words against spaced CUV text (FTS: %s)', fts => {
+    const db = makeDb()
+    try {
+      db.prepare('INSERT INTO bible VALUES (?, ?, ?, ?, ?)').run(42, 3, 16, '神 愛 世 人 ， 甚 至 將 他 的 獨 生 子', 'CUV')
+      if (fts) ensureFts(db as any)
+      for (const query of ['神愛世人', '神 愛 世 人']) {
+        expect(searchBible(db as any, query, { version: 'CUV' })).toMatchObject([{ book: 'John', chapter: 3, verse: 16 }])
+      }
+    } finally { db.close() }
+  })
   it('quotes words and drops FTS syntax', () => {
     expect(toFtsQuery('rejoice always')).toBe('"rejoice" "always"')
     expect(toFtsQuery('a "so" loved*')).toBe('"so" "loved"')

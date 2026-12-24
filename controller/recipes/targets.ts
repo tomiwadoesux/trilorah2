@@ -38,6 +38,7 @@ export interface SwitchableOptions {
   inspector: Inspector | null
   onProblem?: (target: string, ability: string, problem: string) => void
   onDid?: (target: string, ability: string, ms: number) => void
+  onChange?: () => void
   /** Trilorah's own words for a reference, typed into the app instead of the preacher's or operator's (see recipeHost). */
   words?: (reference: string, version?: string) => string | null
   /** Called when a verification finishes, so a client can refresh what it shows. */
@@ -130,7 +131,13 @@ export function switchableHost(opts: SwitchableOptions): ControlHost {
         onDid: (ability, ms) => opts.onDid?.(loaded.id, ability, ms),
         onHeld: (ability, window, waiting) => opts.onHeld?.(loaded.id, ability, window, waiting),
         words: opts.words,
-        onBusy: (b) => { busy = b; if (!b) for (const wake of idleWaiters.splice(0)) wake() },
+        onBusy: (b) => {
+          busy = b
+          if (!b) {
+            for (const wake of idleWaiters.splice(0)) wake()
+            opts.onChange?.()
+          }
+        },
       })
       const patient: Inspector = { run: (args, o) => whenIdle().then(() => inspector.run(args, { ...o, background: true })) }
       // Verify straight away, without pressing; the list shows the answer when it lands.

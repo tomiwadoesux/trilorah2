@@ -94,6 +94,7 @@ let items: ThemeMedia[] = loadPersistedMedia();
 const listeners = new Set<() => void>();
 
 function emit() {
+  if (typeof window !== 'undefined') window.dispatchEvent(new Event('trilorah-files-changed'));
   for (const l of listeners) l();
 }
 
@@ -349,6 +350,12 @@ export async function addFromLaptop({ paths, wanted, onProgress }: {
     }
   }
   if (list.length && !api?.importMediaFiles) return { cards: [], notice: 'restart trilorah to add files this way' };
+  if (list.length && api?.reviewMediaSize) {
+    onProgress?.('checking file sizes…');
+    const proceed = await api.reviewMediaSize(list).catch(() => null);
+    if (proceed === null) return { cards: [], notice: 'Couldn’t check those files. Try adding them again.' };
+    if (!proceed) return { cards: [], notice: 'Media import canceled', canceled: true };
+  }
   for (let i = 0; i < list.length; i++) {
     onProgress?.(list.length > 1 ? `adding ${i + 1} of ${list.length}…` : 'adding…');
     const result = await api!.importMediaFiles!([list[i]]).catch(() => null);

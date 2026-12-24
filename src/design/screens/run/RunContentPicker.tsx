@@ -16,7 +16,7 @@ type Content = Omit<QueueItem, 'key'>;
 const books = BOOKS.map((name, i) => ({ name, chapters: CHAPTER_COUNTS[i] }));
 const localAsset = (url?: string) => isLocalAssetUrl(url, window.location.origin);
 const mediaItem = (media: ThemeMedia): Content => ({ source: 'media', label: media.label, path: media.url, preview: mediaSrc({ ...media, poster: localAsset(media.poster) ? media.poster : undefined }), mediaKind: media.kind ?? 'photo' });
-const slideItems = (deck: ImportedPresentation): Content[] => deck.slides.flatMap((path, i) => localAsset(path) ? [{ source: 'presentation' as const, label: `${deck.title} · ${i + 1}`, path, preview: presentationImageSrc(path) }] : []);
+const slideItems = (deck: ImportedPresentation): Content[] => deck.slides.flatMap((path, i) => localAsset(path) ? [{ source: 'presentation' as const, label: `${deck.title} · ${i + 1}`, path, preview: presentationImageSrc(deck.thumbnailPaths?.[i] || path) }] : []);
 const LIBRARY_LABELS: Record<string, string> = { music: 'Song library', slides: 'Slide library', image: 'Image library', video: 'Video library' };
 
 export function ContentPreview({ item }: { item: Content }) {
@@ -92,7 +92,8 @@ export function RunContentPicker({ seg, fallbackSongs }: { seg: RunSegment; fall
     setBusy(true);
     try {
       if (kind === 'slides') {
-        const deck = await importAndSavePresentation();
+        const deck = await importAndSavePresentation(window.api, setNotice);
+        if (!deck) setNotice('');
         if (deck) { setDecks(prev => [...prev.filter(d => d.id !== deck.id), deck]); add(slideItems(deck)); }
       } else {
         const result = await addFromLaptop({ wanted: 'media', onProgress: setNotice });

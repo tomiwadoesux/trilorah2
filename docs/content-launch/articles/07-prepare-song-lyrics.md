@@ -6,8 +6,8 @@ question: "How do I add a song, organize its sections, and preview the words?"
 proposed_publication_date: "2026-04-07"
 schedule_note: "Planning date requested for March–July 2026; not a publication record"
 status: "draft — source reviewed; save-and-present walkthrough and visuals pending"
-reviewed_on: "2026-10-25"
-task_ids: [songs.create-edit-slides, songs.find-local, songs.preview-display-section, songs.discover-online]
+reviewed_on: "2026-12-21"
+task_ids: [speech.configure-language, songs.create-edit-slides, songs.find-local, songs.preview-display-section, songs.discover-online]
 ---
 
 # Get the lyrics right before the first song
@@ -19,6 +19,8 @@ A different verse, a repeated chorus, or an extra line can change what the opera
 ## 1. Find the saved version
 
 Open **Songs** and search by title or a distinctive line. Open a likely match and read its sections. Check the words against the planned arrangement before adding a duplicate song.
+
+If you use spoken song search, choose **Settings → Language → Service language** before rehearsal. Trilorah looks for distinctive words in the lyrics you’ve saved. It can match Chinese lines with or without spaces. Save the words in the language the congregation will sing. Changing the setting leaves your lyrics as written.
 
 The song library stays in a column on the left while a song is open. Use **Find a song…** to filter it by title, artist, or lyrics, then choose another song without returning to the grid. The selected song is highlighted; a separate **live** label identifies a song currently on screen. Switching songs changes the preview. Use **Go live** when you want to change the projected words.
 

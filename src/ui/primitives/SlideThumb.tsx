@@ -23,6 +23,8 @@ export interface SlideThumbProps {
   label: string;
   /** A rendered preview once one exists; the placeholder wash stands in. */
   preview?: string;
+  /** Preserve the edges and original colours of an imported slide. */
+  fitSlide?: boolean;
   /**
    * The words on the slide, drawn over the wash — as stanzas, each a run of
    * lines. Closer to the real render than an empty rectangle is, and closer
@@ -87,6 +89,7 @@ export interface SlideThumbProps {
 export function SlideThumb({
   label,
   preview,
+  fitSlide = false,
   stanzas,
   backdrop,
   backdropStyle,
@@ -153,7 +156,7 @@ export function SlideThumb({
           src={preview ?? slideBackdrop(backdrop ?? index ?? 0, backdropStyle)}
           alt=""
           draggable={false}
-          className="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.04]"
+          className={cx('h-full w-full', fitSlide ? 'bg-black object-contain' : 'object-cover transition-transform duration-500 ease-out group-hover:scale-[1.04]')}
         />
 
         {/*
@@ -163,13 +166,13 @@ export function SlideThumb({
           text shadows do most of the clearing — and heavier only at the
           foot, where the vignette already is.
         */}
-        <span
+        {!fitSlide && <span
           className="pointer-events-none absolute inset-0"
           style={{
             background:
               'linear-gradient(to top, rgb(0 0 0 / 0.45) 0%, rgb(0 0 0 / 0.18) 50%, rgb(0 0 0 / 0.08) 100%)',
           }}
-        />
+        />}
 
         {/*
           The words, set the way the screen sets them: each line on its own

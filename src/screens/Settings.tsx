@@ -1,3 +1,4 @@
+import { SpeechModels } from '../design/screens/SpeechModels';
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import { useAppStore } from '../stores/appStore';
@@ -313,7 +314,7 @@ function LanguageSettings() {
             <option key={l} value={l} />
           ))}
         </datalist>
-        <span className="text-xs text-neutral-400">what the transcriber listens in (deepgram code / whisper language)</span>
+        <span className="text-xs text-neutral-400">the language the preacher speaks, such as en-US or es-ES</span>
       </Row>
     </>
   );
@@ -365,17 +366,7 @@ function SettingsBody() {
       {!loaded && <p className="text-sm italic text-neutral-400">loading settings…</p>}
 
       <Section title="transcription" dataTour="settings-keys">
-        <SelectSetting
-          label="speech engine"
-          settingKey="asrProvider"
-          options={['whisper-local', 'deepgram']}
-          fallback="whisper-local"
-        />
-        <p className="pl-50 text-xs leading-relaxed text-neutral-400">
-          whisper-local is the default: free, runs on this computer, no account or key needed
-          (the speech model downloads itself the first time you press start listening).
-          deepgram is the faster cloud option for churches that bring their own key.
-        </p>
+        <SpeechModels />
       </Section>
 
       <Section title="language">

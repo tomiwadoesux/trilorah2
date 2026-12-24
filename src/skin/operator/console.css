@@ -1,0 +1,49 @@
+/* The shell has two real openings. Keep the drop shadow on the shaped
+ * assembly, not the dialog's rectangular hit area. */
+:root:has(.cc-dialog[open]) { overflow: hidden; }
+.op-rehearsal .cc-dialog {
+  background: transparent;
+  border: 0;
+  padding: 0;
+  margin: auto;
+  color: var(--skin-text);
+  width: min(97vw, 1052px, max(192dvh, 680px));
+  scrollbar-width: none;
+  max-width: 100vw;
+  max-height: 100dvh;
+  outline: none;
+  overflow: auto;
+  overscroll-behavior: contain;
+  filter: drop-shadow(0 4px 4px #000b) drop-shadow(0 21px 26px #0009);
+}
+.cc-dialog::backdrop {
+  backdrop-filter: blur(7px) saturate(.7);
+  background: radial-gradient(ellipse at 50% 30%, #12221988, #010806ec);
+}
+
+.op-rehearsal .cc-dialog:has([data-finish=silver]) { width: min(97vw, 946px, max(168dvh, 660px)); }
+@media (max-width: 672px) {
+  .op-rehearsal .cc-dialog:has([data-finish=orbit]) { width: min(99vw, 455px, max(57dvh, 350px)); }
+}
+@media (max-width: 672px) and (max-height: 679px) {
+  .op-rehearsal .cc-dialog:has([data-finish=orbit]) { width: min(99vw, 455px, 89dvh); }
+}
+@container (max-width: 545px) {
+  .op-rehearsal .op-header:has(.op-console-key) .op-brand { flex: 1; }
+  .op-header:has(.op-console-key) .op-input { flex: 1 0 100%; }
+  .op-header:has(.op-console-key) .op-audio { flex: 1; }
+}
+
+@media (prefers-reduced-motion:no-preference) {
+  .cc-dialog .tc-body { animation: cc-arrive 180ms var(--press); }
+  @keyframes cc-arrive { from { transform: scale(.985) translateY(5px); opacity: 0; } }
+}
+
+.op-rehearsal .cc-dialog:has(.silver-remote) {
+  --anchor: clamp(0px, 50dvh - 335px, 180px);
+  margin: 0 auto;
+  top: var(--anchor);
+  width: min(100vw, 768px);
+  max-height: calc(100dvh - var(--anchor));
+}
+.cc-dialog .return-remote { display: flex; margin: 4px auto; }

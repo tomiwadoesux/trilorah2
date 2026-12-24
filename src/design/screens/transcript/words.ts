@@ -1,3 +1,4 @@
+import { maskSpeech } from '../../../lib/speechMask';
 import { transcriptReferences } from '../../../lib/transcriptReferences';
 import type { Spoken } from './types';
 import { capitalizeScriptureNames } from '../../../../shared/scriptureNames';
@@ -34,7 +35,7 @@ export function nextLineId(spoken: Spoken): number {
 export function wordsOf(spoken: Spoken, limit = 120): Word[] {
   const out: Word[] = [];
   const push = (lineId: number, text: string, partial: boolean) => {
-    text = capitalizeScriptureNames(text);
+    text = capitalizeScriptureNames(maskSpeech(text, partial));
     const refs = referenceRanges(text);
     let at = 0;
     const parts = text.split(/\s+/).filter(Boolean);

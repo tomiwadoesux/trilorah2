@@ -29,6 +29,32 @@ export function transcriptBookMentions(text: string): { start: number; end: numb
   }));
 }
 
+// The chapter can close a verse-first sentence. Keep the number inside
+// the same highlighted phrase, without taking words from a previous call.
+function verseBefore(text: string, start: number, floor: number) {
+  const lead = text.slice(floor, start);
+  const match = [...lead.matchAll(/\bverses?\s+(?:number\s+)?/gi)].at(-1);
+  if (!match) return;
+  const tail = lead.slice(match.index! + match[0].length).toLowerCase()
+    .replace(/(\d)\s*[-–—]\s*(?=\d)/g, '$1 to ');
+  const words = tail.match(/[a-z]+|\d+/g) ?? [];
+  const first = parseSpokenNumber(words, 0);
+  if (!first?.value) return;
+  let i = first.consumed;
+  let endVerse: number | undefined;
+  if (/^(to|through|thru)$/.test(words[i])) {
+    i++;
+    if (/^verses?$/.test(words[i])) i++;
+    const last = parseSpokenNumber(words, i);
+    if (!last || last.value <= first.value) return;
+    endVerse = last.value;
+    i += last.consumed;
+  }
+  if (/^(of|in|from)$/.test(words[i])) i++;
+  if (i !== words.length && words.slice(i).join(' ') !== 'the book of') return;
+  return { start: floor + match.index!, verse: first.value, endVerse };
+}
+
 /** A display hint, not a verse resolver. An unfinished book name can warm up;
  * only a valid chapter makes the colour persist after the utterance finishes. */
 export function transcriptReferences(text: string, partial = false): TranscriptReference[] {
@@ -70,8 +96,11 @@ export function transcriptReferences(text: string, partial = false): TranscriptR
       const continuation = openAnd || /^(to|through|thru|verse|verses|chapter)$/.test(boundary);
       const closed = !!boundary && !continuation && !parseSpokenNumber(words, i);
       const unfinished = continuation || /[-–:]\s*$/.test(rest.slice(end));
-      out.push({ start, end: bookEnd + end, book, chapter: value, verse: verse?.value, endVerse,
-        complete: !!verse && verse.value > 0 && ((!partial && !unfinished) || closed), state: 'confirmed' });
+      const leading = !verse && verseBefore(text, start, out.at(-1)?.end ?? 0);
+      const number = leading ? leading.verse : verse?.value;
+      out.push({ start: leading ? leading.start : start, end: bookEnd + end, book, chapter: value,
+        verse: number, endVerse: leading ? leading.endVerse : endVerse,
+        complete: !!number && number > 0 && ((!partial && !unfinished) || closed), state: 'confirmed' });
     } else if (partial && /^\s*[,.:]?\s*(?:(?:chapters?|verses?)(?:\s+number)?\s*)?$/i.test(rest)) {
       out.push({ start, end: bookEnd, book, state: 'possible' });
     }

@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { cx } from '../lib/cx';
 import { useNudge } from '../hooks/useNudge';
-import { DISPLAY_FONTS } from '../../../shared/displayFont';
+import { DISPLAY_FONTS, PROJECTION_FACES } from '../../../shared/displayFont';
 import { nextTextCase, resolveTextCase, type TextCase } from '../../../shared/textCase';
 import { nextTextSpacing, TEXT_SPACING, type TextSpacing } from '../../../shared/textSpacing';
 import './displayFontPicker.css';
@@ -44,6 +44,8 @@ export const DISPLAY_FONT_OPTIONS: DisplayFontOption[] = [
 
 export interface DisplayFontPickerProps {
   value?: FontOption;
+  facePreset?: string;
+  onProjectionChange?: (face: typeof PROJECTION_FACES[number]) => void;
   onChange?: (next: FontOption) => void;
   textCase?: TextCase;
   onTextCaseChange?: (next: TextCase) => void;
@@ -55,6 +57,8 @@ export interface DisplayFontPickerProps {
 
 export function DisplayFontPicker({
   value,
+  facePreset,
+  onProjectionChange,
   onChange,
   textCase,
   onTextCaseChange,
@@ -66,6 +70,7 @@ export function DisplayFontPicker({
   const [internalSelected, setInternalSelected] = useState<FontOption>('default');
   const [internalCase, setInternalCase] = useState<TextCase>(() => resolveTextCase(undefined, value));
   const selected = (value ?? internalSelected) === 'serif' ? 'serif' : 'default';
+  const projection = onProjectionChange && PROJECTION_FACES.find((face) => face.id === facePreset);
   const caseAction = nextTextCase(textCase ?? internalCase);
   const [internalSpacing, setInternalSpacing] = useState<TextSpacing>('normal');
   const spacing = textSpacing ?? internalSpacing;
@@ -97,7 +102,7 @@ export function DisplayFontPicker({
         option={opt}
         displaySample={id === 'uppercase' ? (caseAction === 'uppercase' ? 'AA' : 'aa') : opt.sample}
         displayLabel={id === 'uppercase' ? caseAction : id === 'spacing' ? spacing : opt.label}
-        isSelected={selected === id}
+        isSelected={!projection && selected === id}
         spacing={id === 'spacing' ? spacing : undefined}
         disabled={disabled}
         onClick={id === 'uppercase' ? handleCaseChange : id === 'spacing' ? handleSpacingChange : () => handleSelect(id)}
@@ -117,6 +122,28 @@ export function DisplayFontPicker({
           {DISPLAY_FONT_OPTIONS.slice(2).map(renderCard)}
         </div>
       </div>
+      {onProjectionChange && (
+        <div role="group" aria-label="Bold for projection" className="tri-projection-fonts">
+          <span className="tri-label tri-control-heading text-[var(--tri-ink-muted)]">bold for projection</span>
+          <div className="tri-projection-options">
+            {PROJECTION_FACES.map((face) => (
+              <button
+                key={face.id}
+                type="button"
+                data-guide={`themes-font-${face.id}`}
+                className="tri-font-card tri-projection-face"
+                aria-pressed={projection?.id === face.id}
+                disabled={disabled}
+                title={`${face.family} · ${face.projectionWeight}`}
+                style={{ fontFamily: face.stack, fontWeight: face.projectionWeight }}
+                onClick={() => onProjectionChange(face)}
+              >
+                {face.family}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
     </div>
   );
 }

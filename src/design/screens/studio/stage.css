@@ -1,0 +1,140 @@
+/* A single source card. The five tools stay at the top-right in every library. */
+.sk-app .sk-books .sk-library{padding:clamp(10px,1.7vh,18px) clamp(12px,1.15vw,20px) 9px;gap:4px}
+.sk-source-head{display:flex;align-items:center;gap:7px;justify-content:space-between;margin-bottom:clamp(6px,1.05vh,12px);position:relative;z-index:2}
+.sk-source-head h2{font-size:clamp(16px,1.27vw,21px);font-weight:565;letter-spacing:-.032em}
+.sk-library .ad-tabs{display:flex;gap:clamp(1px,.35vw,6px);align-items:center;justify-content:flex-end}
+.sk-library .ad-tabs button{
+  display:grid;place-items:center;height:clamp(31px,2.4vw,40px);width:clamp(31px,2.4vw,40px);min-width:0;
+  flex:none;padding:0;border:0;background:none;color:var(--muted);border-radius:2px;position:relative
+}
+.sk-library .ad-tabs button[aria-pressed=true]{background:color-mix(in srgb,var(--green) 15%,transparent);color:var(--green);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--green) 11%,transparent)}
+.sk-library .ad-tabs button:nth-child(4){margin-left:clamp(6px,.72vw,12px)}
+.sk-library .ad-tabs button:nth-child(4):before{position:absolute;left:clamp(-11px,-.71vw,-6px);width:1px;height:15px;background:var(--line);content:''}
+.sk-library .ad-tabs button:is(:hover,:focus-visible):after{content:attr(data-hint);position:absolute;z-index:3;right:0;top:calc(100% + 5px);background:var(--bar);color:var(--text);font-size:12px;padding:6px 9px;border-radius:2px;pointer-events:none;border:1px solid var(--line);box-shadow:0 3px 10px #0002;animation:sk-tooltip .08s ease-out .32s both}
+@keyframes sk-tooltip{from{opacity:0}to{opacity:1}}
+.sk-library .ad-search{height:clamp(35px,4.5vh,46px);border-radius:2px}
+.sk-library .ad-chapter{height:clamp(42px,5.9vh,60px)}
+.sk-library .ad-chapter .ad-heading{font-size:clamp(14px,1.11vw,19px)}
+.sk-library .ad-rows{min-height:0;flex:1}
+.sk-library .ad-body{min-width:0;overflow-wrap:anywhere}
+.sk-library .sk-row-text{white-space:pre-line}
+.sk-source-bar{display:flex;align-items:center;gap:8px;justify-content:space-between;padding:0 0 10px;margin-bottom:4px;border-bottom:1px solid var(--line)}
+.sk-source-bar>.sk-select{flex:1;min-width:0}
+.sk-source-bar small,.sk-library .sk-library-foot{color:var(--muted);font-size:clamp(11px,.86vw,14px)}
+.sk-library .sk-library-foot{padding:9px 0 3px;border-top:1px solid var(--line);color:var(--dim)}
+.sk-source-bar button,.sk-source-bar .sk-select{height:34px;border-radius:2px;background:var(--faint)}
+.sk-source-bar button{padding:0 11px;color:var(--green);font-weight:530;gap:5px}
+.sk-source-bar select{padding-left:10px}
+.sk-library[data-library=Songs] .ad-row{padding:6px 0;border-bottom:1px solid var(--line);border-radius:2px;margin-bottom:3px}
+.sk-library[data-library=Songs] .ad-pick{padding-right:8px}
+.sk-library[data-library=Songs] .ad-row b{margin-left:auto}
+.sk-library .sk-media-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-content:start;gap:10px 8px;padding:3px 5px}
+.sk-tile button{display:block;border-radius:2px;width:100%;text-align:left;padding:3px;overflow:hidden}
+.sk-tile strong{display:block;font-weight:490;margin:6px 2px 4px;overflow:hidden;text-overflow:ellipsis}
+.sk-tile span{display:block;position:relative;aspect-ratio:16/10;width:100%;border-radius:2px;overflow:hidden;background:#000}
+.sk-tile span :is(img,video){width:100%;height:100%;object-fit:cover}
+.sk-tile span svg{position:absolute;inset:0;margin:auto;color:#fff;filter:drop-shadow(0 1px 3px #000)}
+.sk-tile b{position:absolute;right:6px;bottom:6px;background:#141714e6;padding:4px 7px;border-radius:2px;color:#baefce;font-size:11px;font-weight:520}
+.sk-tile[data-status=Live] b{color:#ffac95}
+.sk-tile[data-status=Ready] span{outline:2px solid var(--green)}
+.sk-tile[data-status=Live] span{outline:2px solid var(--bad)}
+.sk-tile[data-current=true] button{background:var(--hover)}
+.sk-library[data-drop=true]:after{content:'Drop photos or videos';position:absolute;inset:8px;display:grid;place-items:center;border-radius:2px;background:var(--glass);border:1px dashed var(--green);z-index:3;pointer-events:none}
+.sk-song-form{display:grid;gap:16px}
+.sk-song-form label{display:grid;gap:6px;color:var(--muted)}
+.sk-song-form input,.sk-song-form textarea{display:block;border:1px solid var(--line);background:var(--faint);color:var(--text);padding:10px;border-radius:2px;outline-offset:1px;font:inherit;resize:vertical;user-select:text}
+.sk-song-form footer,.sc-screens footer{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.sk-song-form footer small{color:var(--muted)}
+.sk-song-form footer button{padding:0 18px}
+
+/* Monitor edges are drawn by the operator UI. Only the picture belongs to the slide. */
+.sk-stage .sk-display.bleed{inset:46px 8px 8px}
+.sk-stage .sk-monitor-row{top:2px;left:8px;right:8px;gap:7px}
+.sk-stage .sk-monitor-actions{margin-left:auto}
+.sk-display.bleed .sk-page .sk-fill{
+  mask-image:linear-gradient(90deg,transparent 0%,#000 24% 76%,transparent),linear-gradient(0deg,transparent 0%,#000 24% 76%,transparent);
+  mask-composite:intersect
+}
+.sk-display[data-narrow=true] .sk-verse .sk-lines{text-wrap:balance}
+.sk-ready .sk-window:disabled>svg{position:static}
+.sk-display.bleed:before{
+  --l:calc(50% - var(--screen-width)/2);
+  --r:calc(50% + var(--screen-width)/2);
+  --t:calc(50% - var(--screen-height)/2);
+  --b:calc(50% + var(--screen-height)/2);
+  content:'';pointer-events:none;position:absolute;z-index:1;inset:-34vh -43vw;
+  clip-path:polygon(evenodd,0 0,100% 0,100% 100%,0 100%,0 0,var(--l) var(--t),var(--l) var(--b),var(--r) var(--b),var(--r) var(--t),var(--l) var(--t));
+  background:radial-gradient(circle,#f9fbe629 .65px,transparent .78px) center / 5px 5px
+}
+.sk-stage .sk-livebadge,.sk-stage .sk-monitor-actions{border-radius:2px}
+.sk-stage .sk-screen-label{color:#e0e4df;display:flex;gap:8px;height:30px;padding:0 9px;border-radius:2px;font-weight:450;font-size:12px;letter-spacing:0;background:rgb(17 22 20/.4);font-variant-numeric:tabular-nums}
+.sk-stage .sk-screen-label:hover:enabled{color:white;background:#171c19b8}
+.sk-screen-label span{width:1px;height:12px;background:#ffffff30}
+.sk-app .sk-layout.focus .sk-stage .sk-display{inset:10px}
+.sk-layout.focus .sk-monitor-row{top:18px;left:18px;right:18px}
+.sk-field .sk-display.bleed{inset:clamp(18px,2.4vh,34px) clamp(20px,2.15vw,40px)}
+.sk-display.bleed:after{
+  z-index:2;pointer-events:none;content:'';position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
+  width:var(--screen-width);height:var(--screen-height);box-sizing:content-box;
+  border:1px solid #ffffffe0;box-shadow:0 0 0 1px #12171965,0 0 0 5000px rgb(5 9 7/.21),inset 0 0 0 1px #0003;
+  --tick:linear-gradient(#fff,#fff);
+  background:var(--tick) left top/12px 1px,var(--tick) left top/1px 12px,
+    var(--tick) right top/12px 1px,var(--tick) right top/1px 12px,
+    var(--tick) left bottom/1px 12px,var(--tick) left bottom/12px 1px,
+    var(--tick) right bottom/1px 12px,var(--tick) right bottom/12px 1px;
+  background-repeat:no-repeat
+}
+.sk-display.bleed[data-mode=black] .sk-page:before{inset:0;background:black}
+.sk-asset{position:absolute;inset:0;display:grid;place-items:center;background:#000;overflow:hidden}
+.sk-asset img,.sk-asset video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.sk-field .sk-preview-tag{top:var(--dock-y,12px);left:var(--dock-left,14px)}
+.sk-app .sk-zoom{left:var(--dock-left,14px);bottom:var(--dock-y,12px)}
+.sk-app .sk-window{aspect-ratio:var(--screen-aspect)}
+.sk-app .sk-mini{width:var(--pip,18vw);bottom:var(--pip-bottom,12px);right:var(--pip-right,12px)}
+.sk-app .sk-mini .sk-window{max-height:31vh;width:100%;background:#070807}
+.sk-app .sk-mini.collapsed{width:min(187px,var(--pip,18vw))}
+.sk-ready .sk-ready-content .sk-window{
+  width:min(100%,calc((clamp(156px,21.6vh,234px) - 76px)* var(--screen-aspect)));
+  max-width:22vh;max-height:100%;justify-self:center
+}
+.sk-app .sk-peek>div{width:min(78vw,calc(73vh * var(--screen-aspect) + 30px))}
+.sk-app .sk-remote .sk-window{width:100%;max-height:46vh}
+.sk-ready .sk-ready-ref{width:100%}
+.sk-ready .sk-ready-ref small{overflow:hidden;text-overflow:ellipsis}
+.sk-app .ad-dialog:has(.sc-screens){
+  margin:0;position:fixed;inset:calc(var(--title-height) + 3px) clamp(13px,1.4vw,24px) auto auto;
+  width:min(392px,94vw);max-height:calc(100dvh - 74px);border-radius:4px;
+  box-shadow:0 16px 45px #0005;background:var(--plate);scrollbar-width:thin
+}
+.sk-app .ad-dialog:has(.sc-screens)::backdrop{background:#070a080e;backdrop-filter:none}
+.ad-dialog:has(.sc-screens)>div{padding:12px}
+.ad-dialog:has(.sc-screens) header{margin:0;padding-left:8px}
+.ad-dialog:has(.sc-screens) h2{font-size:16px}
+.sc-screens section{border-top:1px solid var(--line);padding:6px 0}
+.sc-screens section:first-child{border:0}
+.sc-screens h3{text-transform:uppercase;letter-spacing:.09em;font-size:10.5px;font-weight:590;color:var(--muted);padding:5px 9px 6px}
+.sc-screens section button{display:grid;align-items:center;grid-template-columns:28px minmax(0,1fr) auto 41px 15px;width:100%;text-align:left;font-size:13px;font-weight:485;padding:8px;gap:9px;min-height:37px}
+.sc-screens section button[aria-pressed=true]{background:color-mix(in srgb,var(--green) 11%, transparent);color:var(--green)}
+.sc-screens section span{overflow:hidden;text-overflow:ellipsis}
+.sc-screens section button small,.sc-screens section em{font-variant-numeric:tabular-nums;font-weight:435;font-size:11.5px;color:var(--muted);font-style:normal;letter-spacing:0}
+.sc-screens section em{text-align:right}
+.sc-glyph{display:grid;place-items:center;height:21px;opacity:.82}
+.sc-glyph i{border:1.25px solid currentColor;border-radius:2px;display:block}
+.sc-screens footer{border-top:1px solid var(--line);padding:8px 0 0}
+.sc-screens footer button{background:var(--faint);flex:1;font-size:12px}
+.sc-screens p{font-size:11.5px;margin:10px 0 1px;text-align:center}
+@media(max-width:1120px){
+  .sk-library .ad-tabs button{width:29px;height:30px}
+  .sk-source-head h2{font-size:15px}
+}
+@media(max-height:770px){
+  .sk-stage .sk-display.bleed{inset:42px 5px 4px}
+  .sk-stage .sk-monitor-row{left:5px;right:5px}
+  .sk-field .sk-display.bleed{inset:17px 18px}
+  .sk-source-head{margin-bottom:4px}
+}
+@media(max-height:680px){
+  .sc-screens section{padding:3px 0}
+  .sc-screens section button{min-height:30px;padding-block:4px}
+  .sc-screens h3{padding:3px 9px}
+}

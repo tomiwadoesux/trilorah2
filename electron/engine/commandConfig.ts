@@ -81,24 +81,28 @@ export const DEFAULT_COMMANDS: CommandPhraseConfig = {
     'keep it up',
     'keep it there',
     'hold that',
-    'hold it there'
+    'hold it there',
+    'stay on this verse',
+    'stay on that verse'
   ],
-  // Multi-word only — bare "next" / "back" / "continue" fire on ordinary
-  // preaching ("and then the next thing Paul says…").
+  // Multi-word requests only. Bare shortcuts have a separate, much
+  // narrower grammar below so "next week" can never move the reading.
   navNext: [
     'next verse',
     'the next verse',
     'go to the next verse',
+    'go forward one verse',
+    'go forward 1 verse',
+    'one verse forward',
+    '1 verse forward',
+    'the verse after that',
     'verse after that',
-    // Asked of the text rather than commanded — "what's the next thing there?"
     'read the next verse',
     'read the next one',
     'the next one',
-    'whats next',
-    'what is next',
-    'whats the next',
-    'what is the next',
-    'what does the next',
+    'what does the next verse say',
+    'what is the next verse',
+    "what's the next verse",
     'the following verse',
     'lets read on',
     'read on'
@@ -107,6 +111,13 @@ export const DEFAULT_COMMANDS: CommandPhraseConfig = {
     'previous verse',
     'the previous verse',
     'go back a verse',
+    'go back one verse',
+    'go back 1 verse',
+    'one verse back',
+    '1 verse back',
+    'go back to the previous verse',
+    'read the previous verse',
+    'the verse before that',
     'the verse before',
     'verse before that'
   ],
@@ -150,6 +161,9 @@ export const DEFAULT_COMMANDS: CommandPhraseConfig = {
   verseWords: ['verse', 'verses'],
   ignoreTails: []
 }
+
+/** Whole final instructions only, and only when scripture is live. */
+export const LIVE_NAV_WORDS = { next: 'next', previous: 'previous' } as const
 
 function unionArrays(a: string[] = [], b: string[] = []): string[] {
   return [...new Set([...a, ...b])]

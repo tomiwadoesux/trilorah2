@@ -1,0 +1,53 @@
+{
+  "sources": {
+    "oneBody": {
+      "title": "One Body One Spirit",
+      "page": "https://yetanothersermon.host/_/kc/sermons/70276/",
+      "sha256mp3": "d5ee13c48a1bc13acb4f5973c42f8460ca6aa530601a43fc69d740dda36a1c1e"
+    },
+    "grace": {
+      "title": "Saved by Grace Alone",
+      "page": "https://yetanothersermon.host/_/mbccolumbus/sermons/92260/saved-by-grace-alone/",
+      "sha256mp3": "1af4126ffe2acc0630a0235af6ac4047d20b447991a2c28a66747ab173e5a645"
+    },
+    "doctrine": {
+      "title": "The Doctrine Of Christ",
+      "page": "https://yetanothersermon.host/_/kc/sermons/101138/the-doctrine-of-christ/",
+      "sha256mp3": "17f1d8a758d9ad2733e51a7655f493855406ea0f7f82256e4f12a945e125711d"
+    }
+  },
+  "replayWavSha256": "3217ef51edf1c1b160aea6baa044a804260e5d9279201ce82899240ac0fbc75f",
+  "gapSeconds": 4,
+  "clips": [
+    { "id": "A", "source": "oneBody", "start": 3548, "end": 3634, "offset": 0 },
+    { "id": "B", "source": "grace", "start": 886, "end": 1032, "offset": 90 },
+    { "id": "C", "source": "oneBody", "start": 3854, "end": 3894, "offset": 240 },
+    { "id": "D", "source": "doctrine", "start": 1039, "end": 1068, "offset": 284 },
+    { "id": "E", "source": "oneBody", "start": 4123, "end": 4158, "offset": 317 }
+  ],
+  "calls": [
+    { "at": 17.3, "ref": "Hebrews 12:1", "through": 2 },
+    { "at": 20.7, "ref": "Hebrews 1:2" },
+    { "at": 23.4, "ref": "Ephesians 1:20" },
+    { "at": 32.8, "ref": "Hebrews 8:1" },
+    { "at": 67.3, "ref": "Jeremiah 1:5" },
+    { "at": 72.4, "ref": "Galatians 1:15", "through": 16 },
+    { "at": 106.1, "ref": "John 6:63" },
+    { "at": 123.6, "ref": "John 6:65", "contextOnly": true },
+    { "at": 135.8, "ref": "1 Corinthians 12:3" },
+    { "at": 153.6, "ref": "1 Corinthians 12:3" },
+    { "at": 181.8, "ref": "1 Corinthians 12:3" },
+    { "at": 217.1, "ref": "1 Thessalonians 1:4", "through": 6 },
+    { "at": 221.8, "ref": "1 Thessalonians 1:4", "through": 6 },
+    { "at": 254.3, "ref": "1 Corinthians 12:12", "through": 13 },
+    { "at": 257.0, "ref": "Romans 12:5" },
+    { "at": 258.7, "ref": "Romans 12:5", "contextOnly": true },
+    { "at": 260.9, "ref": "Romans 12:5" },
+    { "at": 266.4, "ref": "Ephesians 4:16" },
+    { "at": 294.2, "ref": "1 Peter 2:24" },
+    { "at": 302.4, "ref": "1 Corinthians 15:3" },
+    { "at": 343.3, "ref": "Acts 6:3" },
+    { "at": 344.8, "ref": "Acts 6:5" },
+    { "at": 348.5, "ref": "Acts 6:8" }
+  ]
+}

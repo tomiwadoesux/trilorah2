@@ -55,8 +55,8 @@ export const SCREEN_ENTRIES: RegistryEntry[] = [
     'Look up any scripture by reference or browse books and chapters. Find a verse, open the bible, search scripture, jump to a passage and send it to the screen.'),
   screen('songs', 'Songs', '/songs', ['songs', 'lyrics', 'worship', 'hymn', 'music', 'chorus', 'ccli'],
     'Song lyrics library for worship: add a song, edit lyrics, arrange verses and choruses, project lyrics slides. Where are my songs, worship set, hymns.'),
-  screen('presentations', 'Presentations & Media', '/presentations', ['presentations', 'media', 'slides', 'powerpoint', 'pptx', 'video', 'images', 'announcements', 'library'],
-    'Presentation slides, announcement decks, imported PowerPoint files, videos and pictures. Import a pptx, show announcements, media library, play a video.'),
+  screen('presentations', 'Presentations & Media', '/presentations', ['presentations', 'media', 'slides', 'powerpoint', 'pptx', 'ppt', 'odp', 'pdf', 'video', 'images', 'announcements', 'library'],
+    'Import PowerPoint, OpenDocument or PDF slides offline. Preview slides, show announcements and play media.'),
   screen('themes', 'Themes', '/themes', ['themes', 'background', 'look', 'style', 'font', 'colors', 'design', 'stock', 'wallpaper'],
     'How verses look on the projector: backgrounds, stock images, fonts, text colour and overlay. Change the background picture, pick a theme, make the text bigger.'),
   screen('schedule', 'Schedule', '/schedule', ['schedule', 'order of service', 'run sheet', 'timeline', 'segments', 'programme', 'agenda'],
@@ -72,8 +72,8 @@ export const SCREEN_ENTRIES: RegistryEntry[] = [
 ]
 
 export const SECTION_ENTRIES: RegistryEntry[] = [
-  section('settings.asr', 'ASR & language', '/settings#asr', ['asr', 'speech', 'microphone', 'mic', 'audio', 'whisper', 'deepgram', 'language', 'transcription', 'recognition'],
-    'Speech recognition settings: which microphone and engine the app listens with (local Whisper or Deepgram), model size, API keys and the language the preacher speaks.'),
+  section('settings.asr', 'ASR & language', '/settings#asr', ['asr', 'speech', 'microphone', 'mic', 'audio', 'moonshine', 'nemotron', 'whisper', 'deepgram', 'language', 'transcription', 'recognition'],
+    'Speech recognition settings for the microphone, offline speech models, online transcription and the language the preacher speaks.'),
   section('settings.auto', 'Auto mode & training', '/settings#auto', ['auto', 'automatic', 'trust', 'training', 'threshold', 'confidence', 'agent', 'learning'],
     'Auto mode: when the app is allowed to push verses to the screen by itself, the trust gate, training thermostat and the ping sound when it does.'),
   section('settings.display', 'Display', '/settings#display', ['display', 'projector', 'font', 'text', 'size', 'colour', 'color', 'background', 'overlay', 'theme', 'appearance', 'version', 'translation'],
@@ -90,10 +90,10 @@ export const SECTION_ENTRIES: RegistryEntry[] = [
 
 export const SETTING_ENTRIES: RegistryEntry[] = [
   // --- ASR & language ---
-  setting('asrProvider', 'Speech recognition engine', 'asr', ['asr', 'provider', 'engine', 'whisper', 'deepgram', 'speech', 'recognition', 'microphone', 'mic', 'listening', 'transcription', 'model'],
-    'Where do I change the speech recognition model — local Whisper or Deepgram cloud. Switch how the app listens to the microphone, change the mic engine, use whisper offline or deepgram.'),
+  setting('asrProvider', 'Speech recognition engine', 'asr', ['asr', 'provider', 'engine', 'moonshine', 'nemotron', 'whisper', 'deepgram', 'speech', 'recognition', 'microphone', 'mic', 'listening', 'transcription', 'model'],
+    'How do I change the mic engine? In Audio & speech, download, check or switch offline speech models. Choose Moonshine Tiny, Small or Medium, Nemotron, Whisper, or optional Deepgram Nova-3 cloud speech.'),
   setting('whisperModelSize', 'Whisper model size', 'asr', ['whisper', 'model', 'size', 'base', 'small', 'medium', 'accent', 'accuracy', 'download'],
-    'Pick the local Whisper model size: base is fastest, small is the right pick for strong accents, medium is most accurate. Make transcription more accurate, download a bigger model.'),
+    'Download and check Whisper Base, Small or Medium. Choose a model for your speech language and computer.'),
   setting('deepgramApiKey', 'Deepgram API key', 'asr', ['deepgram', 'api key', 'key', 'token', 'cloud', 'speech'],
     'Enter or change the Deepgram API key used for cloud speech recognition. Where do I paste my deepgram key.'),
   setting('hfToken', 'Hugging Face token', 'asr', ['hugging face', 'huggingface', 'hf', 'token', 'api key', 'model', 'download'],

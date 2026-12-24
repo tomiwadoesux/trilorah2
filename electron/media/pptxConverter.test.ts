@@ -1,137 +1,83 @@
 import * as fs from 'node:fs'
 import * as os from 'node:os'
 import * as path from 'node:path'
+import { createRequire } from 'node:module'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { convertPresentationToImages, needsUhd } from './pptxConverter'
 
-const { execFileMock } = vi.hoisted(() => ({ execFileMock: vi.fn() }))
-vi.mock('node:child_process', () => ({ execFile: execFileMock }))
+const worker = path.resolve('electron/media/slideWorker.mjs')
+const execPath: string = createRequire(import.meta.url)('electron')
+const fixture = (ext: string) => path.resolve('electron/media/fixtures/sunday.' + ext)
+const dimensions = (file: string) => {
+  const bytes = fs.readFileSync(file)
+  expect(bytes.subarray(1, 4).toString()).toBe('PNG')
+  return [bytes.readUInt32BE(16), bytes.readUInt32BE(20)]
+}
 
-import { convertPptxToImages } from './pptxConverter'
+describe('offline presentation import', () => {
+  let library: string
+  beforeEach(() => { library = fs.mkdtempSync(path.join(os.tmpdir(), 'Slide library # ')) })
+  afterEach(() => { fs.rmSync(library, { recursive: true, force: true }) })
 
-type Completion = (error: Error | null, stdout?: string, stderr?: string) => void
-
-describe('PowerPoint import', () => {
-  let tempDir: string
-  let outputDir: string
-  let source: string
-  const originalPlatform = Object.getOwnPropertyDescriptor(process, 'platform')!
-
-  beforeEach(() => {
-    vi.resetAllMocks()
-    vi.stubEnv('SOFFICE_PATH', 'test-soffice')
-    vi.stubEnv('LIBREOFFICE_PATH', '')
-    vi.stubEnv('PDFTOPPM_PATH', 'test-pdftoppm')
-    tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'pptx-import-'))
-    outputDir = path.join(tempDir, 'slides')
-    source = path.join(tempDir, 'Sunday service.pptx')
-    fs.writeFileSync(source, 'presentation')
+  it('uses physical display resolution including scaling and rotation', () => {
+    const hd = { size: { width: 1080, height: 1920 }, scaleFactor: 1 }
+    expect(needsUhd([hd])).toBe(false)
+    expect(needsUhd([hd, { size: { width: 1920, height: 1080 }, scaleFactor: 2 }])).toBe(true)
+    expect(needsUhd([])).toBe(false)
   })
 
-  afterEach(() => {
-    fs.rmSync(tempDir, { recursive: true, force: true })
-    vi.unstubAllEnvs()
-    Object.defineProperty(process, 'platform', originalPlatform)
-  })
+  it('renders a PDF directly, preserving aspect, page text, thumbnails and order', async () => {
+    const file = path.join(library, 'A #1.PDF')
+    fs.copyFileSync(fixture('pdf'), file)
+    const progress: number[][] = []
+    const deck = await convertPresentationToImages(file, library, {
+      worker, execPath, uhd: true, onProgress: (page, total) => progress.push([page, total]),
+    })
+    expect(progress).toEqual([[1, 2], [2, 2]])
+    expect(deck.slideTexts).toEqual(['Welcome', 'See you on Sunday'])
+    expect(deck.slides.map(dimensions)).toEqual([[2880, 2160], [2880, 2160]])
+    expect(deck.thumbnailPaths.map(dimensions)).toEqual([[288, 216], [288, 216]])
+    expect(fs.readFileSync(file)).toEqual(fs.readFileSync(fixture('pdf')))
+  }, 60_000)
 
-  function simulateConversion(file: string, args: string[], callback: Completion) {
-    if (args.includes('--convert-to')) {
-      fs.writeFileSync(path.join(outputDir, '__pdf', 'Sunday service.pdf'), 'pdf')
-    } else if (args.includes('-png')) {
-      for (const slide of [10, 2, 1]) fs.writeFileSync(path.join(outputDir, `slide-${slide}.png`), 'image')
-      fs.writeFileSync(path.join(outputDir, 'slide-not-a-page.png'), 'unrelated image')
-    } else if (file !== 'test-soffice' && file !== 'test-pdftoppm') {
-      callback(Object.assign(new Error('not found'), { code: 'ENOENT' }))
-      return
+  it('renders real PPTX offline and omits its hidden middle page and private notes', async () => {
+    const deck = await convertPresentationToImages(fixture('pptx'), library, { worker, execPath, uhd: false })
+    expect(deck.slides.map(dimensions)).toEqual([[1920, 1080], [1920, 1080]])
+    expect(deck.thumbnailPaths.map(dimensions)).toEqual([[384, 216], [384, 216]])
+    expect(deck.slideTexts).toEqual(['Welcome SUNDAY / 1', 'See you on Sunday SUNDAY / 3'])
+    expect(fs.readdirSync(path.dirname(deck.slides[0]))).toHaveLength(4)
+  }, 120_000)
+
+  it('restarts a stalled Office child once and discards its temporary directory', async () => {
+    const file = path.join(library, 'stall.cjs')
+    const marker = path.join(library, 'attempt')
+    fs.writeFileSync(file, `
+      const fs = require('node:fs')
+      process.on('message', ({ output }) => {
+        const marker = require('node:path').join(__dirname, 'attempt')
+        if (!fs.existsSync(marker)) return fs.writeFileSync(marker, output)
+        process.send({ kind: 'page', page: 1, total: 1 })
+        process.send({ kind: 'done', texts: ['Recovered'] }, () => process.exit(0))
+      })
+      process.send({ kind: 'ready' })
+    `)
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
+    try {
+      const job = convertPresentationToImages(fixture('pptx'), library, { worker: file, uhd: false })
+      await vi.waitFor(() => expect(fs.existsSync(marker)).toBe(true), { timeout: 5000 })
+      vi.advanceTimersByTime(45_000)
+      expect((await job).slideTexts).toEqual(['Recovered'])
+      expect(fs.existsSync(fs.readFileSync(marker, 'utf-8'))).toBe(false)
+    } finally {
+      vi.useRealTimers()
     }
-    callback(null, '', '')
-  }
+  }, 15_000)
 
-  function useWorkingTools() {
-    execFileMock.mockImplementation((file: string, args: string[], _options: object, callback: Completion) => {
-      simulateConversion(file, args, callback)
-    })
-  }
-
-  it('checks both tools before converting, then returns slides in presentation order', async () => {
-    useWorkingTools()
-    const slides = await convertPptxToImages(source, outputDir)
-
-    expect(slides.map((slide) => path.basename(slide))).toEqual(['slide-1.png', 'slide-2.png', 'slide-10.png'])
-    expect(execFileMock.mock.calls.map(([file, args]) => [file, args])).toEqual([
-      ['test-soffice', ['--version']],
-      ['test-pdftoppm', ['-v']],
-      ['test-soffice', ['--headless', '--convert-to', 'pdf', '--outdir', path.join(outputDir, '__pdf'), source]],
-      ['test-pdftoppm', ['-png', '-r', '150', path.join(outputDir, '__pdf', 'Sunday service.pdf'), path.join(outputDir, 'slide')]],
-    ])
-    expect(fs.existsSync(path.join(outputDir, '__pdf'))).toBe(false)
-  })
-
-  it.each(['LibreOffice', 'Poppler (pdftoppm)'])('explains missing %s without deleting an existing import', async (dependency) => {
-    fs.mkdirSync(outputDir)
-    const existingSlide = path.join(outputDir, 'slide-1.png')
-    fs.writeFileSync(existingSlide, 'existing slide')
-    execFileMock.mockImplementation((file: string, _args: string[], _options: object, callback: Completion) => {
-      callback(dependency.startsWith('Poppler') && file === 'test-soffice'
-        ? null
-        : Object.assign(new Error('not found'), { code: 'ENOENT' }), '', '')
-    })
-
-    await expect(convertPptxToImages(source, outputDir)).rejects.toMatchObject({
-      code: 'POWERPOINT_DEPENDENCY_UNAVAILABLE',
-      dependency,
-      message: `PowerPoint import could not start ${dependency}. Install or repair ${dependency}, then try again.`,
-    })
-    expect(fs.readFileSync(existingSlide, 'utf8')).toBe('existing slide')
-    expect(execFileMock.mock.calls.every(([, args]) => args.length === 1)).toBe(true)
-  })
-
-  it.each([
-    { code: 'EACCES' },
-    { code: 1 },
-    { code: null, killed: true, signal: 'SIGTERM' },
-  ])('skips an unusable executable (%j) and tries the next candidate', async (failure) => {
-    vi.stubEnv('LIBREOFFICE_PATH', 'working-soffice')
-    execFileMock.mockImplementation((file: string, args: string[], _options: object, callback: Completion) => {
-      if (file === 'test-soffice') callback(Object.assign(new Error('unusable'), failure))
-      else simulateConversion(file === 'working-soffice' ? 'test-soffice' : file, args, callback)
-    })
-
-    await expect(convertPptxToImages(source, outputDir)).resolves.toHaveLength(3)
-    expect(execFileMock.mock.calls.some(([file, args]) => file === 'test-soffice' && args.includes('--headless'))).toBe(false)
-    expect(execFileMock.mock.calls.some(([file, args]) => file === 'working-soffice' && args.includes('--headless'))).toBe(true)
-  })
-
-  it('finds standard Windows installations without requiring PATH configuration', async () => {
-    Object.defineProperty(process, 'platform', { ...originalPlatform, value: 'win32' })
-    vi.stubEnv('SOFFICE_PATH', '')
-    vi.stubEnv('PDFTOPPM_PATH', '')
-    vi.stubEnv('ProgramFiles', 'C:\\Program Files')
-    const office = 'C:\\Program Files\\LibreOffice\\program\\soffice.exe'
-    const poppler = 'C:\\Program Files\\poppler\\Library\\bin\\pdftoppm.exe'
-    execFileMock.mockImplementation((file: string, args: string[], _options: object, callback: Completion) => {
-      simulateConversion(file === office ? 'test-soffice' : file === poppler ? 'test-pdftoppm' : file, args, callback)
-    })
-
-    await expect(convertPptxToImages(source, outputDir)).resolves.toHaveLength(3)
-    expect(execFileMock.mock.calls[0][0]).toBe(office)
-    expect(execFileMock.mock.calls[1][0]).toBe(poppler)
-  })
-
-  it('reports unreadable presentations and removes temporary PDFs', async () => {
-    execFileMock.mockImplementation((_file: string, _args: string[], _options: object, callback: Completion) => callback(null, '', ''))
-
-    await expect(convertPptxToImages(source, outputDir)).rejects.toThrow('Check that the file opens correctly, then upload it again.')
-    expect(fs.existsSync(path.join(outputDir, '__pdf'))).toBe(false)
-    expect(execFileMock.mock.calls.some(([, args]) => args.includes('-png'))).toBe(false)
-  })
-
-  it('cleans up and explains a slide rendering failure', async () => {
-    execFileMock.mockImplementation((file: string, args: string[], _options: object, callback: Completion) => {
-      if (args.includes('-png')) callback(new Error('renderer failed'))
-      else simulateConversion(file, args, callback)
-    })
-
-    await expect(convertPptxToImages(source, outputDir)).rejects.toThrow('Try uploading it again, or export its slides as images.')
-    expect(fs.existsSync(path.join(outputDir, '__pdf'))).toBe(false)
-  })
+  it('rejects unsupported input and removes only its own failed render', async () => {
+    const file = path.join(library, 'broken.pptx')
+    fs.writeFileSync(file, 'broken')
+    await expect(convertPresentationToImages('bad.exe', library, { worker, uhd: false })).rejects.toThrow('Choose a PPTX')
+    await expect(convertPresentationToImages(file, library, { worker, uhd: false })).rejects.toThrow('Export it as a PDF')
+    expect(fs.readdirSync(library)).toEqual(['broken.pptx'])
+  }, 30_000)
 })

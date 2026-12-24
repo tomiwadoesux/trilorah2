@@ -1,6 +1,7 @@
 import type { RunSegment } from './operatorRun'
 import type { TriManifest, TriSelection, TriSnapshot } from './triPackage'
 import type { ForeignAnswers, ForeignQuestion } from './foreignImport'
+import type { StorageReport } from './fileStorage'
 
 export interface TriRendererState {
   run: RunSegment[]
@@ -26,6 +27,8 @@ export interface TriImportResult extends TriResult {
   snapshot?: TriSnapshot
 }
 export interface TriApi {
+  triStorage: (contents: boolean) => Promise<StorageReport>
+  triShowInFolder: (path: string) => Promise<boolean>
   triCatalog: (state: TriRendererState) => Promise<TriSnapshot>
   triSave: (request: { title: string; selection: TriSelection; state: TriRendererState; saveAs?: boolean; exportOnly?: boolean }) => Promise<TriResult>
   triInspect: (recentPath?: string) => Promise<TriInspection>

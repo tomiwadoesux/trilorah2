@@ -2,10 +2,22 @@ import { describe, expect, it } from 'vitest';
 import { confirmTranscriptCommand, recordTranscriptLine, transcriptCommands, transcriptSearchText } from './transcriptCommands';
 import type { Spoken } from '../design/screens/transcript/types';
 import type { VoiceCommandEvent } from '../../shared/types';
+import { recentSongWords } from './songMatch';
 
 const next: VoiceCommandEvent = { kind: 'navigate-next', utterance: 'now next verse', phrase: 'next verse', ts: 10 };
 
 describe('confirmed transcript command pills', () => {
+  it('keeps display-only word repairs out of song search as the sentence settles', () => {
+    const text = 'all these tins shall be added';
+    const caption = 'all these things shall be added';
+    const draft = recordTranscriptLine({ lines: [], partial: '' }, { text, caption, isFinal: false });
+    expect(draft.partialCaption).toBe(caption);
+    expect(recentSongWords(draft)).toBe(text);
+    const final = recordTranscriptLine(draft, { text, caption, isFinal: true });
+    expect(final.partialCaption).toBeUndefined();
+    expect(final.lines.at(-1)).toMatchObject({ text, caption });
+    expect(recentSongWords(final)).toBe(text);
+  });
   it('leaves ordinary speech undecorated until the engine confirms it', () => {
     expect(transcriptCommands('Now next verse.')).toEqual([]);
     expect(transcriptCommands('John was a boy.')).toEqual([]);

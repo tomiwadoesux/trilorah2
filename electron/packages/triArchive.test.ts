@@ -71,6 +71,30 @@ function mediaFixture(data = Buffer.from('actual portable picture bytes')) {
 }
 
 describe('portable .tri archives', () => {
+  it('moves imported pages, thumbnails and searchable text without the source presentation', async () => {
+    const original = path.join(dir, 'projector')
+    await mkdir(original)
+    const slide = path.join(original, 'slide-1.png')
+    const thumb = path.join(original, 'thumb-1.png')
+    await writeFile(slide, 'full size image')
+    await writeFile(thumb, 'thumbnail image')
+    const deck = {
+      id: 'pres-1', title: 'Welcome', slides: [slide], thumbnailPaths: [thumb],
+      slideTexts: ['Gather here'], importedAt: 123,
+    }
+    const file = path.join(dir, 'Welcome.tri')
+    const saved = await writeTri(file, { categories: {
+      presentations: [{ id: deck.id, label: deck.title, data: { kind: 'imported', value: deck } }],
+    } }, 'Slides')
+    expect(saved.assets).toHaveLength(2)
+    await rm(original, { recursive: true })
+    const restored = await extractTri(file, path.join(dir, 'second computer'))
+    const copy = restored.categories.presentations![0]!.data.value
+    expect(await readFile(copy.slides[0], 'utf8')).toBe('full size image')
+    expect(await readFile(copy.thumbnailPaths[0], 'utf8')).toBe('thumbnail image')
+    expect(copy.slideTexts).toEqual(deck.slideTexts)
+  })
+
   it('carries actual media, layout and preacher learning to a separate laptop directory, preserving references', async () => {
     const original = path.join(dir, 'laptop A'), destination = path.join(dir, 'laptop B')
     await mkdir(original)

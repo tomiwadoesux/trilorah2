@@ -141,9 +141,16 @@
 @container rail-transcript (max-height: 230px) {
   .preaching-card--rail .preaching-card__header { padding: 2px 4px 6px; }
   .preaching-card--rail .preaching-card__live { margin: 6px 4px 0; padding-top: 6px; }
-  .preaching-card--rail .preaching-card__caption { height: clamp(20px, 35cqh, 60px); font-size: 13px; line-height: 20px; }
+  .preaching-card--rail .preaching-card__caption { height: 60px; font-size: 15px; line-height: 20px; }
   .preaching-card--rail .preaching-card__title { font-size: 10px; line-height: 14px; letter-spacing: .06em; }
   .preaching-card--rail .preaching-card__sentences p { font-size: 12px; line-height: 18px; }
+}
+
+@container rail-transcript (max-height: 144px) {
+  .preaching-card--rail .preaching-card__caption { height: 40px; }
+}
+@container rail-transcript (max-height: 96px) {
+  .preaching-card--rail .preaching-card__caption { height: 20px; }
 }
 
 .operator-compact .stage-footer { align-content: flex-end; row-gap: var(--tri-gap); }

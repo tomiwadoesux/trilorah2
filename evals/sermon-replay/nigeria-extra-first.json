@@ -1,0 +1,430 @@
+{
+  "total": {
+    "targets": 9,
+    "under2s": 4,
+    "within8s": 7,
+    "medianMs": 1581,
+    "fullRanges": 1,
+    "totalRanges": 2
+  },
+  "named": {
+    "targets": 8,
+    "under2s": 3,
+    "within8s": 6,
+    "medianMs": 1869.5,
+    "fullRanges": 1,
+    "totalRanges": 2
+  },
+  "correction": {
+    "targets": 1,
+    "under2s": 1,
+    "within8s": 1,
+    "medianMs": 25,
+    "fullRanges": 0,
+    "totalRanges": 0
+  },
+  "controlWindows": 3,
+  "controlWindowsWithPreviews": 1,
+  "previewsByStatus": {
+    "other-reference": 5,
+    "late": 2,
+    "start": 7,
+    "full-range": 1,
+    "control": 1
+  },
+  "runs": [
+    {
+      "name": "new-a",
+      "model": "moonshine-small",
+      "frameMs": 256,
+      "frames": 372,
+      "backlog": {
+        "sent": 3047424,
+        "consumed": 3047424,
+        "peakMs": 3328,
+        "batches": 235
+      },
+      "numberListener": {
+        "ready": true,
+        "errors": 0,
+        "cues": [
+          [
+            7693,
+            5,
+            "single"
+          ],
+          [
+            25622,
+            89,
+            "single"
+          ],
+          [
+            41493,
+            7,
+            "single"
+          ],
+          [
+            57649,
+            1,
+            "single"
+          ],
+          [
+            61857,
+            1,
+            "single"
+          ],
+          [
+            79174,
+            21,
+            "single"
+          ]
+        ]
+      },
+      "p99LagMs": 274,
+      "maxLagMs": 515,
+      "previews": [
+        {
+          "time": 10887,
+          "ref": "Ecclesiastes 10:1",
+          "endVerse": null,
+          "source": "reference",
+          "clip": "1",
+          "target": "Ecclesiastes 10:5",
+          "delayMs": 3437,
+          "status": "other-reference"
+        },
+        {
+          "time": 15067,
+          "ref": "Ecclesiastes 9:13",
+          "endVerse": null,
+          "source": "quote",
+          "clip": "1",
+          "target": "Ecclesiastes 10:5",
+          "delayMs": 7617,
+          "status": "other-reference"
+        },
+        {
+          "time": 15786,
+          "ref": "Ecclesiastes 10:5",
+          "endVerse": null,
+          "source": "quote",
+          "clip": "1",
+          "target": "Ecclesiastes 10:5",
+          "delayMs": 8336,
+          "status": "late"
+        },
+        {
+          "time": 42350,
+          "ref": "Psalms 32:7",
+          "endVerse": null,
+          "source": "reference",
+          "clip": "3",
+          "target": "Psalms 32:7",
+          "delayMs": 1450,
+          "status": "start"
+        },
+        {
+          "time": 58435,
+          "ref": "Psalms 36:1",
+          "endVerse": null,
+          "source": "reference",
+          "clip": "4",
+          "target": "Psalms 36:1",
+          "delayMs": 1235,
+          "status": "start"
+        },
+        {
+          "time": 61025,
+          "ref": "Psalms 34:1",
+          "endVerse": null,
+          "source": "quote",
+          "clip": "4",
+          "target": "Psalms 34:1",
+          "delayMs": 25,
+          "status": "start"
+        },
+        {
+          "time": 80608,
+          "ref": "2 Corinthians 11:21",
+          "endVerse": null,
+          "source": "reference",
+          "clip": "5",
+          "target": "2 Corinthians 11:21",
+          "delayMs": 2158,
+          "status": "start"
+        }
+      ],
+      "results": [
+        {
+          "speaker": "David Oyedepo",
+          "kind": "named",
+          "ref": "Ecclesiastes 10:5",
+          "at": 7.45,
+          "endVerse": null,
+          "source": null,
+          "delayMs": null,
+          "under2s": false,
+          "completeRange": null,
+          "rangeDelayMs": null,
+          "rangeFromStartMs": null
+        },
+        {
+          "speaker": "Paul Enenche",
+          "kind": "named",
+          "ref": "Psalms 32:7",
+          "at": 40.9,
+          "endVerse": null,
+          "source": "reference",
+          "delayMs": 1450,
+          "under2s": true,
+          "completeRange": null,
+          "rangeDelayMs": null,
+          "rangeFromStartMs": null
+        },
+        {
+          "speaker": "Paul Enenche",
+          "kind": "named",
+          "ref": "Psalms 36:1",
+          "at": 57.2,
+          "endVerse": null,
+          "source": "reference",
+          "delayMs": 1235,
+          "under2s": true,
+          "completeRange": null,
+          "rangeDelayMs": null,
+          "rangeFromStartMs": null
+        },
+        {
+          "speaker": "Paul Enenche",
+          "kind": "correction",
+          "ref": "Psalms 34:1",
+          "at": 61,
+          "endVerse": null,
+          "source": "quote",
+          "delayMs": 25,
+          "under2s": true,
+          "completeRange": null,
+          "rangeDelayMs": null,
+          "rangeFromStartMs": null
+        },
+        {
+          "speaker": "Paul Enenche",
+          "kind": "named",
+          "ref": "2 Corinthians 11:21",
+          "at": 78.45,
+          "endVerse": null,
+          "source": "reference",
+          "delayMs": 2158,
+          "under2s": false,
+          "completeRange": null,
+          "rangeDelayMs": null,
+          "rangeFromStartMs": null
+        }
+      ],
+      "controls": [
+        {
+          "speaker": "Paul Enenche",
+          "start": 19,
+          "end": 30,
+          "control": "The speaker mentions the year 2026 during commentary.",
+          "previews": []
+        }
+      ]
+    },
+    {
+      "name": "heldout",
+      "model": "moonshine-small",
+      "frameMs": 256,
+      "frames": 336,
+      "backlog": {
+        "sent": 2752512,
+        "consumed": 2752512,
+        "peakMs": 7776,
+        "batches": 130
+      },
+      "numberListener": {
+        "ready": true,
+        "errors": 0,
+        "cues": [
+          [
+            45841,
+            31,
+            "single"
+          ]
+        ]
+      },
+      "p99LagMs": 3252,
+      "maxLagMs": 3702,
+      "previews": [
+        {
+          "time": 14666,
+          "ref": "1 Kings 18:41",
+          "endVerse": 46,
+          "source": "reference",
+          "clip": "1",
+          "target": "1 Kings 18:41",
+          "delayMs": 6616,
+          "status": "full-range"
+        },
+        {
+          "time": 16165,
+          "ref": "1 Kings 18:41",
+          "endVerse": 46,
+          "source": "reference",
+          "clip": "1",
+          "target": "1 Kings 18:41",
+          "delayMs": 8115,
+          "status": "late"
+        },
+        {
+          "time": 24061,
+          "ref": "Acts 5:42",
+          "endVerse": null,
+          "source": "reference",
+          "clip": "2",
+          "target": "Acts 5:42",
+          "delayMs": 1581,
+          "status": "start"
+        },
+        {
+          "time": 26589,
+          "ref": "Acts 5:42",
+          "endVerse": null,
+          "source": "quote",
+          "clip": "2",
+          "target": "Acts 5:42",
+          "delayMs": 4109,
+          "status": "start"
+        },
+        {
+          "time": 49368,
+          "ref": "Mark 6:31",
+          "endVerse": null,
+          "source": "reference",
+          "clip": "3",
+          "target": "Mark 6:31",
+          "delayMs": 3798,
+          "status": "start"
+        },
+        {
+          "time": 53364,
+          "ref": "Revelation 6:11",
+          "endVerse": null,
+          "source": "quote",
+          "clip": "3",
+          "target": "Mark 6:31",
+          "delayMs": 7794,
+          "status": "other-reference"
+        },
+        {
+          "time": 71804,
+          "ref": "Genesis 25:25",
+          "endVerse": null,
+          "source": "reference",
+          "clip": "4",
+          "target": "Genesis 25:29",
+          "delayMs": 7374,
+          "status": "other-reference"
+        },
+        {
+          "time": 72975,
+          "ref": "Genesis 25:29",
+          "endVerse": null,
+          "source": "reference",
+          "clip": "4",
+          "target": "Genesis 25:29",
+          "delayMs": 8545,
+          "status": "control"
+        },
+        {
+          "time": 78149,
+          "ref": "Genesis 27:38",
+          "endVerse": 40,
+          "source": "passage",
+          "clip": "4",
+          "target": "Genesis 25:29",
+          "delayMs": 13719,
+          "status": "other-reference"
+        }
+      ],
+      "results": [
+        {
+          "speaker": "Sam Adeyemi",
+          "kind": "named",
+          "ref": "1 Kings 18:41",
+          "at": 8.05,
+          "endVerse": 46,
+          "source": "reference",
+          "delayMs": 6616,
+          "under2s": false,
+          "completeRange": true,
+          "rangeDelayMs": 5866,
+          "rangeFromStartMs": 6616
+        },
+        {
+          "speaker": "Sam Adeyemi",
+          "kind": "named",
+          "ref": "Acts 5:42",
+          "at": 22.48,
+          "endVerse": null,
+          "source": "reference",
+          "delayMs": 1581,
+          "under2s": true,
+          "completeRange": null,
+          "rangeDelayMs": null,
+          "rangeFromStartMs": null
+        },
+        {
+          "speaker": "Poju Oyemade",
+          "kind": "named",
+          "ref": "Mark 6:31",
+          "at": 45.57,
+          "endVerse": null,
+          "source": "reference",
+          "delayMs": 3798,
+          "under2s": false,
+          "completeRange": null,
+          "rangeDelayMs": null,
+          "rangeFromStartMs": null
+        },
+        {
+          "speaker": "Poju Oyemade",
+          "kind": "named",
+          "ref": "Genesis 25:29",
+          "at": 64.43,
+          "endVerse": 30,
+          "source": null,
+          "delayMs": null,
+          "under2s": false,
+          "completeRange": false,
+          "rangeDelayMs": null,
+          "rangeFromStartMs": null
+        }
+      ],
+      "controls": [
+        {
+          "speaker": "Sam Adeyemi",
+          "start": 0,
+          "end": 5.35,
+          "control": "A series number, four, precedes the first Scripture call.",
+          "previews": []
+        },
+        {
+          "speaker": "Poju Oyemade",
+          "start": 72.5,
+          "end": 76,
+          "control": "The speaker describes the next verse while reading Genesis 25:29–30. No new numbered reference or standalone command.",
+          "previews": [
+            {
+              "time": 72975,
+              "ref": "Genesis 25:29",
+              "endVerse": null,
+              "source": "reference",
+              "sinceStartMs": 475
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

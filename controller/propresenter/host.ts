@@ -36,6 +36,7 @@ export interface ProPresenterHostOptions {
   /** Which library songs are looked up in; ProPresenter's first one is "Default". */
   library?: string
   onProblem?: (ability: string, problem: string) => void
+  onChange?: () => void
 }
 
 /** "John 3:16-17 (WEB)" from a ControlVerse, or the raw words when there is no parsed reference. */
@@ -126,7 +127,7 @@ export function proPresenterHost(opts: ProPresenterHostOptions): ControlHost {
         if (hit === 'ambiguous') throw new Error(`more than one presentation in ProPresenter's ${library} library is called something like "${title}" — say more of the name`)
         if (!hit) throw new Error(`no presentation called "${title}" in ProPresenter's ${library} library`)
         if (staged === asked) { stagedSong = hit; staged = { ...asked, book: hit.name } }
-      }).catch((e) => { problem('findSong', e); if (staged === asked) staged = null })
+      }).catch((e) => { problem('findSong', e); if (staged === asked) staged = null }).finally(opts.onChange)
       return { staged }
     },
 
@@ -135,14 +136,14 @@ export function proPresenterHost(opts: ProPresenterHostOptions): ControlHost {
       const taking = staged
       const song = stagedSong
       const work = song ? client.triggerCue(library, song.uuid, 0) : showVerse(taking)
-      void work.then(() => { live = taking }).catch((e) => problem('show', e))
+      void work.then(() => { live = taking }).catch((e) => problem('show', e)).finally(opts.onChange)
       return taking
     },
 
     clearLive: () => {
       void Promise.all([client.clearLayer('messages'), client.clearLayer('slide')])
         .then(() => { live = null })
-        .catch((e) => problem('clear', e))
+        .catch((e) => problem('clear', e)).finally(opts.onChange)
     },
     next: () => { void client.next().catch((e) => problem('next', e)) },
     previous: () => { void client.previous().catch((e) => problem('previous', e)) },

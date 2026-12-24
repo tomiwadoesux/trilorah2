@@ -1,0 +1,275 @@
+{
+  "model": "moonshine-small",
+  "frameMs": 256,
+  "frames": 2586,
+  "backlog": {
+    "sent": 21184512,
+    "consumed": 21184512,
+    "peakMs": 6976,
+    "batches": 1495
+  },
+  "p99LagMs": 482,
+  "maxLagMs": 1188,
+  "previews": [
+    [
+      15419,
+      "Psalms 30:4",
+      4,
+      "reference"
+    ],
+    [
+      16320,
+      "Psalms 30:4",
+      5,
+      "reference"
+    ],
+    [
+      18192,
+      "Psalms 30:4",
+      5,
+      "reference"
+    ],
+    [
+      21101,
+      "Psalms 30:4",
+      4,
+      "quote"
+    ],
+    [
+      36596,
+      "Psalms 30:5",
+      5,
+      "quote"
+    ],
+    [
+      39473,
+      "Psalms 30:5",
+      5,
+      "quote"
+    ],
+    [
+      92475,
+      "Psalms 30:5",
+      5,
+      "quote"
+    ],
+    [
+      165649,
+      "John 11:25",
+      25,
+      "reference"
+    ],
+    [
+      170855,
+      "John 11:25",
+      25,
+      "quote"
+    ],
+    [
+      182677,
+      "John 11:39",
+      45,
+      "reference"
+    ],
+    [
+      218741,
+      "John 11:38",
+      44,
+      "named"
+    ],
+    [
+      243909,
+      "Mark 5:25",
+      30,
+      "reference"
+    ],
+    [
+      246636,
+      "Mark 5:25",
+      34,
+      "reference"
+    ],
+    [
+      269017,
+      "Isaiah 40:28",
+      28,
+      "reference"
+    ],
+    [
+      287588,
+      "Isaiah 40:28",
+      28,
+      "quote"
+    ],
+    [
+      349022,
+      "Isaiah 40:1",
+      1,
+      "reference"
+    ],
+    [
+      349027,
+      "Isaiah 40:10",
+      10,
+      "reference"
+    ],
+    [
+      349031,
+      "Isaiah 40:9",
+      9,
+      "reference"
+    ],
+    [
+      349036,
+      "Isaiah 40:1",
+      1,
+      "reference"
+    ],
+    [
+      349040,
+      "Isaiah 40:10",
+      10,
+      "reference"
+    ],
+    [
+      349045,
+      "Isaiah 40:9",
+      9,
+      "reference"
+    ],
+    [
+      390518,
+      "Isaiah 40:11",
+      11,
+      "reference"
+    ],
+    [
+      400357,
+      "Isaiah 40:30",
+      30,
+      "quote"
+    ],
+    [
+      422478,
+      "Genesis 25:19",
+      28,
+      "passage"
+    ],
+    [
+      468741,
+      "Isaiah 40:31",
+      31,
+      "quote"
+    ],
+    [
+      511019,
+      "Jeremiah 33:3",
+      3,
+      "reference"
+    ],
+    [
+      612000,
+      "Jeremiah 33:3",
+      3,
+      "quote"
+    ],
+    [
+      637613,
+      "Jeremiah 33:3",
+      3,
+      "quote"
+    ],
+    [
+      645499,
+      "Jeremiah 33:6",
+      6,
+      "reference"
+    ]
+  ],
+  "named": 6,
+  "followUps": 1,
+  "ranges": 3,
+  "medianMs": 2899,
+  "results": [
+    {
+      "speaker": "Adeboye",
+      "kind": "named",
+      "ref": "Psalms 30:4",
+      "delayMs": 4319,
+      "source": "reference",
+      "completeRange": true
+    },
+    {
+      "speaker": "Adeboye",
+      "kind": "named",
+      "ref": "John 11:25",
+      "delayMs": 1149,
+      "source": "reference",
+      "completeRange": null
+    },
+    {
+      "speaker": "Adeboye",
+      "kind": "named",
+      "ref": "John 11:39",
+      "delayMs": 3877,
+      "source": "reference",
+      "completeRange": true
+    },
+    {
+      "speaker": "Adeboye",
+      "kind": "named",
+      "ref": "Mark 5:25",
+      "delayMs": 2209,
+      "source": "reference",
+      "completeRange": true
+    },
+    {
+      "speaker": "Kumuyi",
+      "kind": "named",
+      "ref": "Isaiah 40:28",
+      "delayMs": 917,
+      "source": "reference",
+      "completeRange": null
+    },
+    {
+      "speaker": "Kumuyi",
+      "kind": "context",
+      "ref": "Isaiah 40:29",
+      "delayMs": null,
+      "source": null,
+      "completeRange": null
+    },
+    {
+      "speaker": "Kumuyi",
+      "kind": "context",
+      "ref": "Isaiah 40:30",
+      "delayMs": null,
+      "source": null,
+      "completeRange": null
+    },
+    {
+      "speaker": "Kumuyi",
+      "kind": "context",
+      "ref": "Isaiah 40:31",
+      "delayMs": null,
+      "source": null,
+      "completeRange": null
+    },
+    {
+      "speaker": "Kumuyi",
+      "kind": "named",
+      "ref": "Jeremiah 33:3",
+      "delayMs": 4319,
+      "source": "reference",
+      "completeRange": null
+    },
+    {
+      "speaker": "Kumuyi",
+      "kind": "context",
+      "ref": "Jeremiah 33:6",
+      "delayMs": 2899,
+      "source": "reference",
+      "completeRange": null
+    }
+  ]
+}

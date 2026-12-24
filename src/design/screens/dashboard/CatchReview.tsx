@@ -1,3 +1,5 @@
+import { maskSpeech } from '../../../lib/speechMask';
+import { MaskedSpeech } from '../../../ui/MaskedSpeech';
 import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type ReactNode } from 'react';
 import {
   Button, cx, ScriptureReferenceInput, type ResolvedReference,
@@ -333,7 +335,7 @@ export function CatchReview({ p }: { p: Preacher }) {
           {item && <Progress answered={answered} total={total} />}
 
           <p className="sr-only" aria-live="polite">
-            {item ? `Catch ${position} of ${total}. ${p.name} said: ${item.heard || 'no words were kept'}. Trilorah showed ${refText(item.proposed) ?? 'nothing'}.`
+            {item ? `Catch ${position} of ${total}. ${p.name} said: ${item.heard ? maskSpeech(item.heard) : 'no words were kept'}. Trilorah showed ${refText(item.proposed) ?? 'nothing'}.`
               : done ? 'All checked.' : ''}
           </p>
 
@@ -466,7 +468,7 @@ function Pair({ item, name, fixing, preview }: { item: ReviewItem; name: string;
       <div className="cr-said-cell">
         <p className="cr-label">{name} said</p>
         {item.heard
-          ? <p ref={saidRef} className={cx('cr-said', open && 'cr-said--open')}>“{item.heard}”</p>
+          ? <p ref={saidRef} className={cx('cr-said', open && 'cr-said--open')}>“<MaskedSpeech text={item.heard} />”</p>
           : <p className="cr-said cr-said--none">No words were kept for this one.</p>}
         {(overflows || open) && (
           <button type="button" className="cr-more" data-guide="learning-show-all" aria-expanded={open} onClick={() => setOpen(!open)}>

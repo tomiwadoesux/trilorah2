@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en" data-tone="Dark">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Trilorah · Sunday service · Compact</title>
+<style>[[css]]</style>
+</head>
+<body>
+<main id="app" aria-label="Trilorah operator design preview">
+  <header class="toolbar">
+    <div class="identity">[[mark]]Trilorah</div>
+    <i class="sep"></i>
+    <button class="meeting plain" data-open="Schedule">Sunday service [[chevron-down]]</button>
+    <nav aria-label="Main toolbar">[[nav]]</nav>
+    <div class="utilities">
+      <button class="utility" data-stub title="Mobile">[[phone]]<span>Mobile</span></button>
+      <button class="utility" data-stub title="Settings">[[settings]]<span>Settings</span></button>
+      <button class="utility" id="keys" title="Shortcuts">[[keyboard]]<span>Shortcuts</span></button>
+      <i class="sep"></i>
+      <div class="mode" role="radiogroup" aria-label="Operator appearance">
+        <input type="radio" name="tone" id="light" value="Light"><label for="light" title="Light mode" aria-label="Light">[[light]]</label>
+        <input type="radio" name="tone" id="dark" value="Dark" checked><label for="dark" title="Dark mode" aria-label="Dark">[[dark]]</label>
+      </div>
+      <time class="clock">09:12<span>:34</span></time>
+      <button class="plain" id="max" aria-label="Toggle full screen" title="Full screen">[[expand]]</button>
+    </div>
+  </header>
+  <section class="work">
+    <section class="library">
+      <header class="panel-head">
+        <h2>Library</h2>
+        <div id="versesGroup">
+          <button data-open="Live" class="plain">[[bible]]<span id="verseName">Verses</span></button>
+          <button class="plain" id="versesMore" aria-label="Verse options" aria-expanded="false">[[chevron-down]]</button>
+          <div id="verseMenu" hidden><button data-list="Verses">[[bible]]Verses</button><button data-list="Saved">[[bookmark]]Saved</button><button data-list="History">[[history]]History</button></div>
+        </div>
+        <i class="sep"></i>
+        <button data-open="Schedule" class="plain">[[calendar]]Schedule <span class="count">6</span></button>
+        <i class="sep"></i>
+        <button id="hideLib" class="plain" title="Collapse library" aria-label="Collapse library">[[panel]]</button>
+      </header>
+      <div class="viewbox">[[panels]]</div>
+    </section>
+    <section class="broadcast">
+      <header class="panel-head">
+        <h2><i class="led red"></i><span id="onair">Live output</span></h2>
+        <button id="display" class="plain" title="Output screen">[[presentation]]F27 <span>1920 × 1080</span>[[chevron-down]]</button>
+        <i class="sep"></i>
+        <button class="plain" id="ratio">16:9 [[chevron-down]]</button>
+        <div id="outputs" hidden><button data-ratio="16/9">F27 <span>1920 × 1080</span></button><button data-ratio="4/3">Projector <span>1024 × 768</span></button><button data-ratio="16/10">Laptop <span>1440 × 900</span></button></div>
+        <i class="sep"></i>
+        <button class="small" id="edit" data-open="Themes" title="Edit theme"><i class="chip"></i><span>Flow</span>[[tuning]]</button>
+        <button class="plain" id="full" title="Enlarge Live output" aria-label="Enlarge Live output">[[expandFrame]]</button>
+      </header>
+      <div class="monitor">
+        <div class="glass">
+          <div id="projected" class="screen"></div>
+          <div class="crop" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+        </div>
+      </div>
+      [[transport]]
+    </section>
+    <section class="dock">
+      <section class="ready">
+        <header><h3><i class="led green"></i>Ready</h3><span class="stretch"></span><button class="plain step" id="back" aria-label="Previous Ready slide">[[chevron-left]]</button><button class="plain step" id="forth" aria-label="Next Ready slide">[[chevron-right]]</button><i class="sep"></i><button class="plain" id="clearReady" aria-label="Clear Ready">[[close]]</button></header>
+        <div class="ready-body">
+          <button id="peek" title="Enlarge Ready · Hold Space"><span id="readySlide" class="screen"></span><i>[[expand]]</i></button>
+          <div class="ready-controls">
+            <button class="plain pick-ready">Morning Praise</button>
+            <div class="ready-meta">Chorus <span>·</span> 2 of 6</div>
+            <button class="send" title="Send Ready to the local Live monitor">Go live<kbd>Shift [[enter]]</kbd></button>
+          </div>
+        </div>
+      </section>
+      <section class="matched">
+        <header><h3>[[wave]]Matches</h3><button class="plain" id="allMatches" aria-label="Show speech matches">[[arrow-up-right]]</button></header>
+        [[matches]]
+      </section>
+      <section class="service">
+        <header><h3>[[calendar]]Schedule</h3><span class="counter">2 of 6</span><button class="plain" aria-label="Open the service schedule" title="Open schedule" data-open="Schedule">[[arrow-up-right]]</button></header>
+        [[order]]
+      </section>
+      <section class="sound">
+        <header><h3>[[microphone]]<span id="listening">Listening</span></h3>[[meter]]<span class="stretch"></span><button class="plain" id="input">Main mic [[chevron-down]]</button><i class="sep"></i><button class="plain" id="pause" aria-label="Pause listening">[[pause]][[play]]</button></header>
+        [[mic]]
+      </section>
+    </section>
+  </section>
+  <section id="themes" hidden>
+    <header class="themebar">
+      <div class="presets"><h2>Field Studies</h2><div class="preset-list"></div></div>
+      <div class="draft-controls">
+        <label>Print <select id="pattern"></select></label><label>Path <select id="motif"></select></label>
+        <label>Paper <select id="stock"><option>Dark</option><option>Light</option></select></label>
+      </div>
+      <div class="draft-controls typography">
+        <label>Typeface <select id="face"><option>Georgia</option><option>Geist</option></select></label>
+        <label>Size <input type="range" min="38" max="96" step="1" value="72" id="typeSize"><output id="sizeLabel">72</output></label>
+        <label>Contrast <input type="range" min="0" max="80" id="contrast"><output id="shadeLabel">38%</output></label>
+      </div>
+      <div class="draft-actions"><button id="shuffle">[[shuffle]]Randomize</button><button id="resetTheme">[[reset]]Reset</button><button id="useTheme" class="send">Apply to Ready [[arrow-right]]</button></div>
+    </header>
+    <div class="theme-stage">
+      <div class="theme-meta"><strong>Preview</strong><i class="sep"></i><span class="draft-name"></span></div>
+      <div id="example"><div id="draftSlide" class="screen"></div><div class="crop"><i></i><i></i><i></i><i></i></div></div>
+      <aside><h3><i class="led red"></i>Live output</h3><div id="miniLive" class="screen"></div></aside>
+      <button class="plain leave" data-open="Live">[[arrow-left]]Back to Live</button>
+    </div>
+  </section>
+  <div id="shade" hidden>
+    <section class="pop" role="dialog" aria-modal="true" aria-labelledby="popTitle">
+      <header><h3 id="popTitle"></h3><button class="plain" id="exit" aria-label="Close">[[close]]</button></header>
+      <div id="enlarged"></div>
+      <div id="shortcuts" hidden>
+        <dl><dt>Previous or next view</dt><dd>← / →</dd><dt>Search the open library</dt><dd>/</dd><dt>Enlarge Ready</dt><dd>Hold Space</dd><dt>Send Ready to Live</dt><dd>Shift + Enter</dd><dt>Previous or next live verse</dt><dd>− − / + +</dd><dt>Clear or restore text</dt><dd>Space twice</dd><dt>Undo a live change</dt><dd>Ctrl + Z</dd><dt>Switch light and dark</dt><dd>D</dd><dt>Close a preview</dt><dd>Esc</dd></dl>
+        <p>Design preview only. Live controls change this window.</p>
+      </div>
+    </section>
+  </div>
+  <div id="notice" role="status" hidden></div>
+</main>
+[[bulk]]
+<script>[[engine]]</script>
+<script>[[js]]</script>
+</body>
+</html>

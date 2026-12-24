@@ -4,6 +4,7 @@ import type { SongPatch } from '../shared/types'
 import type { LiveContent } from '../shared/liveContent'
 import type { ImportedSong } from './songs/import'
 import type { RecognitionWithdrawal } from '../shared/recognitionWithdrawal'
+import type { CollectionMenuRequest } from '../shared/collectionMenu'
 import type { TriApi } from '../shared/triBridge'
 import { operationNotice, operationNoticeKey } from '../shared/notificationOperations'
 import type { ServiceNotice } from '../shared/serviceNotice'
@@ -34,6 +35,8 @@ async function invokeObserved(channel: string, ...args: any[]): Promise<any> {
 }
 
 const triApi: TriApi = {
+  triStorage: contents => ipcRenderer.invoke('tri-storage', contents),
+  triShowInFolder: path => ipcRenderer.invoke('tri-show-in-folder', path),
   triCatalog: state => invokeObserved('tri-catalog', state),
   triSave: request => invokeObserved('tri-save', request),
   triInspect: recentPath => invokeObserved('tri-inspect', recentPath),
@@ -52,6 +55,7 @@ const triApi: TriApi = {
 }
 
 contextBridge.exposeInMainWorld('api', {
+  popupCollectionMenu: (request: CollectionMenuRequest) => ipcRenderer.invoke('collection-menu', request),
   ...triApi,
   getServiceNotices: () => invokeObserved('service-notices'),
   retryPublishing: () => invokeObserved('retry-publishing'),
@@ -107,8 +111,8 @@ contextBridge.exposeInMainWorld('api', {
   },
 
   // The transcript as readable lines: punctuated, and marked final or not
-  onTranscriptLine: (callback: (line: { text: string; isFinal: boolean }) => void) => {
-    const subscription = (_event: IpcRendererEvent, line: { text: string; isFinal: boolean }) => callback(line)
+  onTranscriptLine: (callback: (line: { text: string; isFinal: boolean; caption?: string }) => void) => {
+    const subscription = (_event: IpcRendererEvent, line: { text: string; isFinal: boolean; caption?: string }) => callback(line)
     ipcRenderer.on('on-transcript-line', subscription)
     return () => ipcRenderer.removeListener('on-transcript-line', subscription)
   },
@@ -150,8 +154,13 @@ contextBridge.exposeInMainWorld('api', {
   // Push preview to live
   pushToLive: (reference?: string, version?: string) => ipcRenderer.send('push-to-live', reference, version),
 
-  // Import presentation (PPTX → images)
+  // Local PowerPoint, OpenDocument and PDF import
   importPresentation: () => invokeObserved('import-presentation'),
+  onPresentationProgress: (callback: (page: number, total: number) => void) => {
+    const handler = (_event: IpcRendererEvent, data: { page: number; total: number }) => callback(data.page, data.total)
+    ipcRenderer.on('presentation-progress', handler)
+    return () => ipcRenderer.removeListener('presentation-progress', handler)
+  },
 
   // Import generated presentation (PPTX bytes → images)
   importGeneratedPresentation: (payload: any) =>
@@ -188,6 +197,9 @@ contextBridge.exposeInMainWorld('api', {
   exportSermonNotesMd: (notes: any) => invokeObserved('export-sermon-notes-md', notes),
 
   // Settings
+  getSpeechLibrary: () => ipcRenderer.invoke('speech-library'),
+  setServiceLanguage: (code: string) => ipcRenderer.invoke('set-service-language', code),
+  speechModelAction: (action: string, id?: string) => ipcRenderer.invoke('speech-model-action', action, id),
   getSettings: () => invokeObserved('get-settings'),
   getSetting: (key: string) => invokeObserved('get-setting', key),
   setSetting: (key: string, value: any) => invokeObserved('set-setting', { key, value }),
@@ -433,7 +445,9 @@ contextBridge.exposeInMainWorld('api', {
 
   // The control surface (shared/control/schema.ts): the console view sends
   // typed commands and gets honest results, same contract as the CLI.
-  controlCommand: (command: unknown) => invokeObserved('control-command', command),
+  controlCommand: (command: unknown, revision?: string) => invokeObserved('control-command', command, revision),
+  publishConsoleDesk: (desk: import('../shared/control/schema').ConsoleDesk | null) => ipcRenderer.send('console-desk', desk),
+  fitConsole: (height: number) => ipcRenderer.send('fit-console', height),
   // Teaching Trilorah another app (controller/): the console's guided flow.
   controllerApps: () => invokeObserved('controller-apps'),
   controllerCheck: () => invokeObserved('controller-check'),
@@ -463,6 +477,7 @@ contextBridge.exposeInMainWorld('api', {
   // Many at once: the dialog names them, then the renderer imports them one
   // call at a time so it can say how far along it is (main.ts, mediaImport.ts).
   pickMediaPaths: () => invokeObserved('pick-media-paths'),
+  reviewMediaSize: (paths: string[]) => ipcRenderer.invoke('review-media-size', paths),
   importMediaFiles: (paths: string[]) => invokeObserved('import-media-files', paths),
   saveClipPoster: (id: string, dataUrl: string) => invokeObserved('save-clip-poster', id, dataUrl),
   // A file dropped from Finder → its path. File.path is gone since Electron
@@ -559,7 +574,7 @@ contextBridge.exposeInMainWorld('api', {
     return () => ipcRenderer.removeListener('on-alert', subscription)
   },
   // Keyword search over the Bible text ("rejoice always" → Phil 4:4).
-  searchBibleText: (query: string, opts?: { version?: string; limit?: number }) =>
+  searchBibleText: (query: string, opts?: { version?: string; limit?: number; includeServiceBible?: boolean }) =>
     invokeObserved('bible-keyword-search', { query, ...(opts ?? {}) }),
 
   /* -------- 2026-09 engine additions (see BUILD-MAP.md) -------- */

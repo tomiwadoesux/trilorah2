@@ -148,6 +148,8 @@
       "audience": "Operators and church leaders evaluating sermon recognition",
       "question": "How do spoken references and quotations become scripture suggestions, and who controls projection?",
       "task_ids": [
+        "speech.configure-language",
+        "speech.configure-engine",
         "scripture.catch-and-project",
         "scripture.recent-speech-search",
         "scripture.phrase-topic-search",
@@ -159,14 +161,17 @@
       "information_gain": "A source-backed explanation distinguishing explicit references, quotation evidence, display translation, and the non-optional live operator action.",
       "source_paths": [
         "electron/main.ts",
+        "electron/asr/bookCues.ts",
+        "electron/engine/referenceResolver.ts",
         "electron/engine/verseDelivery.ts",
         "electron/engine/quoteMatcher.ts",
+        "electron/engine/quoteWording.ts",
         "src/design/screens/ScriptureCatches.tsx"
       ],
-      "evidence": "main.ts stages detections with manualOnly and rejects enabling auto mode. VerseDelivery blocks automatic promotion of scripture suggestions. QuoteMatcher indexes KJV/BSB wording. ScriptureCatches result selection directly publishes. Configured voice commands are a separate screen-control path.",
+      "evidence": "main.ts stages detections with manualOnly and rejects enabling auto mode. VerseDelivery blocks automatic promotion of scripture suggestions. BookCueTracker checks named references alongside English Moonshine Small. QuoteMatcher checks up to seven local English translations and waits on shared wording. The service Bible for display is resolved separately by versionForCatch. ScriptureCatches result selection directly publishes. Configured voice commands are a separate screen-control path.",
       "visuals": [
         {
-          "shot": "A real captured reference with the transcript clue and candidate reference visible. Caption the example and tested Bible translation.",
+          "shot": "A real captured reference with the transcript clue and candidate reference visible. Identify the translation read aloud and the translation in preview.",
           "alt_text": "A spoken Bible reference and its suggested passage in Trilorah."
         },
         {
@@ -177,7 +182,7 @@
       "release_check": "Record explicit-reference and quotation examples on the release build. If a quotation example does not match, show the failure/fallback or choose a verified example; do not fake the UI. Reconfirm auto-mode prohibition before publishing.",
       "status": "draft_source_reviewed_runtime_and_visual_review_pending",
       "slug": "how-scripture-recognition-works",
-      "reviewed_on": "2026-10-11",
+      "reviewed_on": "2026-12-23",
       "copy_status": "draft — source reviewed; recorded recognition walkthrough and visuals pending",
       "publication_status": "draft_not_published_or_scheduled",
       "publish_trigger": "Make available when the corresponding released workflow, article review, and required visuals are verified; promotional timing follows the brand plan.",
@@ -326,6 +331,7 @@
       "audience": "Operators preparing visuals for worship, sermons, and announcements",
       "question": "How do I import media, find online visuals, and decide how they should appear?",
       "task_ids": [
+        "files.storage",
         "media.import-preview-local",
         "media.find-online",
         "themes.change-background",
@@ -336,6 +342,9 @@
       "target_query": "Trilorah images videos backgrounds",
       "information_gain": "One image shown in two distinct jobs, with concrete download completion and the live-changing background interactions explained.",
       "source_paths": [
+        "src/design/screens/FileStorage.tsx",
+        "electron/packages/fileStorage.ts",
+        "shared/fileStorage.ts",
         "src/design/screens/Live.tsx",
         "src/design/screens/stockSearch.tsx",
         "src/design/screens/mediaLibrary.ts",
@@ -359,10 +368,10 @@
           "alt_text": "Provider setup and the reminder to check the key with a search."
         }
       ],
-      "release_check": "Test local import, download, provider failure state, and media playback in the release build. Credential setup is evolving in parallel: update only after the parent verifies the working path. Do not promise all remote links are offline files.",
+      "release_check": "Confirm Storage, warning levels and Show in folder on the intended desktop release. Test local import, download, provider failure state, and media playback in the release build. Credential setup is evolving in parallel: update only after the parent verifies the working path. Do not promise all remote links are offline files.",
       "status": "draft_source_reviewed_runtime_and_visual_review_pending",
       "slug": "use-images-and-videos",
-      "reviewed_on": "2026-10-11",
+      "reviewed_on": "2026-12-23",
       "copy_status": "draft — source reviewed; online-provider and media playback walkthrough pending",
       "publication_status": "draft_not_published_or_scheduled",
       "publish_trigger": "Make available when the corresponding released workflow, article review, and required visuals are verified; promotional timing follows the brand plan.",
@@ -436,7 +445,7 @@
         "src/design/screens/Live.tsx",
         "electron/main.ts"
       ],
-      "evidence": "QuickSlideModal supports title/subtitle/points. Presentation import converts PPTX/PPT/ODP through LibreOffice and Poppler to static slide images; imported decks are not a native editable presentation. Missing conversion dependencies produce explicit errors.",
+      "evidence": "QuickSlideModal supports title/subtitle/points. The bundled desktop worker renders PPTX, PPT, ODP and PDF as local PNGs. Replacement previews keep queued cues by page number. Check release builds before publication.",
       "visuals": [
         {
           "shot": "Quick slide with the original Community lunch example and create slide visible.",
@@ -465,6 +474,7 @@
       "audience": "Volunteers preparing at home or handing a service to another operator",
       "question": "What should I save, and what is the difference between opening and importing a .tri file?",
       "task_ids": [
+        "files.storage",
         "files.save-open-transfer",
         "run.build-edit",
         "media.import-preview-local"
@@ -474,6 +484,9 @@
       "target_query": "Trilorah save transfer service tri file",
       "information_gain": "A receiving-computer verification checklist and explicit open/import decision, grounded in current package semantics rather than generic sync advice.",
       "source_paths": [
+        "src/design/screens/FileStorage.tsx",
+        "electron/packages/fileStorage.ts",
+        "shared/fileStorage.ts",
         "src/design/screens/run/TriPackageActions.tsx",
         "src/lib/triClient.ts",
         "shared/triPackage.ts",
@@ -490,10 +503,10 @@
           "alt_text": "Open continues the packaged service; import adds selected material to existing work."
         }
       ],
-      "release_check": "Perform an actual save/open/import and, before publishing cross-computer claims, transfer to another machine or clean profile. Check local assets and warnings. Do not equate remote URLs with offline packaging or settings with connected hardware.",
+      "release_check": "Confirm Storage, warning levels and Show in folder on the intended desktop release. Perform an actual save/open/import and, before publishing cross-computer claims, transfer to another machine or clean profile. Check local assets and warnings. Do not equate remote URLs with offline packaging or settings with connected hardware.",
       "status": "draft_source_reviewed_runtime_and_visual_review_pending",
       "slug": "save-and-transfer-a-service",
-      "reviewed_on": "2026-10-11",
+      "reviewed_on": "2026-12-23",
       "copy_status": "draft — source reviewed; two-computer package walkthrough and visuals pending",
       "publication_status": "draft_not_published_or_scheduled",
       "publish_trigger": "Make available when the corresponding released workflow, article review, and required visuals are verified; promotional timing follows the brand plan.",

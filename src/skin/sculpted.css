@@ -1,0 +1,147 @@
+/*
+ * The sculpted chassis's materials. Same drawing, two finishes:
+ *   satin: pale grey satin metal with sage glass; colours sampled from the
+ *          owner's reference (body #b9c2b9, roll #ecf3eb, rims #556052)
+ *   onyx:  dark gunmetal with deep green glass and mint ink
+ * The status glass lights by state: green listening, orange caught, red live.
+ */
+
+.sc-window {
+  position: relative;
+  display: flow-root;
+  width: 100%;
+  font-family: var(--ch-font);
+}
+.sc-window[data-material="satin"] {
+  --sc-body-hi: #c6cec6;
+  --sc-body: #bcc4bc;
+  --sc-body-low: #b1bab1;
+  --sc-edge: #6b736e;
+  --sc-roll-light: #f6fbf6;
+  --sc-roll-dark: #737b75;
+  --sc-lip: #e9efe8;
+  --sc-glass-rim: #556052;
+  --sc-glass-shade: #6f7d6a;
+  --sc-glass-top: #9fae94;
+  --sc-glass-mid: #aebf9f;
+  --sc-glass-bright: #b8cba5;
+  --sc-glass-low: #b2c4a0;
+  --sc-caustic: #d9e8cc;
+  --sc-spec: #f4faee;
+  --sc-visor-top: #8a9a85;
+  --sc-visor-mid: #bccab6;
+  --sc-visor-low: #a9b9a4;
+  --sc-streak: #e2eedb;
+  --sc-ink: #3f4a3b;
+  --sc-bezel: #455048;
+  --sc-bezel-hi: #69736d;
+  --sc-screen: #121816;
+}
+.sc-window[data-material="onyx"] {
+  --sc-body-hi: #3b4047;
+  --sc-body: #33373d;
+  --sc-body-low: #26292e;
+  --sc-edge: #0b0c0e;
+  --sc-roll-light: #a3abb5;
+  --sc-roll-dark: #101215;
+  --sc-lip: #5c636c;
+  --sc-glass-rim: #030504;
+  --sc-glass-shade: #000;
+  --sc-glass-top: #0a2213;
+  --sc-glass-mid: #11361e;
+  --sc-glass-bright: #1b5530;
+  --sc-glass-low: #154628;
+  --sc-caustic: #3fae5a;
+  --sc-spec: #b8ffc8;
+  --sc-visor-top: #06110a;
+  --sc-visor-mid: #10291a;
+  --sc-visor-low: #0b1d12;
+  --sc-streak: #3c8f55;
+  --sc-ink: #a8ff73;
+  --sc-bezel: #121417;
+  --sc-bezel-hi: #2a2e34;
+  --sc-screen: #050706;
+}
+
+/* status glass lit by state */
+.sc-window[data-state="listening"] {
+  --sc-lit-top: #2a7a33; --sc-lit-mid: #43b04f; --sc-lit-bright: #8ff07a; --sc-lit-low: #5cc85f;
+  --sc-lit-glow: rgba(110, 232, 69, 0.7);
+}
+.sc-window[data-state="catch"] {
+  --sc-lit-top: #a35a08; --sc-lit-mid: #e08a1c; --sc-lit-bright: #ffc965; --sc-lit-low: #f0a33a;
+  --sc-lit-glow: rgba(255, 163, 43, 0.7);
+}
+.sc-window[data-state="live"] {
+  --sc-lit-top: #8c1a14; --sc-lit-mid: #d4402f; --sc-lit-bright: #ff8f79; --sc-lit-low: #e8594a;
+  --sc-lit-glow: rgba(255, 75, 58, 0.7);
+}
+.sc-window:not([data-state="off"]) .sc-status .sc-glass__fill { filter: drop-shadow(0 0 4px var(--sc-lit-glow)); }
+
+/* the drawing sits over the screen; only the keys take the pointer */
+.sc-chrome {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: block;
+  overflow: visible;
+  pointer-events: none;
+  filter: drop-shadow(0 5px 12px rgba(0, 0, 0, 0.55));
+}
+.sc-plate__text {
+  font-family: var(--ch-mono);
+  font-size: 11.5px;
+  letter-spacing: 0.02em;
+  fill: var(--sc-ink);
+}
+
+/* window keys: real buttons; the hit area is clipped to the glass */
+.sc-key {
+  appearance: none;
+  position: absolute;
+  z-index: 2;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: default;
+  pointer-events: none;
+}
+.sc-key svg { position: absolute; left: -2px; top: -2px; display: block; overflow: visible; }
+.sc-key__hit { position: absolute; inset: 0; pointer-events: auto; }
+.sc-key__glyph { fill: var(--sc-ink); stroke: var(--sc-ink); }
+.sc-key__glyph rect[fill="none"], .sc-key__glyph path { fill: none; }
+.sc-key .sc-glass__fill, .sc-key .sc-glass__spec, .sc-key__glyph { transition: filter 90ms ease-out, opacity 90ms ease-out; }
+.sc-key:hover .sc-glass__fill { filter: brightness(1.1); }
+.sc-key[data-kind="close"]:hover .sc-glass__fill { filter: brightness(1.04) sepia(0.45) hue-rotate(-55deg) saturate(2.4); }
+.sc-key:active .sc-glass__fill { transition: none; filter: brightness(0.82); }
+.sc-key:active .sc-glass__spec { opacity: 0.35; }
+.sc-key:active .sc-key__glyph { transform: translateY(0.6px); }
+.sc-key:focus-visible { outline: none; }
+.sc-key:focus-visible .sc-glass__rim { stroke: var(--ch-accent); stroke-width: 2; }
+
+/* the screen fills the opening; the drawing's ears cover its top corners */
+.sc-screen {
+  position: relative;
+  z-index: 0;
+  min-height: 132px;
+  padding: 22px 20px 14px;
+  background: var(--sc-screen);
+  display: grid;
+  place-items: center;
+  color: var(--ch-ground-text-dim);
+  font-family: var(--ch-mono);
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+/* lab: a box you can drag narrower or wider to watch the middle stretch and the ends hold */
+.sc-demo {
+  resize: horizontal;
+  overflow: hidden;
+  width: 820px;
+  min-width: 390px;
+  max-width: 100%;
+  padding: 4px 8px 26px;
+}

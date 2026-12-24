@@ -19,6 +19,7 @@ export interface ProPresenterTargetOptions {
   own: ControlHost
   settings: () => { host?: string; port?: number }
   onProblem?: (ability: string, problem: string) => void
+  onChange?: () => void
   fetch?: FetchLike
   /** Injected for tests; the real one asks the OS. */
   discover?: (opts: { host?: string; port?: number }) => Promise<string[]>
@@ -82,7 +83,7 @@ export function proPresenterTarget(opts: ProPresenterTargetOptions): ProPresente
       return [{
         id: PROPRESENTER_TARGET_ID,
         name: 'ProPresenter',
-        host: () => (host ??= proPresenterHost({ client: current.client, own: opts.own, onProblem: opts.onProblem })),
+        host: () => (host ??= proPresenterHost({ client: current.client, own: opts.own, onProblem: opts.onProblem, onChange: opts.onChange })),
         verify: async () => {
           try {
             const v = await current.client.version()

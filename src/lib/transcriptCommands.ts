@@ -59,13 +59,15 @@ export function transcriptSearchText(text: string, events?: VoiceCommandEvent[])
   return [text, ...references, ...transcriptCommands(text, events).map((command) => command.label)].join('\n').toLowerCase();
 }
 
-export function recordTranscriptLine(spoken: Spoken, line: { text: string; isFinal: boolean }): Spoken {
+export function recordTranscriptLine(spoken: Spoken, line: { text: string; isFinal: boolean; caption?: string }): Spoken {
   const text = line.text.trim();
   if (!text) return spoken;
-  if (!line.isFinal) return { ...spoken, partial: text };
+  const caption = line.caption?.trim() || undefined;
+  if (!line.isFinal) return spoken.partial === text && spoken.partialCaption === caption
+    ? spoken : { ...spoken, partial: text, partialCaption: caption };
   const commands = spoken.partialCommands?.filter((event) => findCommandPhrase(text, event.phrase ?? event.utterance, true));
   const id = (spoken.lines.at(-1)?.id ?? -1) + 1;
-  return { lines: [...spoken.lines, { id, text, ...(commands?.length ? { commands } : {}) }], partial: '' };
+  return { lines: [...spoken.lines, { id, text, ...(caption ? { caption } : {}), ...(commands?.length ? { commands } : {}) }], partial: '' };
 }
 
 type IncomingCommand = Omit<VoiceCommandEvent, 'kind'> & { kind: string };

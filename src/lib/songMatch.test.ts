@@ -1,6 +1,25 @@
 import { describe, expect, it } from 'vitest';
 import { HEARD_BAR, lyricScore, matchSongs, readsAsVerse, recentSongWords, retainSongMatches, sharedWords, type MatchableSong } from './songMatch';
 describe('live lyric matching', () => {
+  it('recognizes unspaced Chinese against spaced lyrics and the same words in a verse', () => {
+    const line = '大家在绿色的山谷里一起唱歌';
+    const spaced = [...line].join(' ');
+    expect(lyricScore(line, spaced, HEARD_BAR, 'zh')).toBe(1);
+    expect(readsAsVerse(recentSongWords({ lines: [], partial: line }), [spaced], 'zh')).toBe(true);
+    expect(lyricScore('我和你在', '我和你在', undefined, 'zh')).toBe(0);
+  });
+  it('preserves vowel signs and compares canonically equivalent accents', () => {
+    const hindi = 'लोग हरी घाटी में एक साथ गाते हैं';
+    expect(lyricScore(hindi, hindi, HEARD_BAR, 'hi')).toBe(1);
+    expect(sharedWords(hindi, hindi, 'hi')).toContain('घाटी');
+    const french = 'tous les peuples chantent ensemble dans la vallée verte';
+    expect(lyricScore(french.normalize('NFD'), french, HEARD_BAR, 'fr')).toBe(1);
+  });
+  it('requires meaningful words in the service language', () => {
+    for (const [language, line] of [['es', 'el la los las de por una'], ['pt', 'os as de com uma em da'], ['fr', 'le les des du de en pour']]) {
+      expect(lyricScore(line, line, HEARD_BAR, language)).toBe(0);
+    }
+  });
   it('matches a distinctive line with transcription errors', () => {
     expect(lyricScore('rock of ages cleft for me let me hide myself', 'Rock of ages cleft for me let me hide myself in thee')).toBeGreaterThan(.8);
     expect(lyricScore('rok of ages cleft for me let me hide myself', 'Rock of ages cleft for me let me hide myself in thee')).toBeGreaterThan(.6);

@@ -1,119 +1,108 @@
-import * as fs from 'node:fs'
-import * as path from 'node:path'
-import { execFile } from 'node:child_process'
-import { promisify } from 'node:util'
+import { fork } from 'node:child_process'
+import { mkdir, mkdtemp, rm } from 'node:fs/promises'
+import { extname, join } from 'node:path'
 
-const execFileAsync = promisify(execFile)
+export const presentationExtensions = ['pptx', 'ppt', 'odp', 'pdf']
 
-function binaryCandidates() {
-  const programFiles = process.env.ProgramFiles || 'C:\\Program Files'
-  const programFilesX86 = process.env['ProgramFiles(x86)'] || 'C:\\Program Files (x86)'
-  const windows = process.platform === 'win32'
-  return {
-    soffice: [
-      process.env.SOFFICE_PATH,
-      process.env.LIBREOFFICE_PATH,
-      ...(windows ? [
-        path.win32.join(programFiles, 'LibreOffice', 'program', 'soffice.exe'),
-        path.win32.join(programFilesX86, 'LibreOffice', 'program', 'soffice.exe'),
-      ] : [
-        '/opt/homebrew/bin/soffice',
-        '/usr/local/bin/soffice',
-        '/Applications/LibreOffice.app/Contents/MacOS/soffice',
-        '/usr/bin/soffice',
-        '/usr/bin/libreoffice',
-        '/snap/bin/libreoffice',
-      ]),
-      'soffice',
-      'libreoffice',
-    ],
-    pdftoppm: [
-      process.env.PDFTOPPM_PATH,
-      ...(windows ? [
-        path.win32.join(programFiles, 'poppler', 'Library', 'bin', 'pdftoppm.exe'),
-        path.win32.join(programFiles, 'poppler', 'bin', 'pdftoppm.exe'),
-        path.win32.join(process.env.ChocolateyInstall || 'C:\\ProgramData\\chocolatey', 'bin', 'pdftoppm.exe'),
-        process.env.USERPROFILE && path.win32.join(process.env.USERPROFILE, 'scoop', 'apps', 'poppler', 'current', 'Library', 'bin', 'pdftoppm.exe'),
-      ] : [
-        '/opt/homebrew/bin/pdftoppm',
-        '/usr/local/bin/pdftoppm',
-        '/usr/bin/pdftoppm',
-      ]),
-      'pdftoppm',
-    ],
-  }
+interface RenderOptions {
+  /** Absolute path outside app.asar so the WASM loader can open its data files. */
+  worker: string
+  /** Integration tests run the same Electron runtime as the desktop app. */
+  execPath?: string
+  uhd: boolean
+  onProgress?: (page: number, total: number) => void
 }
 
-async function findBinary(candidates: (string | undefined)[], versionArg: string, dependency: string): Promise<string> {
-  for (const bin of new Set(candidates.filter((value): value is string => Boolean(value)))) {
-    try {
-      await execFileAsync(bin, [versionArg], { timeout: 5e3 })
-      return bin
-    } catch {
-      // An inaccessible, broken, or unresponsive executable is not usable.
-    }
-  }
-  throw Object.assign(new Error(
-    `PowerPoint import could not start ${dependency}. Install or repair ${dependency}, then try again.`
-  ), { code: 'POWERPOINT_DEPENDENCY_UNAVAILABLE', dependency })
+export function needsUhd(displays: { size: { width: number; height: number }; scaleFactor: number }[]) {
+  return displays.some(({ size, scaleFactor }) =>
+    Math.max(size.width, size.height) * scaleFactor > 1920 ||
+    Math.min(size.width, size.height) * scaleFactor > 1080)
 }
 
-function ensureCleanDir(dir: string) {
-  if (fs.existsSync(dir)) {
-    for (const entry of fs.readdirSync(dir)) {
-      fs.rmSync(path.join(dir, entry), { recursive: true, force: true })
-    }
-  } else {
-    fs.mkdirSync(dir, { recursive: true })
-  }
-}
+let busy = false
+const stalledStartup = new Error('The slide renderer did not start.')
 
-export async function convertPptxToImages(pptxPath: string, outputDir: string): Promise<string[]> {
-  const candidates = binaryCandidates()
-  const sofficeBin = await findBinary(candidates.soffice, '--version', 'LibreOffice')
-  const pdftoppmBin = await findBinary(candidates.pdftoppm, '-v', 'Poppler (pdftoppm)')
-  ensureCleanDir(outputDir)
-  const pdfDir = path.join(outputDir, '__pdf')
-  ensureCleanDir(pdfDir)
-  try {
-    try {
-      await execFileAsync(
-        sofficeBin,
-        ['--headless', '--convert-to', 'pdf', '--outdir', pdfDir, pptxPath],
-        { maxBuffer: 10 * 1024 * 1024, timeout: 12e4 }
-      )
-    } catch (cause) {
-      throw new Error('PowerPoint could not be opened. Check that the presentation opens in PowerPoint or LibreOffice, then upload it again.', { cause })
+function render(source: string, output: string, options: RenderOptions, retryStartup: boolean): Promise<string[]> {
+  return new Promise((resolve, reject) => {
+    // A disposable process isolates both the converter's global hooks and large
+    // document allocations. Electron itself provides Node on a clean install.
+    const child = fork(options.worker, [], {
+      ...(options.execPath ? { execPath: options.execPath } : {}),
+      execArgv: [], env: { ...process.env, ELECTRON_RUN_AS_NODE: '1' },
+      stdio: ['ignore', 'ignore', 'inherit', 'ipc'],
+    })
+    let texts: string[] | undefined
+    let failure: Error | undefined
+    let count = 0
+    const timeout = () => {
+      failure = retryStartup && !count ? stalledStartup
+        : new Error('Import stalled. Try a smaller file or export a PDF from the original app.')
+      child.kill('SIGKILL')
     }
-    const baseName = path.basename(pptxPath, path.extname(pptxPath))
-    const pdfPath = path.join(pdfDir, `${baseName}.pdf`)
-    if (!fs.existsSync(pdfPath)) {
-      const pdfFiles = fs.readdirSync(pdfDir).filter((f) => f.toLowerCase().endsWith('.pdf'))
-      if (pdfFiles.length === 0) {
-        throw new Error('LibreOffice could not read this presentation. Check that the file opens correctly, then upload it again.')
+    let timer = setTimeout(timeout, retryStartup ? 45_000 : 180_000)
+    child.once('error', error => {
+      console.error('Slide renderer error', error.message)
+      failure = new Error('The slide renderer could not start. Restart Trilorah and try again.')
+      child.kill()
+    })
+    child.on('message', (msg: any) => {
+      if (failure) return
+      if (msg.kind === 'ready') {
+        child.send({ source, output, uhd: options.uhd })
+      } else if (msg.kind === 'page') {
+        clearTimeout(timer)
+        timer = setTimeout(timeout, 180_000)
+        count = msg.total
+        options.onProgress?.(msg.page, msg.total)
+      } else if (msg.kind === 'done') {
+        texts = msg.texts
+      } else if (msg.kind === 'failed') {
+        failure = new Error(msg.reason === 'protected' ? 'This file is protected. Import an unlocked copy.'
+          : msg.reason === 'space' ? 'There is not enough space to save the slides. Free some space and try again.'
+          : extname(source).toLowerCase() === '.pdf'
+            ? 'This PDF could not be read. Save a fresh copy and try again.'
+            : 'This presentation could not be read. Export it as a PDF in the original app and import that file.')
       }
-      const actualPdf = path.join(pdfDir, pdfFiles[0])
-      fs.renameSync(actualPdf, pdfPath)
-    }
-    const slidePrefix = path.join(outputDir, 'slide')
+    })
+    child.once('close', code => {
+      clearTimeout(timer)
+      if (!failure && code === 0 && count > 0 && texts?.length === count) resolve(texts)
+      else reject(failure ?? new Error('Slide import stopped early. Try a smaller file or a PDF export.'))
+    })
+  })
+}
+
+export async function convertPresentationToImages(source: string, library: string, options: RenderOptions) {
+  if (!presentationExtensions.includes(extname(source).slice(1).toLowerCase())) {
+    throw new Error('Choose a PPTX, PPT, ODP or PDF file.')
+  }
+  if (busy) throw new Error('Another slide deck is still importing. Wait for it to finish.')
+  busy = true
+  let output: string | undefined
+  try {
+    await mkdir(library, { recursive: true })
+    output = await mkdtemp(join(library, 'deck-'))
+    let slideTexts: string[]
     try {
-      await execFileAsync(
-        pdftoppmBin,
-        ['-png', '-r', '150', pdfPath, slidePrefix],
-        { maxBuffer: 50 * 1024 * 1024, timeout: 3e5 }
-      )
-    } catch (cause) {
-      throw new Error('The presentation could not be turned into slides. Try uploading it again, or export its slides as images.', { cause })
+      slideTexts = await render(source, output, options, extname(source).toLowerCase() !== '.pdf')
+    } catch (error) {
+      // Office can stall on a cold start under memory pressure. Retry once
+      // after the old child has exited, never partway through a slide deck.
+      if (error !== stalledStartup) throw error
+      await rm(output, { recursive: true, force: true })
+      output = await mkdtemp(join(library, 'deck-'))
+      slideTexts = await render(source, output, options, false)
     }
-    const slides = fs.readdirSync(outputDir)
-      .filter((f) => /^slide-\d+\.png$/i.test(f))
-      .sort((a, b) => a.localeCompare(b, undefined, { numeric: true }))
-      .map((f) => path.join(outputDir, f))
-    if (slides.length === 0) {
-      throw new Error('No slides were found in this presentation. Add slides in PowerPoint, save the file, then upload it again.')
+    const dir = output
+    return {
+      slides: slideTexts.map((_, i) => join(dir, `slide-${i + 1}.png`)),
+      thumbnailPaths: slideTexts.map((_, i) => join(dir, `thumb-${i + 1}.png`)),
+      slideTexts,
     }
-    return slides
+  } catch (error) {
+    if (output) await rm(output, { recursive: true, force: true })
+    throw error
   } finally {
-    fs.rmSync(pdfDir, { recursive: true, force: true })
+    busy = false
   }
 }

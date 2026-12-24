@@ -248,12 +248,25 @@ export class ScriptureSession {
       this.goBack()
       return true
     }
+    return this.onVerseJump(text)
+  }
+
+  /** The app routes navigation through VoiceCommandEngine. This fallback
+   * only handles a final, standalone numbered instruction. */
+  onVerseJump(text: string): boolean {
+    const t = text.toLowerCase()
+    const now = Date.now()
+    if (now - this.lastCommandTime < this.COMMAND_DEBOUNCE_MS) return false
     // A complete reference belongs to the resolver, not the previous book.
     const verseMatch = t.replace(/[^\w\s]/g, ' ').trim().match(/^(?:please\s+)?(?:go to\s+)?verse\s+(\d+)(?:\s+please)?$/)
     if (verseMatch) {
       this.lastCommandTime = now
       if (this.book && this.chapter) {
         const verse = parseInt(verseMatch[1], 10)
+        // Let the resolver deduplicate a final that merely repeats the
+        // preview it just issued on a partial or a parallel number cue.
+        if (verse === this.currentVerse && this.startVerse === this.endVerse &&
+            now - this.lastVerseDisplayTime < this.COMMAND_DEBOUNCE_MS) return false
         this.exitReadingMode()
         this.jumpToVerse(verse)
         return true

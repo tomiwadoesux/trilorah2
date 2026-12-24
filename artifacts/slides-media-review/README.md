@@ -1,4 +1,42 @@
-# Slides and Media UI review · October 26, 2026
+# Projection fonts · December 12, 2026
+
+Open [Themes](http://127.0.0.1:5185/artifacts/slides-media-review/index.html?fonts) on the local review server below. Choose **Bold for projection** and compare the line breaks in the sample verse. To try a chorus, open a song, return to Themes and adjust Boldness. The fixture has no connection to a physical screen.
+
+## UI checklist findings
+
+1. **Preview and Live stay separate.** A sample song stayed in Archivo 900 on Live while Preview switched to Bitter 800. The slider and Reset changed only Preview. Settings warns that font choices there take effect immediately.
+2. **Readability depends on the line.** The same verse wraps sooner in Lexend than in Roboto Condensed. The six typefaces loaded in the built projector window with external font requests blocked. Check a long slide on the room's projector before the service.
+3. **Selection stays visible.** The active font has a border, an underline and a pressed state. The names fit at window widths from 1024 to 1920 pixels. Keyboard selection and reloading the saved draft worked in the browser fixture.
+
+![Psalm 23 in the six bundled fonts, captured from the projector renderer](projection-fonts.png)
+
+# Desktop media interactions · December 12, 2026
+
+Run `node_modules/.bin/vite --config artifacts/slides-media-review/vite.config.mts` and open [Media](http://127.0.0.1:5185/artifacts/slides-media-review/index.html?media). This local review uses the real operator screen, sample files and a separate browser origin. Microphone enumeration is disabled in this fixture. It has no desktop engine or projector connection.
+
+## UI Checklist Review
+
+### Top 3 Priorities
+
+1. **Protect live output.** Click a thumbnail to preview it. Select several others from a gap, by checkbox or with Shift-click and Command/Ctrl-click. The preview stays marked separately. Dropping a group over Live has no effect. Dropping one picture on Live still changes its background in the desktop app.
+2. **Make the destination clear.** Drag the group onto a section or use Add to run. The badge counts the items and the caption names the destination. Escape cancels. After an addition, Undo removes that batch until an intervening run edit.
+3. **Keep keyboard commands local.** Check Shift+F10 and Escape on a focused card. Search with Command/Ctrl+F, then press Down Arrow to reach the first result. Select all in search highlights text. Select all in the grid selects the filtered cards.
+
+### Findings by Category
+
+- **Getting started and layout** — The selection count and commands occupy the hint row. No horizontal overflow in Media at widths of 1024, 1280, 1536 and 1920 pixels. The existing Operator label in the main header is tight at 1024 pixels.
+- **Typography, color and style** — The green selection outline is paired with a check mark. Preview and Live retain text labels. The drag caption now has an opaque background and flips near the window edge.
+- **Imagery and elements** — The review covers landscape and portrait samples, long names, poster fallback, right-click targeting, keyboard focus return, group drops in Grid and List, autoscroll, cancellation, Undo and persistence after reload.
+- **Tactics** — The browser uses the in-window context menu. An isolated Electron check built native menus and exercised menu command callbacks. Native popup appearance, real video playback and physical outputs were outside that check.
+
+### Summary
+
+The production build and 86 focused tests passed. The full suite also reported four existing failures in the WEB Bible data checksum, two guide walkthrough expectations and a scripture lesson length check. The product map version still trails the package version. No release baseline was refreshed.
+
+![Three marked pictures and a separate preview](media-selection.png)
+![Dropping pictures into a section](media-drop.png)
+
+## Earlier Slides and Media review · October 26, 2026
 
 This browser fixture renders the actual Live screen with sample content on a separate local origin, without the Electron bridge. It does not import into the operator's library or change projector output. The video fixtures exercise card appearance and selection, not playback; their posters are bundled sample pictures.
 

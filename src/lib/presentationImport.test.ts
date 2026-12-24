@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { importAndSavePresentation, presentationImageSrc } from './presentationImport'
+import { importAndSavePresentation, presentationImageSrc, relinkPresentation } from './presentationImport'
 
 const makeApi = () => ({
   importPresentation: vi.fn().mockResolvedValue({ success: true, data: {
@@ -54,9 +54,31 @@ describe('PowerPoint import persistence', () => {
 
   it('reports conversion errors without saving', async () => {
     const api = makeApi()
-    api.importPresentation.mockResolvedValue({ success: false, error: 'Install LibreOffice to convert slides.' })
-    await expect(importAndSavePresentation(api)).rejects.toThrow('Install LibreOffice')
+    api.importPresentation.mockResolvedValue({ success: false, error: 'This file is protected. Import an unlocked copy.' })
+    await expect(importAndSavePresentation(api)).rejects.toThrow('unlocked copy')
     expect(api.savePresentations).not.toHaveBeenCalled()
+  })
+
+  it('saves thumbnails and searchable text, and removes the progress listener', async () => {
+    const off = vi.fn()
+    const progress = vi.fn()
+    const api = { ...makeApi(), onPresentationProgress: (fn: (n: number, count: number) => void) => { fn(1, 1); return off } }
+    const data = { id: 'pres-test', title: 'PDF', slides: ['/slide.png'], thumbnailPaths: ['/thumb.png'], slideTexts: ['Sunday'] }
+    api.importPresentation.mockResolvedValue({ success: true, data })
+    await expect(importAndSavePresentation(api, progress)).resolves.toMatchObject(data)
+    expect(progress).toHaveBeenCalledWith('Preparing slide 1 of 1…')
+    expect(off).toHaveBeenCalledOnce()
+    expect(api.savePresentations).toHaveBeenCalledWith([expect.objectContaining(data)])
+  })
+
+  it('relinks queued pages by position and protects missing pages', () => {
+    const cue = { key: 'second', source: 'presentation' as const, path: '/b.png', label: 'My cue' }
+    const run = [{ key: 'segment', label: 'Sermon', type: 'slides', items: [cue] }]
+    const deck = { id: 'x', title: 'Revised', importedAt: 123, slides: ['/new1.png', '/new2.png'] }
+    const next = relinkPresentation(run, ['/a.png', '/b.png'], deck)
+    expect(next[0].items[0]).toMatchObject({ key: cue.key, label: cue.label, path: '/new2.png' })
+    expect(() => relinkPresentation(run, ['/a.png', '/b.png'], { ...deck, slides: ['/one.png'] })).toThrow('Slide 2 is queued')
+    expect(cue.path).toBe('/b.png')
   })
 
   it('reports save failures without announcing a successful import', async () => {

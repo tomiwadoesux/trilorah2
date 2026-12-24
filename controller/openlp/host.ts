@@ -23,6 +23,7 @@ export interface OpenLpHostOptions {
   client: OpenLpClient
   own: ControlHost
   onProblem?: (ability: string, problem: string) => void
+  onChange?: () => void
 }
 
 export function openLpHost(opts: OpenLpHostOptions): ControlHost {
@@ -50,7 +51,7 @@ export function openLpHost(opts: OpenLpHostOptions): ControlHost {
         const hit = hits[0]
         if (!hit) throw new Error(`OpenLP's Bible has nothing for "${reference}"`)
         if (staged === asked) { stagedId = { kind: 'bible', id: hit[0] }; staged = { ...asked, book: hit[0], text: hit[1] } }
-      }).catch((e) => { problem('findVerse', e); if (staged === asked) staged = null })
+      }).catch((e) => { problem('findVerse', e); if (staged === asked) staged = null }).finally(opts.onChange)
       return staged
     },
 
@@ -64,7 +65,7 @@ export function openLpHost(opts: OpenLpHostOptions): ControlHost {
         if (hit === 'ambiguous') throw new Error(`more than one song in OpenLP is called something like "${title}" — say more of the name`)
         if (!hit) throw new Error(`no song called "${title}" in OpenLP`)
         if (staged === asked) { stagedId = { kind: 'song', id: Number(hit.uuid) }; staged = { ...asked, book: hit.name } }
-      }).catch((e) => { problem('findSong', e); if (staged === asked) staged = null })
+      }).catch((e) => { problem('findSong', e); if (staged === asked) staged = null }).finally(opts.onChange)
       return { staged }
     },
 
@@ -72,11 +73,11 @@ export function openLpHost(opts: OpenLpHostOptions): ControlHost {
       if (!staged || !stagedId) return null
       const taking = staged
       const work = stagedId.kind === 'song' ? client.songLive(stagedId.id) : client.bibleLive(stagedId.id)
-      void work.then(() => client.display('show').catch(() => undefined)).then(() => { live = taking }).catch((e) => problem('show', e))
+      void work.then(() => client.display('show').catch(() => undefined)).then(() => { live = taking }).catch((e) => problem('show', e)).finally(opts.onChange)
       return taking
     },
 
-    clearLive: () => { void client.display('blank').then(() => { live = null }).catch((e) => problem('clear', e)) },
+    clearLive: () => { void client.display('blank').then(() => { live = null }).catch((e) => problem('clear', e)).finally(opts.onChange) },
     next: () => { void client.progress('next').catch((e) => problem('next', e)) },
     previous: () => { void client.progress('previous').catch((e) => problem('previous', e)) },
 

@@ -1,5 +1,6 @@
 @import "tailwindcss";
 @import "./ui/fonts.css";
+@import "./ui/projectionFonts.css";
 
 /*
  * Design tokens — the entire palette.

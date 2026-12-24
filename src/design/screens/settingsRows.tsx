@@ -1,3 +1,5 @@
+import { SpeechModels } from './SpeechModels';
+import { type ScriptureFace, scriptureFaceById } from '../../../shared/displayFont';
 import { StockCredential } from './StockCredential';
 import { useEffect, useState, type ReactNode } from 'react';
 import { cx, Button, Select, Slider, SegmentedControl, CheckIcon, type SelectOption } from '../../ui';
@@ -18,15 +20,6 @@ import { Dot } from './parts';
  * per row and nothing else moves.
  */
 
-export interface DeepgramKey {
-  id: string;
-  /** What the church called it — "main", "backup", "pastor sam's". */
-  name: string;
-  /** The first three characters, kept so two keys can be told apart. */
-  prefix: string;
-  active: boolean;
-}
-
 export interface DisplayInfo {
   id: string;
   name: string;
@@ -35,14 +28,6 @@ export interface DisplayInfo {
   role: 'projector' | 'stream' | 'stage' | 'timer' | null;
   /** The display the app itself is on — it cannot also be the projector. */
   isOperator?: boolean;
-}
-
-export interface FontFace {
-  id: string;
-  family: string;
-  /** The CSS stack, with the fallback that is closest in colour. */
-  stack: string;
-  kind: 'serif' | 'sans';
 }
 
 export type Row =
@@ -57,9 +42,9 @@ export type Row =
   | { kind: 'segment'; key: string; label: string; blurb: string; value: string; options: string[]; advanced?: boolean; when?: [string, unknown] }
   | { kind: 'action'; key: string; label: string; blurb: string; button: string; tone?: 'default' | 'danger'; note?: string; advanced?: boolean; when?: [string, unknown] }
   | { kind: 'status'; key: string; label: string; blurb: string; state: 'ok' | 'warn' | 'danger' | 'idle'; text: string; advanced?: boolean; when?: [string, unknown] }
-  | { kind: 'keys'; key: string; label: string; blurb: string; keys: DeepgramKey[]; advanced?: boolean; when?: [string, unknown] }
+  | { kind: 'speech'; key: string; label: string; blurb: string; advanced?: boolean; when?: [string, unknown] }
   | { kind: 'displays'; key: string; label: string; blurb: string; displays: DisplayInfo[]; advanced?: boolean; when?: [string, unknown] }
-  | { kind: 'fonts'; key: string; label: string; blurb: string; value: string; faces: FontFace[]; advanced?: boolean; when?: [string, unknown] }
+  | { kind: 'fonts'; key: string; label: string; blurb: string; value: string; faces: ScriptureFace[]; weight?: number; advanced?: boolean; when?: [string, unknown] }
   | { kind: 'note'; key: string; text: string; advanced?: boolean; when?: [string, unknown] };
 
 /** Rows with a `value` seed the page's local state. */
@@ -139,66 +124,6 @@ function StatusLine({ state, text }: { state: 'ok' | 'warn' | 'danger' | 'idle';
 }
 
 /*
- * More than one Deepgram key, and a padlock on every one of them.
- *
- * A church adds a key once and never sees it again: it shows as its first
- * three characters and a run of dots, and revealing it asks for the
- * password that was set when it was added. Switching the speech engine to
- * whisper and back does not touch the list — the keys are the church's,
- * not the engine's. The active one is a radio, not a select, because at
- * two or three keys the alternatives should be visible without opening
- * anything.
- */
-function KeyList({ keys }: { keys: DeepgramKey[] }) {
-  const [active, setActive] = useState(keys.find((k) => k.active)?.id ?? keys[0]?.id);
-  return (
-    <div className="flex w-[340px] flex-col gap-1.5">
-      {keys.map((k) => {
-        const on = k.id === active;
-        return (
-          <div
-            key={k.id}
-            className={cx(
-              'tri-rounded-control flex items-center gap-2.5 px-2.5 py-[6px]',
-              on ? 'bg-[rgb(143_211_192_/_0.08)]' : 'bg-[rgb(0_0_0_/_0.16)]',
-            )}
-            style={{ boxShadow: on ? 'inset 0 0 0 1px rgb(143 211 192 / 0.35)' : 'inset 0 0 0 1px rgb(255 255 255 / 0.06)' }}
-          >
-            <button
-              type="button"
-              role="radio"
-              data-guide={`settings-key-${k.id}`}
-              aria-checked={on}
-              onClick={() => setActive(k.id)}
-              title={`use ${k.name}`}
-              className="grid size-[14px] shrink-0 place-items-center rounded-full"
-              style={{ boxShadow: `inset 0 0 0 1px ${on ? '#8fd3c0' : 'rgb(229 243 242 / 0.3)'}` }}
-            >
-              {on && <span className="size-[6px] rounded-full bg-[#8fd3c0]" />}
-            </button>
-            <span className="min-w-0 flex-1 truncate text-[length:var(--tri-size-xs)] text-[var(--tri-ink)]">{k.name}</span>
-            <span className="shrink-0 font-mono text-[length:var(--tri-size-xs)] tabular-nums tracking-[0.1em] text-[rgb(229_243_242_/_0.4)]">
-              {k.prefix}••••••••
-            </span>
-            <button
-              type="button"
-              data-guide="settings-key-reveal"
-              title="reveal — asks for the password set when this key was added"
-              className="shrink-0 text-[length:var(--tri-size-eyebrow)] lowercase text-[rgb(229_243_242_/_0.4)] transition-colors hover:text-[rgb(229_243_242_/_0.75)]"
-            >
-              reveal
-            </button>
-          </div>
-        );
-      })}
-      <div className="flex justify-end pt-0.5">
-        <Button guideId="settings-key-add" label="add a key" />
-      </div>
-    </div>
-  );
-}
-
-/*
  * The displays as they sit on the desk: one rectangle per screen, in the
  * screen's own aspect, its name beneath and its job on it. A list of three
  * "display 2 · 1920 × 1080" lines makes the operator do the geometry in
@@ -239,18 +164,19 @@ function DisplayMap({ displays }: { displays: DisplayInfo[] }) {
   );
 }
 
-/*
- * Scripture's typeface. Serif or sans is the church's decision — the themes
- * tab lets them pick either per theme — and THIS is where they say which
- * serif and which sans. Six of each, all Google-hosted, all chosen for the
- * back row rather than the screenshot: open counters, a real bold, and
- * nothing that needs a large size to be legible.
- */
-function FontChooser({ value, faces, onChange }: { value: string; faces: FontFace[]; onChange: (next: string) => void }) {
-  const [kind, setKind] = useState<'serif' | 'sans'>(faces.find((f) => f.id === value)?.kind ?? 'serif');
-  const shown = faces.filter((f) => f.kind === kind);
+type FontGroup = 'serif' | 'sans' | 'projection';
+function fontGroup(face?: ScriptureFace): FontGroup {
+  return face?.projectionWeight ? 'projection' : face?.kind ?? 'serif';
+}
+
+function FontChooser({ value, faces, weight, onChange }: { value: string; faces: ScriptureFace[]; weight?: number; onChange: (next: string) => void }) {
+  const selected = scriptureFaceById(value);
+  const [kind, setKind] = useState<FontGroup>(() => fontGroup(selected));
+  // Settings can arrive after the first render.
+  useEffect(() => setKind(fontGroup(selected)), [selected]);
+  const shown = faces.filter((face) => fontGroup(face) === kind);
   return (
-    <div className="flex w-[420px] flex-col gap-3">
+    <div className="flex w-full max-w-[480px] flex-col gap-3">
       <SegmentedControl
         guideId="settings-font-kind"
         size="sm"
@@ -258,9 +184,10 @@ function FontChooser({ value, faces, onChange }: { value: string; faces: FontFac
         options={[
           { id: 'serif', label: 'serif' },
           { id: 'sans', label: 'sans serif' },
+          { id: 'projection', label: 'bold for projection' },
         ]}
-        onChange={(k) => setKind(k as 'serif' | 'sans')}
-        className="w-[200px] self-end"
+        onChange={(k) => setKind(k as FontGroup)}
+        className="w-full"
       />
       <div className="grid grid-cols-3 gap-2">
         {shown.map((f) => {
@@ -270,6 +197,7 @@ function FontChooser({ value, faces, onChange }: { value: string; faces: FontFac
               key={f.id}
               type="button"
               data-guide={`settings-font-${f.id}`}
+              aria-pressed={on}
               onClick={() => onChange(f.id)}
               className={cx(
                 'tri-rounded-control flex flex-col items-start gap-1 px-3 pb-2 pt-2.5 text-left transition-colors',
@@ -277,7 +205,7 @@ function FontChooser({ value, faces, onChange }: { value: string; faces: FontFac
               )}
               style={{ boxShadow: on ? 'inset 0 0 0 1px rgb(143 211 192 / 0.4)' : 'inset 0 0 0 1px rgb(255 255 255 / 0.06)' }}
             >
-              <span className="text-[22px] leading-none text-[var(--tri-ink)]" style={{ fontFamily: f.stack, fontWeight: 600 }}>
+              <span className="text-[22px] leading-none text-[var(--tri-ink)]" style={{ fontFamily: f.stack, fontWeight: f.projectionWeight ?? 600 }}>
                 Aa
               </span>
               <span className="truncate text-[length:var(--tri-size-eyebrow)]" style={{ color: on ? '#8fd3c0' : MUTED }}>
@@ -287,17 +215,11 @@ function FontChooser({ value, faces, onChange }: { value: string; faces: FontFac
           );
         })}
       </div>
-      {/* The proof: a verse, in the face, at something like projector
-          proportion. The card's "Aa" says the letterforms; this says the
-          line. */}
-      {(() => {
-        const face = faces.find((f) => f.id === value);
-        return face ? (
-          <p className="text-[15px] leading-[1.4] text-[rgb(229_243_242_/_0.8)]" style={{ fontFamily: face.stack, fontWeight: 600 }}>
-            For God so loved the world, that he gave his only begotten Son.
-          </p>
-        ) : null;
-      })()}
+      {selected && (
+        <p className="text-[18px] leading-[1.4] text-[rgb(229_243_242_/_0.9)]" style={{ fontFamily: selected.stack, fontWeight: weight ?? 600 }}>
+          For God so loved the world, that he gave his only begotten Son.
+        </p>
+      )}
     </div>
   );
 }
@@ -332,6 +254,7 @@ export function SettingRow({
    */
   saved?: boolean;
 }) {
+  if (row.kind === 'speech') return <SpeechModels />;
   if (row.kind === 'note') {
     return (
       <p className="max-w-[560px] py-2 text-[length:var(--tri-size-xs)] leading-relaxed" style={{ color: MUTED }}>
@@ -408,16 +331,12 @@ export function SettingRow({
     case 'status':
       control = <StatusLine state={row.state} text={row.text} />;
       break;
-    case 'keys':
-      control = <KeyList keys={row.keys} />;
-      wide = true;
-      break;
     case 'displays':
       control = <DisplayMap displays={row.displays} />;
       wide = true;
       break;
     case 'fonts':
-      control = <FontChooser value={String(value)} faces={row.faces} onChange={onChange} />;
+      control = <FontChooser value={String(value)} faces={row.faces} weight={row.weight} onChange={onChange} />;
       wide = true;
       break;
   }

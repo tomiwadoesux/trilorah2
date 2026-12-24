@@ -8,12 +8,18 @@ import { setVersionCredits, type BibleVersionRow } from '../../shared/bibleVersi
  * every output — so the line on the operator's preview is the line on the
  * wall. Returns the unsubscribe.
  */
-export function watchVersionCredits(api: Window['api'] | undefined = typeof window === 'undefined' ? undefined : window.api): () => void {
+export function watchVersionCredits(api: Window['api'] | undefined = typeof window === 'undefined' ? undefined : window.api, onChange?: () => void): () => void {
   if (!api?.getBibleVersions) return () => undefined;
+  let initial = true;
   const take = (list: unknown) => {
+    initial = false;
     const rows = (list as { versions?: BibleVersionRow[] } | null | undefined)?.versions;
-    if (Array.isArray(rows)) setVersionCredits(rows.filter((row) => row?.available));
+    if (Array.isArray(rows)) {
+      setVersionCredits(rows.filter((row) => row?.available));
+      onChange?.();
+    }
   };
-  void api.getBibleVersions().then(take).catch(() => undefined);
-  return api.onEngineEvent?.('on-bible-versions-changed', take) ?? (() => undefined);
+  void api.getBibleVersions().then(list => { if (initial) take(list); }).catch(() => undefined);
+  const off = api.onEngineEvent?.('on-bible-versions-changed', take);
+  return () => { initial = false; off?.(); };
 }

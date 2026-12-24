@@ -1,8 +1,11 @@
+import { maskSpeech } from '../../lib/speechMask';
+import { speechNodes } from '../../ui/MaskedSpeech';
 import { scriptureMatchParts, scriptureMatchExcerpt } from '../../lib/scriptureMatchHighlight';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Button, MicIcon, PencilIcon, ChevronLeftIcon, ChevronRightIcon, CloseIcon, ExternalLinkIcon, SearchField } from '../../ui';
 import { useEngine } from './engine';
 import { useScriptureFindStore } from '../../stores/scriptureFindStore';
+import { BrowseScripture } from './ScriptureScope';
 import { findTier, perPageFor, type FindTier } from '../../lib/findTier';
 import './scriptureFind.css';
 
@@ -30,7 +33,7 @@ export function ScriptureCatches() {
     setBusy(true); setNote('');
     try {
       const result = await api.findHeardScripture();
-      if (result.heard) { open(result.heard, result.matches); return; }
+      if (result.heard) { open(result.heard, result.matches, 'heard', undefined, result.scope); return; }
       close();
       if (engine.asr !== 'listening') { engine.listen(true); setNote('starting listening — press again once speech appears'); }
       else setNote('nothing has been said in the last few seconds');
@@ -96,9 +99,9 @@ export function ScriptureSearch() {
       if (id !== request.current) return;
       const corrected = !!result.corrections?.length;
       if (corrected) setCorrection({ original: words, detail: result.corrections!.map(change => `${change.from} → ${change.to}`).join(' · ') });
-      if (result.matches.length) open(result.heard || words, result.matches, 'typed', corrected ? words : undefined);
+      if (result.scope || result.matches.length) open(result.heard || words, result.matches, 'typed', corrected ? words : undefined, result.scope);
       else setNote('no close match — try a person, phrase, or more detail');
-      if (!result.meaning) setNote(current => [current, 'meaning search is not ready; checking names and wording'].filter(Boolean).join('. '));
+      if (!result.meaning && !result.scope) setNote(current => [current, 'Meaning search is unavailable. Searching names and descriptions.'].filter(Boolean).join('. '));
     } catch {
       if (id === request.current) setNote('could not search just now — press Enter to retry');
     } finally {
@@ -153,7 +156,7 @@ export function ScriptureFindOverlay() {
   const retry = useRef(0);
   useEffect(() => {
     retry.current++;
-    setQuery(found?.heard ?? ''); setEditing(false); setSearching(false); setSearchNote('');
+    setQuery(found?.how === 'heard' ? maskSpeech(found.heard) : found?.heard ?? ''); setEditing(false); setSearching(false); setSearchNote('');
     return () => { retry.current++; };
   }, [found]);
 
@@ -164,7 +167,7 @@ export function ScriptureFindOverlay() {
     try {
       const result = await window.api.findHeardScripture(query.trim(), true, found.how === 'heard');
       if (id !== retry.current) return;
-      open(result.heard || query.trim(), result.matches, found.how, result.corrections?.length ? query.trim() : undefined);
+      open(result.heard || query.trim(), result.matches, found.how, result.corrections?.length ? query.trim() : undefined, result.scope);
     } catch {
       if (id === retry.current) setSearchNote('could not search — try again');
     } finally {
@@ -182,6 +185,10 @@ export function ScriptureFindOverlay() {
   const veilRef = useRef<HTMLDivElement>(null);
   const [tier, setTier] = useState<FindTier>('full');
   const isOpen = !!found;
+  useLayoutEffect(() => {
+    // Only an operator-opened result takes focus. A passive hint never does.
+    if (found?.scope) veilRef.current?.focus({ preventScroll: true });
+  }, [found]);
   useLayoutEffect(() => {
     const el = veilRef.current;
     if (!el) return;
@@ -207,7 +214,7 @@ export function ScriptureFindOverlay() {
       const t = e.target as HTMLElement | null;
       if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) return;
       if (e.key === 'Escape') close();
-      else if (e.key === 'ArrowRight') setPage(Math.min(pages - 1, at + 1));
+      else if (e.key === 'ArrowRight') setPage(Math.max(0, Math.min(pages - 1, at + 1)));
       else if (e.key === 'ArrowLeft') setPage(Math.max(0, at - 1));
       else return;
       e.preventDefault();
@@ -230,12 +237,17 @@ export function ScriptureFindOverlay() {
   }, [isOpen, close]);
 
   if (!found) return null;
+  const spoken = found.how === 'heard';
+  const words = spoken ? maskSpeech(found.heard) : found.heard;
+  const original = spoken && found.original ? maskSpeech(found.original) : found.original;
   const shown = found.matches.slice(at * perPage, at * perPage + perPage);
 
-  return <div ref={veilRef} data-guide-area="find" className="find-veil" data-tier={tier} role="dialog" aria-label={found.how === 'typed' ? 'passages found for what was typed' : 'passages found for what was just said'}>
+  return <div ref={veilRef} tabIndex={-1} data-guide-area="find" className="find-veil" data-tier={tier} role="dialog" aria-label={found.scope ? 'browse scripture' : found.how === 'typed' ? 'passages found for what was typed' : 'passages found for what was just said'}>
     <div className="find-head">
-      <p className="find-heard" title={found.original ? `Original: ${found.original}\nSearched: ${found.heard}` : found.heard}>{found.original ? 'searched as' : found.how === 'typed' ? 'searched' : 'heard'} <em>“{found.heard}”</em></p>
-      <button type="button" data-guide="find-edit" className="find-round" aria-label="edit searched words" title="edit the words and search again" aria-expanded={editing} onClick={() => setEditing(value => !value)}><PencilIcon size={12} /></button>
+      {found.how === 'hint' ? <p className="find-heard">possible book</p> : <>
+        <p className="find-heard" title={original ? `Original: ${original}\nSearched: ${words}` : words}>{found.original ? 'searched as' : found.how === 'typed' ? 'searched' : 'heard'} <em>“{speechNodes(words)}”</em></p>
+        <button type="button" data-guide="find-edit" className="find-round" aria-label="edit searched words" title="edit the words and search again" aria-expanded={editing} onClick={() => setEditing(value => !value)}><PencilIcon size={12} /></button>
+      </>}
       {/* In the head, not a row of its own: a foot row cost the cards a line
           of text on exactly the bands that page. */}
       {pages > 1 && <div className="find-pager">
@@ -253,10 +265,10 @@ export function ScriptureFindOverlay() {
     {/* Keyed by page so the cards of a new page rise in like the first did.
         The count lets one or two answers take the whole band. */}
     <div className="find-grid" key={at} data-count={shown.length}>
-      {!shown.length && <div className="find-empty"><p>no clear passage for these words</p><button type="button" data-guide="find-retry" onClick={() => setEditing(true)}>check the words and try again</button></div>}
+      {found.scope ? <BrowseScripture scope={found.scope} /> : !shown.length && <div className="find-empty"><p>no clear passage for these words</p><button type="button" data-guide="find-retry" onClick={() => setEditing(true)}>check the words and try again</button></div>}
       {shown.map((match, i) => <button key={match.reference} type="button" data-guide="find-card" className="find-card" style={{ '--find-i': i } as React.CSSProperties}
         /* The whole passage on hover, since a small band clamps it to a line. */
-        title={`${match.reference}${match.title ? ` — ${match.title}` : ''}\n${match.text}\n\nput it on the projector${match.evidence.length ? ` — matched on: ${match.evidence.join(', ')}` : ''}`}
+        title={`${match.reference}${match.title ? ` — ${match.title}` : ''}\n${match.text}\n\nput it on the projector${match.evidence.length ? ` — matched on: ${maskSpeech(match.evidence.join(', '))}` : ''}`}
         onClick={() => { if (engine.pushReference(match.reference, match.version)) close(); }}>
         <span className="find-ref">{match.reference}</span>
         <span className="find-title">{match.title}</span>

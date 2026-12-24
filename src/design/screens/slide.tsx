@@ -5,7 +5,7 @@ import type { TextTransition } from '../../../shared/textTransitions';
 import { resolveTextPosition, type TextAlignOption } from '../../../shared/textPosition';
 import { textWidthFrame } from '../../../shared/textWidth';
 import { formatDisplayText, resolveTextCase, type TextCase } from '../../../shared/textCase';
-import { LYRIC_TYPE, lyricLetterSpacing, resolveTextSpacing, TEXT_SPACING, type TextSpacing } from '../../../shared/textSpacing';
+import { LYRIC_TYPE, lyricLetterSpacing, lyricWeight, resolveTextSpacing, TEXT_SPACING, type TextSpacing } from '../../../shared/textSpacing';
 import { useMediaLibrary, mediaSrc } from './mediaLibrary';
 import { displayFontFamily, scriptureFaceForKind, verseTextShadow } from '../../../shared/displayFont';
 import { useFitText } from '../../lib/useFitText';
@@ -193,7 +193,7 @@ export interface SlideTheme {
   size: number;
   /** The body's CSS weight, 100–900. Absent in older saved themes (then 600). */
   weight?: number;
-  /** Settings → Appearance's face id; `font` picks serif/sans, this picks which. */
+  /** The specific typeface selected in Themes or Appearance. */
   facePreset?: string;
   /** The reference line (John 3:16) — its own size, not a scale of the body. */
   verseSize: number;
@@ -556,7 +556,7 @@ export function SlideCanvas({
                   className="m-0"
                   style={{
                     fontSize: `calc(${LYRIC_TYPE.scale}em * var(--fit, 1))`,
-                    fontWeight: LYRIC_TYPE.weight,
+                    fontWeight: lyricWeight(theme.weight),
                     letterSpacing: lyricLetterSpacing(textTransform, resolveTextSpacing(theme.textSpacing)),
                     lineHeight: LYRIC_TYPE.lineHeight + textSpacing.lineHeightDelta,
                     textRendering: 'geometricPrecision',

@@ -1,0 +1,4 @@
+# Private sketches and third-party references stay on this Mac.
+*
+!.gitignore
+!README.md

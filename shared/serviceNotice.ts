@@ -1,5 +1,5 @@
 /** Operator-only notices. Destinations are explicit, never arbitrary URLs or code. */
-export type NoticeTarget = 'audio' | 'phone' | 'speech' | 'displays' | 'cloud' | 'language' | 'recognition' | 'media' | 'songs' | 'slides' | 'run' | 'notes' | 'connections' | 'remote' | 'storage' | 'timers';
+export type NoticeTarget = 'audio' | 'phone' | 'speech' | 'displays' | 'cloud' | 'language' | 'recognition' | 'media' | 'songs' | 'slides' | 'run' | 'notes' | 'connections' | 'remote' | 'storage' | 'files' | 'timers';
 export type NoticeCommand = 'restart-listening' | 'retry-publishing' | 'reopen-output' | 'offline-speech' | 'open-mic-permissions';
 export type NoticeAction = { label: string } & (
   | { kind: 'navigate'; target: NoticeTarget }

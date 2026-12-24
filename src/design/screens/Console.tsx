@@ -1,10 +1,7 @@
-import { useCallback, useEffect, useRef, useState, type CSSProperties, type RefObject } from 'react';
-import { EngineProvider } from './engine';
-import { ProjectorProvider } from './projector';
-import { RunProvider } from './run';
-import { ScriptureSearch } from './ScriptureCatches';
-import { ScriptureTools } from './ScriptureTools';
-import { CatchesPane } from './CatchesPane';
+import { maskSpeech } from '../../lib/speechMask';
+import { speechNodes } from '../../ui/MaskedSpeech';
+import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { passageReference as refOf, passageVersion } from '../../../shared/control/passage';
 import type { ControlCommand, ControlResult, ControlSnapshot, ControlTarget, ControlVerse } from '../../../shared/control/schema';
 import { RECIPE_FORMAT, type Ability, type Recipe } from '../../../controller/recipes/schema';
 import { QUESTIONS, stepsFromTrail, type WatchRecord } from '../../../controller/recipes/teach';
@@ -25,6 +22,9 @@ import { QUESTIONS, stepsFromTrail, type WatchRecord } from '../../../controller
  * key takes.
  */
 
+// The floating hardware, artwork and controls load only in console.html.
+const FloatingConsole = lazy(() => import('./FloatingConsole'));
+
 const INK = '#E5F3F2';
 const DIM = 'rgba(229,243,242,0.72)';
 const FAINT = 'rgba(229,243,242,0.52)';
@@ -35,8 +35,7 @@ const LINE = 'rgba(229,243,242,0.12)';
 
 type LogRow = { id: number; kind: 'in' | 'ok' | 'err' | 'note'; text: string };
 
-const refOf = (v: ControlVerse | null | undefined) =>
-  v ? `${v.book} ${v.chapter}${v.verse ? `:${v.verse}${v.endVerse && v.endVerse !== v.verse ? `–${v.endVerse}` : ''}` : ''}` : null;
+const describePassage = (v: ControlVerse) => [refOf(v), passageVersion(v)].filter(Boolean).join(' · ');
 
 /** Words typed at the prompt, turned into a command. Anything else is a reference. */
 function parsePrompt(raw: string, listening: boolean): ControlCommand | { help: true } | null {
@@ -448,8 +447,7 @@ const HELP_LINES = [
 
 /**
  * workspace: the full view behind the console pill in the app.
- * popup: its own small window (console.html) — buttons first, because not
- * everyone types commands; the prompt is still there, underneath.
+ * popup: Silver Remote and the full console share this command dispatcher.
  */
 export default function ConsoleView({ variant = 'workspace' }: { variant?: 'workspace' | 'popup' } = {}) {
   const api = window.api;
@@ -460,12 +458,12 @@ export default function ConsoleView({ variant = 'workspace' }: { variant?: 'work
   const [partial, setPartial] = useState('');
   const [log, setLog] = useState<LogRow[]>([]);
   const [prompt, setPrompt] = useState('');
-  const [songOpen, setSongOpen] = useState(false);
-  const [songTitle, setSongTitle] = useState('');
   // "waiting for EasyWorship's Edit Song window to close": shown while a press is held.
   const [holding, setHolding] = useState<string | null>(null);
   const snapRef = useRef<ControlSnapshot | null>(null);
-  useEffect(() => { snapRef.current = snap; }, [snap]);
+  useLayoutEffect(() => { snapRef.current = snap; }, [snap]);
+  const issued = useRef(0);
+  const received = useRef(0);
   const [history, setHistory] = useState<string[]>([]);
   const historyAt = useRef(-1);
   const rowId = useRef(0);
@@ -478,16 +476,21 @@ export default function ConsoleView({ variant = 'workspace' }: { variant?: 'work
 
   const run = useCallback(async (command: ControlCommand, opts: { quiet?: boolean } = {}): Promise<ControlResult | null> => {
     if (!api?.controlCommand) { say('err', 'the engine is not attached (sandbox?)'); return null; }
+    const request = ++issued.current;
     try {
-      const result = await api.controlCommand(command);
-      setSnap(result.snapshot);
+      const result = await api.controlCommand(command, snapRef.current?.desk?.revision);
+      // An earlier read may arrive after a selection or a screen switch.
+      if (request > received.current) {
+        received.current = request;
+        setSnap(result.snapshot);
+      }
       // Background refreshes keep the panes true without writing to the log.
       if (opts.quiet && result.ok) return result;
       if (!result.ok) say('err', `no: ${result.error}`);
-      else if (result.live) say('ok', `live · ${refOf(result.live)} (${result.live.version})`);
-      else if (result.staged) say('ok', `staged · ${refOf(result.staged)} (${result.staged.version})`);
+      else if (result.live) say('ok', (result.snapshot.target === 'trilorah' ? 'live' : 'sending') + ' · ' + describePassage(result.live));
+      else if (result.staged) say('ok', 'staged · ' + describePassage(result.staged));
       else if (result.songs) {
-        say('note', `heard ..${result.songs.heard}..`);
+        say('note', `heard ..${maskSpeech(result.songs.heard)}..`);
         if (!result.songs.matches.length) say('note', 'no song matched — a few more words of its line usually do it');
         for (const m of result.songs.matches) say('ok', `♪ ${m.title}${m.scheduled ? ' · on the plan' : ''} (${m.section}, ${Math.round(m.score * 100)}%)`);
         if (result.songs.matches.length) say('note', `song take "${result.songs.matches[0].title}" puts the top one up`);
@@ -496,6 +499,7 @@ export default function ConsoleView({ variant = 'workspace' }: { variant?: 'work
       else say('ok', 'done');
       return result;
     } catch (e) {
+      if (request > received.current) { received.current = request; setSnap(null); }
       say('err', e instanceof Error ? e.message : 'the command did not get through');
       return null;
     }
@@ -504,18 +508,23 @@ export default function ConsoleView({ variant = 'workspace' }: { variant?: 'work
   // What the engine is hearing and showing, live.
   useEffect(() => {
     if (!api) return;
-    void run({ kind: 'status' }, { quiet: true });
+    const refresh = () => { void run({ kind: 'status' }, { quiet: true }); };
+    refresh();
+    window.addEventListener('focus', refresh);
     const offs = [
       api.onTranscriptLine?.((line) => {
-        if (line.isFinal) { setHeard((h) => [...h.slice(-7), line.text]); setPartial(''); }
-        else setPartial(line.text);
+        if (line.isFinal) { setHeard((h) => [...h.slice(-7), maskSpeech(line.caption ?? line.text)]); setPartial(''); }
+        else setPartial(maskSpeech(line.caption ?? line.text, true));
       }),
-      api.onVersePreview?.(() => void run({ kind: 'status' }, { quiet: true })),
-      api.onVerseDetected?.(() => void run({ kind: 'status' }, { quiet: true })),
-      api.onAsrStatus?.(() => void run({ kind: 'status' }, { quiet: true })),
+      api.onVersePreview?.(refresh),
+      api.onVerseDetected?.(refresh),
+      api.onAsrStatus?.(refresh),
+      api.onRecognitionWithdrawn?.(refresh),
+      api.onVersionChanged?.(refresh),
+      api.onEngineEvent?.('on-console-changed', refresh),
       api.onControlNote?.((note) => { say('note', note.text); setHolding(note.holding); }),
     ].filter(Boolean) as Array<() => void>;
-    return () => offs.forEach((off) => off());
+    return () => { window.removeEventListener('focus', refresh); offs.forEach((off) => off()); };
     // run is stable enough for a mount effect; re-subscribing on every render would double events.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -533,6 +542,9 @@ export default function ConsoleView({ variant = 'workspace' }: { variant?: 'work
     if (variant !== 'popup') return;
     let last = 0;
     const onSpace = (e: KeyboardEvent) => {
+      // A compact remote uses native Space activation on the focused key.
+      // A second Space in its mic or reading panel must never affect the wall.
+      if (document.querySelector('.silver-remote, .tc-panel[open]')) { last = 0; return; }
       if (e.code !== 'Space' || e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
       const t = e.target as HTMLElement | null;
       if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || t.isContentEditable)) return;
@@ -540,7 +552,9 @@ export default function ConsoleView({ variant = 'workspace' }: { variant?: 'work
       const now = Date.now();
       if (now - last > 500) { last = now; return; }
       last = 0;
-      const live = snapRef.current?.live;
+      const current = snapRef.current;
+      if (!current || (current.desk && !current.desk.ready && !current.desk.live)) return;
+      const live = current.desk ? current.desk.live : current.live;
       say('in', live ? '› space ×2 · clear' : '› space ×2 · go live');
       void run(live ? { kind: 'live.clear' } : { kind: 'live.take' });
     };
@@ -563,8 +577,9 @@ export default function ConsoleView({ variant = 'workspace' }: { variant?: 'work
   const screenPicker = (
     <ScreenPicker targets={targets} current={snap?.target ?? 'trilorah'} onPick={(id) => void pickTarget(id)} onTeach={() => setTeaching(true)} />
   );
+  const closeTeach = () => { setTeaching(false); void refreshTargets(); };
   const teachPanel = teaching ? (
-    <TeachPanel onClose={() => { setTeaching(false); void refreshTargets(); }} onTaught={() => void refreshTargets()} say={say} />
+    <TeachPanel onClose={closeTeach} onTaught={() => void refreshTargets()} say={say} />
   ) : null;
 
   const submit = useCallback((take: boolean) => {
@@ -627,157 +642,12 @@ export default function ConsoleView({ variant = 'workspace' }: { variant?: 'work
   );
 
   if (variant === 'popup') {
-    /*
-     * The floating console (owner, 2026-11-28): a narrow column that stays on top of the
-     * presentation app and goes wherever it is dragged. Top to bottom - what is live, the
-     * big take, clear and put back, prev and next, a reference box, a song box, then the
-     * same catches card the main window shows (search, auto advance, saved, the catches),
-     * and the last thing heard. No title bar: the header row is the handle.
-     */
-    const noDrag = { WebkitAppRegion: 'no-drag' } as CSSProperties;
-    const appName = targets.find((t) => t.id === snap?.target)?.name ?? snap?.target ?? null;
-    const onApp = !!snap && snap.target !== 'trilorah';
-    const liveRef = refOf(snap?.live);
-    const press = (label: string, command: ControlCommand, opts: { tone?: 'go' | 'ash'; title?: string } = {}) => (
-      <button
-        type="button"
-        title={opts.title}
-        onClick={() => { say('in', `› ${label}`); void run(command); }}
-        style={{
-          ...noDrag, flex: opts.tone === 'go' ? '0 0 auto' : 1, minWidth: 0, font: 'inherit', fontSize: opts.tone === 'go' ? 16 : 13, letterSpacing: '0.1em', textTransform: 'uppercase',
-          cursor: 'pointer', padding: opts.tone === 'go' ? '18px 12px' : '11px 10px', borderRadius: 8,
-          color: opts.tone === 'go' ? CANVAS : INK, background: opts.tone === 'go' ? ACCENT : PANEL,
-          border: `1px solid ${opts.tone === 'go' ? ACCENT : LINE}`, fontWeight: opts.tone === 'go' ? 700 : 400,
-        }}
-      >{label}</button>
-    );
-    const small = (label: string, onClick: () => void, title?: string, ariaLabel?: string) => (
-      <button type="button" onClick={onClick} title={title} aria-label={ariaLabel}
-        style={{ ...noDrag, font: 'inherit', fontSize: 11, letterSpacing: '0.1em', textTransform: 'uppercase', cursor: 'pointer', color: INK, background: PANEL, border: `1px solid ${LINE}`, borderRadius: 8, padding: '0 12px' }}
-      >{label}</button>
-    );
-    const field = (f: { value: string; onChange: (v: string) => void; onEnter: (take: boolean) => void; placeholder: string; label: string; autoFocus?: boolean; inputRef?: RefObject<HTMLInputElement | null> }) => (
-      <input
-        ref={f.inputRef}
-        aria-label={f.label}
-        value={f.value}
-        autoFocus={f.autoFocus}
-        spellCheck={false}
-        placeholder={f.placeholder}
-        onChange={(e) => f.onChange(e.target.value)}
-        onKeyDown={(e) => {
-          if (e.key === 'Enter') { e.preventDefault(); f.onEnter(e.ctrlKey || e.metaKey); }
-          else if (e.key === 'Escape') { f.onChange(''); (e.target as HTMLInputElement).blur(); }
-        }}
-        style={{ ...noDrag, flex: 1, minWidth: 0, background: PANEL, border: `1px solid ${LINE}`, borderRadius: 8, color: INK, font: 'inherit', fontSize: 13, padding: '10px 12px' }}
-      />
-    );
-    // Enter stages the typed reference as a catch; Ctrl/⌘+Enter takes it. Typing never goes live on its own.
-    const stageTyped = (take: boolean) => {
-      const reference = prompt.trim();
-      if (!reference) { if (take) void run({ kind: 'live.take' }); return; }
-      say('in', `› ${take ? 'take' : 'stage'} ${reference}`);
-      void run(take ? { kind: 'live.take', reference } : { kind: 'scripture.stage', reference }).then(() => setPrompt(''));
-    };
-    // A song by title lands on the current target (a taught app types it into its own search); the take is a separate press.
-    const stageSong = () => {
-      const title = songTitle.trim();
-      if (!title) return;
-      say('in', `› song ${title}`);
-      void run({ kind: 'song.stage', title }).then((r) => { if (r?.ok) { setSongTitle(''); setSongOpen(false); } });
-    };
-    return (
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 8, height: '100vh', padding: '0 10px 10px', background: CANVAS, color: INK, fontFamily: 'var(--font-mono)', fontSize: 12, boxSizing: 'border-box', overflow: 'hidden' }}>
-        <header style={{ WebkitAppRegion: 'drag', display: 'flex', alignItems: 'center', gap: 10, padding: '10px 2px 2px', userSelect: 'none' } as CSSProperties}>
-          <span style={{ letterSpacing: '0.18em', fontSize: 11, color: ACCENT }}>TRILORAH</span>
-          <span role="status" aria-live="polite" style={{ color: snap?.listening ? ACCENT : FAINT, fontSize: 11 }}>{snap?.listening ? '● listening' : '○ not listening'}</span>
-          <span style={{ marginLeft: 'auto', color: DIM, fontSize: 11, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{onApp ? appName : 'wall'} · {snap?.screen ?? '—'}</span>
-          <button
-            type="button" aria-label="Close the console" title="Close this window (Trilorah keeps running)" onClick={() => window.close()}
-            style={{ ...noDrag, font: 'inherit', fontSize: 14, color: DIM, background: 'transparent', border: `1px solid ${LINE}`, borderRadius: 6, width: 26, height: 22, cursor: 'pointer', lineHeight: 1, padding: 0 }}
-          >×</button>
-        </header>
-        <div style={noDrag}>{screenPicker}</div>
-
-        {teachPanel ?? (
-          <>
-            {/* What is up, in one line; the catches below say what is staged. */}
-            <div style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '0 2px', fontSize: 11, minHeight: 22 }}>
-              <span style={{ letterSpacing: '0.14em', color: liveRef ? ACCENT : FAINT, textTransform: 'uppercase', flexShrink: 0 }}>live{liveRef ? ' ●' : ''}</span>
-              <span style={{ color: liveRef ? INK : FAINT, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                {liveRef ? `${liveRef}${snap?.live?.version ? ` (${snap.live.version})` : ''}` : 'nothing of ours is up'}
-              </span>
-              {onApp && (
-                <button
-                  type="button"
-                  aria-pressed={!!snap?.follow}
-                  title={`On: spoken references are typed into ${appName} as they are heard (quotes never). Off: nothing is typed there until you take.`}
-                  onClick={() => { const on = !snap?.follow; say('in', `› follow ${on ? 'on' : 'off'}`); void run({ kind: 'target.follow', on }); }}
-                  style={{
-                    ...noDrag, marginLeft: 'auto', flexShrink: 0, font: 'inherit', fontSize: 11, letterSpacing: '0.1em', textTransform: 'uppercase', cursor: 'pointer', padding: '3px 9px', borderRadius: 999,
-                    color: snap?.follow ? CANVAS : DIM, background: snap?.follow ? ACCENT : 'transparent', border: `1px solid ${snap?.follow ? ACCENT : LINE}`,
-                  }}
-                >follow {snap?.follow ? 'on' : 'off'}</button>
-              )}
-            </div>
-
-            {holding && (
-              <div role="status" style={{ fontSize: 11, color: ACCENT, padding: '4px 8px', border: `1px solid ${ACCENT}`, borderRadius: 6, background: 'rgba(228,216,122,0.08)' }}>⏳ {holding}</div>
-            )}
-            {press('go live', { kind: 'live.take' }, { tone: 'go', title: 'Tap space twice to do this' })}
-            <div style={{ display: 'flex', gap: 8 }}>
-              {press('clear', { kind: 'live.clear' }, { title: 'Take our verse off (space twice while it is live)' })}
-              {press('put back', { kind: 'live.restore' }, { title: 'Bring back what was on before our verse: the song, the slide, the previous reading' })}
-            </div>
-            <div style={{ display: 'flex', gap: 8 }}>
-              {press('‹ prev', { kind: 'live.previous' })}
-              {press('next ›', { kind: 'live.next' })}
-            </div>
-
-            <div style={{ display: 'flex', gap: 8 }}>
-              {field({ inputRef: input, value: prompt, onChange: setPrompt, onEnter: stageTyped, placeholder: 'reference — John 3:16', label: 'Scripture reference to stage' })}
-              {small('stage', () => stageTyped(false), 'Stage it as a catch (Enter). Ctrl+Enter takes it.')}
-            </div>
-            <div style={{ display: 'flex', gap: 8 }}>
-              {songOpen ? (
-                <>
-                  {field({ value: songTitle, onChange: setSongTitle, onEnter: () => stageSong(), placeholder: 'song title — Amazing Grace', label: 'Song title to stage', autoFocus: true })}
-                  {small('stage', stageSong, onApp ? `Type it into ${appName}'s song search` : undefined)}
-                  {small('×', () => { setSongOpen(false); setSongTitle(''); }, undefined, 'Close the song box')}
-                </>
-              ) : (
-                <button
-                  type="button"
-                  onClick={() => setSongOpen(true)}
-                  title={onApp ? `Stage a song by title in ${appName}` : "Songs for Trilorah's own wall come from the Songs tab"}
-                  style={{ ...noDrag, flex: 1, font: 'inherit', fontSize: 13, letterSpacing: '0.1em', textTransform: 'uppercase', cursor: 'pointer', padding: '11px 10px', borderRadius: 8, color: INK, background: PANEL, border: `1px solid ${LINE}` }}
-                >♪ song</button>
-              )}
-            </div>
-
-            {/* The catches, as the main window shows them: search, auto advance, saved, each catch with its own live. */}
-            <div style={{ ...noDrag, flex: 1, minHeight: 0, overflow: 'auto', display: 'flex', flexDirection: 'column', gap: 8, borderTop: `1px solid ${LINE}`, paddingTop: 8 }}>
-              <EngineProvider>
-                <ProjectorProvider>
-                  <RunProvider>
-                    <ScriptureSearch />
-                    <ScriptureTools><CatchesPane /></ScriptureTools>
-                  </RunProvider>
-                </ProjectorProvider>
-              </EngineProvider>
-            </div>
-
-            {/* The last thing heard, and the last thing that happened. */}
-            <div role="log" aria-label="Recent console activity" aria-live="polite" style={{ minHeight: 30, display: 'flex', flexDirection: 'column', justifyContent: 'flex-end', gap: 2 }}>
-              {(partial || heard.length > 0) && <div style={{ color: FAINT, fontSize: 11, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>heard · {partial || heard[heard.length - 1]}</div>}
-              {log.slice(-2).map((row) => (
-                <div key={row.id} style={{ fontSize: 11, color: row.kind === 'err' ? '#F0A8A0' : row.kind === 'in' ? DIM : FAINT, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{row.text}</div>
-              ))}
-            </div>
-          </>
-        )}
-      </div>
-    );
+    return <Suspense fallback={null}>
+      <FloatingConsole snap={snap} run={run} say={say} log={log} heard={partial || heard.at(-1)}
+        transcript={[snap?.desk?.transcript ?? heard.join(' '), partial].filter(Boolean).join(' ')}
+        holding={holding} targets={targets} screenPicker={screenPicker} teachPanel={teachPanel}
+        closeTeach={closeTeach} />
+    </Suspense>;
   }
 
   return (
@@ -815,9 +685,9 @@ export default function ConsoleView({ variant = 'workspace' }: { variant?: 'work
           <div style={{ marginTop: 8, flex: 1, overflow: 'hidden', display: 'flex', flexDirection: 'column', justifyContent: 'flex-end', gap: 4 }}>
             {heard.length === 0 && !partial && <div style={{ color: FAINT, fontSize: 11 }}>what is said shows here once listening starts</div>}
             {heard.slice(-8).map((line, i, all) => (
-              <div key={`${i}-${line.slice(0, 10)}`} style={{ color: INK, opacity: 0.3 + ((i + 1) / all.length) * 0.7, fontSize: 12, lineHeight: 1.45 }}>{line}</div>
+              <div key={`${i}-${line.slice(0, 10)}`} style={{ color: INK, opacity: 0.3 + ((i + 1) / all.length) * 0.7, fontSize: 12, lineHeight: 1.45 }}>{speechNodes(line)}</div>
             ))}
-            {partial && <div style={{ color: DIM, fontStyle: 'italic', fontSize: 12 }}>{partial}</div>}
+            {partial && <div style={{ color: DIM, fontStyle: 'italic', fontSize: 12 }}>{speechNodes(partial)}</div>}
           </div>
         </section>
 
@@ -828,7 +698,7 @@ export default function ConsoleView({ variant = 'workspace' }: { variant?: 'work
           <section role="log" aria-label="Command log" aria-live="polite" style={{ background: PANEL, border: `1px solid ${LINE}`, borderRadius: 6, padding: '10px 12px', flex: 1, minHeight: 72, overflowY: 'auto' }}>
             {log.length === 0 && <div style={{ color: FAINT, fontSize: 11 }}>type help for the few words this prompt knows</div>}
             {log.map((row) => (
-              <div key={row.id} style={{ fontSize: 11, lineHeight: 1.6, color: row.kind === 'err' ? '#F0A8A0' : row.kind === 'in' ? DIM : row.kind === 'note' ? FAINT : INK }}>{row.text}</div>
+              <div key={row.id} style={{ fontSize: 11, lineHeight: 1.6, color: row.kind === 'err' ? '#F0A8A0' : row.kind === 'in' ? DIM : row.kind === 'note' ? FAINT : INK }}>{speechNodes(row.text)}</div>
             ))}
             <div ref={logEnd} />
           </section>

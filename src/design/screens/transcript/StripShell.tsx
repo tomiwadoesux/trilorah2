@@ -69,15 +69,8 @@ export function emptyLine(asr: string) {
   return asr === 'listening' ? 'listening for the pulpit…' : 'transcripts appear here';
 }
 
-/*
- * The reading size the D-27 designs share, so they are compared at the
- * same size and the only difference is behaviour. One step up from the
- * shipped strip (11.5px on 15px): the owner wants to READ it as it is
- * said, and at 11.5px that is squinting. Derived from the transcript
- * leading token so it scales with density — 12/13/15px text on 17/18/20px
- * lines for compact/comfortable/touch — and the pill is two such lines
- * plus its 13px of padding.
- */
-export const D27_FONT = 'calc(var(--tri-transcript-leading) - 2px)';
+/* Two full lines at every density, with 14/15/17px type in the
+ * compact, comfortable and touch layouts. */
+export const D27_FONT = 'var(--tri-transcript-leading)';
 export const D27_LEADING = 'calc(var(--tri-transcript-leading) + 3px)';
 export const D27_HEIGHT = 'calc(2 * (var(--tri-transcript-leading) + 3px) + 13px)';

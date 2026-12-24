@@ -1,3 +1,4 @@
+import { watchFileStorage } from '../stores/fileStorage';
 import { useEffect } from 'react';
 import { useAppStore } from '../stores/appStore';
 import { useNotificationStore } from '../stores/notificationStore';
@@ -8,6 +9,7 @@ import { PHONE_MIC_LABEL } from '../../shared/audioInput';
 
 /** Mounted once above all views; these checks never run on audience outputs. */
 export function useServiceNotifications() {
+  useEffect(watchFileStorage, []);
   useEffect(() => {
     const api = window.api;
     if (!api) return;

@@ -3,6 +3,7 @@ import { VoiceCommandEngine, type VoiceCommandCallbacks, type DisplayedRef } fro
 import type { VoiceCommandEvent } from '../../shared/types'
 import { DEFAULT_COMMANDS } from './commandConfig'
 import { findCommandPhrase } from '../../shared/voiceCommandText'
+import { ReadAlong, type FollowStep } from '../../src/lib/readAlong'
 
 let now = 1_000_000
 let displayed: DisplayedRef | null
@@ -16,16 +17,21 @@ let held: number
 let navigated: Array<'next' | 'previous'>
 let prayerStates: boolean[]
 
-function makeEngine(opts: { isSuppressed?: (u: string) => boolean } = {}) {
+function makeEngine({ live = false, onStep, ...opts }: {
+  live?: boolean
+  onStep?: VoiceCommandCallbacks['onNavigate']
+  isSuppressed?: (u: string) => boolean
+} = {}) {
   const cb: VoiceCommandCallbacks = {
     getDisplayedRef: () => displayed,
+    hasLiveReading: () => live,
     getAvailableVersions: () => versions,
     onVersionSwitch: (v) => switched.push(v),
     onVerseCorrection: (v) => corrections.push(v),
     onChapterCorrection: (c) => chapterCorrections.push(c),
     onDismiss: () => dismissed++,
     onHold: () => held++,
-    onNavigate: (d) => navigated.push(d),
+    onNavigate: (d) => { navigated.push(d); onStep?.(d) },
     onPrayerChange: (p) => prayerStates.push(p),
     onCommand: (e) => events.push(e)
   }
@@ -138,6 +144,131 @@ describe('VoiceCommandEngine — prayer + display', () => {
 })
 
 describe('VoiceCommandEngine — navigation', () => {
+  it('accepts each built-in navigation request as a complete sentence', () => {
+    for (const [direction, phrases] of [['next', DEFAULT_COMMANDS.navNext], ['previous', DEFAULT_COMMANDS.navPrevious]] as const) {
+      for (const phrase of phrases) {
+        expect(makeEngine().process(phrase), phrase).toBe(true)
+        expect(navigated.at(-1)).toBe(direction)
+      }
+    }
+  })
+
+  it('recognises direct requests addressed to the operator', () => {
+    const engine = makeEngine({ live: true })
+    for (const phrase of [
+      'Media team, please give me the next verse.',
+      'Could you put up the previous verse for us?',
+      'Amen. Let’s read on.',
+      'Go back one verse, please.',
+      'Can we move to the next verse?',
+      'Please show us the verse before that.'
+    ]) expect(engine.process(phrase), phrase).toBe(true)
+    expect(navigated).toEqual(['next', 'previous', 'next', 'previous', 'next', 'previous'])
+  })
+
+  it('accepts a standalone next or previous only as a final with a live scripture reading', () => {
+    const preview = makeEngine()
+    const manual = makeEngine({ live: true })
+    for (const phrase of ['Next.', 'Previous, please.']) {
+      displayed = { book: 'John', chapter: 3, verse: 15, displayedAt: now }
+      expect(preview.process(phrase)).toBe(false)
+      displayed = null
+      expect(manual.process(phrase, false)).toBe(false)
+      expect(manual.process(phrase)).toBe(true)
+    }
+    expect(manual.process('Next, next!')).toBe(true)
+    expect(events.map(e => e.phrase)).toEqual(['next', 'previous', 'next'])
+    expect(navigated).toEqual(['next', 'previous', 'next'])
+  })
+
+  it('listens for another hold immediately after a step and ignores discussion of those actions', () => {
+    displayed = null
+    const engine = makeEngine({ live: true })
+    expect(engine.process('Leave it up there for a moment.')).toBe(true)
+    expect(engine.process('Next verse')).toBe(true)
+    expect(engine.process('Hold it there, please.')).toBe(true)
+    expect(held).toBe(2)
+    now += 4_000
+    for (const phrase of ['We should keep it up', 'Hold that thought', 'Don’t leave it up', 'She told him to take it off']) {
+      expect(engine.process(phrase), phrase).toBe(false)
+    }
+    expect([held, dismissed]).toEqual([2, 0])
+  })
+
+  it('does not mistake commentary, negation or a presentation instruction for a verse request', () => {
+    const engine = makeEngine({ live: true })
+    for (const phrase of [
+      'Next week we will start a new series', 'The next one is a blessing',
+      'What is the next thing God says?', 'What does the next chapter say?',
+      'Look at what the next verse says', 'The previous verse David wrote',
+      'Before you go to the next verse', 'In the verse before that we read',
+      'When we read on we will see why', 'Next slide please', 'Previous slide',
+      'Go back', 'Don’t go back', 'Do not go back a verse', 'Don’t go to the next verse',
+      'Don’t clear the screen', 'Hold that thought', 'Next verse previous verse'
+    ]) {
+      expect(engine.process(phrase, false), phrase).toBe(false)
+      expect(engine.process(phrase), phrase).toBe(false)
+    }
+    expect(events).toEqual([])
+  })
+
+  it('leaves Poju Oyemade’s Genesis 25:29–30 commentary alone as the draft grows', () => {
+    const engine = makeEngine({ live: true })
+    expect(engine.process('And the next verse,', false)).toBe(false)
+    expect(engine.process('And the next verse tells us,', false)).toBe(false)
+    expect(engine.process('And the next verse tells us, Esau said to me,')).toBe(false)
+    expect(events).toEqual([])
+  })
+
+  it('takes one step per burst relative to a manually displayed range even after a long pause', () => {
+    displayed = null
+    const wall = new ReadAlong()
+    wall.load({ book: 'John', chapter: 3, page: 0, pages: [{ first: 15, last: 17 }],
+      verses: [15, 16, 17].map(verse => ({ verse, text: 'verse ' + verse })) })
+    const steps: (FollowStep | null)[] = []
+    const engine = makeEngine({ live: true, onStep: direction => steps.push(wall.nav(direction)) })
+    expect(engine.process('Please stay on this verse')).toBe(true)
+    now += 120_000
+    expect(held).toBe(1)
+    for (const direction of ['next', 'previous']) {
+      const request = direction + ' verse'
+      expect(engine.process(request + ', ' + request, false)).toBe(true)
+      now += 4_000
+      expect(engine.process(request)).toBe(true)
+      now += 300
+      expect(engine.process(direction + ', please')).toBe(true)
+      now += 2_800
+      expect(engine.process(request)).toBe(true)
+    }
+    expect(navigated).toEqual(['next', 'previous'])
+    expect(steps).toEqual([{ kind: 'verse', verse: 16 }, { kind: 'verse', verse: 15 }])
+    now += 3_100
+    expect(engine.process('Go back one verse')).toBe(true)
+    expect(steps.at(-1)).toEqual({ kind: 'verse', verse: 14 })
+  })
+
+  it('absorbs a late final shortened to a single word and forgets the burst on reset', () => {
+    const engine = makeEngine({ live: true })
+    engine.process('next verse', false)
+    now += 4_200
+    engine.process('Next')
+    engine.process('Next verse')
+    expect(navigated).toEqual(['next'])
+    engine.resetUtterance()
+    engine.process('Next verse')
+    expect(navigated).toEqual(['next', 'next'])
+  })
+
+  it('lets a fresh reference or hold after the fast command reach its handler', () => {
+    const engine = makeEngine({ live: true })
+    engine.process('Next verse', false)
+    expect(engine.process('Next verse. Hold it there.')).toBe(true)
+    expect(held).toBe(1)
+    engine.process('Previous verse', false)
+    expect(engine.process('Previous verse. Now turn to Mark chapter five verse twenty five.')).toBe(false)
+    expect(navigated).toEqual(['next', 'previous'])
+  })
+
   it('fires navigate-next on the safe multi-word phrases', () => {
     const engine = makeEngine()
     expect(engine.process('now the next verse')).toBe(true)
@@ -168,6 +299,40 @@ describe('VoiceCommandEngine — navigation', () => {
     expect(engine.process('continue in prayer and keep going')).toBe(false)
     expect(navigated).toEqual([])
     expect(events).toEqual([])
+  })
+
+  it('moves once across many partials and a late final, then allows a reversal', () => {
+    const engine = makeEngine()
+    for (let i = 0; i < 5; i++) {
+      expect(engine.process('next verse', false)).toBe(true)
+      now += 900
+    }
+    expect(engine.process('Next verse, please.', true)).toBe(true)
+    expect(navigated).toEqual(['next'])
+    engine.process('previous verse', false)
+    engine.process('previous verse')
+    engine.process('next verse')
+    expect(navigated).toEqual(['next', 'previous', 'next'])
+  })
+
+  it('does not navigate from a description or an unfinished question', () => {
+    const engine = makeEngine()
+    engine.process('the next verse', false)
+    engine.process('the next verse tells us to pray')
+    engine.process('the previous verse says the same thing')
+    engine.process('we read on Sunday')
+    engine.process('what is the next', false)
+    expect(navigated).toEqual([])
+  })
+
+  it('consumes repeated actions without sending the command to another handler', () => {
+    const engine = makeEngine()
+    for (const phrase of ['leave it up', 'take that down', 'in the king james version', 'i said verse two', 'i said chapter seven']) {
+      engine.process(phrase, false)
+      expect(engine.process(phrase)).toBe(true)
+      expect(engine.process(phrase)).toBe(true)
+    }
+    expect([held, dismissed, switched.length, corrections.length, chapterCorrections.length]).toEqual([1, 1, 1, 1, 1])
   })
 
   it('dedupes repeated navigation inside the window', () => {

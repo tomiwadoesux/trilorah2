@@ -1,0 +1,219 @@
+/* One socket and one moving cap. Lit edges face the top of the panel.
+ * The metal lip below the cap shortens as the switch travels. */
+.op-rehearsal {
+  --corner: 4px;
+  --travel: 2px;
+  --tab-corner: 10px;
+  --rim: inset 0 1px 0 #ffffff96, inset 1px 0 1px #d2eae435, inset -1px 0 1px #030c088c,
+    inset 0 -1px 0 #c3d4e133, inset 0 -2px 2px #0004;
+  --graphite: linear-gradient(#909a97, #636d69 9%, #4d5452 30%, #39413e 57%, #2b3130 82%, #383f3c);
+  --enamel: var(--skin-enamel);
+  --polish: radial-gradient(ellipse 74% 19% at 50% 1%, #ffffff63, transparent),
+    linear-gradient(100deg,#ffffff12,transparent 22% 77%,#0001);
+}
+.op-rehearsal[data-profile=cut] {
+  --corner: 4px;
+  --travel: 1px;
+  --tab-corner: 5px;
+  --polish: linear-gradient(#ffffff30 0 2px, transparent 2px);
+  --graphite: linear-gradient(#515761, #383f48 85%, #2a3039 86%, #343a42);
+  --enamel: linear-gradient(#328762, #145f42 85%, #083827 86%, #094e34);
+}
+.op-rehearsal[data-profile=round] {
+  --corner: 16px;
+  --travel: 3px;
+  --tab-corner: 16px;
+  --polish: radial-gradient(ellipse 62% 47% at 50% 0%, #fffd, #ffffff12 85%, transparent),
+    radial-gradient(ellipse 72% 26% at 50% 95%, #88ecc855, transparent);
+  --graphite: linear-gradient(#939ca7, #444b55 43%, #252a30 49%, #191e24 75%, #44515e);
+  --enamel: linear-gradient(#9ee6c5,#256c52 43%,#0d4732 49%,#045137 75%,#49aa7c);
+}
+.op-rehearsal .op-key {
+  --depth: 0px;
+  --face: var(--graphite);
+  --wall: #1c2026;
+  --socket-shape: calc(var(--corner) + 2px);
+  --cap-shape: var(--corner);
+  background: #080b0e;
+  border-radius: var(--socket-shape);
+  border-color: #080a0c;
+  box-shadow: 0 1px 0 #ffffff57, 0 -1px 0 #0008, inset 0 2px 3px #000;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  color: #f4f7fb;
+}
+.op-key::before {
+  content: '';
+  position: absolute;
+  inset: 1px 1px calc(1px + var(--travel));
+  border-radius: var(--cap-shape);
+  background: var(--polish), var(--face);
+  box-shadow: var(--rim), 0 var(--travel) 0 var(--wall), 0 3px 3px #000c;
+  pointer-events: none;
+}
+.op-cap {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: center;
+  gap: inherit;
+  position: relative;
+  top: calc(var(--travel) * -.5);
+  pointer-events: none;
+}
+.op-key::before, .op-cap { transform: translateY(var(--depth)); }
+.op-key:focus-visible { outline-offset: 1px; }
+.op-key:active:enabled, .op-version .op-key:active, .op-key[aria-expanded=true] {
+  --depth: var(--travel);
+  --rim: inset 0 2px 4px #0009, inset 0 -1px 1px #f8feff38;
+}
+.op-key[aria-expanded=true] { --face: linear-gradient(#0d2c20, #22563f 75%, #3b8167); }
+.op-key.op-send {
+  --face: var(--skin-key);
+  --wall: #1c523f;
+  color: var(--skin-ink);
+  text-shadow: 0 1px 1px #ffffff66;
+}
+.op-send .op-cap svg { fill: currentColor; }
+.op-rehearsal .op-key:disabled {
+  --face: linear-gradient(#353b43, #252a31);
+  --depth: var(--travel);
+  --rim: inset 0 1px 2px #0009;
+  color: #abb6b0;
+  text-shadow: 0 1px 1px #000;
+  opacity: 1;
+}
+@media (hover:hover) and (pointer:fine) {
+  .op-key:not(:disabled):hover::before { filter: brightness(1.13); }
+}
+@media (prefers-reduced-motion:no-preference) {
+  .op-key::before, .op-cap { transition: transform 140ms var(--press); }
+  .op-key:active::before, .op-key:active .op-cap { transition-duration: 60ms; }
+}
+
+/* The pair shares its casting. Only the outside corners follow the profile. */
+.op-rocker {
+  border-radius: calc(var(--corner) + 3px);
+  background: #080b0e;
+  box-shadow: 0 1px 0 #ffffff5c, 0 -1px 0 #0008;
+}
+.op-rocker .op-key { box-shadow: none; }
+.op-rocker .op-key:first-child {
+  --socket-shape: calc(var(--corner) + 2px) 0 0 calc(var(--corner) + 2px);
+  --cap-shape: var(--corner) 2px 2px var(--corner);
+  border-right-width: 0;
+}
+.op-rocker .op-key:last-child {
+  --socket-shape: 0 calc(var(--corner) + 2px) calc(var(--corner) + 2px) 0;
+  --cap-shape: 2px var(--corner) var(--corner) 2px;
+  border-left-width: 0;
+}
+.op-rocker .op-cap {
+  width: 24px;
+  height: 24px;
+  flex: none;
+  margin-inline: -4px;
+}
+.op-rocker .op-cap::before {
+  content: '';
+  position: absolute;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: linear-gradient(150deg, #080d1577, #090c110f 50%, #f2f7ff39);
+  box-shadow: inset 0 1px 2px #080d153b, 0 1px 1px #ffffff12;
+  z-index: -1;
+}
+.op-rocker svg { filter: drop-shadow(0 1px 1px #000b); }
+.op-version .op-cap { justify-content: space-between; }
+.op-mic .op-cap { gap: 3px; flex-direction: column; }
+.op-mic[aria-label] { min-width: 40px; }
+.op-light-slot {
+  width: 15px; height: 3px;
+  border-radius: 2px;
+  background: #b8ffde;
+  box-shadow: 0 0 0 1px #173c2d, 0 0 4px #4be4ab, 0 0 8px #18ce8480;
+}
+.op-desk[data-listening=false] .op-light-slot {
+  background: #1e252e;
+  box-shadow: inset 0 1px 1px #000, 0 1px 0 #ffffff4d;
+}
+.op-desk[data-listening=false] .op-mic:not(:active) {
+  --face: linear-gradient(#262c33,#363e49 52%,#545f6b 89%,#86919a);
+  --rim: inset 0 1px 3px #000b, inset 0 -1px 1px #c3daea85;
+  --depth: var(--travel);
+}
+.op-desk[data-listening=false] .op-mic::before { transform: translateY(var(--depth)) perspective(70px) rotateX(8deg); }
+
+/* The top two corners roll over. The bottom edge belongs to the display. */
+.op-rehearsal .op-tab {
+  border-radius: var(--tab-corner) var(--tab-corner) 0 0;
+  position: relative;
+  isolation: isolate;
+}
+.op-tab::before {
+  content: '';
+  pointer-events: none;
+  position: absolute;
+  z-index: -1;
+  inset: 1px 1px auto;
+  height: 47%;
+  border-radius: calc(var(--tab-corner) - 2px) calc(var(--tab-corner) - 2px) 45% 45% / calc(var(--tab-corner) - 2px) calc(var(--tab-corner) - 2px) 12% 12%;
+  background: linear-gradient(#ffffff2b, #eef6ff05);
+}
+.op-tab[aria-pressed=true]::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 0;
+  height: 3px;
+  box-shadow: 0 3px #246b54;
+}
+.op-desk[data-maker=false] .op-monitor .op-tab[aria-pressed=true]::after { box-shadow: 0 3px var(--skin-air); }
+.op-glass { position: relative; border-radius: 2px 2px 7px 7px; }
+.op-signal { position: absolute; inset: 0 0 auto; height: 5px; overflow: hidden; pointer-events: none; }
+.op-signal::before {
+  content: '';
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(transparent,var(--skin-air),#fff7bc,#bcab42,transparent);
+  animation: op-flash 800ms both;
+}
+@keyframes op-flash {
+  0%, 100% { opacity: 0; }
+  15%, 60% { opacity: 1; }
+}
+@media (prefers-reduced-motion:no-preference) {
+  .op-signal::before {
+    width: 45%;
+    background: radial-gradient(ellipse at 75% 50%,#ffffec, var(--skin-air) 18%, #d9be42aa 39%, transparent 70%);
+    animation: op-sweep 820ms cubic-bezier(.32,.55,.42,1) both;
+  }
+  @keyframes op-sweep {
+    from { transform: translateX(-100%); }
+    to { transform: translateX(230%); }
+  }
+}
+.op-picture { border-radius: 2px; }
+.op-transport {
+  border-radius: 0 0 5px 5px;
+  background: var(--ch-brush),linear-gradient(#48504d, #343a37 15%, #252b28 90%, #383f3b);
+  background-blend-mode: soft-light,normal;
+  box-shadow: inset 0 1px #79828c, inset 0 -1px #14191f;
+}
+.op-lcd {
+  border-radius: 6px;
+  background: linear-gradient(172deg, #d8fff313 0 36%, transparent 37%),
+    repeating-linear-gradient(0deg, #0002 0 1px, transparent 1px 3px), linear-gradient(var(--skin-black), var(--skin-green) 63%, #0a1a14);
+}
+.op-desk .op-header {
+  background: var(--ch-brush), var(--alloy);
+  background-blend-mode: soft-light,normal;
+}
+.op-fader input::-webkit-slider-thumb {
+  width: 22px;
+  background: linear-gradient(90deg, transparent 44%, #242d39 45% 55%, transparent 56%),
+    repeating-linear-gradient(90deg, #ffffff40 0 1px, #0002 1px 2px,transparent 2px 4px),
+    linear-gradient(90deg,#abafb6, #eef1f4 28%, #bcc3c9 68%, #777e87);
+}

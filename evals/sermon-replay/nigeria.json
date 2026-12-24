@@ -1,0 +1,229 @@
+{
+  "sources": {
+    "a": {
+      "speaker": "Pastor E. A. Adeboye",
+      "url": "https://rss.com/podcasts/pastoreaadeboye/1122432/",
+      "transcript": "https://discoverymediacrew.com/wp-content/uploads/2021/01/COMPILATION-OF-SPECIAL-RCCG-ONLINE-SUNDAY-SERVICE-2020-MESSAGES-PASTOR-E.A.-ADEBOYE-1.pdf#page=68",
+      "mp3PrefixBytes": 9000001,
+      "sha256": "90ded80f1bd44bb1cc58af12a296db614550a06937415ee4f283006457f94b62"
+    },
+    "kfull": {
+      "speaker": "Pastor W. F. Kumuyi",
+      "url": "https://dclm.org/sermons/global-crusade-with-kumuyi/2026-christs-wonder-working-power/6412-the-unshakable-assurance-of-gods-wonder-working-power/",
+      "mp3PrefixBytes": 14500001,
+      "sha256": "2bb6493845ea9ef9e2d071427903fd7ccb4581418d724ed49fa8f038769118ce"
+    }
+  },
+  "clips": [
+    {
+      "speaker": "Adeboye",
+      "start": 211,
+      "end": 464,
+      "id": "1",
+      "source": "a",
+      "offset": 0
+    },
+    {
+      "speaker": "Kumuyi",
+      "start": 128,
+      "end": 362,
+      "id": "2",
+      "source": "kfull",
+      "offset": 257
+    },
+    {
+      "speaker": "Kumuyi",
+      "start": 600,
+      "end": 757,
+      "id": "3",
+      "source": "kfull",
+      "offset": 495
+    }
+  ],
+  "recordedSeconds": 644,
+  "description": "Calls mark the estimated end of the first verse number. A repeat follows the first call immediately. The quotation windows cover substantial readings and can include brief comments. They are not an exhaustive transcript.",
+  "calls": [
+    {
+      "speaker": "Adeboye",
+      "kind": "named",
+      "ref": "Psalms 30:4",
+      "endVerse": 5,
+      "at": 11.1,
+      "repeat": 15.8,
+      "sourceAt": 222.1
+    },
+    {
+      "speaker": "Adeboye",
+      "kind": "named",
+      "ref": "John 11:25",
+      "endVerse": null,
+      "at": 164.5,
+      "repeat": 166.9,
+      "sourceAt": 375.5
+    },
+    {
+      "speaker": "Adeboye",
+      "kind": "named",
+      "ref": "John 11:39",
+      "endVerse": 45,
+      "at": 178.8,
+      "repeat": 181.6,
+      "sourceAt": 389.8
+    },
+    {
+      "speaker": "Adeboye",
+      "kind": "named",
+      "ref": "Mark 5:25",
+      "endVerse": 34,
+      "at": 241.7,
+      "repeat": 244.4,
+      "sourceAt": 452.7
+    },
+    {
+      "speaker": "Kumuyi",
+      "kind": "named",
+      "ref": "Isaiah 40:28",
+      "endVerse": null,
+      "at": 268.1,
+      "repeat": null,
+      "sourceAt": 139.1
+    },
+    {
+      "speaker": "Kumuyi",
+      "kind": "context",
+      "ref": "Isaiah 40:29",
+      "endVerse": null,
+      "at": 342.5,
+      "repeat": 344.6,
+      "sourceAt": 213.5
+    },
+    {
+      "speaker": "Kumuyi",
+      "kind": "context",
+      "ref": "Isaiah 40:30",
+      "endVerse": null,
+      "at": 387.6,
+      "repeat": 389.1,
+      "sourceAt": 258.6
+    },
+    {
+      "speaker": "Kumuyi",
+      "kind": "context",
+      "ref": "Isaiah 40:31",
+      "endVerse": null,
+      "at": 423.3,
+      "repeat": 425.1,
+      "sourceAt": 294.3
+    },
+    {
+      "speaker": "Kumuyi",
+      "kind": "named",
+      "ref": "Jeremiah 33:3",
+      "endVerse": null,
+      "at": 506.7,
+      "repeat": null,
+      "sourceAt": 611.7
+    },
+    {
+      "speaker": "Kumuyi",
+      "kind": "context",
+      "ref": "Jeremiah 33:6",
+      "endVerse": null,
+      "at": 642.6,
+      "repeat": 644.2,
+      "sourceAt": 747.6
+    }
+  ],
+  "quotes": [
+    {
+      "speaker": "Adeboye",
+      "ref": "Psalms 30:4",
+      "start": 18.8,
+      "end": 26.0,
+      "sourceStart": 229.8,
+      "sourceEnd": 237.0
+    },
+    {
+      "speaker": "Adeboye",
+      "ref": "Psalms 30:5",
+      "start": 27.1,
+      "end": 39.6,
+      "sourceStart": 238.1,
+      "sourceEnd": 250.6
+    },
+    {
+      "speaker": "Adeboye",
+      "ref": "Psalms 30:5",
+      "start": 86.4,
+      "end": 92.1,
+      "sourceStart": 297.4,
+      "sourceEnd": 303.1
+    },
+    {
+      "speaker": "Adeboye",
+      "ref": "John 11:25",
+      "start": 168.0,
+      "end": 171.3,
+      "sourceStart": 379.0,
+      "sourceEnd": 382.3
+    },
+    {
+      "speaker": "Kumuyi",
+      "ref": "Isaiah 40:28",
+      "start": 269,
+      "end": 300.9,
+      "sourceStart": 140,
+      "sourceEnd": 171.9
+    },
+    {
+      "speaker": "Kumuyi",
+      "ref": "Isaiah 40:29",
+      "start": 345,
+      "end": 364.4,
+      "sourceStart": 216,
+      "sourceEnd": 235.4
+    },
+    {
+      "speaker": "Kumuyi",
+      "ref": "Isaiah 40:30",
+      "start": 390.1,
+      "end": 401.8,
+      "sourceStart": 261.1,
+      "sourceEnd": 272.8
+    },
+    {
+      "speaker": "Kumuyi",
+      "ref": "Isaiah 40:31",
+      "start": 425.6,
+      "end": 486,
+      "sourceStart": 296.6,
+      "sourceEnd": 357
+    },
+    {
+      "speaker": "Kumuyi",
+      "ref": "Jeremiah 33:3",
+      "start": 606,
+      "end": 615.7,
+      "sourceStart": 711,
+      "sourceEnd": 720.7
+    },
+    {
+      "speaker": "Kumuyi",
+      "ref": "Jeremiah 33:3",
+      "start": 632.5,
+      "end": 641.5,
+      "sourceStart": 737.5,
+      "sourceEnd": 746.5
+    },
+    {
+      "speaker": "Kumuyi",
+      "ref": "Jeremiah 33:6",
+      "start": 645.8,
+      "end": 651.1,
+      "sourceStart": 750.8,
+      "sourceEnd": 756.1
+    }
+  ],
+  "replayWavSha256": "f220335ab2dce0351ec48651f1023a1ff9675c3c8a9263c7833bf565eea4ce91",
+  "gapSeconds": 4
+}

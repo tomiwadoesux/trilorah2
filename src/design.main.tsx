@@ -9,6 +9,9 @@ import { CutoutLibrary } from './design/entries/CutoutLibrary';
 // Only load the selected preview. The standalone icon library does not need
 // the operator screen, its engine connections, or the other illustration demos.
 const Gallery = lazy(() => import('./design/Gallery').then(module => ({ default: module.Gallery })));
+const FieldDesk = lazy(() => import('./design/screens/studio/Studio').then(module => ({ default: module.FieldDesk })));
+const PaperScreen = lazy(() => import('./design/screens/PaperScreen').then(module => ({ default: module.PaperScreen })));
+const ActionDesk = lazy(() => import('./design/screens/action/ActionDesk').then(module => ({ default: module.ActionDesk })));
 const LibraryEmptyPreview = lazy(() => import('./design/entries/LibraryEmptyPreview').then(module => ({ default: module.LibraryEmptyPreview })));
 const EmptyIllustrationPreview = lazy(() => import('./design/entries/EmptyIllustrationPreview').then(module => ({ default: module.EmptyIllustrationPreview })));
 const IconStudies = lazy(() => import('./design/entries/IconStudies').then(module => ({ default: module.IconStudies })));
@@ -26,7 +29,13 @@ restoreAurora();
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <Suspense fallback={<main role="status" className="p-5">Loading preview…</main>}>
-    {new URLSearchParams(window.location.search).has('connection-empty-preview')
+    {new URLSearchParams(window.location.search).has('field-desk')
+      ? <FieldDesk />
+      : new URLSearchParams(window.location.search).has('paper')
+      ? <PaperScreen />
+      : new URLSearchParams(window.location.search).has('action-rehearsal')
+      ? <ActionDesk />
+      : new URLSearchParams(window.location.search).has('connection-empty-preview')
       ? <ConnectionEmptyPreview />
       : new URLSearchParams(window.location.search).has('cutout-library')
       ? <CutoutLibrary />

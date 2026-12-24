@@ -110,14 +110,17 @@ export function writeVectorFile(file: string, vectors: Float32Array[]): void {
   fs.writeFileSync(file, out)
 }
 
+/** Short-lived evaluation processes can close native model sessions before Node shuts down. */
+type LoadedModel<T> = T & { release(): Promise<void> }
+
 /** The sentence model, loaded from a folder holding the two bundled files. */
-export async function loadEmbedder(modelDir: string): Promise<Embedder> {
+export async function loadEmbedder(modelDir: string): Promise<LoadedModel<Embedder>> {
   const tokenizer = WordPiece.fromTokenizerJson(fs.readFileSync(path.join(modelDir, 'tokenizer.json'), 'utf8'))
   // The runtime is CommonJS: bundled, it arrives under `default`.
   const loaded = await import('onnxruntime-node')
   const ort = loaded.InferenceSession ? loaded : (loaded as unknown as { default: typeof loaded }).default
   const session = await ort.InferenceSession.create(path.join(modelDir, 'model_quantized.onnx'), { intraOpNumThreads: 2 })
-  return async (text: string) => {
+  const embed: Embedder = async (text: string) => {
     const ids = tokenizer.encode(text)
     const shape = [1, ids.length]
     const output = await session.run({
@@ -135,6 +138,7 @@ export async function loadEmbedder(modelDir: string): Promise<Embedder> {
     for (let d = 0; d < VECTOR_DIM; d++) vector[d] /= norm
     return vector
   }
+  return Object.assign(embed, { release: () => session.release() })
 }
 
 export type Judge = (said: string, passage: string) => Promise<number>
@@ -146,12 +150,12 @@ export type Judge = (said: string, passage: string) => Promise<number>
  * thresholds on the two scores above (see the passages README for numbers).
  * It was no better at choosing between passages, so it does not reorder.
  */
-export async function loadJudge(modelDir: string): Promise<Judge> {
+export async function loadJudge(modelDir: string): Promise<LoadedModel<Judge>> {
   const tokenizer = WordPiece.fromTokenizerJson(fs.readFileSync(path.join(modelDir, 'tokenizer.json'), 'utf8'))
   const loaded = await import('onnxruntime-node')
   const ort = loaded.InferenceSession ? loaded : (loaded as unknown as { default: typeof loaded }).default
   const session = await ort.InferenceSession.create(path.join(modelDir, 'model_quantized.onnx'), { intraOpNumThreads: 2 })
-  return async (said: string, passage: string) => {
+  const judge: Judge = async (said: string, passage: string) => {
     const { ids, types } = tokenizer.encodePair(said, passage)
     const shape = [1, ids.length]
     const output = await session.run({
@@ -161,6 +165,7 @@ export async function loadJudge(modelDir: string): Promise<Judge> {
     })
     return (output.logits.data as Float32Array)[0]
   }
+  return Object.assign(judge, { release: () => session.release() })
 }
 
 export class SemanticMatcher {
