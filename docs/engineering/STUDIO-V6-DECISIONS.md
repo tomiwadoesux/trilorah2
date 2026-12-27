@@ -752,3 +752,11 @@ from either screen, and the Keys dialog (?) says so and has a Classic screen
 button (`src/screens/screenChoice.ts`). On Windows, where the title bar is
 now the app's own, a thin strip along the top edge drags the window on
 either screen; the new screen's toolbar is the wider drag area.
+
+### Trial build (27 Dec 2026)
+
+Owner: "push this … put it in the releases on GitHub, so that I can download
+it tomorrow." — studio-v6 carries the Live screen commit and the merged
+speech-default branch; tag `v0.5.0-studio.1` builds Mac and Windows
+installers in CI and publishes them as a GitHub pre-release, never Latest.
+The release body says what is in and what is not.

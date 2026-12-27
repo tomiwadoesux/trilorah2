@@ -293,33 +293,30 @@ jobs:
       - uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ needs.build.outputs.release_tag }}
+          # A version with a prerelease part (0.5.0-studio.1) is a pre-release,
+          # never Latest: churches are not pointed at it, and the release they
+          # run on stays where it is.
+          prerelease: ${{ contains(needs.build.outputs.release_tag, '-') }}
+          make_latest: ${{ !contains(needs.build.outputs.release_tag, '-') }}
           files: |
             installers/*
             installers/sender/*
             installers/timerapp/*
           generate_release_notes: true
           body: |
-            New: **Trilorah can run the presentation app you already use.** Point the screen at EasyWorship, ProPresenter, MediaShout, ZionWorx, Proclaim, Presenter, OpenLP or Pewbeam, and Trilorah's catches, Go live, Clear, next and previous happen in that app instead, as far as each app allows (Pewbeam has no next or previous yet, and Proclaim runs its own order of service rather than searching). Ready-made recipes for all eight ship with this version, so most churches never teach anything. (You still can.)
+            **A trial build of the new Live screen.** This is the Studio v6 line, for trying on a church computer, not the release churches run on Sundays. Download it by hand; it is marked as a pre-release and nothing updates to it on its own.
 
-            **Driving your app**
+            **What is new**
 
-            - **EasyWorship 7 and ZionWorx 4 without the mouse.** Trilorah hands each click and keystroke straight to the app's own controls, so your pointer stays where you left it and the app stays behind whatever you have open. A verse reaches EasyWorship's preview in about 1.6 seconds, and Go live, next, previous and clear each take a fraction of a second. Next and previous work in EasyWorship for the first time.
-            - **ProPresenter and OpenLP** are driven through their own APIs, and appear under **screen** as soon as their API answers.
-            - **MediaShout, Proclaim and Presenter** are driven through Windows accessibility. MediaShout's Bibles panel still needs one real click, so the pointer moves for that step only.
-            - **Nothing is typed into your app until you say so.** With **follow** off (it starts off every time), a catch stays in Trilorah until you take it; the take puts it in your app and shows it. Turn follow on and spoken references are typed in as they are heard. Quotations never are.
-            - **Your app's dialogs are left alone.** If Edit Song or Options is open when you take a verse, Trilorah waits and says so, then puts the verse in when you close the window. After 45 seconds it drops it and tells you.
-            - **Spoken commands reach your app.** "Next verse", "previous verse" and "take that down" step and clear your app, not only Trilorah's preview.
-            - **Put back** brings back what Trilorah's verse replaced: the song or reading before it, or EasyWorship's Go Back.
+            - **The Live screen, redesigned.** One toolbar; Verses and Schedule in one library; the wall's picture crisp in its box over the same picture enlarged; Ready and Live driven by the keys: Shift+Enter sends Ready, ++ and −− step the live verse, Space twice clears and restores the words, Ctrl Z undoes the last live change. A heard scripture waits in Ready; nothing reaches the wall until you send it.
+            - **Speech runs on the computer by default.** Moonshine Small listens and Vosk reads the verse numbers. Deepgram cloud speech is a choice under Settings → Audio & speech: Nova-3, or the Nova-2 setup churches listened through before.
+            - **Windows:** the title bar takes the app's own colours, whatever the system theme.
 
-            **The floating console** (tray → **Open console**): a narrow window that stays on top of your presentation app, wherever you drag it. Go live, clear, put back, previous and next, a reference box, a song box, and the same catches list as the main window. Tap the spacebar twice to take the catch live, and twice again to clear it.
+            **What is not in it yet**
 
-            **Also new**
-
-            - **Readings in pages of three.** A range on Trilorah's wall never shows more than three verses at once; next and previous step through the pages.
-            - **Stage Timer:** after zero the clock counts up in red for ten minutes, then stops and says **YOUR TIME IS UP**. (Nobody was reading -37:12 anyway.)
-            - **Phone microphone page:** a video or song played there is heard by the laptop straight from the file, not through the room.
-
-            The ready-made recipes are for Windows. Everything else about Trilorah is unchanged; your songs, Bibles and settings carry over.
+            - Songs, Slides, Media and Themes are still on the classic screen. Press **Ctrl+Shift+Alt+L** (⌘ on a Mac) to swap between the new screen and the classic one at any time; the **?** key on the new screen says so too.
+            - Cloud speech depends on the service gate. If the gate is not switched on yet, Deepgram will not answer in this build.
+            - The main line's work since 0.4.18 (recipes from trilorah.com, song looks, media folders and clip playback, Trilorah Listen, the capture watchdog) is not in this line yet.
 
             **Windows:** download the `.exe`. Windows may say "Windows protected your PC" — click **More info → Run anyway**. Speech runs on the computer: the first listen downloads the Moonshine Small model (about 140 MB), so start it once while you have internet. Deepgram cloud speech stays optional under Settings → Audio & speech, and the Nova-2 setup churches listened through before is still there to choose.
 
