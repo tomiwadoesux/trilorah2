@@ -4,7 +4,7 @@ import path from 'node:path'
 import { execFile } from 'node:child_process'
 import { promisify } from 'node:util'
 import {
-  DEFAULT_SPEECH_MODEL, englishSpeech, offlineSelection, speechInstallBytes, supportsNemotron, whisperId,
+  DEFAULT_DEEPGRAM_MODEL, DEFAULT_SPEECH_MODEL, englishSpeech, isDeepgramModel, offlineSelection, speechInstallBytes, supportsNemotron, whisperId,
   type ComputerCheck, type LocalSpeechId, type SpeechAction, type SpeechLibrary, type SpeechPack, type StreamingId, type WhisperSize
 } from '../../shared/speechModels'
 import { currentServiceLanguage, serviceLanguages } from '../../shared/serviceLanguage'
@@ -144,6 +144,7 @@ export function libraryState(listening: boolean): SpeechLibrary {
     packs, language, offline, recommended, computer, job, listening,
     engineLanguage: settings.engineLanguage, displayVersion: settings.displayVersion,
     cloud: settings.asrProvider === 'deepgram', hasCloudKey: !!process.env.DEEPGRAM_API_KEY,
+    cloudModel: isDeepgramModel(settings.deepgramModel) ? settings.deepgramModel : DEFAULT_DEEPGRAM_MODEL,
     cloudAvailable: !!process.env.DEEPGRAM_API_KEY || gateConfigured(),
   }
 }

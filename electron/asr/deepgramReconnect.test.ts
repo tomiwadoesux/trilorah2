@@ -28,7 +28,8 @@ vi.mock('@deepgram/sdk', () => ({
   createClient: () => ({ listen: { live: (options: Record<string, unknown>) => new FakeSocket(options) } }),
   LiveTranscriptionEvents: { Open: 'open', Close: 'close', Error: 'error', Transcript: 'Results' },
 }))
-vi.mock('../data/settings', () => ({ getSetting: () => undefined }))
+const mocked = vi.hoisted(() => ({ settings: {} as Record<string, unknown> }))
+vi.mock('../data/settings', () => ({ getSetting: (key: string) => mocked.settings[key] }))
 const micRequests: unknown[] = []
 let micStops = 0
 vi.mock('../emitters', () => ({ emitMicRequest: (r: unknown) => micRequests.push(r), emitMicStop: () => { micStops++ } }))
@@ -56,6 +57,7 @@ describe('Deepgram reconnect', () => {
     statuses.length = 0
     errors.length = 0
     sink = null
+    mocked.settings = {}
   })
   afterEach(() => { vi.useRealTimers(); vi.unstubAllEnvs() })
 
@@ -65,6 +67,26 @@ describe('Deepgram reconnect', () => {
     await start()
     expect(sockets[0].options).toMatchObject({ model: 'nova-3', keyterm: ['First Kings', 'Bethel House'], redact_usage: true })
     expect(sockets[0].options).not.toHaveProperty('keywords')
+    mod.stopDeepgram()
+  })
+
+  it('opens Nova-2, the former setup, with its weighted keywords and no keyterms', async () => {
+    mocked.settings = { deepgramModel: 'nova-2' }
+    const mod = await import('./deepgram')
+    mod.setDeepgramKeyterms(['First Kings', 'Bethel House'])
+    mod.setDeepgramKeywords(['Ayotomiwa:2', ' Bethel:2 ', 'Ayotomiwa:2', ''])
+    await start()
+    expect(sockets[0].options).toMatchObject({ model: 'nova-2', keywords: ['Ayotomiwa:2', 'Bethel:2'] })
+    expect(sockets[0].options).not.toHaveProperty('keyterm')
+    expect(sockets[0].options).not.toHaveProperty('redact_usage')
+    mod.stopDeepgram()
+  })
+
+  it('falls back to Nova-3 when the stored model choice is not one Deepgram offers', async () => {
+    mocked.settings = { deepgramModel: 'nova-9' }
+    const mod = await import('./deepgram')
+    await start()
+    expect(sockets[0].options).toMatchObject({ model: 'nova-3' })
     mod.stopDeepgram()
   })
 

@@ -499,7 +499,7 @@ export function SettingsSurface({ pageId }: { pageId: string }) {
         (p) =>
           p.title.toLowerCase().includes(q) ||
           (p.id === 'S-10o' && 'large files file sizes warnings folders location disk space services .tri media pictures videos images slides'.includes(q)) ||
-          (p.id === 'S-10b' && 'service language computer recommendation offline cloud moonshine nemotron whisper deepgram nova-3 download model'.includes(q)) ||
+          (p.id === 'S-10b' && 'service language computer recommendation offline cloud moonshine nemotron whisper deepgram nova-3 nova-2 former download model'.includes(q)) ||
           p.rows.some((r) => 'label' in r && (r.label.toLowerCase().includes(q) || r.key.toLowerCase().includes(q) ||
             (r.kind === 'fonts' && ('bold for projection'.includes(q) || r.faces.some(face => face.family.toLowerCase().includes(q)))))),
       ).map((p) => p.id)

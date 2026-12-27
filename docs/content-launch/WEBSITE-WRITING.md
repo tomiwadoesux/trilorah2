@@ -183,7 +183,7 @@ For English with Moonshine Small, demonstrate a named reference, a range and a r
 
 Show how **Settings → Language** lets the operator check the default Bible. The service preset also sets Bible reference rules, commands and lyric matching. The menus stay in English and saved songs stay as written. Hindi has no bundled Bible. Verify every translation on the computer used for the guide.
 
-Use the microphone and troubleshooting guides for switching models. Deepgram Nova-3 is optional and sends audio and enabled preacher vocabulary off the computer. Avoid claims about perfect accuracy, guaranteed speed, free cloud usage or the privacy of unrelated account features. Verify platform availability in a published build before announcing the change.
+Use the microphone and troubleshooting guides for switching models. Deepgram is optional (Nova-3 by default; the Nova-2 setup churches used before stays one click away) and sends audio and enabled preacher vocabulary off the computer. Avoid claims about perfect accuracy, guaranteed speed, free cloud usage or the privacy of unrelated account features. Verify platform availability in a published build before announcing the change.
 
 When explaining a slowdown, distinguish a storage warning during installation from a speech worker falling behind during a service. Automatic paraphrase suggestions can pause while the worker catches up. Keep manual scripture search visible in the demonstration. Verify this behaviour in the release before publishing.
 

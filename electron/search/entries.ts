@@ -90,8 +90,8 @@ export const SECTION_ENTRIES: RegistryEntry[] = [
 
 export const SETTING_ENTRIES: RegistryEntry[] = [
   // --- ASR & language ---
-  setting('asrProvider', 'Speech recognition engine', 'asr', ['asr', 'provider', 'engine', 'moonshine', 'nemotron', 'whisper', 'deepgram', 'speech', 'recognition', 'microphone', 'mic', 'listening', 'transcription', 'model'],
-    'How do I change the mic engine? In Audio & speech, download, check or switch offline speech models. Moonshine Small is the default; choose Moonshine Tiny or Medium, Nemotron, Whisper, or optional Deepgram Nova-3 cloud speech.'),
+  setting('asrProvider', 'Speech recognition engine', 'asr', ['asr', 'provider', 'engine', 'moonshine', 'nemotron', 'whisper', 'deepgram', 'nova', 'speech', 'recognition', 'microphone', 'mic', 'listening', 'transcription', 'model'],
+    'How do I change the mic engine? In Audio & speech, download, check or switch offline speech models. Moonshine Small is the default; choose Moonshine Tiny or Medium, Nemotron, Whisper, or optional Deepgram cloud speech — Nova-3, or the former Nova-2 setup.'),
   setting('whisperModelSize', 'Whisper and other offline models', 'asr', ['whisper', 'model', 'size', 'base', 'small', 'medium', 'tiny', 'nemotron', 'other', 'advanced', 'accent', 'accuracy', 'download'],
     'Under Advanced · Other offline models in Audio & speech, download and check Moonshine Tiny or Medium, Nemotron, or Whisper Base, Small or Medium. Moonshine Small is the default for English.'),
   setting('deepgramApiKey', 'Deepgram API key', 'asr', ['deepgram', 'api key', 'key', 'token', 'cloud', 'speech'],

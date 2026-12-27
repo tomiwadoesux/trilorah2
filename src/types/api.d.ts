@@ -323,6 +323,7 @@ interface AppSettings {
   /* Keys expected from today's main-process work (names guessed). */
   offlineSpeechModel?: import('../../shared/speechModels').LocalSpeechId;
   asrProvider?: 'offline' | 'deepgram' | 'whisper-local' | (string & {});
+  deepgramModel?: import('../../shared/speechModels').DeepgramModel;
   notesProvider?: 'cloud' | 'local' | (string & {});
   defaultVersion?: string;
   seasonalThemingEnabled?: boolean;

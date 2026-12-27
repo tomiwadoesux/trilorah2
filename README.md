@@ -70,7 +70,8 @@ npm run dev           # vite + electron dev
 Speech runs on the computer by default: Moonshine Small, downloaded on first
 use, with Vosk reading verse numbers beside it in English. Moonshine Tiny and
 Medium, Nemotron and Whisper are the alternatives under Settings → Audio &
-speech, and Deepgram Nova-3 is the opt-in cloud engine. Local speech does not
+speech, and Deepgram is the opt-in cloud engine: Nova-3, with the Nova-2 setup
+churches listened through before kept one click away. Local speech does not
 make the whole application local-only:
 generated notes currently use the cloud provider, and a signed-in configured
 cloud account can start sharing when listening starts. See the

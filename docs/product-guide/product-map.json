@@ -3865,7 +3865,7 @@
     },
     {
       "id": "speech.configure-engine",
-      "reviewedOn": "2026-12-22",
+      "reviewedOn": "2026-12-27",
       "title": "Choose and check a speech model",
       "area": "speech",
       "entry": "Settings → Audio & speech (S-10b)",
@@ -3875,8 +3875,9 @@
         "Free storage on the drive where models are stored",
         "Download, Download & use, Cancel, Check, Use, Remove",
         "Advanced · Other offline models",
-        "Cloud speech · Deepgram Nova-3",
+        "Cloud speech · Deepgram",
         "Use Deepgram",
+        "Deepgram model · Nova-3 or Nova-2 (the former setup)",
         "Switch to offline"
       ],
       "preconditions": [
@@ -3896,6 +3897,7 @@
         "A hardware estimate can change after a sample or a live backlog. The app keeps an installed selection until the operator chooses a different one.",
         "The other service languages share a multilingual Whisper Base download.",
         "Deepgram requires internet and access through a configured service or a valid key. Selecting it sends audio and vocabulary to Deepgram. Usage charges may apply.",
+        "Nova-3 is the current Deepgram model. Nova-2, the setup churches listened through before offline speech became the default, stays choosable in the same section; the change applies at the next listen.",
         "Verified offline using synthetic speech on Apple Silicon in the working tree. Windows hardware and live cloud service still need release testing."
       ],
       "status": "wired",
@@ -3951,7 +3953,8 @@
         "speech-storage",
         "speech-speed",
         "settings-whisperModelSize",
-        "speech-online-options"
+        "speech-online-options",
+        "speech-cloud-model"
       ],
       "execution": "Open Audio & speech. The guide only points. The operator chooses downloads, switching, cloud access and removal.",
       "since": "0.4.18",
@@ -4024,7 +4027,8 @@
         {
           "id": "speech-cloud",
           "say": [
-            "Cloud speech is optional. Deepgram receives audio and vocabulary over the internet."
+            "Cloud speech is optional. Deepgram receives audio and vocabulary over the internet.",
+            "Nova-3 is current. Nova-2, the former setup, is one click away."
           ],
           "anchor": "speech-online-options",
           "do": "point"

@@ -91,16 +91,16 @@ import { deviceJwt, ensureDeviceSession, gateBibleBase, gateConfigured } from '.
 import { cloudConfig } from './cloud/supabaseClient'
 import { parseReference } from '../shared/parseReference'
 import { CommandLog } from './preachers/commandLog'
-import { VocabularyStore, applyVocabulary } from './preachers/vocabulary'
+import { VocabularyStore, applyVocabulary, deepgramKeywords } from './preachers/vocabulary'
 import { exportFixturesFromLedger } from './preachers/evalExport'
 import { changeServiceLanguage, configuredOffline, libraryState, speechAction, speechBusy } from './asr/speechLibrary'
 import { serviceLanguages } from '../shared/serviceLanguage'
 import { speechHints } from './asr/speechHints'
 import { contextualCaption } from './asr/contextualCaption'
-import { englishSpeech } from '../shared/speechModels'
+import { deepgramModelName, englishSpeech } from '../shared/speechModels'
 import { isInstalled, speechName } from './asr/speechFiles'
 import { speechRoot } from './asr/speechProcess'
-import { setDeepgramKeyterms } from './asr/deepgram'
+import { setDeepgramKeyterms, setDeepgramKeywords } from './asr/deepgram'
 import { TeachingStore, applyBookAliases } from './preachers/teaching'
 import { VoiceTraining, TrainingLog } from './preachers/voiceTraining'
 import { bookStandings, nextTrainingBooks, shelfBook, trainingSummary, type BookAlias, type PreacherTeaching } from '../shared/preacherLearning'
@@ -851,12 +851,16 @@ function trainingRounds() {
    live pipeline's own clean-up, and saves each proven book-name fix into
    the preacher's teaching file — see preachers/voiceTraining.ts. */
 function speechFor(requested: string, pid = activePreacherId()) {
+  const vocabulary = pid && getSetting('vocabularyEnabled') ? teachingFor(pid).vocabulary : []
   const hints = speechHints(
-    pid && getSetting('vocabularyEnabled') ? teachingFor(pid).vocabulary : [],
+    vocabulary,
     getSetting('operatorRunV1'), triCurrentNotes, englishSpeech(getSetting('asrLanguage') || 'en-US'),
     serviceAgent?.context.sermonPlanVerses ?? []
   )
+  // Nova-3 takes the whole phrases; Nova-2, the former setup, takes the
+  // boosted words it always did. deepgram.ts sends whichever model is chosen.
   setDeepgramKeyterms(hints.cloud)
+  setDeepgramKeywords(deepgramKeywords(vocabulary))
   return resolveASRProvider(requested, configuredOffline(), hints.local)
 }
 
@@ -866,7 +870,7 @@ function speechFor(requested: string, pid = activePreacherId()) {
 function speechSummary(): string {
   const wantsCloud = getSetting('asrProvider') === 'deepgram'
   const cloudReady = !!process.env.DEEPGRAM_API_KEY || gateConfigured()
-  if (wantsCloud && cloudReady) return 'Deepgram Nova-3 · cloud'
+  if (wantsCloud && cloudReady) return 'Deepgram ' + deepgramModelName(getSetting('deepgramModel')) + ' · cloud'
   const local = configuredOffline()
   const english = englishSpeech(getSetting('asrLanguage') || 'en-US')
   return speechName(local) + ' · on this computer' +
@@ -4057,7 +4061,7 @@ async function syncPendingGiving(): Promise<void> {
 
 ipcMain.handle('set-setting', (_event, { key, value }) => {
   if (key === 'micDeviceLabel' && typeof value !== 'string') return false
-  if (['asrProvider', 'offlineSpeechModel', 'whisperModelSize', 'asrLanguage', 'engineLanguage', 'deepgramApiKey'].includes(key) &&
+  if (['asrProvider', 'offlineSpeechModel', 'whisperModelSize', 'asrLanguage', 'engineLanguage', 'deepgramApiKey', 'deepgramModel'].includes(key) &&
       (isListening || training.active || speechBusy())) return false
   const previousDisplays = key === 'outputDisplays' ? getSetting('outputDisplays') : null
   // Every Go live writes the whole look again, about a dozen keys, and each
