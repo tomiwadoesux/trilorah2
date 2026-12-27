@@ -38,7 +38,9 @@ export function whisperArgs(opts: { modelPath: string; wavPath: string; language
 }
 
 /**
- * Why the whisper program failed, in words an operator can act on.
+ * Why the whisper program failed, in words an operator can act on. Whisper
+ * is an alternative model now (Moonshine Small is the default), so every
+ * remedy names the other models before it names Deepgram.
  *
  * Node reports a failed child process as "Command failed: <the whole command
  * line>" and nothing else — which is what reached the first Windows tester:
@@ -58,15 +60,15 @@ export function explainWhisperFailure(f: {
 }): string {
   const code = typeof f.code === 'number' ? f.code >>> 0 : null
   if (f.killed || f.signal === 'SIGTERM') {
-    return 'Offline speech took too long on this computer and was stopped. A smaller speech model (Settings → Audio & speech) or a Deepgram key will keep up.'
+    return 'Whisper took too long on this computer and was stopped. In Settings → Audio & speech, choose Moonshine for English, a smaller Whisper model, or Deepgram cloud speech.'
   }
   if (code === 0xc0000135) {
-    return 'Offline speech could not start: a Windows system file it needs is missing (the Microsoft Visual C++ runtime). Reinstalling Trilorah restores it.'
+    return 'Whisper could not start: a Windows system file it needs is missing (the Microsoft Visual C++ runtime). Reinstalling Trilorah restores it.'
   }
   if (code === 0xc000001d) {
-    return "Offline speech cannot run on this computer's processor. Add a Deepgram key in Settings → Audio & speech to use online speech instead."
+    return "Whisper cannot run on this computer's processor. In Settings → Audio & speech, choose Moonshine for English or Deepgram cloud speech instead."
   }
-  if (f.code === 'ENOENT') return 'The offline speech engine is missing from this install. Reinstalling Trilorah restores it.'
+  if (f.code === 'ENOENT') return 'The Whisper speech program is missing from this install. Reinstalling Trilorah restores it, or choose another speech model in Settings → Audio & speech.'
   const tail = (f.stderr ?? '')
     .split(/\r?\n/)
     .map((l) => l.trim())

@@ -3,7 +3,8 @@
  *
  * NDI carries float samples one channel after another ("planar"). The speech
  * engines want 16-bit mono at their own rate — 48 kHz for Deepgram, 16 kHz
- * for local Whisper — the same bytes the app window's microphone sends
+ * for the local engines (Moonshine, Nemotron, Whisper) — the same bytes the
+ * app window's microphone sends
  * (src/lib/micCapture.ts). Pure functions, so they are tested without NDI.
  */
 

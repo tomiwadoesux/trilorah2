@@ -233,7 +233,7 @@ export function pushTranscriptChunk(
   text: string,
   isFinal: boolean,
   segmentType: string,
-  /** Per-word timings, when the recogniser gave any (Deepgram; not whisper). */
+  /** Per-word timings, when the recogniser gave any (Deepgram; the local engines give none). */
   words?: { w: string; s: number; e: number }[] | null
 ): void {
   if (!activeServiceId || rehearsal) return

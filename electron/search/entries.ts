@@ -91,9 +91,9 @@ export const SECTION_ENTRIES: RegistryEntry[] = [
 export const SETTING_ENTRIES: RegistryEntry[] = [
   // --- ASR & language ---
   setting('asrProvider', 'Speech recognition engine', 'asr', ['asr', 'provider', 'engine', 'moonshine', 'nemotron', 'whisper', 'deepgram', 'speech', 'recognition', 'microphone', 'mic', 'listening', 'transcription', 'model'],
-    'How do I change the mic engine? In Audio & speech, download, check or switch offline speech models. Choose Moonshine Tiny, Small or Medium, Nemotron, Whisper, or optional Deepgram Nova-3 cloud speech.'),
-  setting('whisperModelSize', 'Whisper model size', 'asr', ['whisper', 'model', 'size', 'base', 'small', 'medium', 'accent', 'accuracy', 'download'],
-    'Download and check Whisper Base, Small or Medium. Choose a model for your speech language and computer.'),
+    'How do I change the mic engine? In Audio & speech, download, check or switch offline speech models. Moonshine Small is the default; choose Moonshine Tiny or Medium, Nemotron, Whisper, or optional Deepgram Nova-3 cloud speech.'),
+  setting('whisperModelSize', 'Whisper and other offline models', 'asr', ['whisper', 'model', 'size', 'base', 'small', 'medium', 'tiny', 'nemotron', 'other', 'advanced', 'accent', 'accuracy', 'download'],
+    'Under Advanced · Other offline models in Audio & speech, download and check Moonshine Tiny or Medium, Nemotron, or Whisper Base, Small or Medium. Moonshine Small is the default for English.'),
   setting('deepgramApiKey', 'Deepgram API key', 'asr', ['deepgram', 'api key', 'key', 'token', 'cloud', 'speech'],
     'Enter or change the Deepgram API key used for cloud speech recognition. Where do I paste my deepgram key.'),
   setting('hfToken', 'Hugging Face token', 'asr', ['hugging face', 'huggingface', 'hf', 'token', 'api key', 'model', 'download'],

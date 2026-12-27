@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import type { Spoken } from './types';
 
 /*
- * A pretend sermon, fed to the transcript strip the way Deepgram feeds it.
+ * A pretend sermon, fed to the transcript strip the way the recogniser feeds it.
  *
  * SANDBOX ONLY. Nothing in the app reads this; the Live screen only plays
  * it on the design page (see LiveTranscript), and never once the engine is

@@ -21,7 +21,8 @@ Everything runs from the repo root with `npx supabase` (no install needed).
 
 2. **Enable anonymous sign-in** — dashboard → Authentication → Sign In /
    Up → toggle **Allow anonymous sign-ins**. Without it every install's
-   first call fails and the app stays on whisper-local + bundled Bibles.
+   first call fails and the app stays on offline speech (Moonshine Small by
+   default) + bundled Bibles.
 
 3. **Create the usage table** (runs `migrations/…_service_gate.sql`):
 

@@ -7,11 +7,27 @@ topics: [sound]
 draft: true
 ---
 
-<Internal>From docs/content-launch/articles/03-connect-a-microphone.md (source reviewed 2026-10-11). Still owed: the microphone hardware walkthrough and visuals. Add `reviewed:` with the app version once the steps are checked against a release.</Internal>
+<Internal>From docs/content-launch/articles/03-connect-a-microphone.md (source reviewed 2026-12-22; the offline speech section was brought across on 2026-12-26 from the studio-v6 working tree, where Moonshine Small is the default). Still owed: the microphone hardware walkthrough and visuals. Add `reviewed:` with the app version once the steps are checked against a release.</Internal>
 
 A microphone check needs two results: sound arriving and new words appearing. The audio level checks the first. The transcript checks the second.
 
 <Callout type="sunday">Test with the microphone or soundboard feed you will use during the service. A successful laptop-microphone test says little about a different input at the sound desk.</Callout>
+
+## Prepare offline speech
+
+Stop listening and finish any voice training. Open **Settings → Audio & speech** while you have internet. Choose **Service language** for the language the preacher speaks. Check the default Bible listed underneath. You can change it in **Settings → Language**.
+
+Trilorah checks this computer’s memory (RAM), processors, available storage and speech software. It shows one recommended download and explains why. For English, that will usually be **Moonshine Small** or **Moonshine Tiny**. **Whisper Base · Multilingual** covers the other service languages in one download.
+
+Beside **Recommended for this computer**, check how much space is free on the drive where Trilorah stores speech models. Installation needs a little more space than the download itself. If there isn’t enough room, the message under the model tells you how much more to free up. If Trilorah can’t measure the space, you can still try the download.
+
+Choose **Download** and wait for the size on disk to appear. If you already have a different model selected, **Download & use** switches to the recommendation when the download finishes. You can keep your current choice. Starting offline listening for the first time also downloads the selected model if needed.
+
+Run the projector and choose **Check**. Trilorah times a recording of “Proverbs chapter three, verse five.” A result of 2× means the computer processed the sample in half its playing time. Test your own microphone in the service language next.
+
+Open **Advanced · Other offline models** to compare a different download. Choose **Check**, then **Use** when you’re ready to switch. Choose **Remove** and confirm to free space from an unused model.
+
+**Cloud speech** is optional. Choose **Use Deepgram** only if you want to send audio and preacher vocabulary to Deepgram for transcription. This needs internet and configured access. Usage charges may apply. Saving a key alone leaves your speech choice unchanged.
 
 ## 1. Select the input
 

@@ -19,7 +19,7 @@ app.setPath('userData', profile); app.setPath('documents', documents); app.setAp
 process.chdir(profile);
 for (const key of ['DEEPGRAM_API_KEY', 'HF_API_TOKEN', 'SUPABASE_URL', 'SUPABASE_ANON_KEY', 'DESIGN_MODE', 'SANDBOX']) delete process.env[key];
 process.env.NODE_ENV = 'test';
-fs.writeFileSync(path.join(profile, 'config.json'), JSON.stringify({ remoteControlEnabled: false, asrProvider: 'whisper-local', slowPathEnabled: false, agentEnabled: false }));
+fs.writeFileSync(path.join(profile, 'config.json'), JSON.stringify({ remoteControlEnabled: false, asrProvider: 'offline', slowPathEnabled: false, agentEnabled: false }));
 const pro = path.join(originals, 'Sunday.pro6');
 const png = path.join(originals, 'sky.png');
 fs.writeFileSync(pro, `<RVPresentationDocument name="Sunday song" CCLISongTitle="Sunday song"><array><RVSlideGrouping name="Verse 1"><array><RVDisplaySlide><array><RVTextElement><NSString rvXMLIvarName="PlainText">${Buffer.from('First line\nSecond line').toString('base64')}</NSString></RVTextElement><RVImageElement source="sky.png"/></array></RVDisplaySlide></array></RVSlideGrouping></array></RVPresentationDocument>`);

@@ -146,6 +146,7 @@ function printSnapshot(s, json) {
   process.stdout.write(
     [
       `listening  ${s.listening ? "yes" : "no"}${s.asrStatus ? `  (${s.asrStatus})` : ""}`,
+      `speech     ${s.speech ?? "—"}`,
       `preview    ${verseText(s.preview)}`,
       `live       ${verseText(s.live)}`,
       `wall       ${s.screen}`,
@@ -188,7 +189,7 @@ function followEvents({ json }) {
 
 const HELP = `trilorah — remote control for the running Trilorah app
 
-  trilorah status                     what it is hearing and showing
+  trilorah status                     what it listens with, hears and shows
   trilorah listen start|stop          start or stop listening
   trilorah scripture "John 3:16"      stage a verse in the preview
   trilorah take ["John 3:16"]        put the preview (or this verse) on the wall

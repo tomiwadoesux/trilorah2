@@ -98,6 +98,8 @@ import { serviceLanguages } from '../shared/serviceLanguage'
 import { speechHints } from './asr/speechHints'
 import { contextualCaption } from './asr/contextualCaption'
 import { englishSpeech } from '../shared/speechModels'
+import { isInstalled, speechName } from './asr/speechFiles'
+import { speechRoot } from './asr/speechProcess'
 import { setDeepgramKeyterms } from './asr/deepgram'
 import { TeachingStore, applyBookAliases } from './preachers/teaching'
 import { VoiceTraining, TrainingLog } from './preachers/voiceTraining'
@@ -856,6 +858,21 @@ function speechFor(requested: string, pid = activePreacherId()) {
   )
   setDeepgramKeyterms(hints.cloud)
   return resolveASRProvider(requested, configuredOffline(), hints.local)
+}
+
+/** The engine the service will hear through, in one line, for the console,
+    the CLI and the startup log: the model, where it runs, and the number
+    helper that listens beside English Moonshine Small. */
+function speechSummary(): string {
+  const wantsCloud = getSetting('asrProvider') === 'deepgram'
+  const cloudReady = !!process.env.DEEPGRAM_API_KEY || gateConfigured()
+  if (wantsCloud && cloudReady) return 'Deepgram Nova-3 · cloud'
+  const local = configuredOffline()
+  const english = englishSpeech(getSetting('asrLanguage') || 'en-US')
+  return speechName(local) + ' · on this computer' +
+    (local === 'moonshine-small' && english ? ' · Vosk reads verse numbers' : '') +
+    (isInstalled(speechRoot(), local) ? '' : ' · download needed') +
+    (wantsCloud ? ' · Deepgram chosen but unavailable' : '')
 }
 
 const training = new VoiceTraining({
@@ -1931,7 +1948,7 @@ function startASR(deviceLabel?: string) {
   setRehearsal(activeASR.id === 'practice')
   console.log(`🎤 Starting ASR (${activeASR.id})...`, deviceLabel ? `(device: ${deviceLabel})` : '(default device)')
   // Both of these BEFORE start(), never after. A provider that cannot run at
-  // all — no Deepgram key, or no whisper binary, which is every Windows PC —
+  // all — Deepgram chosen with no access, or a speech model that cannot load —
   // reports its error synchronously, from inside start(). Setting the status
   // and the guard afterwards overwrote that error with "Connecting..." and
   // re-armed the guard the error handler had just released: the pill sat on
@@ -5046,6 +5063,7 @@ app.whenReady().then(() => {
     }
     const controlHost: ControlHost = {
       listening: () => isListening,
+      speech: () => speechSummary(),
       startListening: (device) => {
         if (training.active) return 'finish voice training before starting a service'
         startASR(device)
@@ -5396,12 +5414,13 @@ app.whenReady().then(() => {
   initCloudSync()
   console.log('🚀 AI Preacher Assistant ready')
   console.log("💡 Click 'Start' to begin voice recognition")
+  console.log(`🎤 Speech: ${speechSummary()}`)
   if (process.env.DEEPGRAM_API_KEY) {
-    console.log('✅ Deepgram API key configured (cloud ASR available)')
+    console.log('☁️ Deepgram cloud speech available with the local key — optional, under Settings → Audio & speech')
   } else if (gateConfigured()) {
-    console.log('✅ No local Deepgram key — cloud ASR goes through the service gate')
+    console.log('☁️ Deepgram cloud speech available through the service gate — optional, under Settings → Audio & speech')
   } else {
-    console.log('🎤 No Deepgram key — using offline speech')
+    console.log('☁️ No Deepgram access — cloud speech unavailable; offline speech is unaffected')
   }
 })
 

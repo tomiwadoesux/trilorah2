@@ -592,7 +592,7 @@ const EDGE = { boxShadow: 'inset 0 0 0 var(--tri-border) rgb(255 255 255 / 0.055
 
 export const LIVE_STATES = [
   { id: 'S-02a', label: 'idle', note: 'Service open, not listening yet. Everything is armed and nothing is running.' },
-  { id: 'S-02b', label: 'connecting', note: 'ASR handshake, or the local Whisper model still downloading. The operator needs a reason to wait.' },
+  { id: 'S-02b', label: 'connecting', note: 'ASR handshake, or the offline speech model (Moonshine Small by default) still downloading. The operator needs a reason to wait.' },
   { id: 'S-02c', label: 'listening', note: 'Hearing speech, no reference detected. The commonest state of the whole service.' },
   { id: 'S-02d', label: 'in preview', note: 'A verse is proposed and waiting on the operator. Nothing has reached the projector.' },
   { id: 'S-02e', label: 'live', note: 'Operator pushed it. The congregation is reading this right now.' },
@@ -5396,9 +5396,10 @@ function LiveBody({ state, backgroundDrop }: { state?: string; backgroundDrop?: 
      for itself, and the one action any line offers lands back here. */
   const log = useServiceLog(stateLabel);
   const say = log.say;
-  /* When listening fails the engine says why in a full sentence ("add a
-     Deepgram key in Settings…"). The button has room for three words, so the
-     sentence goes to the log, where there is room to read it. */
+  /* When listening fails the engine says why in a full sentence ("Finish
+     the speech download or test before listening"). The button has room
+     for three words, so the sentence goes to the log, where there is room
+     to read it. */
   useEffect(() => {
     if (engine.asr === 'error' && engine.asrMessage) say({ text: engine.asrMessage });
     /* The practice sermon names what each line tests, or what to press, as

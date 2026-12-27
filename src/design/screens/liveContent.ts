@@ -99,7 +99,7 @@ export const s = (over: Partial<LiveModel>): LiveModel => ({ ...BASE, ...over })
 
 export const STATES: Record<string, LiveModel> = {
   'S-02a': s({ listening: false, level: 0, transcript: [], transcriptNote: 'press listen to start transcribing', log: LOG.slice(2) }),
-  'S-02b': s({ listening: false, level: 0, transcript: [], transcriptNote: 'connecting to the transcriber — whisper model 61%', log: [{ time: '10:30', text: 'downloading whisper model (small.en)', kind: 'system' }] }),
+  'S-02b': s({ listening: false, level: 0, transcript: [], transcriptNote: 'connecting to the transcriber — Moonshine Small 61%', log: [{ time: '10:30', text: 'downloading Moonshine Small — 61%', kind: 'system' }] }),
   'S-02c': s({}),
   'S-02d': s({ preview: { ...COR, intent: 'quoting', source: 'auto' } }),
   'S-02e': s({ live: { ...COR, source: 'operator' }, output: 'live', log: [{ time: '10:44', text: '2 Corinthians 4:17 pushed live', kind: 'operator' }, ...LOG] }),

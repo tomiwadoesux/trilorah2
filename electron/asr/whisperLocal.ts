@@ -154,7 +154,7 @@ async function transcribeChunk(
     // is the same five flags, works identically on Windows (main.exe), and
     // cannot exit anything but itself.
     const binary = whisperBinaryPath()
-    if (!binary) throw new Error('the offline speech engine is missing from this install')
+    if (!binary) throw new Error('the Whisper speech program is missing from this install')
     const stdout = await new Promise<string>((resolve, reject) => {
       transcriptionProcess = execFile(
         binary,

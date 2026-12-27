@@ -108,6 +108,8 @@ export interface ControlSnapshot {
   listening: boolean
   /** The engine's last status line ("Listening…", an error), if any. */
   asrStatus: string | null
+  /** Which engine hears the service, in one line: "Moonshine Small · on this computer · Vosk reads verse numbers", or "Deepgram Nova-3 · cloud". */
+  speech?: string
   preview: ControlVerse | null
   live: ControlVerse | null
   screen: string

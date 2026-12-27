@@ -5001,7 +5001,7 @@
     {
       "id": "D-07",
       "title": "ModelDownloadCard",
-      "description": "whisper model download with progress + cancel",
+      "description": "speech model download with progress + cancel",
       "section": "Engine & status"
     },
     {

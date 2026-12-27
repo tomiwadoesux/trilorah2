@@ -5,7 +5,7 @@
  *
  * Every helper returns null rather than throwing: "the gate is closed"
  * (offline, no cloud in this build, limit reached) is an ordinary state the
- * callers already know how to live with — whisper-local keeps listening,
+ * callers already know how to live with — offline speech keeps listening,
  * the LLM fallback stays quiet, bundled Bibles stand in.
  */
 import { deviceJwt, ensureDeviceSession, gateUrl } from './deviceSession'

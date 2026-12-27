@@ -18,7 +18,7 @@ import { useLineMeasure, wrap, type Measure, type Placed } from './measure';
  *
  * A page also turns at a natural break: once it is more than 60% full, a
  * new utterance starts on a fresh page rather than being split across two.
- * Deepgram commits at pauses, so this is a turn at a breath, where the
+ * The recogniser commits at pauses, so this is a turn at a breath, where the
  * reader has just been given time to finish. Words are never held back —
  * the new page is on screen the instant its first word is heard.
  *

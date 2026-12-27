@@ -27,8 +27,8 @@ If you contact us, we receive your message, contact details and any diagnostic i
 
 Trilorah can capture sound from an input selected by the operator, including an approved phone microphone. The speech engine determines how that audio is transcribed:
 
-- **Local Whisper** processes speech on the computer. It writes short temporary audio files for transcription and attempts to remove them afterwards. Initial setup can download model or runtime files.
-- **Deepgram** receives captured audio when its cloud speech engine is selected and configured. Configured vocabulary, such as church or preacher names, can also be sent to help recognition.
+- **Offline speech** is the default and processes speech on the computer. Moonshine, the default model, and Nemotron keep the audio in memory while they transcribe. The Whisper alternative writes short temporary audio files for transcription and attempts to remove them afterwards. Initial setup downloads the selected model, and a Whisper model on Windows can also download its runtime.
+- **Deepgram** receives captured audio only when its optional cloud speech engine is selected and available. Configured vocabulary, such as church or preacher names, can also be sent to help recognition.
 
 Choosing local speech does not turn every Trilorah feature into local-only processing. Cloud sharing, generated notes, optional background language-model analysis, online content and phone connections have separate data flows.
 
