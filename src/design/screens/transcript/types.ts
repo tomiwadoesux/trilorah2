@@ -1,6 +1,6 @@
 /*
  * What the engine hands the transcript strip, and what every strip design
- * takes. `lines` are utterances Deepgram has finalised, oldest first, each
+ * takes. `lines` are utterances the recogniser has finalised, oldest first, each
  * with an id from a plain counter; `partial` is the utterance it is still
  * hearing, which may change its mind word by word until it is committed
  * as the next line (with the next id).

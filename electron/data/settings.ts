@@ -1,7 +1,7 @@
 import type { LanguageChoices, ServiceLanguage } from '../../shared/serviceLanguage'
 import path from 'node:path'
 import { isInstalled } from '../asr/speechFiles'
-import { DEFAULT_SPEECH_MODEL, whisperId, type LocalSpeechId } from '../../shared/speechModels'
+import { DEFAULT_DEEPGRAM_MODEL, DEFAULT_SPEECH_MODEL, whisperId, type DeepgramModel, type LocalSpeechId } from '../../shared/speechModels'
 import type { PersistedRun, RunSegment } from '../../shared/operatorRun';
 import StoreModule from 'electron-store'
 import type { ScheduleEntry } from '../../shared/types'
@@ -117,6 +117,9 @@ export const defaults = {
   // Credentials never opt a church into cloud speech.
   asrProvider: 'offline' as 'offline' | 'deepgram' | 'whisper-local',
   offlineSpeechModel: DEFAULT_SPEECH_MODEL as LocalSpeechId,
+  // Which Deepgram model cloud speech opens. Nova-2 is the former setup,
+  // kept choosable so a church can go back to what it listened through.
+  deepgramModel: DEFAULT_DEEPGRAM_MODEL as DeepgramModel,
   notesProvider: 'cloud' as 'cloud' | 'local',
   displayVersion: 'KJV',
   seasonalEnabled: true,

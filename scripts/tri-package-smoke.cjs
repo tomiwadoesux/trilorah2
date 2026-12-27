@@ -27,7 +27,7 @@ const song = { id: 'fixture-song', title: 'Portable Song', sections: [{ label: '
 const run = [{ key: 'worship', type: 'worship', label: 'Portable worship', items: [{ key: 'song', source: 'song', label: song.title, songId: song.id, lines: song.sections[0].lines }, { key: 'photo', source: 'media', label: 'Portable background', path: image, preview: url, mediaKind: 'photo' }] }];
 const theme = { backgroundId: 'fixture-photo', dimness: 42, blur: 2, shadow: 77, font: 'serif', size: 3, verseSize: 2, refGap: 1.25, layout: 'bottom-right', safeMargin: 12.5 };
 const media = [{ id: 'fixture-photo', label: 'Portable background', detail: 'fixture', seed: 0, style: 'smoke', source: 'local', url, kind: 'photo' }];
-const config = { remoteControlEnabled: false, asrProvider: 'whisper-local', slowPathEnabled: false, agentEnabled: false, operatorRunV1: { segments: run, updatedAt: Date.now() }, triRendererState: { media, customDecks: [] }, triThemeLayout: theme, defaultBackgroundUrl: url, textTransition: 'fade', textTransitionMs: 900 };
+const config = { remoteControlEnabled: false, asrProvider: 'offline', slowPathEnabled: false, agentEnabled: false, operatorRunV1: { segments: run, updatedAt: Date.now() }, triRendererState: { media, customDecks: [] }, triThemeLayout: theme, defaultBackgroundUrl: url, textTransition: 'fade', textTransitionMs: 900 };
 fs.writeFileSync(path.join(profile, 'config.json'), JSON.stringify(config));
 fs.writeFileSync(path.join(profile, 'songs.json'), JSON.stringify({ version: 1, songs: [song], deletedSeeds: [] }));
 const write = (folder, id, value) => { fs.mkdirSync(path.join(profile, folder), { recursive: true }); fs.writeFileSync(path.join(profile, folder, `${id}.json`), JSON.stringify(value)); };

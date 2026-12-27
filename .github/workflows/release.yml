@@ -321,7 +321,7 @@ jobs:
 
             The ready-made recipes are for Windows. Everything else about Trilorah is unchanged; your songs, Bibles and settings carry over.
 
-            **Windows:** download the `.exe`. Windows may say "Windows protected your PC" — click **More info → Run anyway**. Add a Deepgram key in Settings to use speech.
+            **Windows:** download the `.exe`. Windows may say "Windows protected your PC" — click **More info → Run anyway**. Speech runs on the computer: the first listen downloads the Moonshine Small model (about 140 MB), so start it once while you have internet. Deepgram cloud speech stays optional under Settings → Audio & speech, and the Nova-2 setup churches listened through before is still there to choose.
 
             **Mac (Apple Silicon):** download the `.dmg`. The first time, **right-click the app → Open**.
 

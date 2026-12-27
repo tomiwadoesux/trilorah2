@@ -98,7 +98,7 @@ export interface EngineValue {
   caps: EngineCaps;
   serviceLanguage: string;
   asr: AsrStatus;
-  /** The engine's own sentence behind `asr` — "Error: add a Deepgram key…",
+  /** The engine's own sentence behind `asr` — "Error: Finish the speech download or test before listening.",
       "Downloading speech model — 40%". The state says THAT something is
       wrong; this is the only thing that says WHAT, and how to fix it. */
   asrMessage: string;

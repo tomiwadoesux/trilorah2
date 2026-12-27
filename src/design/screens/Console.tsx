@@ -495,7 +495,7 @@ export default function ConsoleView({ variant = 'workspace' }: { variant?: 'work
         for (const m of result.songs.matches) say('ok', `♪ ${m.title}${m.scheduled ? ' · on the plan' : ''} (${m.section}, ${Math.round(m.score * 100)}%)`);
         if (result.songs.matches.length) say('note', `song take "${result.songs.matches[0].title}" puts the top one up`);
       }
-      else if (command.kind === 'status') say('note', `listening ${result.snapshot.listening ? 'yes' : 'no'} · preview ${refOf(result.snapshot.preview) ?? '—'} · live ${refOf(result.snapshot.live) ?? '—'} · wall ${result.snapshot.screen}`);
+      else if (command.kind === 'status') say('note', `listening ${result.snapshot.listening ? 'yes' : 'no'} · speech ${result.snapshot.speech ?? '—'} · preview ${refOf(result.snapshot.preview) ?? '—'} · live ${refOf(result.snapshot.live) ?? '—'} · wall ${result.snapshot.screen}`);
       else say('ok', 'done');
       return result;
     } catch (e) {
@@ -664,6 +664,7 @@ export default function ConsoleView({ variant = 'workspace' }: { variant?: 'work
         <span style={{ letterSpacing: '0.18em', fontSize: 11, color: ACCENT }}>TRILORAH CONSOLE</span>
         <span role="status" aria-live="polite" style={{ color: snap?.listening ? ACCENT : FAINT }}>{snap?.listening ? '● listening' : '○ not listening'}</span>
         <span style={{ color: DIM }}>wall · {snap?.screen ?? '—'}</span>
+        {snap?.speech && <span title={snap.speech} style={{ color: FAINT, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', maxWidth: 300 }}>speech · {snap.speech}</span>}
         {snap?.asrStatus && <span style={{ color: FAINT, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', maxWidth: 260 }}>{snap.asrStatus}</span>}
         <span style={{ marginLeft: 'auto', display: 'flex', gap: 6 }}>
           {button(snap?.listening ? 'stop' : 'listen', { kind: snap?.listening ? 'listen.stop' : 'listen.start' })}

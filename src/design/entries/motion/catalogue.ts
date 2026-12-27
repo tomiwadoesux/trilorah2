@@ -10,7 +10,7 @@
  * real waiting or empty moment somewhere in Trilorah, so the question a
  * motion has to answer is not "is it nice" but "is it the right tenor for
  * the thing the operator is waiting on". A confetti burst suits a verse
- * landing on the wall; it does not suit a Whisper model downloading.
+ * landing on the wall; it does not suit a speech model downloading.
  */
 
 export type Tenor =
@@ -124,7 +124,7 @@ export const MOTIONS: Motion[] = [
     what: 'An hourglass flips while its sand drains and refills.',
     how: ['SVG mask for the sand level', 'stroke drawing', 'cubic-bezier on the flip'],
     fits: [
-      'A long job with no percentage: the Whisper model downloading on first run.',
+      'A long job with no percentage: Moonshine Small loading before the first listen.',
       'Exporting sermon notes.',
       'Says "this will take a while" better than a spinner does.',
     ],

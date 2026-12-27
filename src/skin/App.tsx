@@ -238,7 +238,7 @@ function LiveSection() {
         <div className="ch-raised" style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '6px 10px', borderRadius: 3, flexWrap: 'wrap' }}>
           <Tray><Btn pressed>Operator</Btn><Btn>Dashboard</Btn><Btn>Preacher</Btn></Tray>
           <Lcd style={{ flex: 1, minWidth: 160, padding: '4px 10px', minHeight: 26 }}>
-            <span className="ch-lcd__dim">audio · </span>quietfox<span className="ch-lcd__dim"> · deepgram · 00:41:12</span>
+            <span className="ch-lcd__dim">audio · </span>quietfox<span className="ch-lcd__dim"> · moonshine · 00:41:12</span>
           </Lcd>
           <Led level={0.66} style={{ width: 90 }} />
           <Btn>Remote</Btn><Btn>Audio</Btn>
@@ -343,7 +343,7 @@ function ProfileSection() {
           <Splitter />
           <Panel title="Voice training" grow>
             <Lcd><div className="ch-lcd__big">ROUND 3 · 00:42</div><div className="ch-lcd__dim">read Psalm 23 at your sermon pace</div></Lcd>
-            <Tray><Btn sq>●</Btn><Btn sq>■</Btn><Btn>Next passage</Btn><Btn lit>Whisper</Btn></Tray>
+            <Tray><Btn sq>●</Btn><Btn sq>■</Btn><Btn>Next passage</Btn><Btn lit>Moonshine</Btn></Tray>
             <Slot n="shelf" what="Bible shelf visual in this chrome (book spines: generated strip, optional)" minHeight={90} />
           </Panel>
           <Splitter />

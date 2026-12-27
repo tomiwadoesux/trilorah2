@@ -8,6 +8,7 @@ import { getSetting } from '../data/settings'
 import { setAudioSink, clearAudioSink, soxAvailable } from './audioBus'
 import { requestCapture, stopCapture } from './captureRoute'
 import { toWordTimings, type WordTiming } from '../../shared/wordTimings'
+import { DEFAULT_DEEPGRAM_MODEL, deepgramModelName, isDeepgramModel, type DeepgramModel } from '../../shared/speechModels'
 
 let usingWindowMic = false
 
@@ -21,6 +22,30 @@ const SAMPLE_RATE = 48000
 let deepgramKeyterms: string[] = []
 export function setDeepgramKeyterms(terms: string[]): void {
   deepgramKeyterms = terms
+}
+
+/*
+ * The former setup, saved: Nova-2 with vocabulary boosts ("Ayotomiwa:2",
+ * see preachers/vocabulary.ts). The churches listened through this before
+ * Moonshine Small became the default, and the owner asked for it to stay
+ * one click away rather than be deleted. Both lists are kept; the chosen
+ * model decides which one the next connection sends.
+ */
+let deepgramKeywordList: string[] = []
+
+/**
+ * Set the keyword boosts for the NEXT connection (Deepgram takes repeated
+ * `keywords=` query params; the SDK appends one per array item). Call
+ * before startDeepgram(), or restart the ASR for a change to apply.
+ */
+export function setDeepgramKeywords(list: string[]): void {
+  deepgramKeywordList = [...new Set(list.map((k) => k.trim()).filter(Boolean))]
+}
+
+/** Nova-3 unless the church chose Nova-2 under Audio & speech. */
+export function deepgramModel(): DeepgramModel {
+  const chosen = getSetting('deepgramModel')
+  return isDeepgramModel(chosen) ? chosen : DEFAULT_DEEPGRAM_MODEL
 }
 
 /*
@@ -60,13 +85,13 @@ export function startDeepgram(
   attempt = 0
   const apiKey = process.env.DEEPGRAM_API_KEY
   if (apiKey) {
-    console.log('🎤 Starting Deepgram ASR...')
+    console.log(`🎤 Starting Deepgram ${deepgramModelName(deepgramModel())} ASR...`)
     openConnection({ apiKey })
     return
   }
   // No key in this build: ask the service gate for a short-lived token. The
   // token only opens the handshake — audio still flows straight to Deepgram.
-  console.log('🎤 Starting Deepgram ASR (via the service gate)...')
+  console.log(`🎤 Starting Deepgram ${deepgramModelName(deepgramModel())} ASR (via the service gate)...`)
   currentOnStatus?.('Connecting...')
   void fetchSpeechGrant().then((accessToken) => {
     if (stopping) return
@@ -89,8 +114,12 @@ function openConnection(auth: DeepgramAuth): void {
   const deepgram = 'apiKey' in auth
     ? createClient(auth.apiKey)
     : createClient({ accessToken: auth.accessToken })
+  const model = deepgramModel()
+  if (model === 'nova-2' && deepgramKeywordList.length) {
+    console.log(`📚 Deepgram keywords: ${deepgramKeywordList.length} boosted`)
+  }
   const connection = deepgram.listen.live({
-    model: 'nova-3',
+    model,
     language: getSetting('asrLanguage') || 'en-US',
     smart_format: true,
     // Smart formatting otherwise holds unfinished number/entity phrases for
@@ -110,7 +139,11 @@ function openConnection(auth: DeepgramAuth): void {
     sample_rate: SAMPLE_RATE,
     encoding: 'linear16',
     channels: 1,
-    ...(deepgramKeyterms.length ? { keyterm: deepgramKeyterms, redact_usage: true } : {})
+    // Nova-3 hears whole key terms; Nova-2, the former setup, takes the
+    // weighted keyword list it always did. Never send one model the other's.
+    ...(model === 'nova-2'
+      ? (deepgramKeywordList.length ? { keywords: deepgramKeywordList } : {})
+      : (deepgramKeyterms.length ? { keyterm: deepgramKeyterms, redact_usage: true } : {}))
   })
   deepgramConnection = connection
   connection.on(LiveTranscriptionEvents.Open, () => {

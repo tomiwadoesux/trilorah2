@@ -459,7 +459,7 @@ function Intro({
 }
 
 const ENGINES: { id: TrainingEngine; title: string; desc: string }[] = [
-  { id: 'whisper-local', title: 'Offline speech', desc: 'Uses the offline model selected in Audio & speech. The first round may download it once.' },
+  { id: 'whisper-local', title: 'Offline speech', desc: 'Uses the offline model chosen in Audio & speech — Moonshine Small unless you changed it. The first round may download it once.' },
   { id: 'deepgram', title: 'Online speech', desc: 'Sends audio to Deepgram over the internet. Usage charges may apply.' },
 ];
 

@@ -32,7 +32,7 @@ const TRANSCRIPT_ROWS = 2;
 const LADDER = [1, 0.55];
 
 /*
- * A sentence Deepgram has not finished hearing is dimmer than one it has.
+ * A sentence the recogniser has not finished hearing is dimmer than one it has.
  *
  * It sits between the newest rung and the one below, which is the point:
  * the operator can tell at a glance that the bottom line may still change

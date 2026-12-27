@@ -322,7 +322,7 @@ const JOBS: Job[] = [
   {
     id: 'model-download',
     where: 'S-02b',
-    moment: 'downloading the whisper model',
+    moment: 'downloading the speech model (Moonshine Small)',
     size: 20,
     suggested: 'working',
     because: 'long and mechanical — but this one has a percentage, so it may want a bar instead',

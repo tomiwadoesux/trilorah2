@@ -14,7 +14,7 @@ app.setAppPath(root);
 process.chdir(profile); // Do not read the developer's .env.local or service credentials.
 for (const key of ['DEEPGRAM_API_KEY', 'HF_API_TOKEN', 'SUPABASE_URL', 'SUPABASE_ANON_KEY', 'SUPABASE_PUBLISHABLE_KEY', 'SUPABASE_SECRET_KEY', 'DESIGN_MODE', 'SANDBOX']) delete process.env[key];
 process.env.NODE_ENV = 'test';
-fs.writeFileSync(path.join(profile, 'config.json'), JSON.stringify({ remoteControlEnabled: false, asrProvider: 'whisper-local', slowPathEnabled: false, agentEnabled: false }));
+fs.writeFileSync(path.join(profile, 'config.json'), JSON.stringify({ remoteControlEnabled: false, asrProvider: 'offline', slowPathEnabled: false, agentEnabled: false }));
 const audio = path.join(artifacts, 'reference.wav');
 if (fs.existsSync(audio)) {
   app.commandLine.appendSwitch('use-fake-device-for-media-stream');

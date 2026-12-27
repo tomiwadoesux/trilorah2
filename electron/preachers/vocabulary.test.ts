@@ -3,7 +3,7 @@ import { describe, it, expect, beforeEach, afterEach } from 'vitest'
 import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
-import { VocabularyStore, applyVocabulary, soundsLike } from './vocabulary'
+import { deepgramKeywords, VocabularyStore, applyVocabulary, soundsLike } from './vocabulary'
 
 describe('applyVocabulary', () => {
   it('rebuilds a name the ASR split into English words', () => {
@@ -50,6 +50,17 @@ describe('Deepgram Nova-3 vocabulary', () => {
   it('keeps phrases whole, de-duplicates them and drops weights', () => {
     const terms = ['Pastor Ayotomiwa', 'Grace Chapel of the Lord', 'pastor ayotomiwa']
     expect(speechHints(terms, null, null, false).cloud).toEqual(terms.slice(0, 2))
+  })
+})
+
+describe('deepgramKeywords (the former Nova-2 setup)', () => {
+  it('emits one boosted keyword per distinct vocabulary word, skipping fillers', () => {
+    expect(deepgramKeywords(['Pastor Ayotomiwa', 'Grace Chapel of the Lord', 'Ayotomiwa'])).toEqual([
+      'Pastor:2',
+      'Ayotomiwa:2',
+      'Grace:2',
+      'Chapel:2'
+    ])
   })
 })
 

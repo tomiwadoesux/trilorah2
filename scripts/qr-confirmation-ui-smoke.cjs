@@ -15,7 +15,7 @@ app.setPath('userData', profile); app.setAppPath(root);
 process.chdir(profile);
 for (const key of ['DEEPGRAM_API_KEY', 'HF_API_TOKEN', 'SUPABASE_URL', 'SUPABASE_ANON_KEY', 'DESIGN_MODE', 'SANDBOX']) delete process.env[key];
 process.env.NODE_ENV = 'test';
-fs.writeFileSync(path.join(profile, 'config.json'), JSON.stringify({ remoteControlEnabled: false, asrProvider: 'whisper-local', slowPathEnabled: false, agentEnabled: false }));
+fs.writeFileSync(path.join(profile, 'config.json'), JSON.stringify({ remoteControlEnabled: false, asrProvider: 'offline', slowPathEnabled: false, agentEnabled: false }));
 app.on('browser-window-created', (_event, win) => { win.webContents.setBackgroundThrottling(false); win.hide(); });
 require('../dist-electron/main.js');
 const wait = ms => new Promise(resolve => setTimeout(resolve, ms));

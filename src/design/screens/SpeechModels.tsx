@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { speechSpaceWarning, speechStorage, type LocalSpeechId, type SpeechAction, type SpeechLibrary, type SpeechPack } from '../../../shared/speechModels';
+import { deepgramModelName, deepgramModels, speechSpaceWarning, speechStorage, type DeepgramModel, type LocalSpeechId, type SpeechAction, type SpeechLibrary, type SpeechPack } from '../../../shared/speechModels';
 import { currentServiceLanguage, serviceLanguages, type ServiceLanguage } from '../../../shared/serviceLanguage';
 import { versionLabel } from '../../../shared/bibleVersions';
 import { Button, ChevronDownIcon } from '../../ui';
@@ -128,8 +128,21 @@ export function SpeechModels({ languageOnly, onLanguage, onLock, refreshOnSave }
     finally { await refresh(); setPending(false); }
   }
 
+  // Nova-3, or Nova-2 — the setup churches listened through before offline
+  // speech became the default. A plain setting: the next listen opens it.
+  async function chooseCloudModel(id: DeepgramModel) {
+    if (!window.api || locked || id === state?.cloudModel) return;
+    setError('');
+    setNotice('');
+    setPending(true);
+    try {
+      if (!await window.api.setSetting('deepgramModel', id)) throw new Error('Stop listening to change the Deepgram model.');
+    } catch (e) { setError(message(e)); }
+    finally { await refresh(); setPending(false); }
+  }
+
   if (!state) return <p role="status" className="py-4 text-sm">{error || 'Checking speech models…'}</p>;
-  const { offline, cloud, language, packs, job, listening, cloudAvailable, recommended } = state;
+  const { offline, cloud, cloudModel, language, packs, job, listening, cloudAvailable, recommended } = state;
   const selected = packs.find(pack => pack.id === offline);
   const online = cloud && cloudAvailable;
   const preferred = packs.find(p => p.id === recommended);
@@ -212,7 +225,7 @@ export function SpeechModels({ languageOnly, onLanguage, onLock, refreshOnSave }
     {languageField}
     {status}
     {cloud && <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
-      {online ? <p className="max-w-md">Deepgram Nova-3 is on. Audio and preacher vocabulary go to Deepgram.</p>
+      {online ? <p className="max-w-md">Deepgram {deepgramModelName(cloudModel)} is on. Audio and preacher vocabulary go to Deepgram.</p>
         : <p role="alert" className="text-[#e4d87a]">Deepgram is unavailable. Trilorah will use offline speech.</p>}
       <Button label="Switch to offline" disabled={locked} guideId="speech-offline" onClick={() => void act('offline')} />
     </div>}
@@ -244,9 +257,24 @@ export function SpeechModels({ languageOnly, onLanguage, onLock, refreshOnSave }
       </div>}
     </details>
     <details data-guide="speech-online-options" className="border-t border-white/10">
-      <summary className="cursor-pointer py-4 font-medium text-[length:max(13px,var(--tri-size))]">Cloud speech · Deepgram Nova-3</summary>
+      <summary className="cursor-pointer py-4 font-medium text-[length:max(13px,var(--tri-size))]">Cloud speech · Deepgram</summary>
       <p className="max-w-xl leading-relaxed text-white/75">Optional. When you choose Deepgram, Trilorah sends audio and preacher vocabulary over the internet for transcription. Usage charges may apply.</p>
       {!online && cloudAvailable && <Button className="mt-3" label="Use Deepgram" guideId="speech-cloud" disabled={locked} onClick={() => void act('cloud')} />}
+      <ul data-guide="speech-cloud-model" aria-label="Deepgram model" className="mt-4 divide-y divide-white/10 border-y border-white/10">
+        {deepgramModels.map(({ id, name, note }) => {
+          const current = id === cloudModel;
+          return <li key={id} className="flex flex-wrap items-center justify-between gap-3 py-3">
+            <div className="min-w-0">
+              <div className="flex flex-wrap items-center gap-2">
+                <h4 className="font-medium text-[length:max(13px,var(--tri-size))]">Deepgram {name}</h4>
+                {current && <span className="rounded bg-[#8fd3c0]/10 px-2 py-0.5 text-[#a4ead7]">{online ? 'In use' : 'Selected'}</span>}
+              </div>
+              <p className="mt-1 text-white/65">{note}</p>
+            </div>
+            {!current && <Button label="Use" guideId={'speech-cloud-model-' + id} disabled={locked} onClick={() => void chooseCloudModel(id)} />}
+          </li>;
+        })}
+      </ul>
       <form className="mt-4 flex flex-wrap items-center gap-2" onSubmit={e => { e.preventDefault(); if (!locked && key.trim()) void act('key'); }}>
         <label htmlFor="speech-cloud-key">{state.hasCloudKey ? 'Replace API key' : 'Deepgram API key'}</label>
         <input id="speech-cloud-key" type="password" autoComplete="off" spellCheck={false} value={key} disabled={locked} onChange={e => { setKey(e.target.value); setSaved(false); }}

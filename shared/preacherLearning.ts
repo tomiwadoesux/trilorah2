@@ -106,6 +106,10 @@ export const TRAINING_ROUND = 12
 /* Voice training                                                      */
 /* ------------------------------------------------------------------ */
 
+/** How a training round listens. 'whisper-local' is the historical name for
+    the offline engine, which is now whatever offline model Audio & speech
+    has selected (Moonshine Small by default, see shared/speechModels.ts).
+    Saved rounds carry the old name, so the id stays. */
 export type TrainingEngine = 'whisper-local' | 'deepgram'
 
 export interface TrainingPrompt {

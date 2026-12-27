@@ -20,6 +20,8 @@ import {
  */
 export interface ControlHost {
   listening(): boolean
+  /** The speech engine and model in use, in one line (ControlSnapshot.speech). */
+  speech?(): string
   /** Null when listening started (or already was); otherwise why not. */
   startListening(device?: string): string | null
   stopListening(): void
@@ -75,6 +77,7 @@ export class ControlDispatcher {
       target: this.host.target?.() ?? 'trilorah',
       listening: this.host.listening(),
       asrStatus: this.asrStatus,
+      ...(this.host.speech ? { speech: this.host.speech() } : {}),
       preview: this.host.preview(),
       live: this.host.live(),
       screen: this.host.screen(),

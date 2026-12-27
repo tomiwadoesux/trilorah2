@@ -17,12 +17,12 @@ Your computer needs to run a supported Trilorah build, recognise the connected d
 <!-- F02 -->
 ## What works without internet?
 
-You can present prepared songs, locally stored slides and media, and the Bible texts installed on your computer. Local Whisper can transcribe after its speech model and any required runtime have been downloaded. Cloud speech, generated notes, online content searches and the public congregation page need internet access. A saved web link does not turn an online video into an offline file.
+You can present prepared songs, locally stored slides and media, and the Bible texts installed on your computer. Offline speech can transcribe once its model has been downloaded: Moonshine Small, the default for English, is about 142 MB, and a Whisper model on Windows also needs its one-time runtime download. Cloud speech, generated notes, online content searches and the public congregation page need internet access. A saved web link does not turn an online video into an offline file.
 
 <!-- F03 -->
 ## Do we need separate accounts or API keys for AI features?
 
-Local Whisper transcribes on your computer without a speech-provider account or API key. Deepgram cloud speech and generated sermon notes require working access to their respective providers, which can carry separate charges. The source licence does not include a cloud-service allowance or a support plan. The [setup guide](../../community/GETTING-STARTED.md#5-add-listening-if-you-need-it) explains the speech options.
+Offline speech, Moonshine Small by default, transcribes on your computer without a speech-provider account or API key. Deepgram cloud speech and generated sermon notes require working access to their respective providers, which can carry separate charges. The source licence does not include a cloud-service allowance or a support plan. The [setup guide](../../community/GETTING-STARTED.md#5-add-listening-if-you-need-it) explains the speech options.
 
 <!-- F04 -->
 ## Can we bring our existing songs, presentations and media?
@@ -62,7 +62,7 @@ Yes, through the mobile remote while Trilorah is running on the desktop computer
 <!-- F11 -->
 ## Where do the audio and transcript go?
 
-Local Whisper transcribes on your computer; selecting Deepgram streams audio to Deepgram, and generated notes currently use a cloud provider even if the notes option says “local.” If cloud is configured and you're signed in, starting listening can also start a public service and upload transcript text. Switching off public visibility or transcript display does not by itself stop all uploads for an active cloud service. Saved exports can contain sermon text and notes too, so review your setup and the [Privacy Policy](../../legal/PRIVACY-POLICY.draft.md) before using sensitive material.
+Offline speech transcribes on your computer; selecting Deepgram streams audio to Deepgram, and generated notes currently use a cloud provider even if the notes option says “local.” If cloud is configured and you're signed in, starting listening can also start a public service and upload transcript text. Switching off public visibility or transcript display does not by itself stop all uploads for an active cloud service. Saved exports can contain sermon text and notes too, so review your setup and the [Privacy Policy](../../legal/PRIVACY-POLICY.draft.md) before using sensitive material.
 
 <!-- F12 -->
 ## Can our church customise Trilorah?

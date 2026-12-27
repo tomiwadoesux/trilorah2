@@ -6,6 +6,8 @@
  *   applyVocabulary()   post-correct a transcript: any span that SOUNDS
  *                       like a term is replaced by the term
  *   speechHints() in asr/ supplies phrases to Moonshine and Deepgram Nova-3
+ *   deepgramKeywords()  the former setup: boosted single words for Deepgram
+ *                       Nova-2, kept so the model stays choosable
  *
  * Pure module: storage dir injected, no Electron. Persists to
  * <storageDir>/vocabulary/<safeId>.json.
@@ -35,6 +37,24 @@ const STOPLIST = new Set(
 
 function letters(s: string): string {
   return s.toLowerCase().replace(/[^a-z]/g, '')
+}
+
+/** Deepgram Nova-2 `keywords` params — one boosted word per distinct
+ *  vocabulary word. This is the setup the churches listened through before
+ *  Moonshine Small became the default; Nova-3 takes whole terms instead. */
+export function deepgramKeywords(terms: string[], boost = 2): string[] {
+  const seen = new Set<string>()
+  const out: string[] = []
+  for (const term of terms) {
+    for (const w of term.split(/\s+/)) {
+      const clean = w.replace(/[^\p{L}\p{M}\p{N}'-]/gu, '')
+      const key = clean.toLowerCase()
+      if (key.length < 3 || STOPLIST.has(key) || seen.has(key)) continue
+      seen.add(key)
+      out.push(`${clean}:${boost}`)
+    }
+  }
+  return out
 }
 
 export function levenshtein(a: string, b: string): number {

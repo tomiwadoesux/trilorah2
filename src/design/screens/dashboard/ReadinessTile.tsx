@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { isEmptyPreview } from '../../emptyPreviewMode';
 import { Panel, Dot } from '../parts';
 import { Expandable } from './expand';
+import { deepgramModelName } from '../../../../shared/speechModels';
 
 /*
  * Readiness — the one question asked twenty minutes before a service, by
@@ -98,7 +99,7 @@ export function ReadinessTile({ className }: { className?: string }) {
     const refresh = () => void window.api?.getSpeechLibrary().then(state => {
       const pack = state.packs.find(p => p.id === state.offline);
       const online = state.cloud && state.cloudAvailable;
-      const detail = online ? 'Deepgram Nova-3 · needs internet' :
+      const detail = online ? 'Deepgram ' + deepgramModelName(state.cloudModel) + ' · needs internet' :
         (pack?.name ?? 'Offline speech') + (pack?.installed ? '' : ' · download needed');
       if (mounted) setChecks(CHECKS.map(c => c.id === 'model' ? {
         ...c, state: online || pack?.installed ? 'ok' : 'warn', detail,

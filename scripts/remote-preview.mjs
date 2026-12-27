@@ -42,7 +42,7 @@ const s = {
   run: [{ label: 'Worship', items: [{ key: 'r1', label: 'Morning Light', source: 'song' }, { key: 'r2', label: 'Anchor Holds', source: 'song' }] },
         { label: 'Word', items: [{ key: 'r3', label: 'Psalms 23:1-4', source: 'scripture' }, { key: 'r4', label: 'Sermon notes', source: 'note' }] },
         { label: 'Announcements', items: [{ key: 'r5', label: 'Welcome slides', source: 'presentation' }] }],
-  preview: null, live: verseItem('Psalms 23:1'), screen: 'live', asr: 'listening', asrMessage: 'listening — Deepgram',
+  preview: null, live: verseItem('Psalms 23:1'), screen: 'live', asr: 'listening', asrMessage: 'Listening...',
   proposals: [
     { id: 'p1', reference: 'Psalms 23:3', version: 'KJV', text: KJV['Psalms 23:3'], missing: false },
     { id: 'p2', reference: 'Romans 8:28', version: 'KJV', text: KJV['Romans 8:28'], missing: false, recognition: { source: 'quote' } },
@@ -77,7 +77,7 @@ function run(command, a) {
     case 'song': { const song = songs.find((x) => x.id === a.id); const c = cards(song).find((x) => x.i === (a.index || 0) && x.offset === (a.offset || 0)); const it = { source: 'song', id: c.id, label: `${song.title} · ${c.label}`, lines: c.lines }; s.preview = it; if (a.live) s.live = it; return true; }
     case 'deck': s.preview = { source: 'presentation', id: `${a.id}:${a.index}`, label: `${library.decks.find((d) => d.id === a.id).title} · ${a.index + 1}` }; return true;
     case 'run': return true;
-    case 'listen': s.asr = a.enabled ? 'listening' : 'idle'; s.asrMessage = a.enabled ? 'listening — Deepgram' : ''; return true;
+    case 'listen': s.asr = a.enabled ? 'listening' : 'idle'; s.asrMessage = a.enabled ? 'Listening...' : ''; return true;
     case 'song-search': s.songSearchActive = !!a.enabled; s.songMatches = a.enabled ? [{ id: 'song-morning', title: 'Morning Light', index: 1, lines: songs[0].sections[1].lines }] : []; return true;
     case 'sermon': s.sermon = { status: a.action === 'end' ? 'watching' : 'active', evidence: [] }; return true;
     case 'timer': { if (a.action === 'create') { const t = { id: 't' + Date.now(), name: a.name || 'Service timer', state: 'stopped', display: `${Math.round(a.seconds / 60)}:00` }; s.timers.push(t); return t; } const t = s.timers.find((x) => x.id === a.id); if (t) t.state = a.action === 'start' ? 'running' : a.action === 'pause' ? 'paused' : 'stopped'; return true; }

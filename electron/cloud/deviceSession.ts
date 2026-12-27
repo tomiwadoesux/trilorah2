@@ -67,7 +67,7 @@ export function deviceJwt(): string {
  * Make sure this device is signed in, creating the anonymous user on the
  * very first call of the install's life. Returns the session token, or null
  * when the cloud is unreachable or anonymous sign-in is disabled — callers
- * treat that as "the gate is closed" and fall back (whisper-local, bundled
+ * treat that as "the gate is closed" and fall back (offline speech, bundled
  * Bibles), never as an error worth showing a volunteer.
  */
 export async function ensureDeviceSession(): Promise<string | null> {
