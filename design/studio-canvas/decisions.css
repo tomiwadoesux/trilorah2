@@ -1,0 +1,314 @@
+/* ---------------------------------------------------------------------------
+ * What the owner has changed from the v6 look. One block per decision, each
+ * logged in docs/engineering/STUDIO-V6-DECISIONS.md. build.mjs adds this file
+ * after studio.css, and seed.mjs never touches it.
+ * ------------------------------------------------------------------------- */
+
+/* ===== Library, Verses ==================================================== */
+
+/* 24 Dec 2026 · a verse row is one line. Longer text ends in an ellipsis and
+   nothing reveals the rest: not hover, not a press. */
+.ad-row,.ad-row:first-child,.ad-row:nth-child(4){flex:none;height:48px;min-height:0;max-height:none}
+.ad-pick{min-width:0;white-space:nowrap;gap:12px}
+.ad-body{flex:1;min-width:0;overflow:hidden;white-space:nowrap;text-wrap:nowrap;text-overflow:ellipsis}
+
+/* 24 Dec 2026 · no buttons on the right of a verse row. The plus (add to
+   schedule) and the bookmark are out of the markup. */
+.ad-row{padding-right:14px}
+
+/* 24 Dec 2026 · the chapter stands in front of every verse number
+   ("Psalm 23:1"), so it is still there whatever the search bar holds. The
+   reference and the Live block share one box, so the text never shifts. */
+.ad-number{width:auto;flex:none;margin:0 0 0 5px;padding:3px 7px;text-align:left;white-space:nowrap}
+
+/* 24 Dec 2026 · the Live row. Gone: the tinted panel, the left line, the red
+   rule. Three badge-like marks (colour blocks, a LIVE label) were turned down
+   as "AI slop". The owner then settled it from two quieter drawings: the
+   reference ("Psalm 23:1") takes the live colour, the verse text stays ink and
+   goes bold, and the Live tab's own icon sits small at the row's end in the
+   live colour. Every other row's text steps back to grey while something is
+   live. Nothing is boxed and nothing is spelled out. */
+.ad-row[data-status=Live]{background:none;box-shadow:none;border-bottom-color:var(--line)}
+.ad-rows:has(.ad-row[data-status=Live]) .ad-row:not([data-status=Live]) .ad-body{color:var(--muted)}
+.ad-row[data-status=Live] .ad-number{color:var(--live)}
+.ad-row[data-status=Live] .ad-body{font-weight:560;color:var(--ink)}
+.ad-live{display:inline-flex;margin-left:12px;color:var(--live);font-size:0;line-height:0}
+.ad-live i,.ad-live span{display:none}
+.ad-live svg{display:block;width:15px!important;height:15px!important}
+
+/* 24 Dec 2026 · the chapter row is gone. No previous and next arrows, and
+   "Psalm 23" is not a button: the passage on screen is the text in the search
+   bar. The version picker moved into the bar (Claude's pick, open). The "/"
+   key hint is gone too: typing anywhere goes into the bar. */
+.ad-search input{font-size:15px;font-weight:520;min-width:0}
+.ad-search input::placeholder{font-weight:450}
+.ad-search .sk-version{flex:none;height:22px;margin:0;padding-left:11px;border-left:1px solid var(--rule)}
+.ad-search .sk-version select{min-width:0;height:22px;padding:0 21px 0 0;background:none;box-shadow:none}
+.ad-search .sk-version svg{right:0;width:14px!important;height:14px!important;padding:0;background:none;box-shadow:none}
+
+/* ===== Library header ===================================================== */
+
+/* 24 Dec 2026 · no "Library" word and no Verses button. Verses is simply what
+   the library shows; Schedule is the only switch, pressed in and pressed out.
+   It took the left end where the title was (Claude's pick, open). */
+.library .panel-head [data-open=Schedule]{margin-right:auto}
+.library .panel-head .sep{display:none}
+
+/* ===== Toolbar ============================================================ */
+
+/* 24 Dec 2026 · no Trilorah logo, no "Sunday service" drop-down, no clock.
+   The bar opens on the view tabs. The print strip that sat behind the logo
+   goes with it (Claude's pick, open). */
+.toolbar{padding-left:8px}
+.toolbar:before{display:none}
+
+/* 24 Dec 2026 · Mobile, Settings and Shortcuts are icons with no words: a
+   phone, a gear, a question mark. */
+.utilities{gap:8px}
+.utility{width:30px;height:30px;display:grid;place-items:center}
+.utilities .sep{margin:0 8px}
+
+/* ===== Dock ================================================================ */
+
+/* 24 Dec 2026 · Ready · only the name, the small screen of what is next, and
+   Go live. The previous/next arrows, the X and "2 of 6" are gone. The name
+   staying is Claude's pick, open. */
+.ready header{justify-content:flex-start}
+.ready-controls{justify-content:center;gap:6px}
+.ready-controls .send{margin-top:4px}
+
+/* 24 Dec 2026 · Matches and Listening are one card. The heard words sit on the
+   left with Find reference and Find song under them; the matched references
+   sit on the right behind a hairline. The dock is Ready, Schedule, Listening
+   at 34 / 15 / 51. The arrow that opened every match has no home yet (open). */
+.dock{grid-template-columns:34% 15% 51%}
+.sound .listen-body{display:grid;grid-template-columns:minmax(0,1fr) 296px;gap:0 18px;flex:1;min-height:0}
+.sound .listen-left{display:flex;flex-direction:column;min-width:0;min-height:0}
+.sound .sk-results{border-left:1px solid var(--rule);padding-left:18px;min-width:0}
+.sound .sk-results button{min-width:0}
+.sound .sk-results span{min-width:0}
+.sound .sk-results b,.sound .sk-results small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* ===== Library, Schedule ================================================== */
+
+/* 24 Dec 2026 · a plain numbered order, not a timetable. No clock times, no
+   start and end, no durations: 1, 2, 3 with each item's name and kind. */
+
+/* 24 Dec 2026 · the whole view redrawn after "the library and schedule look
+   AI generated, sloppy" and "I want to preview from outside before I see
+   inside". One list, full width: the reference rail is gone. Each item shows a
+   picture of its first slide; the item that is Ready shows its slides under
+   it. No grip icons, no kind icons, no footer; the row's menu appears on
+   hover. Live and Ready follow the verse row: coloured number, no panel, no
+   line; Live gets the Live icon, Ready its green dot and word. */
+.view[data-view=Schedule]{grid-template-columns:minmax(0,1fr)}
+.cue-manager{padding:10px 14px 12px;gap:10px}
+.plan-heading{gap:8px}
+.plan-heading h3{margin-right:auto}
+.plan-heading h3{font-size:16px;font-weight:535}
+.plan-rows{display:block;border-top:1px solid var(--line)}
+.plan-row{grid-template-columns:96px minmax(0,1fr) auto 20px 20px;gap:12px;padding:8px 6px;min-height:0}
+.plan-row[data-state=Live]{background:none;box-shadow:none;border-bottom-color:var(--line)}
+.plan-row>div{font-size:14px}
+.plan-row b{font-size:15px;font-weight:535}
+.plan-row small{margin-top:3px}
+.plan-row em{font:460 12.5px var(--font)}
+.plan-row em svg{width:15px!important;height:15px!important}
+.plan-row button:not(.plan-fold){opacity:0}
+.plan-row:hover button,.plan-row button:focus-visible{opacity:1}
+.plan-fold{color:var(--quiet)}
+.plan-fold svg{width:15px!important;height:15px!important}
+.plan-row b{display:flex;align-items:center;gap:8px}
+.plan-row b svg{width:15px!important;height:15px!important;flex:none;color:var(--muted)}
+.plan-thumb,.plan-peek .screen{box-shadow:0 0 0 1px var(--rim)}
+.plan-thumb .caption,.plan-peek .caption{width:86%;white-space:pre-line}
+.plan-peek{display:flex;flex-wrap:wrap;gap:10px 8px;padding:0 6px 12px 6px;border-bottom:1px solid var(--line)}
+.plan-peek figure{width:96px}
+.plan-peek figure{margin:0;display:flex;flex-direction:column;gap:5px;min-width:0}
+.plan-peek figcaption{font:450 11px var(--font);color:var(--quiet);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.plan-peek figure.now .screen{box-shadow:0 0 0 1.5px var(--ready)}
+.plan-peek figure.now figcaption{color:var(--ready)}
+
+/* 24 Dec 2026 · after seeing it: every item is a folder that opens and closes
+   (chevron at the row's end); each item carries the icon of its kind before
+   its name, "the only thing we use to separate" a song from a reading from a
+   slide deck; the slides under an open item sit in a grid that starts under
+   the item's own picture, the same width, and wrap to more rows past five. */
+
+/* 24 Dec 2026 · no numbers after all ("if it's at the top, it's at the top").
+   An item that has already been shown steps back: half opacity and its
+   picture almost black and white. It can still be shown again. This is for
+   the items of the schedule, not the slides inside a song. */
+.plan-row[data-state=Done]{opacity:.5}
+.plan-row[data-state=Done] .plan-thumb{filter:saturate(.15)}
+
+/* ---- Heard search (owner, 24 Dec 2026) --------------------------------------
+   "When our system detects anything, even if it's just the book, it types it
+   in… not by typing, the system does it from inside, so it is easy to move
+   about." The engine sets the bar's value; it never takes focus. A heard entry
+   shows the microphone in the magnifier's place and its words in the quiet
+   weight, so it reads as heard, not typed (Claude's look, open). A bare book
+   clears itself after ~11 s; after a clear the search stays 7 s. */
+.ad-search.heard>svg{color:var(--ink)}
+.ad-search.heard input{color:var(--muted);font-weight:470}
+/* The verse a heard reference lands on is staged to Ready, never live: its
+   reference takes the ready colour and its text stays white (Claude's pick, open). */
+.ad-row[data-status=Ready] .ad-number{color:var(--ready)}
+.ad-row[data-status=Ready] .ad-body{color:var(--ink);font-weight:520}
+.ad-rows:has(.ad-row[data-status=Live]) .ad-row[data-status=Ready] .ad-body{color:var(--ink)}
+
+/* ---- No light/dark button (owner, 24 Dec 2026) ------------------------------
+   "Remove the light mode and dark mode button." The sun/moon group is gone from
+   the toolbar's right; the part no longer carries it. The screen stays dark. */
+
+/* ---- All the menu on the left; no enlarge icon (owner, 24 Dec 2026) ---------
+   "The settings, question mark and device should be by the right of Dashboard
+   for now." "Remove the enlarge icon." The toolbar reads from the left and
+   nothing sits at its right end. */
+.utilities{margin-left:0}
+.toolbar>.sep{height:21px}
+
+/* ---- Live output: no header row; pickers under the picture (owner, 24 Dec) --
+   "The screen and the ratio and the flow should go to the bottom of the page…
+   bottom centre, where the screen is not shaped and where it is shaped, but on
+   the screen. So that the top of the right side is free." The header row is
+   gone; the picture area gains its height; the output screen, 16:9 and theme
+   pickers sit centred on the dark ground under the framed picture. */
+.broadcast{grid-template-rows:minmax(0,1fr) 62px}
+.monitor{grid-template-rows:minmax(0,1fr) 58px}
+.glass{width:min(calc(100cqw - 32px),(100cqh - 36px - 58px) * var(--aspect,16/9))}
+.out-pickers{position:relative;z-index:2;display:flex;align-items:center;justify-content:center;gap:14px;align-self:start;padding-bottom:4px}
+.out-pickers .sep{height:22px}
+/* "Yeah, it should come back somewhere" (owner, 24 Dec, on the label and its
+   lamp): they lead the pickers row under the picture. Claude's place, open. */
+.out-pickers h2{display:flex;align-items:center;gap:11px;margin:0;font-size:14px;font-weight:500;letter-spacing:-.025em;color:var(--ink)}
+
+/* ---- The top, reworked (owner, 24 Dec 2026, on a call) ------------------------
+   "Dashboard, Slides, Media, everything should just be icon, except the active
+   one should be the one that is text. The question mark should stay by the top
+   right. The settings should be part of the icons there. That phone and question
+   mark icon should actually be floating. Since everything is now on the left
+   panel, the right panel where the screen is, the top should now be empty." */
+/* the toolbar belongs to the left column; the picture starts at the very top */
+#app:has(>.work.whole){grid-template-rows:minmax(0,1fr)}
+.work.whole{grid-template-rows:58px minmax(0,1fr) 145px}
+.work.whole>.toolbar{grid-column:1;grid-row:1;border-right:1px solid var(--rule)}
+.work.whole>.library{grid-column:1;grid-row:2}
+.work.whole>.broadcast{grid-column:2;grid-row:1/3}
+.work.whole>.dock{grid-row:3}
+/* icons only; the active view carries its word; Settings is one of them */
+nav .dest[data-open],nav .dest[data-stub]{width:auto;min-width:0;padding:0 13px;font-size:0;gap:0}
+nav .dest.current{font-size:14px;gap:8px;padding:0 17px}
+/* the phone and the question mark float at the top right of the picture panel */
+.floaters{position:absolute;top:12px;right:14px;z-index:5;display:flex;gap:4px}
+.floaters .utility{width:30px;height:30px;display:grid;place-items:center;color:var(--muted)}
+
+/* ---- Live screen 2: the live side, redone (owner, 26 Dec 2026, on a call) ------
+   "This section where they left space for the live outputs, the screen and the
+   16:9, that section is too big. Like there's so much space. Do a new screen. I
+   want to do the live screen now. Remove the 'The Lord is my shepherd'. Just
+   leave the image there and remove the outline to that. … That shows the whole
+   side of the screen."
+   "The live output's dot should be at the top. Then the screen at the bottom,
+   good, the ratio, good. Remove that Flow button and replace it with a mic,
+   something where you can change the audio that you want."
+   "Remove the phone and the question mark. Should be by the left, in the left
+   panel too. In that new screen that you're going to make."
+   A second board. The first Live screen stays as it was. Scoped to .live2. */
+/* the picture is the image alone, over the whole right side: no text, no outline, nothing reserved under it */
+.live2 .monitor{display:block}
+.live2 .stage-art{position:absolute;inset:0;isolation:isolate;overflow:hidden;background:#121918}
+/* a soft shade behind the words at the top and the pickers at the bottom, so both read on any picture */
+.live2 .stage-art:after{content:'';position:absolute;inset:0;pointer-events:none;background:linear-gradient(#060a09a6,transparent 104px),linear-gradient(0deg,#060a09b8,transparent 120px)}
+/* the lamp and "Live output" at the top (centred, on the toolbar's line: Claude's place, open) */
+.live2 .out-top{position:absolute;inset:0 0 auto;height:58px;z-index:2;display:flex;align-items:center;justify-content:center;pointer-events:none}
+.live2 .out-top h2{display:flex;align-items:center;gap:11px;margin:0;font-size:14px;font-weight:500;letter-spacing:-.025em;color:var(--ink)}
+/* the output screen, the ratio and the audio input at the bottom, on the picture */
+.live2 .out-pickers{position:absolute;inset:auto 0 16px;padding:0}
+/* the audio input picker takes the theme button's place; it is built like the screen picker */
+.live2 #audio{color:var(--ink)}
+.live2 #audio>span:not(.glyph){font:430 12.5px var(--mono);letter-spacing:-.02em;color:var(--quiet);margin-left:1px}
+.live2[data-controls=classic] #audio{background:var(--deep);height:29px;align-self:center;box-shadow:var(--well);padding:0 2px 0 10px}
+.live2[data-controls=classic] #audio svg[data-icon=chevron-down]{box-shadow:var(--up);height:25px!important;width:23px!important;background:var(--face);padding:5px;opacity:1}
+
+/* ---- Live screen 2, second pass (owner, 26 Dec 2026, on a call) ---------------
+   "It shouldn't be our gradient any more. It should be an actual image. Then it
+   should be in a ratio. But behind the ratio is like blurry, not just blurry, a
+   progressive blur, from the image to outside. Exactly how it is being shown on
+   the screen is how the live output should actually be. Any image that isn't
+   16:9 shouldn't expand: by the side of 16:9 there should be a resize button." */
+/* the backdrop: the same photo covering the panel, blurred more the farther from the sharp picture */
+.live2 .stage-art>i{position:absolute;inset:-90px;display:block}
+.live2 .stage-art>i>img{display:block;width:100%;height:100%;object-fit:cover}
+.live2 .stage-art>i:nth-child(1){filter:blur(14px) brightness(1.05) saturate(1.25)}
+.live2 .stage-art>i:nth-child(2){filter:blur(34px) brightness(1) saturate(1.3);-webkit-mask-image:radial-gradient(ellipse 52% 48% at 50% 50%,transparent 44%,#000 86%);mask-image:radial-gradient(ellipse 52% 48% at 50% 50%,transparent 44%,#000 86%)}
+.live2 .stage-art>i:nth-child(3){filter:blur(70px) brightness(.92) saturate(1.35);-webkit-mask-image:radial-gradient(ellipse 52% 48% at 50% 50%,transparent 64%,#000 100%);mask-image:radial-gradient(ellipse 52% 48% at 50% 50%,transparent 64%,#000 100%)}
+.live2 .stage-art:after{background:linear-gradient(#060a0959,transparent 64px),linear-gradient(0deg,#060a0973,transparent 96px)}
+/* the sharp picture: the wall's shape, centred, no outline, no corner marks; a soft shadow lifts it off the blur (Claude's pick) */
+.live2 .glass{position:absolute;left:50%;top:50%;translate:-50% -50%;width:min(calc(100cqw - 48px),(100cqh - 180px) * var(--aspect,16/9));box-shadow:0 18px 60px -10px #000c,0 2px 8px #0008}
+.live2 #projected>.print{inset:0}
+.live2 #projected>.print img{width:100%;height:100%;left:0;top:0;object-fit:cover}
+.live2 #projected>.print:before,.live2 #projected>.print:after{display:none}
+/* beside 16:9: the resize button, a raised key with the arrows-out icon */
+.live2 #fit{width:29px;height:29px;padding:0;margin-left:-6px;border-radius:0;background:linear-gradient(var(--keytop),var(--key));box-shadow:var(--up);color:var(--ink)}
+.live2 #fit svg{width:15px!important;height:15px!important}
+
+/* ---- Live screen 2, third pass (owner, 26 Dec 2026, on a call) ----------------
+   "Trilorah's green and yellow that is there right now should stay how it is.
+   Then the live output: put a picture on the top, and put the borders in the
+   picture. I want the background of the picture to be blurry, so that it will
+   just fade out to the gradient. Bring back the outline, but more minimal.
+   Vertically they should write 'actual size on display'." */
+/* the ground is the gradient again; the blurred panel of the second pass is gone */
+.live2 .stage-art>i{display:none}
+/* the halo: the same photo, 16% larger than the box, blurred and darkened, feathered to nothing at its edges */
+.live2 .halo{position:absolute;left:50%;top:50%;translate:-50% -50%;width:calc(min(calc(100cqw - 176px),(100cqh - 250px) * var(--aspect,16/9)) * 1.15);aspect-ratio:var(--aspect,16/9);pointer-events:none;filter:blur(26px) brightness(.8) saturate(1.1);-webkit-mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent),linear-gradient(transparent,#000 8%,#000 92%,transparent);-webkit-mask-composite:source-in;mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent),linear-gradient(transparent,#000 8%,#000 92%,transparent);mask-composite:intersect}
+.live2 .halo img{display:block;width:100%;height:100%;object-fit:cover}
+/* the box: the wall's shape, crisp, a hairline round it, no corner marks, no shadow */
+.live2 .glass{width:min(calc(100cqw - 176px),(100cqh - 250px) * var(--aspect,16/9));box-shadow:0 0 0 1px #fffefa55}
+/* "actual size on display", small and quiet, up the left side of the box */
+.live2 .actual{position:absolute;right:calc(100% + 11px);top:50%;translate:0 -50%;writing-mode:vertical-rl;rotate:180deg;font:460 11px/1 var(--font);letter-spacing:.01em;color:var(--quiet);white-space:nowrap;pointer-events:none}
+/* the box must draw nothing outside itself: whatever the prototype hung on it (a wash, a pseudo-element) is off here */
+.live2 .glass:before,.live2 .glass:after,.live2 #projected:before,.live2 #projected:after{display:none}
+.live2 .glass,.live2 #projected{outline:0;box-shadow:0 0 0 1px #fffefa55;backdrop-filter:none}
+.live2 #projected{box-shadow:none}
+
+/* ---- Live screen 2, fourth pass (owner, 26 Dec 2026, on a call) ---------------
+   "The background shouldn't be the gradient anymore."
+   So the ground behind the box is the picture itself, as the second pass had it:
+   the same picture enlarged to fill the panel and blurred more the further it
+   gets from the box, fading into the panel's dark. Nothing is generated: it is
+   the wall's own background drawn three times. The green-and-yellow flow is
+   gone from the Live screen; the halo round the box stays. */
+.live2 .stage-art{background:#0f1413}
+.live2 .stage-art>i{position:absolute;inset:-4%;display:block}
+.live2 .stage-art>i:nth-child(1){filter:blur(16px) brightness(.55) saturate(1.15)}
+.live2 .stage-art>i:nth-child(2){filter:blur(40px) brightness(.5) saturate(1.2)}
+.live2 .stage-art>i:nth-child(3){filter:blur(80px) brightness(.4) saturate(1.25)}
+.live2 .stage-art:after{background:linear-gradient(#060a0966,transparent 72px),linear-gradient(0deg,#060a0980,transparent 110px)}
+
+/* ---- Edges (owner, 26 Dec 2026, on a call) ------------------------------------
+   "We have to change all these buttons on this design page. I'll send you some
+   pictures. And the edges shouldn't be pointed. The edges should be a bit
+   rounded." — "The edges of everything."
+   So nothing is pointed any more: keys, inputs, chips and rows take a small
+   radius, boxes and pictures a slightly larger one. Two knobs, so the pictures
+   the owner is sending can move them in one place. The buttons' own redesign
+   waits for those pictures. True circles (lamps) stay round. */
+.s6{--r-key:4px;--r-box:6px}
+[data-controls=classic] :is(button,kbd,select,.mode,.mode label,.ad-search,.searchrow>div,.preset,.filters,.layout-controls,.filters button){border-radius:var(--r-key)!important}
+button,select,kbd,.dest,.dest.current:before,[data-controls=classic] .dest.current:before,.tune,.sk-results button,.send kbd,.live2 #fit,.ad-search,.sk-transcript,.sk-results,.cuebar,.s6-notice{border-radius:var(--r-key)}
+.sk-version svg,[data-controls=classic] #audio svg[data-icon=chevron-down],[data-controls=classic] #display svg[data-icon=chevron-down],[data-controls=classic] #ratio svg{border-radius:calc(var(--r-key) - 1px)!important}
+.screen,#peek,#peek .screen,#projected,.live2 .glass,.live2 .halo,.plan-thumb,.plan-peek .screen,.peek-large,.cover{border-radius:var(--r-box)}
+.live2 .halo img,.live2 #projected>.print{border-radius:inherit}
+.led,.ad-live i,.point,.sk-dot,.plan-row em i{border-radius:50%}
+
+/* ---- Live screen 2, fifth pass (owner, 26 Dec 2026, on a call) ----------------
+   "The background of the screen, remove it. It should be the screen enlarged
+   for now."
+   So no blur and no halo: behind the box sits one copy of the wall's own
+   picture, enlarged to fill the panel, a little darker so the crisp box and
+   the words on it read. "For now": the inside-out pick replaces it. */
+.live2 .stage-art>i{inset:0}
+.live2 .stage-art>i:nth-child(1){filter:brightness(.62) saturate(1.05)}
+.live2 .stage-art>i:nth-child(2),.live2 .stage-art>i:nth-child(3),.live2 .halo{display:none}

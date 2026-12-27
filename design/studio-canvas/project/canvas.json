@@ -1,0 +1,220 @@
+{
+  "v": 3,
+  "createdOnFiles": {
+    "v": 1,
+    "at": "2026-12-24T16:59:30Z"
+  },
+  "title": "Trilorah Studio screen components",
+  "launch": {
+    "view": "canvas"
+  },
+  "pages": [],
+  "boards": {
+    "Main.dc.html": {
+      "x": 0,
+      "y": 0,
+      "w": 1600,
+      "h": 920,
+      "title": "Live screen"
+    },
+    "Reference.dc.html": {
+      "x": 1680,
+      "y": 0,
+      "w": 1600,
+      "h": 920,
+      "title": "Approved screen, 24 Dec (reference)",
+      "locked": true
+    },
+    "Toolbar.dc.html": {
+      "x": 0,
+      "y": 1380,
+      "w": 608,
+      "h": 58,
+      "title": "Toolbar (over the library)"
+    },
+    "LibraryVerses.dc.html": {
+      "x": 0,
+      "y": 1558,
+      "w": 608,
+      "h": 717,
+      "title": "Library, Verses"
+    },
+    "LibrarySchedule.dc.html": {
+      "x": 688,
+      "y": 1558,
+      "w": 608,
+      "h": 717,
+      "title": "Library, Schedule"
+    },
+    "LiveOutput.dc.html": {
+      "x": 1376,
+      "y": 1558,
+      "w": 992,
+      "h": 775,
+      "title": "Live output"
+    },
+    "Ready.dc.html": {
+      "x": 0,
+      "y": 2395,
+      "w": 544,
+      "h": 145,
+      "title": "Ready"
+    },
+    "Schedule.dc.html": {
+      "x": 624,
+      "y": 2395,
+      "w": 240,
+      "h": 145,
+      "title": "Schedule"
+    },
+    "Listening.dc.html": {
+      "x": 944,
+      "y": 2395,
+      "w": 816,
+      "h": 145,
+      "title": "Listening (with the matches)"
+    },
+    "ScheduleOpt1.dc.html": {
+      "x": 0,
+      "y": 2840,
+      "w": 608,
+      "h": 717,
+      "title": "1 · Deck (ProPresenter)"
+    },
+    "ScheduleOpt2.dc.html": {
+      "x": 688,
+      "y": 2840,
+      "w": 608,
+      "h": 717,
+      "title": "2 · Gallery (Keynote, Apple TV)"
+    },
+    "ScheduleOpt3.dc.html": {
+      "x": 1376,
+      "y": 2840,
+      "w": 608,
+      "h": 717,
+      "title": "3 · Rundown (broadcast)"
+    },
+    "ScheduleOpt4.dc.html": {
+      "x": 0,
+      "y": 3677,
+      "w": 608,
+      "h": 717,
+      "title": "4 · Ledger (Notion, Linear)"
+    },
+    "ScheduleOpt5.dc.html": {
+      "x": 688,
+      "y": 3677,
+      "w": 608,
+      "h": 717,
+      "title": "5 · Up next (Apple Music, Spotify)"
+    },
+    "ScheduleOpt6.dc.html": {
+      "x": 1376,
+      "y": 3677,
+      "w": 608,
+      "h": 717,
+      "title": "6 · Bulletin (the printed order)"
+    },
+    "LibraryVersesHeardBook.dc.html": {
+      "x": 2448,
+      "y": 1558,
+      "w": 608,
+      "h": 717,
+      "title": "Library, Verses · heard a book (clears itself)"
+    },
+    "LibraryVersesHeardVerse.dc.html": {
+      "x": 3136,
+      "y": 1558,
+      "w": 608,
+      "h": 717,
+      "title": "Library, Verses · heard a verse (searched from inside)"
+    },
+    "Main2.dc.html": {
+      "x": 3360,
+      "y": 0,
+      "w": 1600,
+      "h": 920,
+      "title": "Live screen 2 · the live side redone (26 Dec)"
+    }
+  },
+  "order": [
+    "Main.dc.html",
+    "Reference.dc.html",
+    "Main2.dc.html",
+    "Toolbar.dc.html",
+    "LibraryVerses.dc.html",
+    "LibrarySchedule.dc.html",
+    "LiveOutput.dc.html",
+    "Ready.dc.html",
+    "Schedule.dc.html",
+    "Listening.dc.html",
+    "ScheduleOpt1.dc.html",
+    "ScheduleOpt2.dc.html",
+    "ScheduleOpt3.dc.html",
+    "ScheduleOpt4.dc.html",
+    "ScheduleOpt5.dc.html",
+    "ScheduleOpt6.dc.html",
+    "LibraryVersesHeardBook.dc.html",
+    "LibraryVersesHeardVerse.dc.html"
+  ],
+  "notes": {
+    "t_screen": {
+      "x": 0,
+      "y": -300,
+      "text": "The screen",
+      "kind": "title1",
+      "maxW": 4960
+    },
+    "t_parts": {
+      "x": 0,
+      "y": 1100,
+      "text": "Its components, one board each",
+      "kind": "title1",
+      "maxW": 3744
+    },
+    "how": {
+      "x": -640,
+      "y": 0,
+      "w": 520,
+      "fill": "blue",
+      "text": "How this board works\n\nThe layout of the Live screen is approved. Everything inside it is open.\n\nEach component has its own board below. When one changes, the Live screen above changes with it.\n\nSay what you want in chat, or comment on a piece and send it to Claude. Each decision is written down before anything is built in the app."
+    },
+    "decided": {
+      "x": -640,
+      "y": 1380,
+      "w": 520,
+      "fill": "green",
+      "text": "Decided so far (24 Dec)\n\nTHE SCREEN\n· This Live screen layout is the one we use.\n· Everything inside it is open for redesign.\n· Icons come from the Nubo pack. The pixel tiles are gone.\n\nTOOLBAR\n· No Trilorah logo, no Sunday service drop-down, no clock.\n· Mobile, Settings and Shortcuts are icons only: a phone, a gear, a question mark.\n· No light mode and dark mode button. No enlarge icon.\n· The views are icons only; the active one carries its word. Settings is one of those icons. The bar sits over the library only; nothing at its right end.\n\nLIBRARY HEADER\n· No \"Library\" word and no Verses button. Schedule is the only button. Press it again to go back to the verses.\n\nVERSES\n· One line per verse, ending in … Nothing reveals the rest.\n· No plus and no bookmark on the right of a row.\n· The chapter stands in front of every number: Psalm 23:1.\n· No chapter row and no arrows. The passage shows in the search bar.\n· No \"/\" hint. Start typing and it goes into the search bar.\n· The Live verse: its reference (Psalm 23:1) in the live colour, its text white and bold, the Live icon small at the right. The other rows go grey. No panel, no lines, no block, no label.\n· What the engine hears goes into the search bar, from inside. A bare book stays about 11 s, then clears itself. A full reference searches at once and stages the verse to Ready, never live. The bar never takes focus, so you keep moving about. After a clear the search stays 7 s. Two separate timers.\n\nSCHEDULE\n· No clock times, no start and end, no durations. No numbers either: if it is at the top, it is at the top.\n· One full-width list; each item shows a picture of what is inside and carries the icon of its kind.\n· Every item is a folder: a chevron opens its slides, aligned under its picture, five to a row, wrapping.\n· An item already shown goes half opacity and almost black and white. It can still be shown again.\n\nLIVE OUTPUT\n· Nothing at the top of the right panel: the picture starts at the very top. The phone and the question mark float at its top right.\n· The lamp and \"Live output\", then the output screen, 16:9 and the theme pickers, sit centred under the framed picture, on the screen.\n\nDOCK\n· Ready is the name, the small screen of what is next, and Go live. No arrows, no X, no \"2 of 6\".\n· Matches and Listening are one card: heard words on the left, matched references on the right."
+    },
+    "open": {
+      "x": -640,
+      "y": 2395,
+      "w": 520,
+      "fill": "orange",
+      "text": "Still open\n\n· Ready kept the name (\"Morning Praise\") above Go live. Say if it should go too.\n\n· KJV now sits inside the search bar, because its row is gone.\n\n· The collapse button is still at the right of the library header.\n\n· With the plus, the bookmark and the Verses menu gone, a verse reaches the schedule only from the Schedule view, and saved verses have no door yet. The arrow that opened every match has no home either.\n\n· The Schedule view lost its reference rail and its Save button in the redraw. Both are Claude's picks.\n\n· Heard search: 11 s for a bare book and 7 s after a clear are two timers (you said yes). The microphone and the quiet weight for a heard entry are Claude's look; the staged verse's reference in the ready colour is Claude's pick. Two boards to the right of the Verses board.\n\n· Schedule: you like the fold in Ledger and Up next and want Gallery as a view you can switch to. How a Gallery item reads closed against open is still to be drawn.\n\n· The \"Live output\" label and its lamp are back, leading the pickers row under the picture. You said \"somewhere\"; the place is Claude's pick.\n\n· The toolbar now spans only the left column, so the Live picture starts at the very top. That is Claude's reading of \"the top should be empty\". Say if the bar should still run across."
+    },
+    "t_six": {
+      "x": 0,
+      "y": 2690,
+      "kind": "title1",
+      "maxW": 1984,
+      "text": "Schedule, six directions to pick from"
+    },
+    "six": {
+      "x": 2064,
+      "y": 2840,
+      "w": 520,
+      "fill": "orange",
+      "text": "Schedule: pick one (24 Dec)\n\nYou asked for six to choose from after seeing the redraw. Each is a layout a real tool uses; all six keep what you already decided: no numbers, no times, kind icons, shown items step back, Live and Ready marked as in the verse list.\n\n1 DECK · the order on the left, the chosen item's slides on the right. ProPresenter's show view.\n2 GALLERY · two pictures across, the name under each. Keynote's light table, Apple TV.\n3 RUNDOWN · a thread down the left with a lamp per item, lit for Live and Ready. Broadcast rundowns.\n4 LEDGER · a quiet text list; pictures only inside the open item. Notion, Linear.\n5 UP NEXT · Now big, Next small, Already shown folded at the bottom. Apple Music's queue.\n6 BULLETIN · program typography with dot leaders, picture at the right. The printed order of service.\n\nSay a number, or mix: \"4 with 3's lamps\"."
+    },
+    "live2": {
+      "x": 5040,
+      "y": 0,
+      "w": 520,
+      "fill": "orange",
+      "text": "Live screen 2 (26 Dec, third pass)\n\nDrawn from the call. The first Live screen is untouched.\n\n· The ground is Trilorah's green and yellow gradient, as it was.\n· The live picture is a real photo in the wall's box, crisp: what is in the box is what the wall shows.\n· The outline is back, minimal: a hairline, no corner marks. \"actual size on display\" runs up its left side.\n· Behind the box, the same photo enlarged a little, blurred and darkened, feathered so it fades out into the gradient. The gradient is not blurred.\n· Top: the lamp and \"Live output\". Bottom: output screen, 16:9, the resize button, the microphone picker. Flow is gone.\n· The phone and the question mark are in the left panel, after Settings.\n\nWRITTEN DOWN FOR THE BUILD (not drawn)\n\n· Hover on resize: \"Double-click to go live\" at the pointer. A press toggles the fit on the big picture, which becomes a preview; a small live box appears at the bottom right of the window; a double-click sends it live and the small box goes.\n· A picture that is not 16:9 keeps its shape on the wall, with the same picture enlarged, dark and blurred behind it; nothing generated on the spot.\n\nCLAUDE'S PICKS, SAY IF WRONG\n\n· The label sits on the left, reading upward. · The halo is 16% larger than the box, 28 px of blur.\n· The Listening card still has its own \"Main mic\" picker: two pickers for one microphone.\n· With Flow gone, the theme is changed from the Themes view only."
+    }
+  },
+  "designSystems": []
+}

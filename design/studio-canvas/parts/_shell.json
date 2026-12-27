@@ -1,0 +1,8 @@
+{
+  "app": "<main id=\"app\" aria-label=\"Trilorah operator design preview\">",
+  "work": "<section class=\"work\">",
+  "dock": "<section class=\"dock\">",
+  "projected": "--size: 76; --veil: 0.58;",
+  "readySlide": "--size: 68; --veil: 0.54;",
+  "strip": "shift-dark"
+}

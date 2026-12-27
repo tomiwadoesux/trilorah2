@@ -1,5 +1,7 @@
 # Studio v6 → the app: gap map and migration order
 
+> **2026-12-24.** The owner approved the v6 Live screen for its layout only. Every component inside it is being redesigned on a canvas first, and the app is built from what is decided there: see [STUDIO-V6-DECISIONS.md](STUDIO-V6-DECISIONS.md). Phase 1 below waits on those decisions.
+
 Written 2026-12-24 from the handoff in `design/studio-v6/` (HANDOFF.md, `Trilorah-Studio-v6.html`, `source/`) against the app as it runs today (`src/screens/LiveHost.tsx` → `src/design/screens/Live.tsx`, 5 767 lines). Pictures: `artifacts/studio-v6-migration/` (current app at 2800×1676, every v6 view at 1600×920, and the December sandbox FieldDesk the v6 HTML grew out of).
 
 The engine side (`electron/`, `shared/`, stores, `src/lib`) does not change. This is a renderer migration. Everything below stays true to the owner rule that nothing reaches the wall without a press.

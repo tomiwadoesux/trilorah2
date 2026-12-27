@@ -1,0 +1,57 @@
+/* App-only rules for the Studio v6 screen: what the canvas never needed
+   (it drew pictures, not working controls). Design decisions never go here —
+   they go in design/studio-canvas/decisions.css and come through the port. */
+@scope (.s6) to (.s6-foreign) {
+  :scope { width: 100%; height: 100%; }
+  .s6-root, :scope #app { width: 100%; height: 100%; }
+
+  /* The real slide renderer sits inside the design's .screen boxes as an
+     island: filling the box, drawing edge to edge, untouched by this sheet. */
+  .s6-island { position: absolute; inset: 0; --tri-gap: 0px; --tri-radius-surface: 0px; }
+
+  /* A native select laid over a drawn button: the button is what is seen,
+     the select is what is pressed. */
+  .pick { position: relative; }
+  .pick > select { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; appearance: none; font: inherit; }
+
+  /* Shortcuts. */
+  dialog.keys { margin: auto; padding: 0; border: 0; border-radius: 4px; background: var(--band); color: var(--ink); box-shadow: 0 0 0 1px var(--rule), 0 24px 70px -20px #000; width: min(620px, 90vw); }
+  dialog.keys::backdrop { background: #00000080; }
+  dialog.keys > div { padding: 18px 22px 22px; }
+  dialog.keys header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+  dialog.keys h2 { margin: 0; font-size: 15px; font-weight: 560; letter-spacing: -.02em; }
+  dialog.keys p { color: var(--muted); font-size: 13px; margin: 0 0 12px; }
+  .keymap { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 28px; }
+  .keymap h3 { margin: 6px 0 8px; font-size: 12.5px; font-weight: 560; letter-spacing: .01em; }
+  .keymap h3.live { color: var(--live); } .keymap h3.ready { color: var(--ready); }
+  .keymap section > div { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 5px 0; border-top: 1px solid var(--line); font-size: 13px; color: var(--ink); }
+  dialog.keys footer { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--line); font-size: 12.5px; color: var(--muted); }
+  dialog.keys footer button { flex: none; }
+  .keymap kbd { font: 480 11.5px var(--mono); color: var(--muted); background: var(--deep); box-shadow: var(--well); padding: 2px 6px; border-radius: 3px; white-space: nowrap; }
+
+  /* A passing word to the operator: bottom centre, never a modal. */
+  .s6-notice { position: absolute; left: 50%; bottom: 160px; translate: -50% 0; z-index: 9; padding: 7px 12px; border-radius: 3px; background: var(--deep); color: var(--ink); font-size: 13px; box-shadow: 0 0 0 1px var(--rule), 0 10px 30px -10px #000; pointer-events: none; }
+
+  /* Ready, enlarged over the Live picture while Space is held (or pinned). */
+  .peek-large { position: absolute; left: 50%; top: 50%; translate: -50% -50%; z-index: 5; width: min(calc(100cqw - 176px), (100cqh - 250px) * var(--aspect, 16/9)); aspect-ratio: var(--aspect, 16/9); box-shadow: 0 0 0 1.5px var(--ready), 0 30px 80px -20px #000; background: #121918; }
+  .peek-large > b { position: absolute; left: 0; bottom: 100%; margin-bottom: 8px; color: var(--ready); font-size: 12.5px; font-weight: 560; letter-spacing: .01em; }
+
+  /* On Windows the title bar is hidden and its caption buttons sit over the
+     top-right corner in the app's own colours (electron/main.ts); the toolbar
+     strip and the top of the live side are what drags the window. */
+  :scope[data-platform=win32] .toolbar, :scope[data-platform=win32] .out-top { -webkit-app-region: drag; pointer-events: auto; }
+  :scope[data-platform=win32] .toolbar button, :scope[data-platform=win32] .toolbar select { -webkit-app-region: no-drag; }
+
+  /* Trial: the picture turned inside out behind itself (InsideOut.tsx). */
+  .stage-art > .inside-out { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+
+  /* Nothing in Ready: the box shows the wall's ground, dimmed, so it never
+     looks like something is waiting to go. */
+  #peek[data-empty] .screen { opacity: .35; }
+
+  /* The verse list scrolls inside its card. */
+  .ad-rows { overflow-y: auto; min-height: 0; }
+  .plan-peek figure { cursor: pointer; }
+  .plan-row[data-state=Done] { opacity: .45; }
+  .plan-row[data-state=Done]:hover { opacity: .8; }
+}

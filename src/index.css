@@ -191,3 +191,8 @@
   color: rgb(229 243 242 / 0.56);
   opacity: 1;
 }
+
+/* Windows hides the native title bar (electron/main.ts, titleBarOverlay) so
+   the bar is the app's own colour. A thin strip along the top edge drags the
+   window on either screen; the caption buttons sit in the top-right corner. */
+html[data-platform=win32] body::before { content: ''; position: fixed; top: 0; left: 0; right: 150px; height: 7px; z-index: 2147483000; -webkit-app-region: drag; }

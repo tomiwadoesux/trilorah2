@@ -10,6 +10,8 @@ import './design/sandbox.css';
 import { trackDensity } from './ui/density';
 import { watchVersionCredits } from './lib/versionCredits';
 
+document.documentElement.dataset.platform = /^Win/.test(navigator.platform) ? 'win32' : 'other';
+
 /*
  * The changeover ui/density.ts was waiting for: the app now renders the
  * Trilorah LIVE screen, so it adopts the token system — dark theme, and a

@@ -2473,7 +2473,13 @@ function createWindow(opts: { hidden?: boolean } = {}) {
     // Invisible mode: the window exists (the engine and mic capture live in
     // its renderer) but never shows until asked for from the tray.
     show: !opts.hidden,
-    backgroundColor: '#050505',
+    backgroundColor: '#151819',
+    // On Windows the title bar takes the app's own colours instead of the
+    // person's system colour (the Mac already draws it in the app's tone):
+    // the bar is hidden and the caption buttons are drawn over the app in
+    // its ink on its ground, whatever theme the computer has. The renderer
+    // marks its toolbar as the drag region (studio6/app.css).
+    ...(process.platform === 'win32' ? { titleBarStyle: 'hidden' as const, titleBarOverlay: { color: '#151819', symbolColor: '#edeee9', height: 40 } } : {}),
     webPreferences: {
       preload: path.join(__dirname, 'preload.js'),
       nodeIntegration: false,
