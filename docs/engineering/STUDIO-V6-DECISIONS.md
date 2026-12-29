@@ -739,9 +739,40 @@ distance." — Assessment and plan given in the session; nothing built yet.
 Said on a voice call. The silver console (`src/ui/console/SilverRemote.tsx`)
 goes; the new one takes the Studio v6 look. One phrase was garbled ("it
 shouldn't take for other apps"), read here as: the console must not cover the
-app it is driving. **Open:** that reading, and which controls stay. Today's
-console is pictured in `artifacts/console-redesign/console-today.png`. Nothing
-new is drawn or built yet.
+app it is driving. Today's console is pictured in
+`artifacts/console-redesign/console-today.png`.
+
+**Built the same day** (`src/design/screens/studio6/StudioConsole.tsx` +
+`console.css`, pictured in `artifacts/console-redesign/console-new.png`,
+owner's "yes, you should" on the call): one slim bar on the s6 sheet — mic as
+one press, what is Live and what is Ready in the middle (press either to read
+the words), Undo · Clear · Prev · Next · Go live on the right; a strip with
+the screen the buttons move, the catches when there are any, Find ref, a Song
+chip on a taught app, the microphone-input menu and the ×. Dropped, as agreed:
+transcript page, recent activity, silver/titanium finishes, the "Full
+console". The silver one still answers to `?skin=silver` or
+`localStorage tri.console = "classic"`; the smoke script pins it. Also fixed
+on the way: the Studio v6 Live screen now publishes the operator desk
+(`useMobileRemote()` in `Studio6Screen.tsx`), which the console's Prev / Next
+/ Undo and the phone remote were silently missing, and the toolbar grew a
+console button (broadcast icon, by Mobile).
+
+**Open**, Claude's picks the owner has not reviewed:
+
+- The bar's whole layout and sizes; the broadcast icon doubling as the
+  console button while Wifi marks the Live tab.
+- No typed verse box on the bar (type in the app, or use Find ref / catches).
+- The Watch — a live picture of the driven app inside the console — was
+  **built and then removed the same call** (27 Dec 2026). It worked (window
+  capture via desktopCapturer, operator taps the live window once, "watch a
+  part" cropped to a dragged box, proven on real windows), but the owner
+  tried it and called it off: "I want everything gone. All the watch." The
+  drag to box a part also did not draw for them. All of it is out of the
+  code (chip, panel, `console-watch` IPC); this note is the record. If it
+  ever returns, the pictures live in
+  `artifacts/console-redesign/console-watch.png` and `console-watch-part.png`,
+  and the lessons were: choices must not hang on window titles (they change),
+  and macOS Screen Recording denials stick until `tccutil reset`.
 
 ### The way back (27 Dec 2026, for the trial build)
 

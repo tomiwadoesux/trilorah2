@@ -69,7 +69,10 @@ Not a rewrite inside `Live.tsx`. A new screen beside it, swapped in through `Liv
 ## Decisions needed before phase 1
 
 - The orb: drop it for the Listening wave, or keep it somewhere.
-- Profile and Console: under Dashboard and Settings, or a toolbar slot.
+- Profile: under Dashboard and Settings, or a toolbar slot. Console: settled
+  2026-12-27 — the floating console was rebuilt in the s6 look
+  (`studio6/StudioConsole.tsx`) and opens from a toolbar button; the in-app
+  workspace console view keeps its green terminal look for now.
 - Light mode: in phase 1 or phase 7.
 - The big preview picture: v6 drops it for the Ready thumbnail + hold-Space peek. Confirm.
 - Anything in v6 itself that should change before it is built.

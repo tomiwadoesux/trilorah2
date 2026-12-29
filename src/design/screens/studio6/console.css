@@ -1,0 +1,181 @@
+/* The floating console in the Studio v6 look (StudioConsole.tsx). Tokens,
+   the key gradients and the yellow send button all come from studio6.css
+   through the .s6 wrapper; only the console's own layout lives here. */
+
+.s6.sc-shell {
+  width: 100vw;
+  min-height: 100dvh;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 8px 10px;
+  box-sizing: border-box;
+  background: transparent;
+}
+
+.sc {
+  width: 100%;
+  max-width: 880px;
+  background: var(--band);
+  border-radius: var(--r-box, 6px);
+  box-shadow: 0 0 0 1px var(--rule), 0 16px 48px -12px #000d;
+  overflow: hidden;
+  -webkit-app-region: drag;
+}
+.sc :is(button, select, input) { -webkit-app-region: no-drag; }
+
+/* ---- the bar ----------------------------------------------------------- */
+.sc-top { display: flex; align-items: center; gap: 10px; padding: 10px 12px 8px; }
+
+.sc-mic { height: 48px; min-width: 86px; flex-direction: column; gap: 3px; padding: 0 10px; }
+.sc-mic svg { width: 16px !important; height: 16px !important; }
+.sc-mic span { font: 500 10.5px/1 var(--mono); letter-spacing: 0.06em; text-transform: uppercase; color: var(--quiet); }
+.sc-mic[aria-pressed='true'] { color: var(--ready); }
+.sc-mic[aria-pressed='true'] span { color: var(--ready); }
+
+.sc-read {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  gap: 1px;
+  background: var(--rule);
+  border-radius: var(--r-key, 4px);
+  overflow: hidden;
+  box-shadow: var(--well);
+}
+.sc-chan {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 3px;
+  height: 48px;
+  min-width: 0;
+  padding: 0 12px;
+  background: var(--deep);
+  box-shadow: none;
+  border-radius: 0;
+}
+.sc-chan .flag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font: 560 10px/1 var(--mono);
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--quiet);
+}
+.sc-chan[data-kind='live'] .flag { color: var(--live); }
+.sc-chan[data-kind='ready'] .flag { color: var(--ready); }
+.sc-chan strong {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  max-width: 100%;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-weight: 560;
+  font-size: 14px;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+}
+.sc-chan[data-kind='quiet'] strong { color: var(--muted); font-weight: 480; }
+.sc-chan strong small { font: 450 11px var(--mono); color: var(--quiet); }
+.sc-chan[aria-expanded='true'] { background: var(--out); }
+
+.sc-keys { display: flex; align-items: center; gap: 6px; }
+.sc-keys .icon { width: 34px; padding: 0; }
+.sc .send { height: 36px; padding: 0 16px; }
+.sc .send svg { width: 14px !important; height: 14px !important; }
+
+/* ---- the strip --------------------------------------------------------- */
+.sc-strip { display: flex; align-items: center; gap: 2px; padding: 0 10px 8px; min-height: 30px; }
+.sc-strip .sc-chip {
+  height: 26px;
+  padding: 0 9px;
+  display: inline-flex;
+  gap: 6px;
+  border-radius: var(--r-key, 4px);
+  font-size: 12.5px;
+  font-weight: 480;
+  color: var(--muted);
+}
+.sc-strip .sc-chip svg { width: 14px !important; height: 14px !important; }
+.sc-strip .sc-chip b { color: var(--ink); font-weight: 560; }
+.sc-strip .sc-chip[aria-expanded='true'] { background: var(--more); color: var(--ink); }
+.sc-note {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  text-align: right;
+  padding: 0 6px;
+  font-size: 12px;
+  color: var(--muted);
+}
+.sc-note[data-error='true'] { color: var(--live); }
+.sc-x { width: 26px; height: 26px; padding: 0; }
+
+/* ---- the panel underneath --------------------------------------------- */
+.sc-panel { border-top: 1px solid var(--line); background: var(--dock); padding: 12px; max-height: 390px; overflow: auto; }
+.sc-panel h4 {
+  margin: 0 0 9px;
+  font: 560 11px var(--mono);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--quiet);
+}
+.sc-rows { display: flex; flex-direction: column; border: 1px solid var(--line); border-radius: var(--r-key, 4px); }
+.sc-rows > button {
+  justify-content: flex-start;
+  text-align: left;
+  height: auto;
+  min-height: 40px;
+  padding: 8px 12px;
+  gap: 10px;
+  background: none;
+  box-shadow: none;
+  border-radius: 0;
+  color: var(--ink);
+  font-weight: 480;
+}
+.sc-rows > button + button { border-top: 1px solid var(--line); }
+.sc-rows > button:hover:not(:disabled) { background: var(--more); }
+.sc-rows .item { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 2px; }
+.sc-rows b { font-weight: 560; }
+.sc-rows small { max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; color: var(--muted); font-size: 12px; }
+.sc-rows em { font: 500 11px var(--mono); font-style: normal; letter-spacing: 0.06em; text-transform: uppercase; color: var(--quiet); }
+.sc-rows svg { width: 15px !important; height: 15px !important; color: var(--ready); }
+
+.sc-verse { margin: 0; font-size: 14px; line-height: 1.55; color: var(--ink); white-space: pre-wrap; }
+.sc-credit { display: block; margin-top: 8px; font-size: 11px; color: var(--quiet); }
+.sc-quote { margin: 0 0 10px; font-size: 13px; color: var(--muted); }
+.sc-panel > .sc-quote:last-child { margin-bottom: 0; }
+
+.sc-screen { display: flex; flex-direction: column; gap: 12px; align-items: flex-start; }
+/* The panel's own heading already says Screen. */
+.sc-screen > div > span:first-child { display: none; }
+.sc-follow { font-size: 13px; }
+.sc-follow[aria-pressed='true'] { color: var(--ready); }
+.sc-teach { display: flex; min-height: 260px; }
+.sc-teach > * { flex: 1; }
+
+.sc-song { display: flex; flex-wrap: wrap; gap: 8px; }
+.sc-song input {
+  flex: 1;
+  min-width: 200px;
+  height: 33px;
+  padding: 0 10px;
+  background: var(--deep);
+  box-shadow: var(--well);
+  border-radius: var(--r-key, 4px);
+  color: var(--ink);
+}
+.sc-song p { flex-basis: 100%; }
+
+.sc-resume { gap: 8px; }
+.sc-resume svg { width: 15px !important; height: 15px !important; }

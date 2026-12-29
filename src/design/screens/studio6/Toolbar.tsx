@@ -1,5 +1,6 @@
 import { Fragment } from 'react';
 import { CircleQuestion, DeviceMobile, Gear, Image, Monitor, MusicNote, SlidersHorizontal, SquaresFour, Wifi } from './icons';
+import { BroadcastIcon } from '../../../ui/icons';
 
 /*
  * The toolbar, as the owner settled it (decisions log, "Toolbar"): the
@@ -13,7 +14,7 @@ const DESTINATIONS = [
 
 export type Destination = (typeof DESTINATIONS)[number][0] | 'Dashboard' | 'Settings' | 'Mobile';
 
-export function Toolbar({ current, open, shortcuts }: { current: Destination; open: (to: Destination) => void; shortcuts: () => void }) {
+export function Toolbar({ current, open, shortcuts, console: openConsole }: { current: Destination; open: (to: Destination) => void; shortcuts: () => void; console?: () => void }) {
   return (
     <header className="toolbar">
       <nav aria-label="Main toolbar">
@@ -36,6 +37,9 @@ export function Toolbar({ current, open, shortcuts }: { current: Destination; op
       </nav>
       <i className="sep" />
       <div className="utilities">
+        {openConsole && (
+          <button className="utility named" title="A small window that floats over any app" aria-label="Console" onClick={openConsole}><span className="glyph"><BroadcastIcon size={17} /></span><span>Console</span></button>
+        )}
         <button className="utility" data-stub="" title="Mobile" aria-label="Mobile" onClick={() => open('Mobile')}><span className="glyph"><DeviceMobile /></span></button>
         <button className="utility" id="keys" title="Shortcuts" aria-label="Shortcuts" onClick={shortcuts}><span className="glyph"><CircleQuestion /></span></button>
       </div>

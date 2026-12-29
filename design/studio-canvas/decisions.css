@@ -312,3 +312,7 @@ button,select,kbd,.dest,.dest.current:before,[data-controls=classic] .dest.curre
 .live2 .stage-art>i{inset:0}
 .live2 .stage-art>i:nth-child(1){filter:brightness(.62) saturate(1.05)}
 .live2 .stage-art>i:nth-child(2),.live2 .stage-art>i:nth-child(3),.live2 .halo{display:none}
+
+/* The console's name is written out beside its glyph, so a new operator
+   can find it (owner, 28 Dec 2026: "I should see console written"). */
+.utility.named{width:auto;display:inline-flex;align-items:center;gap:6px;padding:0 3px}

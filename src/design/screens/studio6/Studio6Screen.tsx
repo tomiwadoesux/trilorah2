@@ -3,6 +3,7 @@ import { EngineProvider, useEngine } from '../engine';
 import { ProjectorProvider, useProjector, type LiveItem } from '../projector';
 import { RunProvider, useRun, type QueueItem, type RunSegment } from '../run';
 import { useOutputsStatus, AUTOMATIC, NO_SCREEN, saveDisplay } from '../dashboard/outputs/fromEngine';
+import { useMobileRemote } from '../useMobileRemote';
 import { bookIdFromName } from '../../../lib/books';
 import { Toolbar, type Destination } from './Toolbar';
 import { Library, type LibraryView, type Span } from './Library';
@@ -59,6 +60,10 @@ function Screen() {
   const api = typeof window === 'undefined' ? undefined : window.api;
   const theme = useWallTheme();
   const outputs = useOutputsStatus();
+  /* The desk, shared: the phone remote and the floating console read what is
+     live and ready through this, and their presses land here. Without it the
+     console's Prev/Next and Undo have nothing to hold on to. */
+  useMobileRemote();
 
   /* The Bible in use: the session's, else the first the engine has. */
   const [versions, setVersions] = useState<string[]>([]);
@@ -308,6 +313,9 @@ function Screen() {
     if (to === 'Live') return;
     say(`${to} comes next; this build is the Live screen.`);
   }, [say]);
+  const openConsole = useCallback(() => {
+    void api?.controlCommand?.({ kind: 'console.open' }).catch(() => say('The console could not be opened.'));
+  }, [api, say]);
   const chooseDisplay = useCallback((choice: string) => {
     if (!outputs) return;
     const main = outputs.outputs.find((o) => o.id === 'main') ?? outputs.outputs[0];
@@ -332,7 +340,7 @@ function Screen() {
     <div className="s6-root live2" data-tone="Dark" data-controls="classic">
       <div id="app">
         <div className={'work whole' + (wide ? ' wide' : '')}>
-          <Toolbar current="Live" open={openDestination} shortcuts={() => setKeys(true)} />
+          <Toolbar current="Live" open={openDestination} shortcuts={() => setKeys(true)} console={openConsole} />
           <Library
             view={view} setView={setView} wide={wide} toggleWide={() => setWide((w) => !w)} count={count}
             verses={{ rows: verses.list, searching: verses.searching, title: verses.title, query: verses.query, setQuery: (t) => { systemTyped.current = null; verses.setQuery(t); }, inputRef, versions, version, setVersion, cursor, locate: verses.locate, live, ready, pick, error: verses.error }}

@@ -89,7 +89,7 @@ if (process.type === 'renderer') {
     };
     const click = async selector => run(`document.querySelector('${selector}').click()`);
     win.webContents.session.setPermissionRequestHandler((_wc, _permission, allow) => allow(false));
-    await win.loadFile(path.resolve(__dirname, '../dist/console.html'));
+    await win.loadFile(path.resolve(__dirname, '../dist/console.html'), { search: 'skin=silver' }); // the silver console under test; the default popup is now StudioConsole
     const act = key => click('[data-act="' + key + '"]');
     const row = text => run(`[...document.querySelectorAll('.sr-content button')].find(el => el.textContent.includes(${JSON.stringify(text)})).click()`);
     const shot = async name => {
@@ -168,7 +168,7 @@ if (process.type === 'renderer') {
     await row('Full console');
     await wait('!!document.querySelector(".ds-air")');
     console.log('Silver Remote checks passed for window fit, edition sync, mic controls, speech staging and explicit send.');
-    await win.loadFile(path.resolve(__dirname, '../dist/console.html'));
+    await win.loadFile(path.resolve(__dirname, '../dist/console.html'), { search: 'skin=silver' }); // the silver console under test; the default popup is now StudioConsole
     await wait('document.querySelector(".ds-air")?.textContent.includes("1:4WEB")');
     assert.equal(await run('document.querySelector(".ds-send").disabled'), true);
     assert.equal(await run('document.querySelector(".ds-text").textContent'), 'Live words');

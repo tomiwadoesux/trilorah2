@@ -24,6 +24,17 @@ import { QUESTIONS, stepsFromTrail, type WatchRecord } from '../../../controller
 
 // The floating hardware, artwork and controls load only in console.html.
 const FloatingConsole = lazy(() => import('./FloatingConsole'));
+const StudioConsole = lazy(() => import('./studio6/StudioConsole'));
+
+/** The popup's look: Studio v6 unless the silver one is asked for by name. */
+function wantsSilverConsole(): boolean {
+  try {
+    if (new URLSearchParams(location.search).get('skin')) return true;
+    return localStorage.getItem('tri.console') === 'classic';
+  } catch {
+    return false;
+  }
+}
 
 const INK = '#E5F3F2';
 const DIM = 'rgba(229,243,242,0.72)';
@@ -642,8 +653,9 @@ export default function ConsoleView({ variant = 'workspace' }: { variant?: 'work
   );
 
   if (variant === 'popup') {
+    const Popup = wantsSilverConsole() ? FloatingConsole : StudioConsole;
     return <Suspense fallback={null}>
-      <FloatingConsole snap={snap} run={run} say={say} log={log} heard={partial || heard.at(-1)}
+      <Popup snap={snap} run={run} say={say} log={log} heard={partial || heard.at(-1)}
         transcript={[snap?.desk?.transcript ?? heard.join(' '), partial].filter(Boolean).join(' ')}
         holding={holding} targets={targets} screenPicker={screenPicker} teachPanel={teachPanel}
         closeTeach={closeTeach} />
