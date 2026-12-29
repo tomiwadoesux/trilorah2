@@ -309,6 +309,7 @@ jobs:
             **What is new**
 
             - **The Live screen, redesigned.** One toolbar; Verses and Schedule in one library; the wall's picture crisp in its box over the same picture enlarged; Ready and Live driven by the keys: Shift+Enter sends Ready, ++ and −− step the live verse, Space twice clears and restores the words, Ctrl Z undoes the last live change. A heard scripture waits in Ready; nothing reaches the wall until you send it.
+            - **The console, in the new look.** Press **Console** on the toolbar: a slim bar that floats over any app, with the mic in one press, what is live and what is ready, and Undo, Clear, previous, next and Go live. Previous and next from the console — and from the phone remote — now work on the new screen.
             - **Speech runs on the computer by default.** Moonshine Small listens and Vosk reads the verse numbers. Deepgram cloud speech is a choice under Settings → Audio & speech: Nova-3, or the Nova-2 setup churches listened through before.
             - **Windows:** the title bar takes the app's own colours, whatever the system theme.
 
