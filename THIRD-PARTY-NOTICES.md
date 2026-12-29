@@ -22,7 +22,16 @@ The desktop and output windows bundle the variable fonts Archivo, Bitter,
 League Spartan, Lexend, Nunito and Roboto Condensed from
 [Fontsource](https://fontsource.org/). Each font's copyright notice and
 SIL Open Font License 1.1 are included in `public/fonts/*-LICENSE.txt`
-and shipped in the app's `fonts` directory.
+and shipped in the app's `fonts` directory. The desktop window also bundles
+Inter from Fontsource for its small labels, under the same licence.
+
+## Interface font
+
+The interface is set in Helvetica. On a Mac the app uses the computer's own
+Helvetica Neue; elsewhere it bundles **TeX Gyre Heros** (regular and bold,
+`src/ui/fonts/texgyreheros-*.otf`), the GUST e-foundry's free Helvetica, under
+the GUST Font License. The licence and the font's manifest are in
+`public/fonts/TEX-GYRE-HEROS-LICENSE.txt`.
 
 ## Solar icon artwork
 

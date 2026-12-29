@@ -200,6 +200,29 @@ Claude's picks, **open**:
 - The staged verse's reference takes the ready colour in the list and its text stays white. Ready rows had no look before this.
 - If the operator is typing in the bar when something is heard, the heard words wait rather than overwrite. Not said by the owner; proposed.
 
+### 2026-12-29 · One list from Genesis on; closer rows; references in a serif, small text in Inter · decided
+
+Owner, on a voice call: "The parts where the scriptures are, it looks too spacious. If there is nothing typed, it should show Genesis 1:1, 1:2, 1:3, and like that. Then if you keep scrolling, you keep seeing Genesis chapter 1, then chapter 2, then chapter 3. But that's if you just keep scrolling and scrolling. And the small fonts should actually be Inter."
+
+Then, of the references ("Genesis 1:1"): "instead of it being Inter, it should be … a serif font."
+
+Meaning for the build:
+
+- With nothing typed the list opens at Genesis 1:1, and emptying the search goes back there. This replaces Psalm 23 as the opening page.
+- The list no longer stops at the end of a chapter: the next one follows, then the next book, to Revelation 22. Scrolling up from a passage gives the chapter before it.
+- A typed reference still turns the list to its chapter and verse, and the list runs on from there.
+- A verse shows in full, wrapped, up to three lines; a longer one is cut after the third with an ellipsis (owner, same call: "it should show the full verse, except if it's like past three lines"). This replaces the one-line row.
+- A one-line row is 39px instead of 48, its words 15px instead of 16. It was 33px at first; the owner, on seeing it: "the vertical spacing is kind of too tight. Just increase it just a little bit."
+- No scroll bar beside the list (owner, same call: "remove the scroll bar … by the right of it"). The wheel, the trackpad and the arrow keys still move it.
+- The search bar sits under the list, not over it (owner, same call: "put the Bible verse search at the bottom instead of at the top"), with the key hints under the bar. The list starts right under the library header.
+- The line under each verse runs the full width of the panel, edge to edge (owner, same call: "as wide as the left panel can be"). The words keep their place; the footer's line keeps its inset. **open** whether that line should run full width too.
+- The lines lag behind the words while the list scrolls and settle back under their verses when it stops (owner, same call: "as the texts are scrolling down, the horizontal lines are scrolling up … with mathematics that makes the line go back to where it is meant to be" — "very funny … but weird too"). A scroll adds a third of its distance to the lines' lag, never past 28px, and the lag loses 18% a frame, so a line is home within half a second. The words never move. The amounts are Claude's first reading of a half-finished thought. **open**
+- References are in Bitter, which the app already ships for the wall. Which serif is Claude's pick. **open**
+- Every other small label on the Live screen that was in Geist Mono is in Inter: the keys, the counts, the display's size, the ratio, the input's name.
+- The verse words, and the rest of the app's interface, are in Helvetica instead of Geist (owner, same call: "use Helvetica for the app"). The serif references ("very pretty") and the Inter labels stay, and so do the wall's own fonts. Helvetica itself cannot be shipped with the app, so a Mac shows its own Helvetica Neue, and everywhere else the app carries TeX Gyre Heros, the free Helvetica drawn on the same metrics (owner: "if you can't find it, you will download it").
+- ← and → step Ready over the end of a chapter into the next one, and go on from Ready even when the list has been scrolled or sent elsewhere.
+- When the system turned the list to something it heard and then lets go of the search, the list stays on that passage rather than jumping to Genesis. Claude's pick. **open**
+
 ## Library header
 
 ### 2026-12-24 · Schedule is the only button · decided
@@ -417,6 +440,44 @@ Meaning for the build:
 - The phone and the question mark leave the bar and float at the top right of the Live output panel (see the Live output entry).
 - The toolbar belongs to the left column: it runs over the library only, and the right panel starts at the very top of the window. This is Claude's reading of "since everything is now on the left panel… the top should now be empty". **open** if the bar should still run across.
 - The phone was first sent "to the left icons too", then named with the question mark as floating; the floating pair is taken as the final word. **open**
+
+### 2026-12-29 · The bar moves down: under the library, above Ready · decided
+
+Owner, on a voice call: "At the top, the live, music and all those icons, that should actually come down, below the scripture but above the ready live screen."
+
+Meaning for the build:
+
+- The bar still belongs to the left column and keeps its icons and their order. It now sits between the library and the dock; the library starts at the top of the window. This replaces "it runs over the library" above.
+- The bar is 62px tall, the height of the control bar beside it, so the two lines meet. Claude's pick. **open**
+- The live control bar is now right beside it, so at the narrowest window the icons sit a little closer together to end inside the left column. In any wider window they spread across the column (owner, later the same day, after seeing them: "the bottom icons should be spread wider"). Claude's spacing. **open**
+- The dock under it grows from 145 to 176px (owner, same time: "the bottom panel looks too small"). Claude's measure of "a bit higher". **open**
+- With the library collapsed, or in a window under 1350px, the column is too narrow for the bar: it keeps its place and takes the full width, and the picture ends above it. Claude's pick. **open**
+- On Windows the library's header now drags the window, with the top of the live side, instead of the bar.
+
+### 2026-12-29 · The live controls leave the bar and float in the picture's corners · decided
+
+Owner, on a voice call, sending a picture of the bar under the Live output (Previous · Nothing live · Next · Undo · Clear text · Blackout · QR code): "I need you to find a new home for these guys. I want the bottom bar to be empty on that side." A first reading put them in a row of their own in the left column; the owner then said where: "Blackout, Clear text and QR code should be at the top right of the empty part of the screen, like how the floating bubbles were. The Nothing live, left and right buttons should be at the bottom right of the empty space there, floating."
+
+Meaning for the build:
+
+- The bar under the Live picture is gone; the picture runs down to the dock, and the left column keeps only the tabs row.
+- Clear text, Blackout and QR code float at the top right of the picture panel, on the line of the lamp and "Live output", where the phone and the question mark floated on 24 Dec, and like them they are icons alone, their names in the tooltips. On Windows they stand to the left of the window's own caption buttons.
+- Previous, what is live, Next and Undo float at the bottom right, on the line of the output pickers, which stay centred; the reference shortens with an ellipsis before anything else gives way, and when the picture is narrower than 900px the group takes a line of its own under the pickers, still at the right. Undo is its icon alone, its name in the tooltip. Claude's picks. **open**
+- Nothing is reserved under the picture any more; the pickers and the steps sit on the picture's own ground as before.
+
+### 2026-12-29 · Live screen 2, sixth pass: the whole backdrop blurred · decided
+
+Owner, on a voice call: "Is there a way we can make the background of the live output blurry? Like the whole background of it."
+
+Meaning for the build: the enlarged copy of the wall's picture behind the box is blurred evenly, edge to edge, and darkened a little more so the crisp box reads on it. This is not the second pass's progressive blur (sharp near the box, softer towards the edges). The amount, 22px, is Claude's pick. **open**
+
+## Components: shadcn/ui
+
+### 2026-12-29 · The app's controls are shadcn/ui's · decided
+
+Owner, on a voice call, after asking what design system apps like Claude, ChatGPT and Codex use: "Let's use everything in shadcn, all the latest things that they have. Put the right components where they are meant to be in the current app, so that we can keep designing and keep updating the app from there."
+
+Meaning for the build: shadcn/ui is installed with every component it offers, themed to the Studio's own colours, and the Live screen's working controls are its components; the owner's settled drawings (the verse rows, the Ready frame, the picture, the tabs' icons, the dock's cards) stay. What went where, and how a component sits inside the Studio sheet, is in [SHADCN.md](SHADCN.md). The classic screens are untouched for now. **open**: whether the tabs row and the verse rows should become shadcn components too.
 
 ## Live output
 
@@ -773,6 +834,22 @@ console button (broadcast icon, by Mobile).
   `artifacts/console-redesign/console-watch.png` and `console-watch-part.png`,
   and the lessons were: choices must not hang on window titles (they change),
   and macOS Screen Recording denials stick until `tccutil reset`.
+
+### 2026-12-29 · After a service: the words heard, the keys that were cut off, and the lag · in progress
+
+Owner, on a voice call, after running a service through a taught app: "It was very, very slow … the model is working well, but when it's time for it to put it on EasyWorship, it just delays or lags. Even if it hears it, it wouldn't do it sometimes." "I couldn't see all the buttons of the console in the pop-up." "In the console, it doesn't show the transcript of what is being said."
+
+Done the same day:
+
+- The console shows what the microphone is hearing: one line under the bar, the newest words kept in view, the words the other windows already mask. It was dropped in the 27 Dec redesign; the owner wants it back.
+- In a narrow console window the keys wrap to a second line instead of being cut off at the right.
+- Every request to a taught app and how long it took now goes to `logs/controller.log` in the app's data folder, with the inspector's own timing of each step, so a slow Sunday can be read back afterwards. The dev console only ever showed it live.
+
+Then the owner, on the same call: "I don't think it's EasyWorship. In 4-point-something the EasyWorship control was working fine; 5.0 just started doing anyhow. And whenever I connect a mic, any mic, from the Sender or a mic there, once it starts hearing it doesn't start hearing immediately. It waits a lot."
+
+What that is: 4.18 had no Moonshine; it heard through Deepgram (streaming, no load) or a chunked Whisper. 5.0 hears through Moonshine Small on the computer, and until today every press of play forked the speech worker, loaded the model, loaded the Vosk number model beside it, and only then opened the microphone. On a church laptop that is the wait, and a slow engine start is also a late first catch for EasyWorship.
+
+Done: the engine is loaded ahead of play (`asr/streamingLocal.ts`, `warmStreaming`): at launch, again after every stop, and after a model is changed or arrives, when it is installed. Play then opens the microphone on a loaded model and the log says `Hearing 0.x s after play (the engine was loaded ahead)`. Nothing is downloaded ahead; a model that is not installed still waits for the first press. The cost is one Moonshine and one Vosk kept in memory while the app is open. **open**: not yet timed on a real church laptop, nor against EasyWorship; `logs/controller.log` and the `Hearing … after play` line will say.
 
 ### The way back (27 Dec 2026, for the trial build)
 

@@ -25,7 +25,11 @@
 .sc :is(button, select, input) { -webkit-app-region: no-drag; }
 
 /* ---- the bar ----------------------------------------------------------- */
-.sc-top { display: flex; align-items: center; gap: 10px; padding: 10px 12px 8px; }
+/* In a narrow window the keys drop to a second line rather than being cut
+   off at the right (owner, 29 Dec 2026: "I couldn't see all the buttons"). */
+.sc-top { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 10px 12px 8px; }
+.sc-read { flex: 1 1 280px; }
+.sc-keys { margin-left: auto; }
 
 .sc-mic { height: 48px; min-width: 86px; flex-direction: column; gap: 3px; padding: 0 10px; }
 .sc-mic svg { width: 16px !important; height: 16px !important; }
@@ -90,6 +94,24 @@
 .sc-keys .icon { width: 34px; padding: 0; }
 .sc .send { height: 36px; padding: 0 16px; }
 .sc .send svg { width: 14px !important; height: 14px !important; }
+
+/* ---- what is being heard ----------------------------------------------- */
+/* One line, the end of it always in view: the words overflow to the left. */
+.sc-heard {
+  display: flex;
+  justify-content: flex-end;
+  overflow: hidden;
+  margin: 0 12px 6px;
+  padding: 6px 10px;
+  border-radius: var(--r-key, 4px);
+  background: var(--deep);
+  box-shadow: var(--well);
+  font-size: 13px;
+  line-height: 1.4;
+  color: var(--ink);
+}
+.sc-heard > span { flex: 0 0 auto; white-space: nowrap; }
+.sc-heard em { color: var(--ready); font-style: normal; }
 
 /* ---- the strip --------------------------------------------------------- */
 .sc-strip { display: flex; align-items: center; gap: 2px; padding: 0 10px 8px; min-height: 30px; }

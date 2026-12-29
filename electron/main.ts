@@ -879,6 +879,18 @@ function speechSummary(): string {
     (wantsCloud ? ' · Deepgram chosen but unavailable' : '')
 }
 
+/*
+ * The speech engine loaded ahead of play (asr/streamingLocal.ts): at launch,
+ * after every stop, and after a model is changed, so the microphone opens on
+ * a loaded model and the first words are heard at once. Not while a service
+ * is being heard, not during a download or a check, not while quitting.
+ */
+let quitting = false
+function warmSpeech() {
+  if (quitting || isListening || training.active || speechBusy() || BrowserWindow.getAllWindows().length === 0) return
+  try { speechFor(getSetting('asrProvider')).warm?.() } catch (error) { console.warn('Could not load the speech engine ahead of play:', error) }
+}
+
 const training = new VoiceTraining({
   speech: (engine, pid) => {
     // Existing training histories use "whisper-local" to mean offline.
@@ -2002,6 +2014,7 @@ function stopASR() {
   resetStoryMemory()
   suggestionTracker.reset()
   emitASRStatus('Stopped')
+  warmSpeech()
 }
 
 function handleMLVerseDetection(data: any) {
@@ -2499,7 +2512,7 @@ function createWindow(opts: { hidden?: boolean } = {}) {
     // person's system colour (the Mac already draws it in the app's tone):
     // the bar is hidden and the caption buttons are drawn over the app in
     // its ink on its ground, whatever theme the computer has. The renderer
-    // marks its toolbar as the drag region (studio6/app.css).
+    // marks the drag regions along its top edge (studio6/app.css).
     ...(process.platform === 'win32' ? { titleBarStyle: 'hidden' as const, titleBarOverlay: { color: '#151819', symbolColor: '#edeee9', height: 40 } } : {}),
     webPreferences: {
       preload: path.join(__dirname, 'preload.js'),
@@ -4000,7 +4013,12 @@ ipcMain.handle('set-service-language', (_event, code) => {
   emitEngineEvent('on-service-language-changed', getSetting('engineLanguage'))
   return libraryState(false)
 })
-ipcMain.handle('speech-model-action', (_event, action, id) => speechAction(action, id, isListening || training.active))
+ipcMain.handle('speech-model-action', async (_event, action, id) => {
+  const result = await speechAction(action, id, isListening || training.active)
+  // The model may have changed, or just arrived: load it ahead of play.
+  warmSpeech()
+  return result
+})
 ipcMain.handle('get-settings', () => {
   const { deepgramApiKey: _secret, ...preferences } = getAllSettings()
   return preferences
@@ -5165,7 +5183,21 @@ app.whenReady().then(() => {
     // five seconds, paid once); a request is a second or two inside a big app, so a budget
     // of thirty is a stuck app, not a slow one.
     const inspectorBudgetMs = process.platform === 'win32' ? 30_000 : 15_000
-    const sharedInspector = inspectorBinary ? spawnInspector(inspectorBinary, inspectorBudgetMs) : null
+    /*
+     * What the taught app was asked and how long each thing took, kept in
+     * logs/controller.log: the number the room feels on a Sunday is only
+     * readable afterwards from a file (owner, 29 Dec 2026: "when it's time
+     * for it to put it on EasyWorship, it just delays or lags").
+     */
+    const controllerLogFile = path.join(app.getPath('userData'), 'logs', 'controller.log')
+    const controllerLog = (line: string, echo = true) => {
+      if (echo) console.log(line)
+      try {
+        fs.mkdirSync(path.dirname(controllerLogFile), { recursive: true })
+        fs.appendFileSync(controllerLogFile, `${new Date().toISOString()} ${line}\n`)
+      } catch { /* a full disk must not stop a service */ }
+    }
+    const sharedInspector = inspectorBinary ? spawnInspector(inspectorBinary, inspectorBudgetMs, (line) => controllerLog(line, false)) : null
     inspectorToStop = sharedInspector
     const targetHost = switchableHost({
       own: controlHost,
@@ -5174,8 +5206,9 @@ app.whenReady().then(() => {
       recipes: () => loadRecipes({ shippedDir, taughtDir }),
       direct: () => [...proPresenter.list(), ...openLp.list()],
       words: canonicalReference,
-      onDid: (target, ability, ms) => console.log(`🎛️ ${target} did ${ability} in ${(ms / 1000).toFixed(1)} s`),
+      onDid: (target, ability, ms) => controllerLog(`🎛️ ${target} did ${ability} in ${(ms / 1000).toFixed(1)} s`),
       onProblem: (target, ability, problem) => {
+        controllerLog(`${target} did not ${ability}: ${problem}`, false)
         console.warn(`⚠️ ${target} did not ${ability}: ${problem}`)
         publishServiceNotice({
           id: 'app-target', severity: 'warning', target: 'audio',
@@ -5196,6 +5229,7 @@ app.whenReady().then(() => {
           title: waiting ? `Waiting for ${app}` : `${app} is free again`,
           detail: waiting ? `${app} has its "${window}" window open. Nothing is pressed in it; the ${doing} goes in when that window closes (within 45 s).` : `The ${doing} went ahead.`,
         })
+        controllerLog(text, false)
         broadcastToWindows('on-control-note', { text, holding: waiting ? text : null })
       },
       onVerified: (target, ok, broken) => publishServiceNotice({
@@ -5425,6 +5459,7 @@ app.whenReady().then(() => {
   console.log('🚀 AI Preacher Assistant ready')
   console.log("💡 Click 'Start' to begin voice recognition")
   console.log(`🎤 Speech: ${speechSummary()}`)
+  warmSpeech()
   if (process.env.DEEPGRAM_API_KEY) {
     console.log('☁️ Deepgram cloud speech available with the local key — optional, under Settings → Audio & speech')
   } else if (gateConfigured()) {
@@ -5460,6 +5495,7 @@ app.on('activate', () => {
 })
 
 app.on('before-quit', () => {
+  quitting = true
   // The inspector is a child PowerShell; Windows would leave it running after us.
   inspectorToStop?.stop?.()
   inspectorToStop = null

@@ -1,6 +1,13 @@
 @import "tailwindcss";
 @import "./ui/fonts.css";
 @import "./ui/projectionFonts.css";
+@import "@fontsource-variable/inter/index.css";
+/* shadcn/ui (components.json): its animations, its base sheet, and the dark
+   variant. The Studio screen carries the `dark` class, so components inside
+   it take the dark palette below, which is the Studio's own. */
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+@custom-variant dark (&:is(.dark *));
 
 /*
  * Design tokens — the entire palette.
@@ -18,7 +25,7 @@
   /* The projector canvas — always black, like the room it lights. */
   --color-canvas: #0a0a0a;
 
-  --font-ui: 'Geist', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-ui: 'App Helvetica', 'Helvetica Neue', Helvetica, Arial, sans-serif;
   --font-sans: var(--font-ui);
   --font-heading: var(--font-ui);
   --font-mono: 'Geist Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace;
@@ -45,6 +52,45 @@
 :root {
   --font-scripture-weight: 600;
   --tri-font: var(--font-ui);
+
+  /* shadcn/ui's palette, on the app's own paper and ink (the generated
+     neutral greys stay for the quiet surfaces). */
+  --background: var(--color-paper);
+  --foreground: var(--color-ink);
+  --card: var(--color-surface);
+  --card-foreground: var(--color-ink);
+  --popover: var(--color-surface);
+  --popover-foreground: var(--color-ink);
+  /* "primary" and "muted" wear a prefix: the Studio sheet has tokens of those
+     names on the same element, and the later sheet would win. */
+  --sh-primary: var(--color-accent);
+  --sh-primary-foreground: var(--color-paper);
+  --secondary: oklch(0.97 0 0);
+  --secondary-foreground: oklch(0.205 0 0);
+  --sh-muted: oklch(0.97 0 0);
+  --sh-muted-foreground: oklch(0.556 0 0);
+  --accent: oklch(0.97 0 0);
+  --accent-foreground: oklch(0.205 0 0);
+  --destructive: oklch(0.577 0.245 27.325);
+  --border: var(--color-hairline);
+  --input: var(--color-hairline);
+  --ring: oklch(0.708 0 0);
+  --chart-1: oklch(0.87 0 0);
+  --chart-2: oklch(0.556 0 0);
+  --chart-3: oklch(0.439 0 0);
+  --chart-4: oklch(0.371 0 0);
+  --chart-5: oklch(0.269 0 0);
+  /* The app's corners (owner: "way less rounded", then "a bit rounded"):
+     5px, so the steps below land on 3 / 4 / 5 / 7 / 9. */
+  --radius: 0.3125rem;
+  --sidebar: var(--color-surface);
+  --sidebar-foreground: var(--color-ink);
+  --sidebar-primary: var(--color-accent);
+  --sidebar-primary-foreground: var(--color-paper);
+  --sidebar-accent: oklch(0.97 0 0);
+  --sidebar-accent-foreground: oklch(0.205 0 0);
+  --sidebar-border: var(--color-hairline);
+  --sidebar-ring: oklch(0.708 0 0);
 }
 
 @layer base {
@@ -52,6 +98,7 @@
     background-color: var(--color-paper);
     font-family: var(--font-ui);
     font-optical-sizing: auto;
+    @apply font-sans;
   }
 
   body {
@@ -60,6 +107,7 @@
     color: var(--color-ink);
     font-family: var(--font-ui);
     -webkit-font-smoothing: antialiased;
+    @apply bg-background text-foreground;
   }
 
   /* Nested text inherits its surface's face, including scripture and code. */
@@ -160,9 +208,13 @@
    */
   * {
     scrollbar-width: none;
+    @apply border-border outline-ring/50;
   }
   ::-webkit-scrollbar {
     display: none;
+  }
+  button:not(:disabled), [role="button"]:not(:disabled) {
+    cursor: pointer;
   }
 }
 
@@ -196,3 +248,88 @@
    the bar is the app's own colour. A thin strip along the top edge drags the
    window on either screen; the caption buttons sit in the top-right corner. */
 html[data-platform=win32] body::before { content: ''; position: fixed; top: 0; left: 0; right: 150px; height: 7px; z-index: 2147483000; -webkit-app-region: drag; }
+/*
+ ---break---
+ */
+@theme inline {
+  /* The interface face is the app's (ui/fonts.css), not the preset's Inter. */
+  --font-heading: var(--font-ui);
+  --font-sans: var(--font-ui);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar: var(--sidebar);
+  --color-chart-5: var(--chart-5);
+  --color-chart-4: var(--chart-4);
+  --color-chart-3: var(--chart-3);
+  --color-chart-2: var(--chart-2);
+  --color-chart-1: var(--chart-1);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--sh-muted-foreground);
+  --color-muted: var(--sh-muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--sh-primary-foreground);
+  --color-primary: var(--sh-primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --color-foreground: var(--foreground);
+  --color-background: var(--background);
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
+}
+/*
+ ---break---
+ */
+/* The dark palette is the Studio screen's own (design/studio-canvas/studio.css,
+   the .s6 tokens): its ground, band, deep and rule greys, its yellow for the
+   one primary action (Go live), its green for Ready and its red for Live. */
+.dark {
+  --background: #151819;
+  --foreground: #edeee9;
+  --card: #191d1d;
+  --card-foreground: #edeee9;
+  --popover: #111515;
+  --popover-foreground: #edeee9;
+  --sh-primary: #e4d87a;
+  --sh-primary-foreground: #15180a;
+  --secondary: #273532;
+  --secondary-foreground: #edeee9;
+  --sh-muted: #303534;
+  --sh-muted-foreground: #acb1ac;
+  --accent: #273532;
+  --accent-foreground: #edeee9;
+  --destructive: #ff886a;
+  --border: #373c3b;
+  --input: #373c3b;
+  --ring: #a8dcc0;
+  --chart-1: #a8dcc0;
+  --chart-2: #e4d87a;
+  --chart-3: #ff886a;
+  --chart-4: #acb1ac;
+  --chart-5: #8a938d;
+  --sidebar: #191d1d;
+  --sidebar-foreground: #edeee9;
+  --sidebar-primary: #e4d87a;
+  --sidebar-primary-foreground: #15180a;
+  --sidebar-accent: #273532;
+  --sidebar-accent-foreground: #edeee9;
+  --sidebar-border: #373c3b;
+  --sidebar-ring: #a8dcc0;
+}

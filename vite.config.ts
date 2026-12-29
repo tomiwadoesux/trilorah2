@@ -33,6 +33,8 @@ const external = [
 ]
 
 export default defineConfig({
+  // "@/…" is src: the shadcn/ui components are written against it.
+  resolve: { alias: { '@': resolve(__dirname, 'src') } },
   plugins: [
     guideIndex(__dirname),
     react(),

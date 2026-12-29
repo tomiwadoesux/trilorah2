@@ -1,3 +1,32 @@
+/* The interface's face is Helvetica (owner, 29 Dec 2026). Helvetica itself is
+ * Monotype's to ship, not ours, so a Mac uses its own Helvetica Neue, and
+ * everywhere else the app carries TeX Gyre Heros: the free Helvetica, drawn
+ * on the same metrics (GUST Font License, public/fonts/TEX-GYRE-HEROS-LICENSE.txt).
+ *
+ * The app asks for in-between weights (430, 520, 560) that Geist had and these
+ * do not. The ranges say which cut answers for which, so medium text does not
+ * jump to bold where there is no medium. */
+@font-face {
+  font-family: 'App Helvetica';
+  font-weight: 100 479;
+  font-display: swap;
+  src: local('Helvetica Neue'), local('HelveticaNeue'), url('./fonts/texgyreheros-regular.otf') format('opentype');
+}
+
+@font-face {
+  font-family: 'App Helvetica';
+  font-weight: 480 549;
+  font-display: swap;
+  src: local('Helvetica Neue Medium'), local('HelveticaNeue-Medium'), url('./fonts/texgyreheros-regular.otf') format('opentype');
+}
+
+@font-face {
+  font-family: 'App Helvetica';
+  font-weight: 550 1000;
+  font-display: swap;
+  src: local('Helvetica Neue Bold'), local('HelveticaNeue-Bold'), url('./fonts/texgyreheros-bold.otf') format('opentype');
+}
+
 /* Vercel Geist fonts, bundled for offline use.
  * SIL Open Font License ships in public/fonts/GEIST-LICENSE.txt. */
 

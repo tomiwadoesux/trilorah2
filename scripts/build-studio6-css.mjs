@@ -13,8 +13,9 @@
 //   - the Geist licence banner is dropped; the app already loads Geist
 import fs from 'node:fs';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 
-const root = path.resolve(new URL('..', import.meta.url).pathname);
+const root = fileURLToPath(new URL('..', import.meta.url));
 const src = path.join(root, 'design/studio-canvas');
 const out = path.join(root, 'src/design/screens/studio6/studio6.css');
 const files = ['studio.css', 'decisions.css'];

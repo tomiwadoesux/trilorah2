@@ -1,86 +1,15 @@
-import { Fragment, useLayoutEffect, useRef, type RefObject } from 'react';
+import { Fragment } from 'react';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from '@/components/ui/empty';
+import { Toggle } from '@/components/ui/toggle';
 import type { RunSegment, QueueItem } from '../run';
 import { segmentIcon } from '../run/segmentTypes';
-import { Calendar, ChevronDown, ChevronUp, Ellipsis, MagnifyingGlass, PanelLeft, Wifi } from './icons';
-import type { VerseRow } from './useVerses';
+import { Calendar, ChevronDown, ChevronUp, Ellipsis, PanelLeft, Wifi } from './icons';
+import { FOREIGN, Tip } from './ui';
+import { Verses, type VersesProps } from './Verses';
 
 export type LibraryView = 'Verses' | 'Schedule';
-
-export interface Span { book: string; chapter: number; first: number; last: number }
-
-const covers = (span: Span | null, row: VerseRow) =>
-  !!span && span.book === row.book && span.chapter === row.chapter && row.verse >= span.first && row.verse <= span.last;
-
-interface VersesProps {
-  rows: VerseRow[];
-  searching: boolean;
-  title: string;
-  query: string;
-  setQuery: (text: string) => void;
-  inputRef: RefObject<HTMLInputElement | null>;
-  versions: string[];
-  version: string;
-  setVersion: (v: string) => void;
-  cursor: number;
-  locate: { verse: number; end: number } | null;
-  live: Span | null;
-  ready: Span | null;
-  pick: (row: VerseRow, extend: boolean) => void;
-  error: string | null;
-}
-
-/*
- * The Verses library as the owner settled it (decisions log, "Library,
- * Verses"): one search line with the Bible beside it and nothing else above
- * the rows; every row carries its whole reference; a row that is up reads
- * in the live colour with the Live mark at its right; one line per verse and
- * an ellipsis, never a second line.
- */
-function Verses({ rows, searching, title, query, setQuery, inputRef, versions, version, setVersion, cursor, locate, live, ready, pick, error }: VersesProps) {
-  const list = useRef<HTMLDivElement>(null);
-  useLayoutEffect(() => {
-    const node = list.current;
-    if (!node) return;
-    const index = cursor >= 0 ? cursor : locate && !searching ? rows.findIndex((r) => r.verse === locate.verse) : -1;
-    if (index < 0) { if (!searching) node.scrollTop = 0; return; }
-    const row = node.children[index] as HTMLElement | undefined;
-    if (!row) return;
-    const offset = row.offsetTop - node.scrollTop;
-    if (index === 0) node.scrollTop = 0;
-    else if (offset < 0 || offset + row.offsetHeight > node.clientHeight) node.scrollTop = row.offsetTop - (node.clientHeight - row.offsetHeight) / 2;
-  }, [rows, cursor, locate, searching]);
-
-  return (
-    <div className="v2-verses">
-      <div className="ad-search live-find" data-search="">
-        <MagnifyingGlass />
-        <input ref={inputRef} type="text" aria-label="Find a verse" placeholder="Search a reference, range or phrase" value={query} onChange={(e) => setQuery(e.target.value)} spellCheck={false} autoComplete="off" />
-        <label className="sk-version">
-          <select aria-label="Bible version" value={version} onChange={(e) => setVersion(e.target.value)}>
-            {(versions.includes(version) ? versions : [version, ...versions]).map((v) => <option key={v} value={v}>{v}</option>)}
-          </select>
-          <ChevronDown data-icon="chevron-down" />
-        </label>
-      </div>
-      <div className="ad-rows" ref={list} role="list" aria-label={searching ? 'Results' : title}>
-        {rows.map((row, index) => {
-          const status = covers(live, row) ? 'Live' : covers(ready, row) ? 'Ready' : '';
-          return (
-            <div key={row.ref + row.version} role="listitem" className="ad-row" data-status={status} data-current={cursor === index}>
-              <button className="ad-pick" data-verse={row.ref} title={`Prepare ${row.ref} ${row.version}`} onClick={(e) => pick(row, e.shiftKey)}>
-                <span className="ad-number">{row.ref}</span>
-                <span className="ad-body"><span className="sk-row-text">{row.text}</span></span>
-                {status === 'Live' && <b className="ad-live"><i /><Wifi /><span>Live</span></b>}
-              </button>
-            </div>
-          );
-        })}
-        {!rows.length && <div className="ad-no-rows" style={{ padding: '18px 16px', color: 'var(--quiet)', fontSize: 13 }}>{error ?? (searching ? 'No verse has those words. Try fewer of them, or a reference like John 3:16.' : 'Loading…')}</div>}
-      </div>
-      <div className="v2-vfooter"><div><kbd>Shift</kbd> + click to select a range</div><div><kbd>Enter</kbd> Prepare verse</div></div>
-    </div>
-  );
-}
 
 interface ScheduleProps {
   segments: RunSegment[];
@@ -107,24 +36,30 @@ const summary = (segment: RunSegment) => {
  * the Ledger and Up next drawings yet (decisions log, "Library, Schedule"),
  * so this is the handoff's plan rows on the real run: no clock times, no
  * numbers, an icon per segment, and a row dims once everything in it has
- * been shown.
+ * been shown. The row's buttons and the heading's are shadcn's.
  */
 function Schedule({ segments, stateOf, isNow, isOpen, toggleOpen, stageItem, importProgramme, addItem }: ScheduleProps) {
   return (
     <div className="cue-manager">
-      <div className="plan-heading"><h3>Sunday service</h3><button onClick={importProgramme}>Import</button><button onClick={addItem}>Add item</button></div>
+      <div className="plan-heading">
+        <h3>Sunday service</h3>
+        <Button className={FOREIGN} variant="outline" size="xs" onClick={importProgramme}>Import</Button>
+        <Button className={FOREIGN} variant="outline" size="xs" onClick={addItem}>Add item</Button>
+      </div>
       <section className="plan-rows" aria-label="Order of service">
         {segments.map((segment) => {
           const open = isOpen(segment.key);
           const state = stateOf(segment);
           return (
             <Fragment key={segment.key}>
-              <div className="plan-row" data-state={state} title={segment.label}>
+              <div className="plan-row group" data-state={state} title={segment.label}>
                 <span className="screen plan-thumb noText"><span className="print" /></span>
                 <div><b>{segmentIcon(segment.type, 14)}{segment.label}</b><small>{summary(segment)}</small></div>
                 <em>{state === 'Live' ? <Wifi /> : state === 'Ready' ? <><i />Ready</> : null}</em>
-                <button aria-label={`More for ${segment.label}`} title="More"><Ellipsis /></button>
-                <button className="plan-fold" aria-expanded={open} aria-label={`${open ? 'Hide' : 'Show'} what is in ${segment.label}`} onClick={() => toggleOpen(segment.key)}>{open ? <ChevronUp /> : <ChevronDown />}</button>
+                <Tip label="More">
+                  <Button className={`${FOREIGN} opacity-0 group-hover:opacity-100 focus-visible:opacity-100`} variant="ghost" size="icon-xs" aria-label={`More for ${segment.label}`}><Ellipsis /></Button>
+                </Tip>
+                <Button className={FOREIGN} variant="ghost" size="icon-xs" aria-expanded={open} aria-label={`${open ? 'Hide' : 'Show'} what is in ${segment.label}`} onClick={() => toggleOpen(segment.key)}>{open ? <ChevronUp /> : <ChevronDown />}</Button>
               </div>
               {open && segment.items.length > 0 && (
                 <div className="plan-peek" aria-label={`In ${segment.label}`}>
@@ -139,7 +74,14 @@ function Schedule({ segments, stateOf, isNow, isOpen, toggleOpen, stageItem, imp
             </Fragment>
           );
         })}
-        {!segments.length && <div style={{ padding: '18px 16px', color: 'var(--quiet)', fontSize: 13 }}>No order of service yet. Import a programme or add an item.</div>}
+        {!segments.length && (
+          <Empty className={`${FOREIGN} py-10`}>
+            <EmptyHeader>
+              <EmptyTitle>No order of service yet</EmptyTitle>
+              <EmptyDescription>Import a programme or add an item.</EmptyDescription>
+            </EmptyHeader>
+          </Empty>
+        )}
       </section>
     </div>
   );
@@ -155,15 +97,24 @@ export interface LibraryProps {
   schedule: ScheduleProps;
 }
 
+/*
+ * The library header as the owner settled it (decisions log, "Library
+ * header"): Schedule is the only button, pressed in to show the schedule and
+ * pressed out to return to the verses; the collapse button at the right.
+ * Both are shadcn's now, a Toggle and a Button.
+ */
 export function Library({ view, setView, wide, toggleWide, count, verses, schedule }: LibraryProps) {
   return (
     <section className="library">
       <header className="panel-head">
-        <button data-open="Schedule" className={'plain' + (view === 'Schedule' ? ' current' : '')} aria-pressed={view === 'Schedule'} onClick={() => setView(view === 'Schedule' ? 'Verses' : 'Schedule')}>
-          <span className="glyph"><Calendar /></span>Schedule <span className="count">{count}</span>
-        </button>
-        <i className="sep" />
-        <button id="hideLib" className="plain" title={wide ? 'Show the library' : 'Collapse library'} aria-label={wide ? 'Show the library' : 'Collapse library'} onClick={toggleWide}><PanelLeft /></button>
+        {!wide && (
+          <Toggle className={`${FOREIGN} mr-auto gap-1.5`} variant="outline" size="sm" pressed={view === 'Schedule'} onPressedChange={() => setView(view === 'Schedule' ? 'Verses' : 'Schedule')} data-open="Schedule" aria-label="Schedule">
+            <Calendar />Schedule<Badge variant="secondary" className="ml-0.5 tabular-nums">{count}</Badge>
+          </Toggle>
+        )}
+        <Tip label={wide ? 'Show the library' : 'Collapse library'}>
+          <Button className={`${FOREIGN} ${wide ? 'rotate-180' : ''}`} variant="ghost" size="icon-sm" id="hideLib" aria-label={wide ? 'Show the library' : 'Collapse library'} onClick={toggleWide}><PanelLeft /></Button>
+        </Tip>
       </header>
       <div className="viewbox">
         <section className="view" data-view={view === 'Schedule' ? 'Schedule' : 'Live'}>

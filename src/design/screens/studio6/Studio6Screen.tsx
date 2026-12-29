@@ -6,7 +6,9 @@ import { useOutputsStatus, AUTOMATIC, NO_SCREEN, saveDisplay } from '../dashboar
 import { useMobileRemote } from '../useMobileRemote';
 import { bookIdFromName } from '../../../lib/books';
 import { Toolbar, type Destination } from './Toolbar';
-import { Library, type LibraryView, type Span } from './Library';
+import { Library, type LibraryView } from './Library';
+import type { Span } from './Verses';
+import { sameChapter } from '../../../lib/chapterList';
 import { LiveOutput } from './LiveOutput';
 import { Dock, type Found } from './Dock';
 import { Shortcuts } from './Shortcuts';
@@ -16,6 +18,12 @@ import { useMic } from './useMic';
 import { useWallTheme } from './useWallTheme';
 import { itemReference, queueItemToLive, splitReference, verseItem } from './items';
 import paperGrain from './field-paper.png';
+import { toast } from 'sonner';
+import { Toaster } from '@/components/ui/sonner';
+import { TooltipProvider } from '@/components/ui/tooltip';
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { ScrollArea } from '@/components/ui/scroll-area';
+import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from '@/components/ui/empty';
 import './studio6.css';
 import './app.css';
 
@@ -78,8 +86,11 @@ function Screen() {
 
   const verses = useVerses(version);
   const inputRef = useRef<HTMLInputElement>(null);
-  const [cursor, setCursor] = useState(-1);
-  useEffect(() => { setCursor(-1); }, [verses.list]);
+  /* The highlighted row is kept by its reference: its index moves whenever a
+     chapter joins the list above it. */
+  const [cursor, setCursor] = useState<string | null>(null);
+  const cursorIndex = useMemo(() => (cursor ? verses.list.findIndex((r) => r.ref === cursor) : -1), [cursor, verses.list]);
+  useEffect(() => { setCursor(null); }, [verses.place, verses.found]);
 
   const [view, setView] = useState<LibraryView>('Verses');
   const [wide, setWide] = useState(false);
@@ -87,14 +98,14 @@ function Screen() {
   const [fit, setFit] = useState(false);
   const [keys, setKeys] = useState(false);
   const [pinnedPeek, setPinnedPeek] = useState(false);
-  const [notice, setNotice] = useState<string | null>(null);
   const [found, setFound] = useState<Found[] | null>(null);
-  const noticeTimer = useRef<number | undefined>(undefined);
-  const say = useCallback((text: string) => {
-    setNotice(text);
-    window.clearTimeout(noticeTimer.current);
-    noticeTimer.current = window.setTimeout(() => setNotice(null), 2600);
-  }, []);
+  /* A passing word to the operator: a toast over the dock, never a modal. */
+  const say = useCallback((text: string) => { toast(text, { duration: 2600 }); }, []);
+  /* Microphone trouble stays up until it is over. */
+  useEffect(() => {
+    if (engine.asr === 'error' && engine.asrMessage) toast.error(engine.asrMessage, { id: 'asr', duration: Infinity });
+    else toast.dismiss('asr');
+  }, [engine.asr, engine.asrMessage]);
 
   /* ---- the wall and this window agree ------------------------------- */
   useEffect(() => engine.onEngineLive((item) => projector.reflect(item)), [engine, projector]);
@@ -131,7 +142,7 @@ function Screen() {
     if (!book || document.activeElement === inputRef.current) return;
     verses.browse(book.id, engine.bookQuestion.chapter || 1);
     window.clearTimeout(systemTyped.current?.timer);
-    const timer = window.setTimeout(() => { verses.clear(); systemTyped.current = null; }, BARE_BOOK_MS);
+    const timer = window.setTimeout(() => { verses.settle(); systemTyped.current = null; }, BARE_BOOK_MS);
     systemTyped.current = { at: Date.now(), timer };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [engine.bookQuestion]);
@@ -139,7 +150,7 @@ function Screen() {
     /* The wall was cleared: what the system typed stays a little longer. */
     if (projector.live || !systemTyped.current) return;
     window.clearTimeout(systemTyped.current.timer);
-    const timer = window.setTimeout(() => { verses.clear(); systemTyped.current = null; }, AFTER_CLEAR_MS);
+    const timer = window.setTimeout(() => { verses.settle(); systemTyped.current = null; }, AFTER_CLEAR_MS);
     systemTyped.current = { at: Date.now(), timer };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [projector.live]);
@@ -172,8 +183,8 @@ function Screen() {
   const qr = useCallback(() => { void api?.showQr?.().then((r) => { if (r && !r.success) say(r.error ?? 'The QR code could not be shown.'); }); }, [api, say]);
 
   /* ---- the Verses library --------------------------------------------- */
-  const live = spanOf(projector.live);
-  const ready = spanOf(projector.preview);
+  const live = useMemo(() => spanOf(projector.live), [projector.live]);
+  const ready = useMemo(() => spanOf(projector.preview), [projector.preview]);
   const stageRows = useCallback((rows: VerseRow[]) => {
     if (!rows.length) return;
     const r = rows[0];
@@ -182,19 +193,41 @@ function Screen() {
   const pick = useCallback((row: VerseRow, extend: boolean) => {
     if (extend && ready && ready.book === row.book && ready.chapter === row.chapter && !verses.searching) {
       const lo = Math.min(ready.first, row.verse), hi = Math.max(ready.last, row.verse);
-      return stageRows(verses.rows.filter((v) => v.verse >= lo && v.verse <= hi));
+      return stageRows(verses.list.filter((v) => sameChapter(v, row) && v.verse >= lo && v.verse <= hi));
     }
     stageRows([row]);
-  }, [ready, stageRows, verses.rows, verses.searching]);
+  }, [ready, stageRows, verses.list, verses.searching]);
+  /** Where the keys start when no row is highlighted: the verse a reference
+      named while it is in view, else the row at the top of the view. */
+  const startIndex = useCallback(() => {
+    const view = verses.inView.current?.();
+    if (!view) return 0;
+    const { named } = verses.place;
+    const at = named && !verses.searching ? verses.list.findIndex((r) => sameChapter(r, verses.place) && r.verse === named.verse) : -1;
+    return at >= view.first && at <= view.last ? at : view.first;
+  }, [verses.inView, verses.list, verses.place, verses.searching]);
+  const readyNow = useRef(projector.preview);
+  useEffect(() => { readyNow.current = projector.preview; }, [projector.preview]);
+  const { list: verseList, searching: phrase, beside, browse } = verses;
   const stepReady = useCallback((d: -1 | 1) => {
-    const rows = verses.rows;
-    if (!rows.length) return;
-    const at = ready && !verses.searching ? rows.findIndex((r) => r.book === ready.book && r.chapter === ready.chapter && r.verse === (d > 0 ? ready.last : ready.first)) : -1;
-    const next = at < 0 ? (d > 0 ? 0 : rows.length - 1) : Math.max(0, Math.min(rows.length - 1, at + d));
-    if (at >= 0 && next === at) return;
-    stageRows([rows[next]]);
-    setCursor(next);
-  }, [ready, stageRows, verses.rows, verses.searching]);
+    const book = ready ? bookIdFromName(ready.book) : null;
+    if (!ready || !book) {
+      const row = verseList[startIndex()];
+      if (row) { stageRows([row]); setCursor(row.ref); }
+      return;
+    }
+    const from = { bookId: book.id, chapter: ready.chapter, verse: d > 0 ? ready.last : ready.first };
+    const at = phrase ? -1 : verseList.findIndex((r) => sameChapter(r, from) && r.verse === from.verse);
+    const next = at < 0 ? undefined : verseList[at + d];
+    if (next) { stageRows([next]); setCursor(next.ref); return; }
+    /* Past what the list holds: fetch the verse, unless Ready changes first. */
+    const before = projector.preview;
+    void beside(from, d).then((row) => {
+      if (!row || readyNow.current !== before) return;
+      stageRows([row]);
+      if (!phrase) browse(row.bookId, row.chapter, { verse: row.verse });
+    });
+  }, [beside, browse, phrase, projector.preview, ready, stageRows, startIndex, verseList]);
   const showInVerses = useCallback(() => {
     const span = live ?? ready;
     const book = span ? bookIdFromName(span.book) : null;
@@ -283,17 +316,25 @@ function Screen() {
   const highlight = useCallback((d: -1 | 1) => {
     const n = verses.list.length;
     if (!n) return;
-    setCursor((c) => (c < 0 ? (d > 0 ? 0 : n - 1) : Math.max(0, Math.min(n - 1, c + d))));
-  }, [verses.list.length]);
+    if (cursorIndex < 0) return setCursor(verses.list[verses.searching ? (d > 0 ? 0 : n - 1) : startIndex()].ref);
+    if (d < 0 && cursorIndex === 0 && !verses.searching) verses.extend(-1);
+    setCursor(verses.list[Math.max(0, Math.min(n - 1, cursorIndex + d))].ref);
+  }, [cursorIndex, startIndex, verses]);
   const select = useCallback(() => {
-    const row = verses.list[cursor] ?? (verses.locate ? verses.rows.find((r) => r.verse === verses.locate!.verse) : undefined) ?? verses.list[0];
-    if (!row) return;
-    if (verses.locate && !verses.searching && cursor < 0) {
-      const inSpan = verses.rows.filter((r) => r.verse >= verses.locate!.verse && r.verse <= verses.locate!.end);
-      if (inSpan.length) return stageRows(inSpan);
+    const { list, place } = verses;
+    if (cursorIndex >= 0) return stageRows([list[cursorIndex]]);
+    if (verses.searching) return stageRows(list.slice(0, 1));
+    const here = list.filter((r) => sameChapter(r, place));
+    /* What the search says wins; with nothing typed, what is in view does. */
+    const start = list[startIndex()];
+    const { named } = place;
+    if (named && (verses.query || (start && sameChapter(start, place) && start.verse === named.verse))) {
+      const span = here.filter((r) => r.verse >= named.verse && r.verse <= named.end);
+      if (span.length) return stageRows(span);
     }
-    stageRows([row]);
-  }, [cursor, stageRows, verses]);
+    const row = (verses.query ? here[0] : undefined) ?? start;
+    if (row) stageRows([row]);
+  }, [cursorIndex, stageRows, startIndex, verses]);
   const { holding, armed } = useOperatorKeys({
     overlay: keys || transcript,
     searching: false,
@@ -336,16 +377,17 @@ function Screen() {
        its first compound on a DESCENDANT of the scope root — the root itself
        only answers to ":scope". So the tokens sit on the outer, the state
        classes on the inner, and every rule from the canvas matches. */
-    <div className="s6" data-tone="Dark" data-controls="classic" data-platform={platform} style={style}>
+    <div className="s6 dark" data-tone="Dark" data-controls="classic" data-platform={platform} style={style}>
+    <TooltipProvider delayDuration={350}>
     <div className="s6-root live2" data-tone="Dark" data-controls="classic">
       <div id="app">
         <div className={'work whole' + (wide ? ' wide' : '')}>
-          <Toolbar current="Live" open={openDestination} shortcuts={() => setKeys(true)} console={openConsole} />
           <Library
             view={view} setView={setView} wide={wide} toggleWide={() => setWide((w) => !w)} count={count}
-            verses={{ rows: verses.list, searching: verses.searching, title: verses.title, query: verses.query, setQuery: (t) => { systemTyped.current = null; verses.setQuery(t); }, inputRef, versions, version, setVersion, cursor, locate: verses.locate, live, ready, pick, error: verses.error }}
+            verses={{ pages: verses.pages, place: verses.place, searching: verses.searching, query: verses.query, setQuery: (t) => { window.clearTimeout(systemTyped.current?.timer); systemTyped.current = null; verses.setQuery(t); }, inputRef, versions, version, setVersion, cursor, cursorIndex, live, ready, pick, extend: verses.extend, inView: verses.inView, stand: verses.stand, error: verses.error, ending: verses.ending }}
             schedule={{ segments: run.segments, stateOf, isNow: (q) => matches(q, projector.live), isOpen: run.isOpen, toggleOpen: run.toggleOpen, stageItem, importProgramme: () => say('Importing a programme comes with the Schedule view.'), addItem: () => run.loadSundayTemplate() }}
           />
+          <Toolbar current="Live" open={openDestination} shortcuts={() => setKeys(true)} console={openConsole} />
           <LiveOutput
             theme={theme} live={projector.live} slide={projector.slide} screen={projector.screen} ready={projector.preview}
             peek={holding || pinnedPeek} outputs={outputs} chooseDisplay={chooseDisplay} openProjector={engine.openProjector}
@@ -359,25 +401,33 @@ function Screen() {
             proposals={engine.proposals} found={found} prepare={prepare} findReference={findReference} findSong={findSong} history={() => setTranscript(true)}
           />
         </div>
-        {notice && <div className="s6-notice" role="status">{notice}</div>}
-        {engine.asr === 'error' && engine.asrMessage && <div className="s6-notice" role="alert" style={{ bottom: 190 }}>{engine.asrMessage}</div>}
       </div>
-      {keys && <Shortcuts close={() => setKeys(false)} />}
-      {transcript && <TranscriptDialog lines={engine.transcript} close={() => setTranscript(false)} />}
+      <Toaster position="bottom-center" offset={{ bottom: 196 }} />
+      <Shortcuts open={keys} close={() => setKeys(false)} />
+      <TranscriptDialog open={transcript} lines={engine.transcript} close={() => setTranscript(false)} />
     </div>
+    </TooltipProvider>
     </div>
   );
 }
 
-function TranscriptDialog({ lines, close }: { lines: string[]; close: () => void }) {
-  const ref = useRef<HTMLDialogElement>(null);
-  useEffect(() => { const d = ref.current!; d.showModal(); return () => d.close(); }, []);
+/** Everything heard this service, newest at the bottom (shadcn Dialog + ScrollArea). */
+function TranscriptDialog({ open, lines, close }: { open: boolean; lines: string[]; close: () => void }) {
   return (
-    <dialog ref={ref} className="keys" aria-label="Everything heard" onCancel={(e) => { e.preventDefault(); close(); }} onClick={(e) => { if (e.target === e.currentTarget) close(); }}>
-      <div>
-        <header><h2>Everything heard</h2><button className="plain" onClick={close} aria-label="Close">×</button></header>
-        {lines.length ? <div style={{ maxHeight: '60vh', overflow: 'auto', fontSize: 13, lineHeight: 1.5, color: 'var(--ink)' }}>{lines.slice(-200).map((l, i) => <p key={i} style={{ margin: '0 0 6px' }}>{l}</p>)}</div> : <p>Nothing heard yet.</p>}
-      </div>
-    </dialog>
+    <Dialog open={open} onOpenChange={(o) => { if (!o) close(); }}>
+      <DialogContent className="dark sm:max-w-xl">
+        <DialogHeader>
+          <DialogTitle>Everything heard</DialogTitle>
+          <DialogDescription>The last {Math.min(lines.length, 200)} lines the microphone heard.</DialogDescription>
+        </DialogHeader>
+        {lines.length ? (
+          <ScrollArea className="max-h-[60vh] pr-3">
+            <div className="space-y-1.5 text-sm leading-relaxed">{lines.slice(-200).map((l, i) => <p key={i}>{l}</p>)}</div>
+          </ScrollArea>
+        ) : (
+          <Empty className="py-8"><EmptyHeader><EmptyTitle>Nothing heard yet</EmptyTitle><EmptyDescription>Press play in the Listening card to listen to the room.</EmptyDescription></EmptyHeader></Empty>
+        )}
+      </DialogContent>
+    </Dialog>
   );
 }

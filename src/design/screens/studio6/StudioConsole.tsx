@@ -471,6 +471,13 @@ function Console(p: Props) {
             </button>
           </div>
         </header>
+        {/* What the microphone is hearing, the newest words kept in view (owner, 29 Dec
+            2026: "in the console, it doesn't show the transcript of what is being said"). */}
+        {(listening || p.transcript) && (
+          <p className="sc-heard" aria-live="polite" title={p.transcript || undefined}>
+            <span>{p.transcript ? speechNodes(p.transcript) : 'Listening for the preacher…'}</span>
+          </p>
+        )}
         <div className="sc-strip">
           <button
             type="button"
@@ -530,9 +537,7 @@ function Console(p: Props) {
               ? 'Console disconnected'
               : notice
                 ? speechNodes(notice)
-                : p.heard
-                  ? speechNodes(p.heard)
-                  : snap?.asrStatus ?? ''}
+                : snap?.asrStatus ?? ''}
           </span>
           <button type="button" className="plain sc-x" aria-label="Close console" onClick={() => window.close()}>
             <X />

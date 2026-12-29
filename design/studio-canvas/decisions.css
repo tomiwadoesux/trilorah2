@@ -313,6 +313,131 @@ button,select,kbd,.dest,.dest.current:before,[data-controls=classic] .dest.curre
 .live2 .stage-art>i:nth-child(1){filter:brightness(.62) saturate(1.05)}
 .live2 .stage-art>i:nth-child(2),.live2 .stage-art>i:nth-child(3),.live2 .halo{display:none}
 
+/* ---- Live screen 2, sixth pass (owner, 29 Dec 2026, on a call) ----------------
+   "Is there a way we can make the background of the live output blurry? Like
+   the whole background of it." So the one enlarged copy behind the box is
+   blurred evenly, edge to edge (not the progressive blur of the second pass),
+   and reaches past the panel's edges so the blur has no soft border. The box
+   stays crisp. The amount is Claude's pick, open. */
+.live2 .stage-art>i:nth-child(1){inset:-36px;filter:blur(22px) brightness(.58) saturate(1.1)}
+
 /* The console's name is written out beside its glyph, so a new operator
    can find it (owner, 28 Dec 2026: "I should see console written"). */
 .utility.named{width:auto;display:inline-flex;align-items:center;gap:6px;padding:0 3px}
+
+/* ---- The bar under the library (owner, 29 Dec 2026, on a call) ----------------
+   "At the top, the live, music and all those icons, that should actually come
+   down, below the scripture but above the ready live screen."
+   The library starts at the top of the window; the bar sits between it and the
+   dock, as tall as the control bar beside it so their lines meet (Claude's
+   pick, open). */
+.live2 .work.whole{grid-template-rows:minmax(0,1fr) 62px 176px}
+.live2 .work.whole>.library{grid-row:1}
+.live2 .work.whole>.toolbar{grid-row:2;border-top:1px solid var(--rule);border-bottom:0}
+/* ---- The live controls leave the bar (owner, 29 Dec 2026, on a call) ----------
+   "Find a new home for these guys. I want the bottom bar to be empty on that
+   side." Then: "Blackout, Clear text and QR code should be at the top right of
+   the empty part of the screen, like how the floating bubbles were. The
+   Nothing live, left and right buttons should be at the bottom right of the
+   empty space there, floating." The bar under the picture is gone and the
+   picture runs down to the dock. The cuts float at the top right, on the
+   title's line; Previous · what is live · Next · Undo float at the bottom
+   right, on the pickers' line. Undo joins the steps as an icon alone
+   (Claude's pick, open). */
+.live2 .broadcast{grid-template-rows:minmax(0,1fr)}
+.live2 .monitor .sk-deck{border:0;padding:0;gap:6px}
+/* the cuts: icons alone, on the title's line (the buttons themselves are shadcn's, out of this sheet's reach) */
+.live2 .out-cuts{position:absolute;top:10px;right:14px;z-index:3;margin:0}
+/* the bottom line is three columns, the outer two equal, so the pickers stay centred and the steps take the right one */
+.live2 .out-bottom{position:absolute;inset:auto 14px 16px;z-index:2;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:8px 12px}
+.live2 .out-bottom .out-pickers{position:static;inset:auto;grid-column:2;gap:8px}
+.live2 .out-steps{justify-self:end;min-width:0;max-width:100%}
+/* a narrow picture (the library wide, or a small window): the steps take a line of their own under the pickers, still at the right */
+@container (max-width:900px){
+ .live2 .out-bottom{grid-template-columns:minmax(0,1fr)}
+ .live2 .out-bottom .out-pickers{grid-column:1;justify-self:center}
+ /* and the lamp and its words leave the centre for the left, clear of the cuts at the right */
+ .live2 .out-top{justify-content:flex-start;padding-left:18px}
+}
+/* On Windows the caption buttons sit over the top right corner (electron/main.ts titleBarOverlay); the cuts stand to their left. */
+.s6[data-platform=win32] .live2 .out-cuts{right:calc(100vw - env(titlebar-area-width,100vw) + 14px)}
+/* the lamp and "Live output" keep to the line at the top left, now the library's header */
+.live2 .out-top{height:50px}
+/* the control bar is now right beside it, so the icons must end inside their own column */
+.live2 .toolbar{gap:12px;padding-right:12px}
+.live2 nav .dest:not(.current){padding:0 9px}
+.live2 .utilities{gap:4px}
+/* "The bottom icons should be spread wider" (owner, same day, after seeing them):
+   the two groups share the column's spare width, seven parts to three, and
+   each spreads its icons across what it gets. At the narrowest the column
+   allows, there is no spare width and they sit as close as above. */
+.live2 .toolbar nav{flex:7 1 0;min-width:max-content;justify-content:space-between}
+.live2 .utilities{flex:3 1 0;min-width:max-content;justify-content:space-between}
+/* "The bottom panel looks too small": the dock grows from 145 to 176px (Claude's
+   measure of "a bit higher", open). */
+/* library collapsed: its column is too narrow for the bar, so the bar keeps its place and takes the full width */
+.live2 .work.whole.wide>.toolbar{grid-column:1/-1;border-right:0;gap:18px}
+.live2 .work.whole.wide>.toolbar :is(nav,.utilities){flex:none}
+.live2 .work.whole.wide>.broadcast{grid-row:1}
+/* the same in a window too narrow for the bar to fit the library's 38% */
+@media(max-width:1349px){
+ .live2 .work.whole>.toolbar{grid-column:1/-1;border-right:0;gap:18px}
+ .live2 .work.whole>.toolbar :is(nav,.utilities){flex:none}
+ .live2 .work.whole>.broadcast{grid-row:1}
+}
+
+/* ---- The verse list, closer and running on (owner, 29 Dec 2026, on a call) ----
+   "The parts where the scriptures are, it looks too spacious." A one-line row
+   goes from 48 to 39px (33 at first: "kind of too tight, increase it just a
+   little bit"), the words from 16 to 15px, and the space round the list
+   closes up (the sizes are Claude's pick, open).
+   Then: "It should show the full verse, except if it's past three lines." So a
+   verse wraps, and only a fourth line is cut, with an ellipsis. This replaces
+   the one-line row of 24 Dec. */
+/* "Remove the scroll bar … by the right of it." The list still scrolls. */
+.live2 .ad-rows{scrollbar-width:none}
+/* "The horizontal lines after each verse should be as wide as the left panel."
+   The list steps out of the panel's 21px margins and the rows take them back
+   as padding, so the words stay put and only the lines reach the edges. */
+.live2 .ad-rows{margin:0 -21px;overflow-x:hidden}
+.live2 .ad-page .ad-row{padding-left:21px;padding-right:35px}
+.live2 .ad-page{flex:none}
+.live2 .ad-page .ad-row{height:auto;align-items:stretch}
+.live2 .ad-page .ad-row:last-child{border-bottom:1px solid var(--line)}
+.live2 .ad-pick{font-size:15px;line-height:20px;gap:8px;height:auto;padding:9px 10px 9px 0;align-items:flex-start}
+.live2 .ad-body{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;white-space:normal;text-wrap:pretty}
+.live2 .ad-live{align-self:flex-start;height:20px;align-items:center}
+.live2 .viewbox{padding-top:12px}
+.live2 .v2-verses{gap:8px}
+/* ---- The lines lag (owner, 29 Dec 2026, on a call) ----------------------------
+   "As the texts are scrolling down, the horizontal lines are scrolling up … with
+   mathematics that makes the line go back to where it is meant to be." The line
+   under each verse is its own element and moves with one number the list sets
+   while it scrolls (Verses.tsx, useRuleDrift): it trails the words by a third
+   of the distance scrolled, never more than 28px, and settles back under its
+   verse within half a second of the scrolling stopping. The words never move. */
+.live2 .ad-page .ad-row,.live2 .ad-page .ad-row:last-child{border-bottom:0}
+.live2 .ad-rule{position:absolute;left:0;right:0;bottom:0;height:1px;background:var(--line);transform:translateY(var(--rule-drift,0px));pointer-events:none}
+@media(prefers-reduced-motion:reduce){.live2 .ad-rule{transform:none}}
+
+/* "Put the Bible verse search at the bottom instead of at the top" (owner, 29 Dec
+   2026): the search bar sits under the list, the key hints under it. The list
+   starts at the top of the panel, so it keeps the panel's top margin itself. */
+.live2 .v2-vfooter{height:38px;margin-top:0}
+.live2 .ad-rows{margin-top:-12px}
+/* the other rows step back only in the chapter that is live, not in the ones that follow it */
+.live2 .ad-rows .ad-page:not(:has(.ad-row[data-status=Live])) .ad-row .ad-body{color:inherit}
+/* "The small fonts should actually be Inter." Everything that was Geist Mono on
+   this screen: the keys, the counts, the display's size, the ratio. */
+.live2{--mono:"Inter Variable",Geist,sans-serif;--ref:"Bitter Variable",Georgia,serif}
+.live2 :is(kbd,.count,.counter,#display span,#ratio,#audio span,.ad-number){font-variant-numeric:tabular-nums}
+/* Then, of the references: "instead of it being Inter, it should be … a serif
+   font." Bitter ships with the app already (Claude's pick of serif, open). */
+.live2 .ad-number{font:480 12.5px/20px var(--ref);padding:0 7px;display:inline-grid}
+.live2 .ad-number::after{content:attr(data-widest);height:0;overflow:hidden;visibility:hidden}
+
+/* ---- Helvetica for the app (owner, 29 Dec 2026, on a call) --------------------
+   Of the verse words, which were Geist: "I do not like this font. … Use
+   Helvetica for the app." The references stay in the serif ("very pretty") and
+   the small labels in Inter. The face itself is set up in src/ui/fonts.css. */
+.s6{--font:"App Helvetica","Helvetica Neue",Helvetica,Arial,sans-serif}

@@ -151,7 +151,7 @@ function oneShot(binary: string, timeoutMs: number): Inspector {
  * stops answering within the budget is killed and started again for the next
  * call, and the call it failed gets a plain error — never a hang.
  */
-function served(binary: string, timeoutMs: number): Inspector & { stop(): void } {
+function served(binary: string, timeoutMs: number, log?: (line: string) => void): Inspector & { stop(): void } {
   type Pending = { id: number; resolve: (r: InspectResult) => void; args: string[]; background: boolean }
   let child: ChildProcess | null = null
   let ready: Promise<boolean> | null = null
@@ -165,6 +165,7 @@ function served(binary: string, timeoutMs: number): Inspector & { stop(): void }
   const failAll = (why: string) => {
     if (timer) { clearTimeout(timer); timer = null }
     const all = [...(inflight ? [inflight] : []), ...queue]
+    if (all.length) log?.(`inspector: ${why}; ${all.length} request(s) dropped (${all.map((p) => p.args.slice(0, 2).join(' ')).join(', ')})`)
     inflight = null; queue.length = 0; waiting.clear()
     for (const p of all) p.resolve({ ok: false, error: why })
   }
@@ -238,10 +239,11 @@ function served(binary: string, timeoutMs: number): Inspector & { stop(): void }
       // with how much of it was the inspector's own work, the rest being its turn in the queue.
       const ms = Date.now() - started
       const inside = serverMs.get(p.id); serverMs.delete(p.id)
-      if (ms > 4000) {
-        const where = inside ? Object.entries(inside.trace).map(([k, v]) => `${k} ${v}`).join(', ') : ''
-        console.warn(`🐢 inspector ${args.slice(0, 4).join(' ')} took ${(ms / 1000).toFixed(1)} s${inside ? ` (${(inside.ms / 1000).toFixed(1)} s of it working: ${where})` : ''}`)
-      }
+      const where = inside ? Object.entries(inside.trace).map(([k, v]) => `${k} ${v}`).join(', ') : ''
+      const line = `inspector ${args.slice(0, 4).join(' ')} took ${(ms / 1000).toFixed(1)} s${inside ? ` (${(inside.ms / 1000).toFixed(1)} s of it working: ${where})` : ''}${result.ok ? '' : ` — ${result.error ?? 'failed'}`}`
+      // Every call to the file, so a slow Sunday can be read back; the slow ones to the console too.
+      log?.(line)
+      if (ms > 4000) console.warn(`🐢 ${line}`)
       return result
     },
     stop() {
@@ -258,7 +260,7 @@ function served(binary: string, timeoutMs: number): Inspector & { stop(): void }
  * The real inspector. On Windows it is a server kept alive for the session
  * (see `served`); the macOS binary runs once per call.
  */
-export function spawnInspector(binary: string, timeoutMs = 15_000): Inspector & { stop?: () => void } {
-  if (binary.toLowerCase().endsWith('.ps1')) return served(binary, timeoutMs)
+export function spawnInspector(binary: string, timeoutMs = 15_000, log?: (line: string) => void): Inspector & { stop?: () => void } {
+  if (binary.toLowerCase().endsWith('.ps1')) return served(binary, timeoutMs, log)
   return oneShot(binary, timeoutMs)
 }

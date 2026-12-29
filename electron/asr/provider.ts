@@ -17,6 +17,8 @@ export interface ASRProvider {
   catchingUp?: () => boolean
   /** Replace temporary reading vocabulary. An empty list restores the service hints. */
   setReadingHints?: (terms: string[]) => void
+  /** Load the engine now, ahead of play, when it runs on this computer and is installed. */
+  warm?: () => void
   start: (
     /* `display` is the recogniser's own casing and punctuation, when it has
        any. The engine matches on lowercase; a person reading the transcript

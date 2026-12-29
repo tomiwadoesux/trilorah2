@@ -4,9 +4,15 @@ import type { LiveItem, ScreenState } from '../projector';
 import { backgroundFor } from '../../../lib/backgroundDrop';
 import { mediaSrc, useMediaLibrary } from '../mediaLibrary';
 import { AUTOMATIC, NO_SCREEN, displayChoice, displayOptions } from '../dashboard/outputs/fromEngine';
-import { ArrowCounterClockwise, ArrowsOut, ChevronDown, ChevronLeft, ChevronRight, EyeOff, Monitor, SquaresFour } from './icons';
+import { Separator } from '@/components/ui/separator';
+import { Toggle } from '@/components/ui/toggle';
+import { ArrowsOut, Monitor } from './icons';
 import { InsideOut, wantsInsideOut } from './InsideOut';
+import { LiveCuts, LiveSteps, type Armed } from './LiveControls';
 import { MicPick, Pick, Picture, type Mic } from './parts';
+import { FOREIGN, Tip } from './ui';
+
+const Rule = () => <Separator orientation="vertical" className={`${FOREIGN} self-center data-[orientation=vertical]:h-5`} />;
 
 const ASPECTS = [['16:9', '16/9'], ['16:10', '16/10'], ['4:3', '4/3']] as const;
 
@@ -33,7 +39,7 @@ export interface LiveOutputProps {
   toggleText: () => void;
   blackout: () => void;
   qr: () => void;
-  armed: 'next' | 'previous' | 'space' | null;
+  armed: Armed;
 }
 
 /*
@@ -42,7 +48,9 @@ export interface LiveOutputProps {
  * picture enlarged to fill the panel ("for now"), a hairline
  * round the box and "actual size on display" up its side; the lamp and the
  * words "Live output" at the top; the output screen, the ratio, the resize
- * button and the microphone along the bottom; the controls in a bar below.
+ * button and the microphone along the bottom. The live controls that sat in
+ * a bar below float in the picture's corners (LiveControls.tsx): the cuts at
+ * the top right, the steps at the bottom right beside the pickers.
  * The picture is drawn twice — once in the box (what the wall renders),
  * once behind it, enlarged — nothing is generated on the spot.
  *
@@ -64,7 +72,6 @@ export function LiveOutput(p: LiveOutputProps) {
   const choice = p.outputs ? displayChoice(p.outputs, main?.id ?? 'main') : AUTOMATIC;
   const ratio = ASPECTS.find(([a]) => a === p.aspect)?.[1] ?? '16/9';
   const lit = !!p.live && p.screen === 'live';
-  const label = p.live?.reference ?? p.live?.label ?? 'Nothing live';
 
   return (
     <section className="broadcast">
@@ -84,31 +91,25 @@ export function LiveOutput(p: LiveOutputProps) {
           </div>
         )}
         <div className="out-top"><h2><i className={'led' + (lit ? ' red' : '')} /><span id="onair">Live output</span></h2></div>
-        <div className="out-pickers" aria-label="Output">
-          <Pick id="display" title="Output screen" value={choice} options={options} onChange={p.chooseDisplay}>
-            <span className="glyph"><Monitor /></span>{displayName} {size && <span>{size}</span>}<ChevronDown data-icon="chevron-down" />
-          </Pick>
-          <i className="sep" />
-          <Pick id="ratio" title="Picture ratio" value={p.aspect} options={ASPECTS.map(([a]) => ({ value: a, label: a }))} onChange={p.setAspect}>{p.aspect} <ChevronDown data-icon="chevron-down" /></Pick>
-          <button id="fit" title="Double-click to go live" aria-label="Fit picture" aria-pressed={p.fit} onClick={p.toggleFit}><ArrowsOut data-icon="fit" /></button>
-          <i className="sep" />
-          <MicPick id="audio" mic={p.mic} />
+        <LiveCuts screen={p.screen} toggleText={p.toggleText} blackout={p.blackout} qr={p.qr} armed={p.armed} />
+        {/* Three columns, the outer two equal, so the pickers stay centred whatever the steps beside them take. */}
+        <div className="out-bottom">
+          <span />
+          <div className="out-pickers" aria-label="Output">
+            <Pick id="display" title="Output screen" value={choice} options={options} onChange={p.chooseDisplay}>
+              <span className="glyph"><Monitor /></span><span className="font-semibold">{displayName}</span>{size && <span className="tabular-nums text-muted-foreground">{size}</span>}
+            </Pick>
+            <Rule />
+            <Pick id="ratio" title="Picture ratio" value={p.aspect} options={ASPECTS.map(([a]) => ({ value: a, label: a }))} onChange={p.setAspect}><span className="font-semibold tabular-nums">{p.aspect}</span></Pick>
+            <Tip label="Fit picture">
+              <Toggle id="fit" className={`${FOREIGN} size-8 px-0`} variant="outline" size="sm" aria-label="Fit picture" pressed={p.fit} onPressedChange={() => p.toggleFit()}><ArrowsOut data-icon="fit" /></Toggle>
+            </Tip>
+            <Rule />
+            <MicPick id="audio" mic={p.mic} />
+          </div>
+          <LiveSteps live={p.live} stepLive={p.stepLive} showInVerses={p.showInVerses} undo={p.undo} canUndo={p.canUndo} armed={p.armed} />
         </div>
       </div>
-      <section className="sk-glass sk-deck" aria-label="Live controls">
-        <div className="sk-skip">
-          <button aria-label="Previous live verse" title="Previous Live · −−" data-armed={p.armed === 'previous'} onClick={() => p.stepLive(-1)} disabled={!p.live || p.live.source !== 'scripture'}><ChevronLeft /></button>
-          <button title="Show in Verses" onClick={p.showInVerses} disabled={!p.live}>{label}{p.live?.version && <small>{p.live.version}</small>}</button>
-          <button aria-label="Next live verse" title="Next Live · ++" data-armed={p.armed === 'next'} onClick={() => p.stepLive(1)} disabled={!p.live || p.live.source !== 'scripture'}><ChevronRight /></button>
-        </div>
-        <span className="sk-divider" />
-        <button title="Undo last live change · Ctrl Z" className="unlive" onClick={p.undo} disabled={!p.canUndo}><ArrowCounterClockwise />Undo<kbd>Ctrl Z</kbd></button>
-        <div className="sk-cut">
-          <button aria-pressed={p.screen === 'clear'} data-armed={p.armed === 'space'} title="Clear or restore text · Space twice" onClick={p.toggleText}><EyeOff />{p.screen === 'clear' ? 'Restore text' : 'Clear text'}</button>
-          <button aria-pressed={p.screen === 'black'} onClick={p.blackout}><i />Blackout</button>
-          <button onClick={p.qr}><SquaresFour />QR code</button>
-        </div>
-      </section>
     </section>
   );
 }
