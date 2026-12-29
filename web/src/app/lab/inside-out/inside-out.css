@@ -1,0 +1,48 @@
+/* Inside-out lab: one picture, and the few controls that turn it. */
+
+.io-lab {
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 20px;
+  padding: 24px 16px;
+  background: #0e0f0f;
+  color: #e5f3f2;
+  font-family: var(--font-geist-sans, ui-sans-serif, system-ui, sans-serif);
+  font-size: 13px;
+}
+
+.io-stage { position: relative; display: block; width: 100%; aspect-ratio: 16 / 9; overflow: hidden; border-radius: 10px; background: #111; object-fit: cover; }
+.io-stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.io-stage img { position: absolute; inset: 0; margin: auto; max-width: none; object-fit: cover; }
+
+.io-controls { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 12px; }
+.io-turn { display: flex; align-items: center; gap: 10px; color: #9aa3a2; }
+.io-turn input { width: 180px; accent-color: #8fd3c0; }
+
+.io-group { display: flex; border: 1px solid rgb(229 243 242 / 0.14); border-radius: 6px; overflow: hidden; }
+.io-group > * { padding: 8px 12px; color: #9aa3a2; cursor: pointer; white-space: nowrap; }
+.io-group > * + * { border-left: 1px solid rgb(229 243 242 / 0.14); }
+.io-group > *:hover { color: #e5f3f2; }
+.io-group > [aria-pressed='true'], .io-group > [data-on] { color: #e5f3f2; background: rgb(229 243 242 / 0.1); }
+.io-group > *:focus-visible, .io-group > *:focus-within { outline: 2px solid #8fd3c0; outline-offset: -2px; }
+.io-file { position: relative; }
+.io-file input { position: absolute; inset: 0; opacity: 0; font-size: 0; cursor: pointer; }
+
+.io-problem { margin: 0; color: #e4d87a; }
+
+.io-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; width: min(100%, 1600px); }
+
+.io-examples { display: grid; gap: 12px; width: min(100%, 1600px); margin-top: 28px; }
+.io-row { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; }
+.io-row .io-stage { border-radius: 6px; }
+.io-row button { cursor: pointer; }
+.io-row button:focus-visible { outline: 2px solid #8fd3c0; outline-offset: 2px; }
+.io-heads { color: #9aa3a2; }
+
+@media (max-width: 760px) {
+  .io-pair { grid-template-columns: 1fr; }
+  .io-examples { overflow-x: auto; }
+  .io-row { width: 900px; }
+}
