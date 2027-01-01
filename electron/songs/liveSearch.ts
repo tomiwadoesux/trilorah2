@@ -25,15 +25,25 @@ export function searchSongsLive(
     scheduledSongs(library.map((s) => ({ id: s.id, title: s.title })), segments)
       .flatMap((entry) => (entry.song ? [entry.song.id] : []))
   )
-  return matchSongs(heard, library, ASKED_BAR)
+  const slidesOf = (song: MatchableSong) => song.sections.map((s) => s.lines.join('\n')).filter((s) => s.trim())
+  const byWords = matchSongs(heard, library, ASKED_BAR)
     .map((m) => ({
       id: m.song.id,
       title: m.song.title,
       section: m.label,
       score: m.score,
       ...(onPlan.has(m.song.id) ? { scheduled: true as const } : {}),
+      slides: slidesOf(m.song),
     }))
     .sort((a, b) => (b.score + (b.scheduled ? SCHEDULE_BOOST : 0)) - (a.score + (a.scheduled ? SCHEDULE_BOOST : 0)))
+  // The operator typing a title, not the preacher singing a line: a title that contains
+  // the words is a match of its own, ahead of the lyric matches (console, 31 Dec 2026).
+  const needle = heard.trim().toLowerCase()
+  const byTitle = needle.length < 2 ? [] : library
+    .filter((song) => song.title.toLowerCase().includes(needle) && !byWords.some((m) => m.id === song.id))
+    .slice(0, 12)
+    .map((song) => ({ id: song.id, title: song.title, section: 'title', score: 1, ...(onPlan.has(song.id) ? { scheduled: true as const } : {}), slides: slidesOf(song) }))
+  return [...byTitle, ...byWords]
 }
 
 /**

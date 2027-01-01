@@ -74,7 +74,7 @@ describe('the floating monitor', () => {
     const hit = { book: 'Song title', chapter: 0, verse: 0, text: '', version: 'OpenLP' };
     const view = consoleReadout({ ...snapshot, desk, target: 'openlp', live: null, preview: hit }, 'old title');
     expect(view.cue).toEqual({ label: 'Search', name: 'Song title', version: undefined });
-    expect(view.wall.name).toBe('Unknown');
+    expect(view.wall.name).toBe('Nothing yet');
     expect(view.detail).toBe('');
     const sent = consoleReadout({ ...snapshot, desk, target: 'propresenter', preview: null }, '');
     expect(sent.wall).toEqual({ label: 'Sent', name: 'Ruth 1:4', version: 'WEB' });

@@ -81,6 +81,7 @@ export function switchableHost(opts: SwitchableOptions): ControlHost {
     // Searching is listening — the brain's. Staging the found song is the target's.
     searchSongs: (words) => own.searchSongs?.(words) ?? { heard: words ?? '', matches: [] },
     stageSong: (title) => current.stageSong?.(title) ?? { error: 'this screen cannot stage songs by command' },
+    addSong: (title, slides) => current.addSong?.(title, slides) ?? { error: currentId === OWN_TARGET ? "Trilorah's own wall has the song already — point the screen at an app to add it there" : 'this screen cannot take a new song by command' },
 
     targets: (): ControlTarget[] => {
       const seen = new Set<string>()

@@ -388,8 +388,8 @@ contextBridge.exposeInMainWorld('api', {
   },
   // A line for the console about the app the screen is pointed at: a press held while
   // that app has a dialog open, and the all-clear when it closes.
-  onControlNote: (callback: (note: { text: string; holding: string | null }) => void) => {
-    const subscription = (_event: IpcRendererEvent, note: { text: string; holding: string | null }) => callback(note)
+  onControlNote: (callback: (note: { text: string; holding: string | null; kind?: 'note' | 'err' }) => void) => {
+    const subscription = (_event: IpcRendererEvent, note: { text: string; holding: string | null; kind?: 'note' | 'err' }) => callback(note)
     ipcRenderer.on('on-control-note', subscription)
     return () => ipcRenderer.removeListener('on-control-note', subscription)
   },
@@ -448,6 +448,7 @@ contextBridge.exposeInMainWorld('api', {
   controlCommand: (command: unknown, revision?: string) => invokeObserved('control-command', command, revision),
   publishConsoleDesk: (desk: import('../shared/control/schema').ConsoleDesk | null) => ipcRenderer.send('console-desk', desk),
   fitConsole: (height: number) => ipcRenderer.send('fit-console', height),
+  resizeConsole: (width: number) => ipcRenderer.send('resize-console', width),
   // Teaching Trilorah another app (controller/): the console's guided flow.
   controllerApps: () => invokeObserved('controller-apps'),
   controllerCheck: () => invokeObserved('controller-check'),

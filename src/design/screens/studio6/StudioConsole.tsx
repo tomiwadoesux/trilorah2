@@ -1,8 +1,9 @@
-import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type PointerEvent as ReactPointerEvent, type ReactNode } from 'react';
 import type {
   ControlCommand,
   ControlResult,
   ControlSnapshot,
+  ControlSongMatch,
   ControlTarget,
 } from '../../../../shared/control/schema';
 import { scopeLabel, type ScriptureScope } from '../../../../shared/scriptureScope';
@@ -11,6 +12,8 @@ import { versionCredit } from '../../../../shared/bibleVersions';
 import { listAudioInputs } from '../../../lib/audioDevices';
 import { consoleReadout } from '../../../ui/console/readout';
 import { speechNodes } from '../../../ui/MaskedSpeech';
+import { splitLyrics } from '../../../../shared/lyricSplit';
+import type { LyricsHit } from '../../../../electron/songs/lyricsSearch';
 import { EngineProvider, useEngine } from '../engine';
 import {
   ArrowCounterClockwise,
@@ -82,6 +85,17 @@ function Console(p: Props) {
   const [inputs, setInputs] = useState<Input[] | null>(null);
   const [song, setSong] = useState('');
   const [songError, setSongError] = useState('');
+  /* Trilorah's own songs that the typed words fit: title first, then lyric lines. */
+  const [songHits, setSongHits] = useState<ControlSongMatch[]>([]);
+  const [peek, setPeek] = useState<string | null>(null);
+  const [adding, setAdding] = useState<string | null>(null);
+  /* The online directory (LRCLIB, the catalogue behind the desktop's Add song): what the typed
+     words find there, listed after Trilorah's own songs. `for` is the words the hits answer. */
+  const [online, setOnline] = useState<{ for: string; hits: LyricsHit[]; note: string }>({ for: '', hits: [], note: '' });
+  const [onlineSearching, setOnlineSearching] = useState(false);
+  /* An online song's words arrive only when asked for (a peek or an add), cut into slides. */
+  const [onlineWords, setOnlineWords] = useState<Record<number, string[] | 'loading' | 'missing'>>({});
+  const [onlinePeek, setOnlinePeek] = useState<number | null>(null);
   const search = useRef(0);
   const root = useRef<HTMLElement>(null);
 
@@ -157,6 +171,36 @@ function Console(p: Props) {
     say('in', '› ' + label);
     return run(command);
   };
+
+  /* A screen chosen is a screen chosen: the picker folds away so the keys and catches are
+     back in view (it stayed open over them at the 31 Dec 2026 rehearsal). Teaching keeps its panel. */
+  const previousTarget = useRef(target);
+  useEffect(() => {
+    if (previousTarget.current !== target && panel === 'screen' && !p.teachPanel) setPanelState(null);
+    previousTarget.current = target;
+  }, [target, panel, p.teachPanel]);
+
+  /* Dragging the right edge changes the window's width through the host: a transparent
+     frameless window has no edge of its own on Windows (owner, 31 Dec 2026: "I should be
+     able to enlarge the console left and right"). */
+  const widen = (e: ReactPointerEvent<HTMLDivElement>) => {
+    const resize = window.api?.resizeConsole;
+    if (!resize || e.button !== 0) return;
+    const startX = e.screenX;
+    const startWidth = window.outerWidth;
+    const grip = e.currentTarget;
+    grip.setPointerCapture(e.pointerId);
+    const move = (ev: PointerEvent) => resize(startWidth + (ev.screenX - startX));
+    const stop = () => {
+      grip.removeEventListener('pointermove', move);
+      grip.removeEventListener('pointerup', stop);
+      grip.removeEventListener('pointercancel', stop);
+    };
+    grip.addEventListener('pointermove', move);
+    grip.addEventListener('pointerup', stop);
+    grip.addEventListener('pointercancel', stop);
+    e.preventDefault();
+  };
   const key = (label: string, command: ControlCommand, off?: boolean, title?: string) => ({
     type: 'button' as const,
     title: title ?? label,
@@ -191,6 +235,98 @@ function Console(p: Props) {
         setSong('');
         close();
       } else setSongError(result?.error || 'Could not stage the song.');
+    });
+  }
+
+  /* As the title is typed, Trilorah's own library answers: a song found here can be added
+     to the app in one press (owner, 31 Dec 2026: "search the songs there and press add to
+     EasyWorship"). Quiet: nothing of this reaches the activity log. */
+  useEffect(() => {
+    if (panel !== 'song') return;
+    const words = song.trim();
+    if (words.length < 2) { setSongHits([]); return; }
+    let live = true;
+    const timer = setTimeout(() => {
+      void run({ kind: 'song.search', words }, { quiet: true }).then((r) => {
+        if (live) setSongHits(r?.ok && r.songs ? r.songs.matches.slice(0, 8) : []);
+      });
+    }, 220);
+    return () => { live = false; clearTimeout(timer); };
+  }, [song, panel, run]);
+
+  /* Then the online directory, a little later and a little longer (owner, 1 Jan 2027: "I want
+     Trilorah's directory of online songs"): one search of LRCLIB per pause in the typing. Every
+     hit it lists has words; "not found" there is an ordinary answer, shown as none. */
+  useEffect(() => {
+    if (panel !== 'song') return;
+    const words = song.trim();
+    if (words.length < 3) { setOnline({ for: '', hits: [], note: '' }); setOnlineSearching(false); return; }
+    const lookUp = window.api?.songs?.searchLyrics;
+    if (!lookUp) return;
+    let live = true;
+    const timer = setTimeout(() => {
+      setOnlineSearching(true);
+      void lookUp(words).then((r) => {
+        if (!live) return;
+        setOnlineSearching(false);
+        if (r?.ok) setOnline({ for: words, hits: r.hits.slice(0, 8), note: '' });
+        else setOnline({ for: words, hits: [], note: r?.reason === 'not-found' ? '' : (r?.message || 'The online directory did not answer.') });
+      }).catch(() => { if (live) { setOnlineSearching(false); setOnline({ for: words, hits: [], note: 'The online directory did not answer.' }); } });
+    }, 450);
+    return () => { live = false; clearTimeout(timer); };
+  }, [song, panel]);
+
+  /* The words of one online song, fetched once and cut into slides the way the desktop's Add
+     song cuts them (blank lines between stanzas, at most four lines a slide). */
+  async function onlineSlides(hit: LyricsHit): Promise<{ slides: string[] } | { error: string }> {
+    const kept = onlineWords[hit.id];
+    if (Array.isArray(kept)) return { slides: kept };
+    setOnlineWords((w) => ({ ...w, [hit.id]: 'loading' }));
+    const r = await window.api?.songs?.getLyrics?.(hit.id).catch(() => null);
+    const slides = r?.ok ? splitLyrics(r.lyrics).map((s) => s.lines.join('\n')).filter(Boolean) : [];
+    if (slides.length === 0) {
+      setOnlineWords((w) => ({ ...w, [hit.id]: 'missing' }));
+      return { error: r && !r.ok ? r.message : 'No words came back for ' + hit.title + '.' };
+    }
+    setOnlineWords((w) => ({ ...w, [hit.id]: slides }));
+    return { slides };
+  }
+
+  function peekOnline(hit: LyricsHit) {
+    if (onlinePeek === hit.id) return setOnlinePeek(null);
+    setOnlinePeek(hit.id);
+    void onlineSlides(hit);
+  }
+
+  function addOnline(hit: LyricsHit) {
+    if (!onApp) return;
+    const key = 'online-' + hit.id;
+    setAdding(key);
+    setSongError('');
+    void onlineSlides(hit).then((got) => {
+      if ('error' in got) { setAdding(null); setSongError(got.error); return; }
+      return dispatch('Add ' + hit.title + ' to ' + target, { kind: 'song.add', title: hit.title, slides: got.slides }).then((result) => {
+        setAdding(null);
+        if (result?.ok) {
+          say('note', hit.title + ' is being written into ' + target + ' and staged there');
+          setSong('');
+          close();
+        } else setSongError(result?.error || 'Could not add the song.');
+      });
+    });
+  }
+
+  function addSong(hit: ControlSongMatch) {
+    if (!onApp || !hit.slides?.length) return;
+    setAdding(hit.id);
+    setSongError('');
+    void dispatch('Add ' + hit.title + ' to ' + target, { kind: 'song.add', title: hit.title, slides: hit.slides }).then((result) => {
+      setAdding(null);
+      if (result?.ok) {
+        say('note', hit.title + ' is being written into ' + target + ' and staged there');
+        setSong('');
+        close();
+      } else setSongError(result?.error || 'Could not add the song.');
     });
   }
 
@@ -331,7 +467,7 @@ function Console(p: Props) {
       ) : null;
       break;
     case 'song':
-      title = 'Stage a song on ' + target;
+      title = 'Songs on ' + target;
       body = (
         <form
           className="sc-song"
@@ -341,15 +477,15 @@ function Console(p: Props) {
           }}
         >
           <input
-            aria-label="Song title to stage"
-            placeholder="Song title"
+            aria-label="Song title"
+            placeholder="Song title or a line of it"
             value={song}
             onChange={(e) => {
               setSong(e.target.value);
               setSongError('');
             }}
           />
-          <button disabled={!song.trim()} type="submit">
+          <button disabled={!song.trim()} type="submit" title={'Type the title into ' + target + "'s own song search"}>
             Stage
           </button>
           {songError && (
@@ -357,6 +493,109 @@ function Console(p: Props) {
               {songError}
             </p>
           )}
+          {songHits.length > 0 && (
+            <div className="sc-rows sc-songs" aria-label="Songs in Trilorah's library">
+              {songHits.map((hit) => (
+                <div key={hit.id} className="sc-songhit">
+                  <button
+                    type="button"
+                    className="plain"
+                    aria-expanded={peek === hit.id}
+                    title={peek === hit.id ? 'Hide the words' : 'Show the words'}
+                    onClick={() => setPeek(peek === hit.id ? null : hit.id)}
+                  >
+                    <span className="item">
+                      {hit.title}
+                      {hit.scheduled && <small> · on the plan</small>}
+                      {hit.section !== 'title' && <small> · {hit.section}</small>}
+                    </span>
+                    <small>{(hit.slides?.length ?? 0) + ' slides'}</small>
+                  </button>
+                  <button
+                    type="button"
+                    className="sc-add"
+                    disabled={!connected || adding === hit.id || !hit.slides?.length}
+                    title={'Write this song into ' + target + ' and stage it'}
+                    onClick={() => addSong(hit)}
+                  >
+                    {adding === hit.id ? 'Adding…' : 'Add to ' + target}
+                  </button>
+                  {peek === hit.id && (
+                    <div className="sc-peek">
+                      {(hit.slides ?? []).map((slide, n) => (
+                        <p key={n} className="sc-verse">{slide}</p>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              ))}
+            </div>
+          )}
+          {(() => {
+            const words = song.trim();
+            const norm = (t: string) => t.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+            const own = new Set(songHits.map((h) => norm(h.title)));
+            const hits = online.for === words ? online.hits.filter((h) => !own.has(norm(h.title))) : [];
+            const settled = online.for === words && !onlineSearching;
+            if (words.length < 3) return null;
+            return (
+              <>
+                {hits.length > 0 && (
+                  <div className="sc-rows sc-songs" aria-label="Songs in the online directory">
+                    {hits.map((hit) => {
+                      const got = onlineWords[hit.id];
+                      return (
+                        <div key={'online-' + hit.id} className="sc-songhit">
+                          <button
+                            type="button"
+                            className="plain"
+                            aria-expanded={onlinePeek === hit.id}
+                            title={onlinePeek === hit.id ? 'Hide the words' : 'Show the words'}
+                            onClick={() => peekOnline(hit)}
+                          >
+                            <span className="item">
+                              {hit.title}
+                              {hit.artist && <small> · {hit.artist}</small>}
+                            </span>
+                            <small>{Array.isArray(got) ? got.length + ' slides' : 'online'}</small>
+                          </button>
+                          <button
+                            type="button"
+                            className="sc-add"
+                            disabled={!connected || !onApp || adding === 'online-' + hit.id || got === 'missing'}
+                            title={'Fetch the words and write this song into ' + target + ', then stage it'}
+                            onClick={() => addOnline(hit)}
+                          >
+                            {adding === 'online-' + hit.id ? 'Adding…' : 'Add to ' + target}
+                          </button>
+                          {onlinePeek === hit.id && (
+                            <div className="sc-peek">
+                              {got === 'loading' || got === undefined ? (
+                                <p className="sc-quote" role="status">Fetching the words…</p>
+                              ) : got === 'missing' ? (
+                                <p className="sc-quote">No words came back for this one.</p>
+                              ) : (
+                                got.map((slide, n) => (
+                                  <p key={n} className="sc-verse">{slide}</p>
+                                ))
+                              )}
+                            </div>
+                          )}
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
+                {onlineSearching && hits.length === 0 && (
+                  <p className="sc-quote" role="status">Searching the online directory…</p>
+                )}
+                {settled && online.note && <p className="sc-quote">{online.note}</p>}
+                {settled && !online.note && hits.length === 0 && songHits.length === 0 && (
+                  <p className="sc-quote">Nothing for “{words}” in Trilorah's library or the online directory.</p>
+                )}
+              </>
+            );
+          })()}
         </form>
       );
       break;
@@ -407,6 +646,16 @@ function Console(p: Props) {
           }
         }}
       >
+        {window.api?.resizeConsole && (
+          <div
+            className="sc-widen"
+            role="separator"
+            aria-orientation="vertical"
+            aria-label="Drag to change the console's width"
+            title="Drag to change the console's width"
+            onPointerDown={widen}
+          />
+        )}
         <header className="sc-top">
           <button
             type="button"

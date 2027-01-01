@@ -46,6 +46,21 @@ function fakeHost() {
 }
 
 describe('ControlDispatcher', () => {
+  it('song.add reaches the host with the title and slides, and is refused where no host takes songs', () => {
+    const { host } = fakeHost()
+    const bare = new ControlDispatcher(host)
+    const refused = bare.execute({ kind: 'song.add', title: 'Way Maker', slides: ['You are here'] }, 'console')
+    expect(refused.ok).toBe(false)
+    const added: [string, string[]][] = []
+    const d = new ControlDispatcher({ ...host, addSong: (title, slides) => { added.push([title, slides]); return { ok: true } } })
+    expect(d.execute({ kind: 'song.add', title: 'Way Maker', slides: ['You are here', 'Way maker'] }, 'console').ok).toBe(true)
+    expect(added).toEqual([['Way Maker', ['You are here', 'Way maker']]])
+    const no = new ControlDispatcher({ ...host, addSong: () => ({ error: 'never taught' }) })
+    const r = no.execute({ kind: 'song.add', title: 'Way Maker', slides: ['x'] }, 'console')
+    expect(r.ok).toBe(false)
+    if (!r.ok) expect(r.error).toBe('never taught')
+  })
+
   it('stages a known reference and reports the staged verse', () => {
     const { host } = fakeHost()
     const d = new ControlDispatcher(host)

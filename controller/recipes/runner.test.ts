@@ -29,6 +29,38 @@ function fake(answers: Record<string, { ok: boolean; count?: number; error?: str
 }
 
 describe('recipe runner', () => {
+  it('addSong repeats its slide steps once per slide, skipping Add Slide for the first, and verify leaves it alone', async () => {
+    const taught = parseRecipe({
+      format: 1, platform: 'windows', app: { id: 'EasyWorship.exe', name: 'EasyWorship' },
+      abilities: {
+        show: [{ role: 'Pane', name: 'Go Live', action: { do: 'press' } }],
+        addSong: [
+          { role: 'Pane', class: 'TsdSpeedButton', name: 'New Song', action: { do: 'press', via: 'message' } },
+          { role: 'Pane', class: 'TsdEdit', which: 'topmost', action: { do: 'type', text: '$title', via: 'message', fast: true } },
+          { role: 'Pane', class: 'TsdSpeedButton', name: 'Add Slide', which: 'bottommost', forEachSlide: true, skipFirst: true, action: { do: 'press', via: 'message' } },
+          { role: 'Pane', class: 'TsdOutlineEdit', which: 'bottommost', forEachSlide: true, action: { do: 'type', text: '$slide', via: 'message' } },
+          { role: 'Pane', class: 'TsdButton', name: 'OK', action: { do: 'press', via: 'message' } },
+        ],
+      },
+      taught: { by: 'trilorah', at: '2026-12-31T00:00:00Z' },
+    })!
+    expect(taught.abilities.addSong).toHaveLength(5)
+    const { inspector, calls } = fake({})
+    const result = await perform(taught, 'addSong', inspector, { title: 'Way Maker', slides: ['You are here\rMoving in our midst', 'Way maker, miracle worker'] })
+    expect(result).toEqual({ ok: true, ability: 'addSong', done: 6 })
+    const typed = calls.filter((c) => c[0] === 'type').map((c) => c[c.indexOf('--text') + 1])
+    expect(typed).toEqual(['Way Maker', 'You are here\rMoving in our midst', 'Way maker, miracle worker'])
+    // The title step asked for fast typing; the slide steps did not.
+    const typing = calls.filter((c) => c[0] === 'type')
+    expect(typing[0]).toContain('--fast')
+    expect(typing[1]).not.toContain('--fast')
+    // New Song, title, slide 1, Add Slide, slide 2, OK: one Add Slide for two slides.
+    expect(calls.filter((c) => c[0] === 'press' && c.includes('name:Add Slide'))).toHaveLength(1)
+    expect(calls.map((c) => c[0])).toEqual(['press', 'type', 'type', 'press', 'type', 'press'])
+    const report = await verify(taught, inspector)
+    expect(report.checked).toBe(1)
+  })
+
   it('verify is green when every control resolves to exactly one element, and never presses', async () => {
     const { inspector, calls } = fake({})
     const report = await verify(recipe, inspector)

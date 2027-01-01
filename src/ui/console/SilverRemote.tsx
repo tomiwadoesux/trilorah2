@@ -7,6 +7,7 @@ import {
   useRef,
   useState,
   type HTMLAttributes,
+  type PointerEvent as ReactPointerEvent,
   type ReactNode,
 } from 'react';
 import {
@@ -73,6 +74,8 @@ type Props = {
   onClose: () => void;
   grip?: HTMLAttributes<HTMLDivElement>;
   fitWindow?: (height: number) => void;
+  /** Asks the window for a new width: the pop-up's own edge, since a transparent window has none to drag. */
+  resizeWindow?: (width: number) => void;
 };
 const names: Record<Page, string> = {
   idle: '',
@@ -166,6 +169,31 @@ export function SilverRemote(props: Props) {
   useLayoutEffect(() => {
     casing.current?.refresh();
   }, [listening, ash]);
+  // A screen chosen is a screen chosen: the picker folds away so the catches are back in view
+  // (it used to stay open over them, 31 Dec 2026).
+  const previousTarget = useRef(props.target);
+  useEffect(() => {
+    if (previousTarget.current !== props.target && page === 'screen') setPage('idle');
+    previousTarget.current = props.target;
+  }, [props.target, page]);
+  // Dragging the right edge changes the window's width through the host; nothing else moves.
+  const widen = (e: ReactPointerEvent<HTMLDivElement>) => {
+    if (!props.resizeWindow || e.button !== 0) return;
+    const startX = e.screenX;
+    const startWidth = window.outerWidth;
+    const target = e.currentTarget;
+    target.setPointerCapture(e.pointerId);
+    const move = (ev: PointerEvent) => props.resizeWindow?.(startWidth + (ev.screenX - startX));
+    const stop = () => {
+      target.removeEventListener('pointermove', move);
+      target.removeEventListener('pointerup', stop);
+      target.removeEventListener('pointercancel', stop);
+    };
+    target.addEventListener('pointermove', move);
+    target.addEventListener('pointerup', stop);
+    target.addEventListener('pointercancel', stop);
+    e.preventDefault();
+  };
   useLayoutEffect(() => {
     if (detail.current) detail.current.scrollTop = 0;
     casing.current?.morph();
@@ -683,6 +711,16 @@ export function SilverRemote(props: Props) {
         <span className="a11y" role="status">
           {notice}
         </span>
+        {props.resizeWindow && (
+          <div
+            className="sr-widen"
+            role="separator"
+            aria-orientation="vertical"
+            aria-label="Drag to change the console's width"
+            title="Drag to change the console's width"
+            onPointerDown={widen}
+          />
+        )}
       </section>
     </div>
   );

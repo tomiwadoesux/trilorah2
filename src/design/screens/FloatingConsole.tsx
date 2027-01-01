@@ -1,5 +1,5 @@
 import { speechNodes } from '../../ui/MaskedSpeech';
-import { useEffect, useReducer, useState, type ReactNode } from 'react';
+import { useEffect, useReducer, useRef, useState, type PointerEvent as ReactPointerEvent, type ReactNode } from 'react';
 import { watchVersionCredits } from '../../lib/versionCredits';
 import { consoleReadout } from '../../ui/console/readout';
 import type {
@@ -148,6 +148,43 @@ export default function FloatingConsole({
     say('in', '› ' + label);
     return run(command);
   };
+  // A screen chosen is a screen chosen: the picker folds away so the keys and catches are
+  // back in view (it used to stay open over them, 31 Dec 2026). Teaching keeps its panel.
+  const previousTarget = useRef(target);
+  useEffect(() => {
+    if (previousTarget.current !== target && panel === 'screen' && !teachPanel) setPanel(null);
+    previousTarget.current = target;
+  }, [target, panel, teachPanel]);
+  // Dragging the right edge changes the window's width through the host: a transparent
+  // frameless window has no edge of its own on Windows (owner, 31 Dec 2026).
+  const widen = (e: ReactPointerEvent<HTMLDivElement>) => {
+    const resize = window.api?.resizeConsole;
+    if (!resize || e.button !== 0) return;
+    const startX = e.screenX;
+    const startWidth = window.outerWidth;
+    const grip = e.currentTarget;
+    grip.setPointerCapture(e.pointerId);
+    const move = (ev: PointerEvent) => resize(startWidth + (ev.screenX - startX));
+    const stop = () => {
+      grip.removeEventListener('pointermove', move);
+      grip.removeEventListener('pointerup', stop);
+      grip.removeEventListener('pointercancel', stop);
+    };
+    grip.addEventListener('pointermove', move);
+    grip.addEventListener('pointerup', stop);
+    grip.addEventListener('pointercancel', stop);
+    e.preventDefault();
+  };
+  const widenGrip = window.api?.resizeConsole ? (
+    <div
+      className="tc-widen"
+      role="separator"
+      aria-orientation="vertical"
+      aria-label="Drag to change the console's width"
+      title="Drag to change the console's width"
+      onPointerDown={widen}
+    />
+  ) : null;
   const press = (label: string, command: ControlCommand, title?: string) => ({
     label,
     title,
@@ -319,6 +356,7 @@ export default function FloatingConsole({
               setCompact(false);
             }}
             fitWindow={window.api?.fitConsole}
+            resizeWindow={window.api?.resizeConsole}
           />
         </EngineProvider>
       </main>
@@ -327,6 +365,7 @@ export default function FloatingConsole({
 
   return (
     <main className="tc-console tc-floating">
+      {widenGrip}
       <div className="tc-stack">
         <ConsoleFace
           wall={wall}

@@ -5,6 +5,25 @@
   position: relative;
   isolation: isolate;
 }
+/* The pop-up's own right edge: a transparent window has none to drag. Shows on hover. */
+.silver-remote .sr-widen {
+  position: absolute;
+  top: 14px;
+  bottom: 14px;
+  right: -7px;
+  width: 12px;
+  border-radius: 6px;
+  cursor: ew-resize;
+  touch-action: none;
+  background: linear-gradient(#fff0, #ffffff4d 30%, #ffffff4d 70%, #fff0);
+  opacity: 0;
+  transition: opacity 0.2s;
+  z-index: 5;
+}
+.silver-remote .sr-widen:hover,
+.silver-remote .sr-widen:active {
+  opacity: 1;
+}
 .silver-remote .machine {
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);

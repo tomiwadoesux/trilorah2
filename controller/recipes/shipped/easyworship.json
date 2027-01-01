@@ -9,9 +9,14 @@
     ],
     "findSong": [
       { "role": "Pane", "class": "TsdImageButton", "name": "Songs", "label": "the Songs tab", "action": { "do": "press", "via": "message" } },
-      { "role": "Pane", "class": "TsdCustomIncEdit", "within": "TFrame_SearchLocateBar", "label": "the song search box (the first match shows in Preview as it is typed)", "action": { "do": "type", "text": "$query", "via": "message" } }
+      { "role": "Pane", "class": "TsdEdit", "within": "TFrame_SearchLocateBar", "label": "the song search box (a plain TsdEdit, unlike the scripture box; the first match shows in Preview as it is typed)", "action": { "do": "type", "text": "$query", "via": "message" } }
     ],
     "show": [
+      { "role": "Pane", "class": "TsdCustomIncEdit", "within": "TFrame_SearchLocateBar", "label": "the verse search box again, pressed so that the Scriptures pane is the one Go Live acts on (otherwise Go Live sends whatever is selected in the schedule)", "action": { "do": "press", "via": "message" } },
+      { "role": "Pane", "class": "TsdSpeedButton", "name": "Go Live", "label": "the Go Live button", "action": { "do": "press", "via": "message" } }
+    ],
+    "showSong": [
+      { "role": "Pane", "class": "TsdEdit", "within": "TFrame_SearchLocateBar", "label": "the song search box again, pressed so that the Songs pane is the one Go Live acts on (the verse box is not there while the Songs tab is up)", "action": { "do": "press", "via": "message" } },
       { "role": "Pane", "class": "TsdSpeedButton", "name": "Go Live", "label": "the Go Live button", "action": { "do": "press", "via": "message" } }
     ],
     "clear": [
@@ -25,6 +30,15 @@
     ],
     "restore": [
       { "role": "Pane", "class": "TsdSpeedButton", "name": "Go Back", "label": "the Go Back button above Live (there only after something went live from the library; it puts the previous item back)", "action": { "do": "press", "via": "message", "patience": 400 } }
+    ],
+    "addSong": [
+      { "role": "Pane", "class": "TsdSpeedButton", "name": "New Song", "label": "the New Song button under the song list (its name is its tooltip; it opens the Song Editor)", "action": { "do": "press", "via": "message" } },
+      { "action": { "do": "wait", "ms": 1200 } },
+      { "role": "Pane", "class": "TsdEdit", "within": "TForm_PresentationEditor", "which": "topmost", "label": "the Title box at the top of the Song Editor (TForm_PresentationEditor, the editor's own window: looked in directly, since a search of the whole app took 3-6 s a step)", "action": { "do": "type", "text": "$title", "via": "message", "fast": true } },
+      { "role": "Pane", "class": "TsdOutlineEdit", "within": "TForm_PresentationEditor", "label": "the words box, clicked 40,30 px in: the first slide's own words, under its label line (typing straight away went into the label, 1 Jan 2027). The click also gives the box keyboard focus, which the paste needs and a posted Down key does not give.", "action": { "do": "press", "at": "40,30", "via": "message" } },
+      { "role": "Pane", "class": "TsdOutlineEdit", "within": "TForm_PresentationEditor", "label": "the same box, given the whole song as one paste: the editor cuts it into slides at the blank lines (Ctrl+V with Control held in the app's key state; it answers no paste message)", "action": { "do": "type", "text": "$words", "via": "message", "paste": true } },
+      { "role": "Pane", "class": "TsdButton", "name": "OK", "within": "TForm_PresentationEditor", "label": "OK, which saves the song into the library and closes the editor", "action": { "do": "press", "via": "message" } },
+      { "action": { "do": "wait", "ms": 800 } }
     ]
   },
   "clearStaysOn": true,

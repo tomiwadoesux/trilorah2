@@ -124,20 +124,24 @@ const QUESTION_TITLE: Record<Ability, string> = {
   findVerse: 'How do you pull up a verse?',
   findSong: 'How do you pull up a song?',
   show: 'How do you put it on the screen?',
+  showSong: 'How do you put a song on the screen?',
   clear: 'How do you take it off?',
   next: 'Next',
   previous: 'Previous',
   restore: 'Put back what was on before',
+  addSong: 'How do you add a new song?',
 };
 
 const SKIP_WORDS: Record<Ability, string> = {
   findVerse: 'skip — verses are not searched here',
   findSong: 'skip — songs are not searched here',
   show: 'cancel',
+  showSong: 'skip — songs go on the screen the same way',
   clear: 'skip — no clear here',
   next: 'skip — no next here',
   previous: 'skip — no previous here',
   restore: 'skip — no put back here',
+  addSong: 'skip — songs are not added here',
 };
 
 /** What a recorded click gets called in the flow: "the Go Live button". */
@@ -533,7 +537,7 @@ export default function ConsoleView({ variant = 'workspace' }: { variant?: 'work
       api.onRecognitionWithdrawn?.(refresh),
       api.onVersionChanged?.(refresh),
       api.onEngineEvent?.('on-console-changed', refresh),
-      api.onControlNote?.((note) => { say('note', note.text); setHolding(note.holding); }),
+      api.onControlNote?.((note) => { say(note.kind === 'err' ? 'err' : 'note', note.text); setHolding(note.holding); }),
     ].filter(Boolean) as Array<() => void>;
     return () => { window.removeEventListener('focus', refresh); offs.forEach((off) => off()); };
     // run is stable enough for a mount effect; re-subscribing on every render would double events.

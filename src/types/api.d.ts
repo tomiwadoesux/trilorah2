@@ -756,6 +756,8 @@ interface WindowApi extends Partial<TriPackageApi> {
   controlCommand(command: import('../../shared/control/schema').ControlCommand, revision?: string): Promise<import('../../shared/control/schema').ControlResult>;
   publishConsoleDesk?(desk: import('../../shared/control/schema').ConsoleDesk | null): void;
   fitConsole?(height: number): void;
+  /** The pop-up console asks for a new width: its own grip, since a transparent window has no edge to drag. */
+  resizeConsole?(width: number): void;
   controllerApps(): Promise<{ ok: boolean; apps?: Array<{ name: string; id: string; pid: number }>; platform?: 'macos' | 'windows'; error?: string }>;
   controllerCheck(): Promise<{ ok: boolean; trusted?: boolean; note?: string }>;
   controllerWatch(pid: number, clicks: number, seconds: number): Promise<{ ok: boolean; recorded: Array<Record<string, unknown>>; error?: string; cancelled?: boolean }>;
@@ -830,7 +832,7 @@ interface WindowApi extends Partial<TriPackageApi> {
    */
   onAsrStatus?(callback: (status: ASRStatus) => void): Unsubscribe;
   /** The console's line about the target app: a press held while it has a dialog open, and the all-clear. */
-  onControlNote?(callback: (note: { text: string; holding: string | null }) => void): Unsubscribe;
+  onControlNote?(callback: (note: { text: string; holding: string | null; kind?: 'note' | 'err' }) => void): Unsubscribe;
 
   /* Outputs, alerts, keyword search — 2026-09-08 (BUILD-MAP 2.10–2.13) */
   setScreenState?(state: ScreenState): Promise<ScreenState>;

@@ -14,11 +14,12 @@
    apps                                     top-level windows: name, exe, pid
    see <app> [--all] [--pretty] [--depth N]
    find <app> <selector…>
-   press <app> <selector…> [--first] [--at left|right|top] [--action toggle|select|expand|click|message]
-   type <app> <selector…> --text "…" [--submit] [--keys] [--message]
+   press <app> <selector…> [--first] [--at left|right|top|x,y] [--action toggle|select|expand|click|message]
+   type <app> <selector…> --text "…" [--submit] [--keys] [--message] [--fast] [--paste]
    menu <app> "File>Open"
    focus <app>
    key <app> <keys>                         e.g. f5, ctrl+enter, escape
+   key <app> <selector…> <key> --message    one plain key posted to that control's own window
    watch <app> [--count N] [--seconds N]    record which element the operator clicks
 
  Selectors as on the Mac: name:<text> (Name/HelpText contains, case-insensitive),
@@ -523,6 +524,7 @@ function Wire {
   Add-Type -Name X -Namespace W -MemberDefinition @'
 [DllImport("user32.dll")] public static extern bool PostMessage(IntPtr h, uint m, IntPtr w, IntPtr l);
 [DllImport("user32.dll", EntryPoint = "SendMessageTimeoutW")] public static extern IntPtr SendMessageTimeout(IntPtr h, uint m, IntPtr w, IntPtr l, uint f, uint t, out IntPtr r);
+[DllImport("user32.dll", EntryPoint = "SendMessageTimeoutW", CharSet = CharSet.Unicode)] public static extern IntPtr SendText(IntPtr h, uint m, IntPtr w, string l, uint f, uint t, out IntPtr r);
 [DllImport("user32.dll", EntryPoint = "SendMessageTimeoutW", CharSet = CharSet.Unicode)] public static extern IntPtr GetText(IntPtr h, uint m, IntPtr w, System.Text.StringBuilder l, uint f, uint t, out IntPtr r);
 [DllImport("user32.dll")] public static extern bool GetClientRect(IntPtr h, out RECT r);
 [DllImport("user32.dll")] public static extern bool IsWindowVisible(IntPtr h);
@@ -546,7 +548,13 @@ public static System.Collections.Generic.List<string> OpenWindows(int pid, IntPt
   return found;
 }
 [DllImport("user32.dll", CharSet = CharSet.Unicode)] public static extern short VkKeyScan(char c);
+[DllImport("user32.dll")] public static extern bool GetGUIThreadInfo(uint tid, ref GUITHREADINFO g);
+[DllImport("user32.dll")] public static extern bool AttachThreadInput(uint a, uint b, bool attach);
+[DllImport("kernel32.dll")] public static extern uint GetCurrentThreadId();
+[DllImport("user32.dll")] public static extern bool GetKeyboardState(byte[] s);
+[DllImport("user32.dll")] public static extern bool SetKeyboardState(byte[] s);
 [StructLayout(LayoutKind.Sequential)] public struct RECT { public int L, T, R, B; }
+[StructLayout(LayoutKind.Sequential)] public struct GUITHREADINFO { public int cbSize; public int flags; public IntPtr hwndActive, hwndFocus, hwndCapture, hwndMenuOwner, hwndMoveSize, hwndCaret; public RECT rcCaret; }
 '@
 }
 
@@ -578,6 +586,10 @@ function MessagePress($el, $at = $null) {
   $fx = switch ($at) { 'left' { 0.25 } 'right' { 0.75 } default { 0.5 } }
   $fy = if ($at -eq 'top') { 0.04 } else { 0.5 }
   $x = [int][Math]::Floor($rc.R * $fx); $y = [int][Math]::Max(6, [Math]::Floor($rc.B * $fy))
+  # --at x,y: that point, in pixels from the control's top-left corner (EasyWorship's words
+  # box: 40,30 is the first slide's own words, under its label line; a click there is what
+  # gives the box the keyboard focus a paste needs, which a posted Down key does not).
+  if ("$at" -match '^(\d+),(\d+)$') { $x = [Math]::Min([int]$Matches[1], $rc.R - 1); $y = [Math]::Min([int]$Matches[2], $rc.B - 1) }
   $pt = [IntPtr][long](($y -shl 16) -bor ($x -band 0xFFFF))
   [void][W.X]::PostMessage($h, 0x0200, [IntPtr]::Zero, $pt)
   [void][W.X]::PostMessage($h, 0x0201, [IntPtr]1, $pt)
@@ -594,13 +606,60 @@ function MessagePress($el, $at = $null) {
 # than it parses - EasyWorship's reference box completes the book and steps from book to
 # chapter to verse as the characters arrive, and shows the passage in Preview on the key-up.
 # Returns what the box reads afterwards.
-function MessageType($el, [string]$text, $submit) {
+function MessageType($el, [string]$text, $submit, $fast = $false, $paste = $false) {
   $h = HandleOf $el
   if ($h -eq [IntPtr]::Zero) { return $null }
   Wire
+  if ($paste) { return (MessagePaste $h $text) }
   $KEYDOWN = 0x0100; $KEYUP = 0x0101; $CHAR = 0x0102; $released = 3221225473
-  Tell $h $KEYDOWN 0x24 1; Tell $h $KEYUP 0x24 $released
+  # No Home when fast: a sent key jumps ahead of whatever is still posted to the box, and
+  # the previous slide's tail would be typed at the start of its line (Way Maker's slide 5
+  # went in as "whiThat is"). Select-all is enough for the one-message route, and a box
+  # that ignores it ignores the other EM_ messages too, so nothing sent here disturbs it.
+  if (-not $fast) { Tell $h $KEYDOWN 0x24 1; Tell $h $KEYUP 0x24 $released }
   Tell $h 0x00B1 0 -1
+  # --fast, for a box with nothing to parse as it goes (the Song Editor's boxes; the
+  # reference box, which steps from book to chapter to verse on each key, keeps the sent
+  # pace). First the whole text in one message (EM_REPLACESEL over the select-all), checked
+  # by reading the box back: a real edit control, such as the Title box, takes it in a
+  # blink. Else the characters posted back to back instead of sent one by one: sent, each
+  # is followed by the app's idle round (80 ms a character in EasyWorship's editor);
+  # posted, the app takes them as fast as it can (about 25 ms each there). A posted
+  # key-down would come back through the app's own TranslateMessage as a second,
+  # lower-case character, so only the character message goes, and a line break goes as the
+  # Enter key-down and key-up (the slide box makes its break on the key-down and ignores
+  # the character). Posting returns at once, so the box's caret is then watched until it
+  # has stood still - for the step's honest timing and so the next press follows closely;
+  # the order of what reaches the box does not depend on it, since everything the fast
+  # route and the presses after it send to that window is posted, and posted messages
+  # are taken in the order they were posted.
+  if ($fast) {
+    $r = [IntPtr]::Zero
+    [void][W.X]::SendText($h, 0x00C2, [IntPtr]1, ($text -replace "`r`n", "`r" -replace "`n", "`r"), 2, 3000, [ref]$r)
+    $sb = New-Object System.Text.StringBuilder 4096
+    [void][W.X]::GetText($h, 0x000D, [IntPtr]4096, $sb, 2, 1000, [ref]$r)
+    $head = ($text -replace '\s+', ' ').Trim()
+    $head = $head.Substring(0, [Math]::Min(12, $head.Length))
+    if ($head.Length -gt 0 -and (($sb.ToString() -replace '\s+', ' ').Contains($head))) {
+      if ($submit) { PostEnter $h }
+      return $sb.ToString()
+    }
+    Tell $h 0x00B1 0 -1
+    $count = 0
+    foreach ($ch in $text.ToCharArray()) {
+      if ($ch -eq "`n") { continue }
+      if ($ch -eq "`r") {
+        [void][W.X]::PostMessage($h, $KEYDOWN, [IntPtr]0x0D, [IntPtr]1)
+        [void][W.X]::PostMessage($h, $KEYUP, [IntPtr]0x0D, [IntPtr][long]$released)
+      } else {
+        [void][W.X]::PostMessage($h, $CHAR, [IntPtr]([int][char]$ch), [IntPtr]1)
+      }
+      $count++
+    }
+    if ($submit) { PostEnter $h }
+    AwaitCaret $h $count
+    return ''
+  }
   $vk = 0
   foreach ($ch in $text.ToCharArray()) {
     $vk = [int]([W.X]::VkKeyScan($ch)) -band 0xFF
@@ -619,6 +678,84 @@ function MessageType($el, [string]$text, $submit) {
   $r = [IntPtr]::Zero
   [void][W.X]::GetText($h, 0x000D, [IntPtr]1024, $sb, 2, 1000, [ref]$r)
   return $sb.ToString()
+}
+
+# --paste: the text put on the clipboard and Ctrl+V given to the box, for a box that sorts
+# pasted words itself - EasyWorship's Song Editor cuts a paste into slides at its blank
+# lines, which typed blank lines never do, and takes a whole song in one go. The box answers
+# no paste message, only the key with Control held, so Control is held in the app's own key
+# state for the moment: this process joins the app's input queue, marks Control down there,
+# posts Ctrl+V, and lets go once the app has pumped its messages a few times over 600 ms
+# (an idle editor takes the four key messages within milliseconds; each answered empty
+# message is a pass through its queue). There is nothing to read back - a background
+# window reports no caret, and the box answers no text message - so the paste is trusted
+# once it has been taken, and Preview shows what arrived. The operator's clipboard text is
+# put back afterwards; an image or a file on it is lost. $null only when the clipboard
+# could not be written.
+function MessagePaste([IntPtr]$h, [string]$text) {
+  $old = $null; try { $old = Get-Clipboard -Raw } catch {}
+  try { Set-Clipboard -Value $text } catch { return $null }
+  $owner = [uint32]0; $tid = [W.X]::GetWindowThreadProcessId($h, [ref]$owner)
+  $me = [W.X]::GetCurrentThreadId()
+  $joined = [W.X]::AttachThreadInput($me, $tid, $true)
+  $state = New-Object byte[] 256
+  [void][W.X]::GetKeyboardState($state)
+  $state[0x11] = 0x80; $state[0xA2] = 0x80
+  [void][W.X]::SetKeyboardState($state)
+  [void][W.X]::PostMessage($h, 0x0100, [IntPtr]0x11, [IntPtr]1)
+  [void][W.X]::PostMessage($h, 0x0100, [IntPtr]0x56, [IntPtr]1)
+  [void][W.X]::PostMessage($h, 0x0101, [IntPtr]0x56, [IntPtr][long]3221225473)
+  [void][W.X]::PostMessage($h, 0x0101, [IntPtr]0x11, [IntPtr][long]3221225473)
+  $clock = [Diagnostics.Stopwatch]::StartNew()
+  $pumps = 0
+  while ($clock.ElapsedMilliseconds -lt 3000 -and ($pumps -lt 4 -or $clock.ElapsedMilliseconds -lt 600)) {
+    Start-Sleep -Milliseconds 100
+    $r = [IntPtr]::Zero
+    if ([W.X]::SendMessageTimeout($h, 0, [IntPtr]::Zero, [IntPtr]::Zero, 2, 1000, [ref]$r) -ne [IntPtr]::Zero) { $pumps++ }
+  }
+  $state[0x11] = 0; $state[0xA2] = 0
+  [void][W.X]::SetKeyboardState($state)
+  if ($joined) { [void][W.X]::AttachThreadInput($me, $tid, $false) }
+  Start-Sleep -Milliseconds 200
+  if ($old -ne $null) { try { Set-Clipboard -Value $old } catch {} }
+  return 'pasted'
+}
+
+# A key posted to the control's own window (Down, to step from a slide's label into its words).
+function MessageKey($el, [string]$name) {
+  $h = HandleOf $el
+  if ($h -eq [IntPtr]::Zero) { return $null }
+  Wire
+  $vk = switch ($name.ToLower()) { 'down' { 0x28 } 'up' { 0x26 } 'left' { 0x25 } 'right' { 0x27 } 'tab' { 0x09 } 'enter' { 0x0D } 'home' { 0x24 } 'end' { 0x23 } 'escape' { 0x1B } 'pagedown' { 0x22 } 'pageup' { 0x21 } default { 0 } }
+  if (-not $vk) { return $null }
+  [void][W.X]::PostMessage($h, 0x0100, [IntPtr]$vk, [IntPtr]1)
+  [void][W.X]::PostMessage($h, 0x0101, [IntPtr]$vk, [IntPtr][long]3221225473)
+  Tell $h 0 0 0; Start-Sleep -Milliseconds 20; Tell $h 0 0 0
+  return 'Message'
+}
+
+# Enter, posted not sent: the app's own loop turns the key-down into the Enter character.
+function PostEnter([IntPtr]$h) {
+  [void][W.X]::PostMessage($h, 0x0100, [IntPtr]0x0D, [IntPtr]1)
+  [void][W.X]::PostMessage($h, 0x0101, [IntPtr]0x0D, [IntPtr][long]3221225473)
+}
+
+# Posted typing returns before the app has taken it. The box's caret (a system caret, read
+# through the app's thread) is watched until it has stood still for 300 ms, 20 s at most;
+# a box that draws its own caret gets 30 ms a character instead.
+function AwaitCaret([IntPtr]$h, [int]$count) {
+  $owner = [uint32]0; $tid = [W.X]::GetWindowThreadProcessId($h, [ref]$owner)
+  $g = New-Object 'W.X+GUITHREADINFO'; $g.cbSize = [Runtime.InteropServices.Marshal]::SizeOf($g)
+  [void][W.X]::GetGUIThreadInfo($tid, [ref]$g)
+  if ($g.hwndCaret -eq [IntPtr]::Zero) { Start-Sleep -Milliseconds ([Math]::Min(6000, 30 * $count)); return }
+  $clock = [Diagnostics.Stopwatch]::StartNew(); $last = ''; $lastMove = 0
+  while ($clock.ElapsedMilliseconds -lt 20000) {
+    Start-Sleep -Milliseconds 25
+    [void][W.X]::GetGUIThreadInfo($tid, [ref]$g)
+    $now = "$($g.rcCaret.L),$($g.rcCaret.T),$($g.rcCaret.B)"
+    if ($now -ne $last) { $last = $now; $lastMove = $clock.ElapsedMilliseconds }
+    elseif ($clock.ElapsedMilliseconds - $lastMove -ge 300) { return }
+  }
 }
 
 function PressElement($el, $at = $null, $action = $null) {
@@ -727,7 +864,7 @@ switch ($command) {
     if ($positional.Count -lt 3) { Fail 'press <app> <selector…>' @{} 2 }
     $app = FindApp $positional[1]
     $target = Aim $app.pid $positional[2..($positional.Count - 1)] $switches.ContainsKey('first') $switches.ContainsKey('all')
-    $at = if ($flags.ContainsKey('at') -and @('left', 'right', 'top') -contains $flags['at']) { $flags['at'] } else { $null }
+    $at = if ($flags.ContainsKey('at') -and (@('left', 'right', 'top') -contains $flags['at'] -or $flags['at'] -match '^\d+,\d+$')) { $flags['at'] } else { $null }
     # Bring the app forward first: a click that also has to wake a background window is
     # spent on the waking in some drawn controls (EasyWorship's live arrows), and does nothing else.
     if ($flags['action'] -ne 'message') { Activate $app.pid; Start-Sleep -Milliseconds 150 }
@@ -747,10 +884,14 @@ switch ($command) {
     $target = Aim $app.pid $positional[2..($positional.Count - 1)] $switches.ContainsKey('first') $switches.ContainsKey('all')
     if ($switches.ContainsKey('message')) {
       $clock = [Diagnostics.Stopwatch]::StartNew()
-      $reads = MessageType $target._el $flags['text'] $switches.ContainsKey('submit')
+      $pasting = $switches.ContainsKey('paste')
+      $reads = MessageType $target._el $flags['text'] $switches.ContainsKey('submit') $switches.ContainsKey('fast') $pasting
       Spent 'type' $clock
-      if ($reads -eq $null) { Fail ('could not type into "' + $what + '" - it is not a window of its own, so it cannot be sent keys') @{ element = (Strip $target) } }
-      return ([ordered]@{ ok = $true; typed = $flags['text']; how = 'message'; reads = $reads; element = (Strip $target) })
+      if ($reads -eq $null) {
+        if ($pasting) { Fail ('could not paste into "' + $what + '" - the box did not take Ctrl+V') @{ element = (Strip $target) } }
+        Fail ('could not type into "' + $what + '" - it is not a window of its own, so it cannot be sent keys') @{ element = (Strip $target) }
+      }
+      return ([ordered]@{ ok = $true; typed = $flags['text']; how = $(if ($pasting) { 'paste' } else { 'message' }); reads = $reads; element = (Strip $target) })
     }
     $how = 'value'
     $vp = $null
@@ -833,6 +974,16 @@ switch ($command) {
   }
   'key' {
     if ($positional.Count -lt 3) { Fail 'key <app> <keys>  e.g. ctrl+enter, f5, escape' @{} 2 }
+    if ($switches.ContainsKey('message')) {
+      # key <app> <selector…> <key> --message: one plain key posted to the control's own
+      # window (no modifiers), the app left where it is.
+      if ($positional.Count -lt 4) { Fail 'key <app> <selector…> <key> --message' @{} 2 }
+      $app = FindApp $positional[1]
+      $target = Aim $app.pid $positional[2..($positional.Count - 2)] $switches.ContainsKey('first') $switches.ContainsKey('all')
+      $how = MessageKey $target._el $positional[$positional.Count - 1]
+      if (-not $how) { Fail ('could not post "' + $positional[$positional.Count - 1] + '" to that control - it is not a window of its own, or the key is not one this knows (down, up, left, right, tab, enter, home, end, escape, pageup, pagedown)') @{ element = (Strip $target) } }
+      return ([ordered]@{ ok = $true; keys = $positional[$positional.Count - 1]; how = 'message'; element = (Strip $target) })
+    }
     $app = FindApp $positional[1]; Activate $app.pid; Start-Sleep -Milliseconds 120
     $parts = $positional[2].ToLower() -split '\+'
     $mods = ''; $keyName = ''

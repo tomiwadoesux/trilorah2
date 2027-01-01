@@ -50,6 +50,8 @@ export type ControlCommand =
   | { kind: 'song.search'; words?: string }
   /** Stage a song by title on the current target — a taught app types it into its search. */
   | { kind: 'song.stage'; title: string }
+  /** Write one of Trilorah's songs into the target app's own library, one slide per entry, and stage it. */
+  | { kind: 'song.add'; title: string; slides: string[] }
   /** Put back what Trilorah's verse replaced: the song, the slide, or the reading before it. */
   | { kind: 'live.restore' }
   /** Type spoken references into the target app as they are heard. Off at every start; quotes never. */
@@ -71,6 +73,8 @@ export interface ControlSongMatch {
   score: number
   /** On today's run of service — ranked ahead of library-only matches. */
   scheduled?: boolean
+  /** The song's words, one entry per section, for a lyrics peek and for song.add. */
+  slides?: string[]
 }
 
 /** One place the commands can land. 'trilorah' is always there. */
@@ -180,6 +184,11 @@ export function parseControlCommand(raw: unknown): ControlCommand | null {
       return { kind: 'song.search', ...(str(m.words) ? { words: m.words } : {}) }
     case 'song.stage':
       return str(m.title, 200) ? { kind: 'song.stage', title: m.title } : null
+    case 'song.add': {
+      if (!str(m.title, 200) || !Array.isArray(m.slides) || m.slides.length === 0 || m.slides.length > 80) return null
+      if (!m.slides.every((s) => str(s, 4000))) return null
+      return { kind: 'song.add', title: m.title, slides: m.slides as string[] }
+    }
     default:
       return null
   }

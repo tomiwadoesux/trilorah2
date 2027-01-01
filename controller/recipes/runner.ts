@@ -56,9 +56,25 @@ export interface PerformResult {
   failed?: StepOutcome
 }
 
+/** The moment's values for a type step's words. `slides` is addSong's list; `slide` the current one. */
+export interface StepVars {
+  query?: string
+  reference?: string
+  title?: string
+  slides?: string[]
+  slide?: string
+  /** The whole song for a paste step: the slides with a blank line between them. */
+  words?: string
+}
+
 /** What a type step types: the operator's words stand in for the moment's values. */
-export function fillText(text: string, vars: { query?: string; reference?: string }): string {
-  return text.replace(/\$query/g, vars.query ?? '').replace(/\$reference/g, vars.reference ?? '')
+export function fillText(text: string, vars: StepVars): string {
+  return text
+    .replace(/\$query/g, vars.query ?? '')
+    .replace(/\$reference/g, vars.reference ?? '')
+    .replace(/\$title/g, vars.title ?? '')
+    .replace(/\$slide/g, vars.slide ?? '')
+    .replace(/\$words/g, vars.words ?? '')
 }
 
 function aims(step: RecipeStep): boolean {
@@ -96,8 +112,10 @@ export async function verify(recipe: Recipe, inspect: Inspector): Promise<Verify
   let checked = 0
   for (const [ability, steps] of Object.entries(recipe.abilities) as [Ability, RecipeStep[]][]) {
     // A put-back control exists only after a take (EasyWorship's Go Back appears once
-    // something went live from its library): nothing to look for at sound check.
-    if (ability === 'restore') continue
+    // something went live from its library): nothing to look for at sound check. The
+    // song editor's boxes exist only while it is open, so addSong is not looked for either;
+    // and showSong presses findSong's box (checked there) before show's Go Live (checked there).
+    if (ability === 'restore' || ability === 'addSong' || ability === 'showSong') continue
     const enroute = steps.filter((s) => s.enroute)
     if (enroute.length === 0) {
       for (const [index, step] of steps.entries()) {
@@ -130,7 +148,7 @@ function refused(r: { ok: boolean; error?: string; busy?: unknown; window?: unkn
   }
 }
 
-async function act(step: RecipeStep, recipe: Recipe, inspect: Inspector, vars: { query?: string; reference?: string }): Promise<Refusal | null> {
+async function act(step: RecipeStep, recipe: Recipe, inspect: Inspector, vars: StepVars): Promise<Refusal | null> {
   const app = recipe.app.id
   switch (step.action.do) {
     case 'press': {
@@ -145,6 +163,8 @@ async function act(step: RecipeStep, recipe: Recipe, inspect: Inspector, vars: {
       const args = ['type', app, ...selectorWords(step), '--text', fillText(step.action.text, vars)]
       if (step.action.submit) args.push('--submit')
       if (step.action.via === 'message') args.push('--message')
+      if (step.action.fast) args.push('--fast')
+      if (step.action.paste) args.push('--paste')
       const r = await inspect.run(args)
       return r.ok ? null : refused(r, 'typing failed')
     }
@@ -153,7 +173,9 @@ async function act(step: RecipeStep, recipe: Recipe, inspect: Inspector, vars: {
       return r.ok ? null : refused(r, 'the menu press failed')
     }
     case 'key': {
-      const r = await inspect.run(['key', app, step.action.keys])
+      const r = await inspect.run(step.action.via === 'message'
+        ? ['key', app, ...selectorWords(step), step.action.keys, '--message']
+        : ['key', app, step.action.keys])
       return r.ok ? null : refused(r, 'the key press failed')
     }
     case 'wait': {
@@ -164,11 +186,35 @@ async function act(step: RecipeStep, recipe: Recipe, inspect: Inspector, vars: {
   }
 }
 
+/**
+ * The steps in the order they will be done, with each one's words. A run of
+ * `forEachSlide` steps is repeated once per slide, `$slide` bound to that slide;
+ * a `skipFirst` step sits the first slide out. Everything else runs once.
+ */
+export function planSteps(steps: RecipeStep[], vars: StepVars): { step: RecipeStep; vars: StepVars }[] {
+  const plan: { step: RecipeStep; vars: StepVars }[] = []
+  const slides = vars.slides ?? []
+  for (let i = 0; i < steps.length; i++) {
+    if (!steps[i].forEachSlide) { plan.push({ step: steps[i], vars }); continue }
+    let end = i
+    while (end + 1 < steps.length && steps[end + 1].forEachSlide) end++
+    const group = steps.slice(i, end + 1)
+    slides.forEach((slide, n) => {
+      for (const step of group) {
+        if (n === 0 && step.skipFirst) continue
+        plan.push({ step, vars: { ...vars, slide } })
+      }
+    })
+    i = end
+  }
+  return plan
+}
+
 export async function perform(
   recipe: Recipe,
   ability: Ability,
   inspect: Inspector,
-  vars: { query?: string; reference?: string } = {}
+  vars: StepVars = {}
 ): Promise<PerformResult> {
   const steps = recipe.abilities[ability]
   if (!steps) return { ok: false, ability, done: 0, failed: { ability, index: -1, ok: false, problem: `${recipe.app.name} was never taught how to ${ability}` } }
@@ -181,10 +227,11 @@ export async function perform(
     const reachable = await lookUp(target, recipe, inspect)
     if (reachable === null) run = steps.filter((s) => !s.enroute)
   }
-  for (const step of run) {
+  const plan = planSteps(run, vars)
+  for (const [done, { step, vars: words }] of plan.entries()) {
     const index = steps.indexOf(step)
-    const refusal = await act(step, recipe, inspect, vars)
-    if (refusal) return { ok: false, ability, done: run.indexOf(step), failed: { ability, index, ok: false, label: step.label, ...refusal } }
+    const refusal = await act(step, recipe, inspect, words)
+    if (refusal) return { ok: false, ability, done, failed: { ability, index, ok: false, label: step.label, ...refusal } }
   }
-  return { ok: true, ability, done: run.length }
+  return { ok: true, ability, done: plan.length }
 }

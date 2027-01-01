@@ -45,10 +45,17 @@ export type StepAction =
    * before the press is refused; 5 s unless said. A next arrow that is grey
    * because there is no next slide should say so at once, not after 5 s.
    */
-  | { do: 'press'; at?: 'left' | 'right' | 'top'; via?: 'click' | 'message'; patience?: number }
-  | { do: 'type'; text: '$query' | '$reference' | string; submit?: boolean; via?: 'message' }
+  | { do: 'press'; at?: 'left' | 'right' | 'top' | `${number},${number}`; via?: 'click' | 'message'; patience?: number }
+  /**
+   * `$title` and `$slide` are addSong's words: the song's title, and the slide of the
+   * current repeat. `fast` (message only) hands the whole text to the box in one message
+   * instead of a character at a time: right for a words box, wrong for a search box that
+   * parses as it types.
+   */
+  | { do: 'type'; text: '$query' | '$reference' | '$title' | '$slide' | '$words' | string; submit?: boolean; via?: 'message'; fast?: boolean; paste?: boolean }
   | { do: 'menu'; path: string }
-  | { do: 'key'; keys: string }
+  /** `via: 'message'` posts the key to the step's own control instead of the app's keyboard. */
+  | { do: 'key'; keys: string; via?: 'message' }
   | { do: 'wait'; ms: number }
 
 /** How to find the control: the saved path first, the other cues to confirm. */
@@ -84,6 +91,15 @@ export interface RecipeStep extends ControlCues {
    * open panel is not toggled shut.
    */
   enroute?: boolean
+  /**
+   * addSong only: this step runs once per slide of the song, in order, with
+   * `$slide` standing for that slide's words. Consecutive such steps form the
+   * group that repeats (EasyWorship: press Add Slide, then type into the new
+   * slide's box). `skipFirst` leaves a step out for the first slide — the
+   * editor opens with one empty slide already, so no Add Slide before it.
+   */
+  forEachSlide?: boolean
+  skipFirst?: boolean
 }
 
 /**
@@ -92,7 +108,7 @@ export interface RecipeStep extends ControlCues {
  * places (EasyWorship: Scriptures vs Songs) — one taught box must never have
  * the other's words typed into it.
  */
-export type Ability = 'findVerse' | 'findSong' | 'show' | 'clear' | 'next' | 'previous' | 'restore'
+export type Ability = 'findVerse' | 'findSong' | 'show' | 'showSong' | 'clear' | 'next' | 'previous' | 'restore' | 'addSong'
 
 export interface Recipe {
   format: typeof RECIPE_FORMAT
@@ -125,13 +141,15 @@ function parseAction(raw: unknown): StepAction | null {
   switch (a.do) {
     case 'press': return {
       do: 'press',
-      ...(a.at === 'left' || a.at === 'right' || a.at === 'top' ? { at: a.at } : {}),
+      // "x,y": a point in pixels from the control's corner, for a control with parts of its
+      // own inside one window (a slide's label line and its words in EasyWorship's editor).
+      ...(a.at === 'left' || a.at === 'right' || a.at === 'top' || (typeof a.at === 'string' && /^\d{1,4},\d{1,4}$/.test(a.at)) ? { at: a.at as 'left' | 'right' | 'top' | `${number},${number}` } : {}),
       ...(a.via === 'click' || a.via === 'message' ? { via: a.via } : {}),
       ...(typeof a.patience === 'number' && a.patience >= 0 && a.patience <= 10_000 ? { patience: a.patience } : {}),
     }
-    case 'type': return str(a.text, 2000) ? { do: 'type', text: a.text, ...(a.submit === true ? { submit: true } : {}), ...(a.via === 'message' ? { via: 'message' as const } : {}) } : null
+    case 'type': return str(a.text, 2000) ? { do: 'type', text: a.text, ...(a.submit === true ? { submit: true } : {}), ...(a.via === 'message' ? { via: 'message' as const } : {}), ...(a.fast === true && a.via === 'message' ? { fast: true } : {}), ...(a.paste === true && a.via === 'message' ? { paste: true } : {}) } : null
     case 'menu': return str(a.path) ? { do: 'menu', path: a.path } : null
-    case 'key': return str(a.keys, 40) ? { do: 'key', keys: a.keys } : null
+    case 'key': return str(a.keys, 40) ? { do: 'key', keys: a.keys, ...(a.via === 'message' ? { via: 'message' as const } : {}) } : null
     case 'wait': return typeof a.ms === 'number' && a.ms >= 0 && a.ms <= 10_000 ? { do: 'wait', ms: a.ms } : null
     default: return null
   }
@@ -152,9 +170,12 @@ function parseStep(raw: unknown): RecipeStep | null {
   if (s.which === 'leftmost' || s.which === 'rightmost' || s.which === 'topmost' || s.which === 'bottommost') step.which = s.which
   if (str(s.label)) step.label = s.label
   if (s.enroute === true) step.enroute = true
+  if (s.forEachSlide === true) step.forEachSlide = true
+  if (s.skipFirst === true) step.skipFirst = true
   // A press or type needs something to aim at; menu, key and wait do not. A class inside
-  // a named pane is aim enough: EasyWorship's arrows have no name, id or steady path.
-  const aimed = step.path || step.name || step.id || (step.class && step.within)
+  // a named pane is aim enough: EasyWorship's arrows have no name, id or steady path. So
+  // is a class with a place (the bottom-most of the slide boxes, the one menu that is up).
+  const aimed = step.path || step.name || step.id || (step.class && (step.within || step.which))
   if ((action.do === 'press' || action.do === 'type') && !aimed) return null
   return step
 }
@@ -173,7 +194,7 @@ export function parseRecipe(raw: unknown): Recipe | null {
   // 'find' is the old single search, from before verses and songs were taught
   // apart; an old recipe's one box was taught on "a song or verse", so it
   // serves as both until the church re-teaches.
-  for (const key of ['findVerse', 'findSong', 'find', 'show', 'clear', 'next', 'previous', 'restore'] as const) {
+  for (const key of ['findVerse', 'findSong', 'find', 'show', 'showSong', 'clear', 'next', 'previous', 'restore', 'addSong'] as const) {
     const steps = abilitiesRaw[key]
     if (steps === undefined) continue
     if (!Array.isArray(steps) || steps.length === 0) return null

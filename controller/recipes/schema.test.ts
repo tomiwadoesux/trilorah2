@@ -20,6 +20,27 @@ describe('recipes', () => {
     expect(r?.taught.by).toBe('operator')
   })
 
+  it('keeps addSong with its per-slide steps, and a class with a place is aim enough', () => {
+    const r = parseRecipe({
+      ...good,
+      platform: 'windows',
+      abilities: {
+        ...good.abilities,
+        addSong: [
+          { class: 'TsdSpeedButton', name: 'New Song', action: { do: 'press', via: 'message' } },
+          { class: 'TsdEdit', which: 'topmost', action: { do: 'type', text: '$title', via: 'message' } },
+          { class: 'TsdSpeedButton', name: 'Add Slide', which: 'bottommost', forEachSlide: true, skipFirst: true, action: { do: 'press', via: 'message' } },
+          { class: 'TsdOutlineEdit', which: 'bottommost', forEachSlide: true, action: { do: 'type', text: '$slide', via: 'message' } },
+          { class: 'TsdButton', name: 'OK', action: { do: 'press', via: 'message' } },
+        ],
+      },
+    })
+    expect(r?.abilities.addSong?.map((s) => [!!s.forEachSlide, !!s.skipFirst])).toEqual([[false, false], [false, false], [true, true], [true, false], [false, false]])
+    expect(selectorWords(r!.abilities.addSong![3])).toEqual(['class:TsdOutlineEdit', 'which:bottommost'])
+    // A bare class is still not an aim.
+    expect(parseRecipe({ ...good, abilities: { show: [{ class: 'TsdButton', action: { do: 'press' } }] } })).toBeNull()
+  })
+
   it('refuses a recipe that cannot put anything on the screen', () => {
     expect(parseRecipe({ ...good, abilities: { clear: good.abilities.clear } })).toBeNull()
   })

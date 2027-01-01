@@ -22,7 +22,8 @@ export function consoleReadout(snap: ControlSnapshot | null, content: string) {
     : held ? { label: 'Screen', name: held, quiet: true }
     // These adapters report their last successful send. They cannot see edits in the other app.
     : live ? { label: external ? 'Sent' : 'Live', name: live.name, version: live.version }
-    : external ? { label: 'Screen', name: 'Unknown', quiet: true }
+    // The other app's screen cannot be read; what is known is that nothing of ours has gone there yet.
+    : external ? { label: 'Sent', name: 'Nothing yet', quiet: true }
     : !desk && content ? { label: 'Live', name: content }
     : { label: 'Screen', name: 'Clear', quiet: true };
 

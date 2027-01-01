@@ -23,6 +23,15 @@
   -webkit-app-region: drag;
 }
 .sc :is(button, select, input) { -webkit-app-region: no-drag; }
+/* The console's own right edge: a transparent frameless window has none to drag. Shows on hover. */
+.sc { position: relative; }
+.sc-widen {
+  position: absolute; top: 10px; bottom: 10px; right: 0; width: 10px; z-index: 5;
+  cursor: ew-resize; touch-action: none; -webkit-app-region: no-drag;
+  border-radius: 5px 0 0 5px; background: linear-gradient(#fff0, #ffffff40 30%, #ffffff40 70%, #fff0);
+  opacity: 0; transition: opacity .2s;
+}
+.sc-widen:hover, .sc-widen:active { opacity: 1; }
 
 /* ---- the bar ----------------------------------------------------------- */
 /* In a narrow window the keys drop to a second line rather than being cut
@@ -198,6 +207,16 @@
   color: var(--ink);
 }
 .sc-song p { flex-basis: 100%; }
+/* Trilorah's own songs under the title box: a row each, with its words on request. */
+.sc-songs { flex-basis: 100%; }
+.sc-songhit { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; padding: 6px 10px; }
+.sc-songhit + .sc-songhit { border-top: 1px solid var(--line); }
+.sc-songhit > .plain { flex: 1; min-width: 0; display: flex; align-items: center; gap: 10px; height: auto; min-height: 30px; padding: 0; text-align: left; }
+.sc-songhit > .plain .item { flex: 1; min-width: 0; }
+.sc-songhit > .plain > small { color: var(--quiet); font-size: 11px; white-space: nowrap; }
+.sc-add { height: 30px; padding: 0 12px; white-space: nowrap; }
+.sc-peek { flex-basis: 100%; display: flex; flex-direction: column; gap: 10px; padding: 4px 0 8px; max-height: 220px; overflow: auto; }
+.sc-peek .sc-verse { font-size: 13px; color: var(--muted); }
 
 .sc-resume { gap: 8px; }
 .sc-resume svg { width: 15px !important; height: 15px !important; }

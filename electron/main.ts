@@ -559,6 +559,21 @@ ipcMain.on('fit-console', (event, height: unknown) => {
   if (next !== bounds.height || y !== bounds.y) win.setBounds({ ...bounds, height: next, y })
 })
 
+// A transparent frameless window has no edge to drag on Windows, so the console's own
+// grip asks for its width (owner, 31 Dec 2026: "I should be able to enlarge the console
+// left and right"). Clamped to its minimum and to the display it sits on; the height
+// stays what fit-console last chose.
+ipcMain.on('resize-console', (event, width: unknown) => {
+  const win = consoleWindow
+  if (!win || win.isDestroyed() || event.sender !== win.webContents ||
+      typeof width !== 'number' || !Number.isFinite(width)) return
+  const bounds = win.getBounds()
+  const work = electronScreen.getDisplayMatching(bounds).workArea
+  const next = Math.max(340, Math.min(Math.round(width), work.width))
+  const x = Math.max(work.x, Math.min(bounds.x, work.x + work.width - next))
+  if (next !== bounds.width || x !== bounds.x) win.setBounds({ ...bounds, width: next, x })
+})
+
 /** The pop-up console: the command layer as buttons, in its own small window. */
 function createConsoleWindow(): void {
   if (consoleWindow && !consoleWindow.isDestroyed()) {
@@ -4060,6 +4075,7 @@ const THEME_KEYS = new Set([
   'stageShowTimer',
   'stageShowElapsed',
   'verseLayout',
+  'scriptureDesign',
   'textAlign',
   'safeMargin',
   'textWidth',
@@ -5210,6 +5226,11 @@ app.whenReady().then(() => {
       onProblem: (target, ability, problem) => {
         controllerLog(`${target} did not ${ability}: ${problem}`, false)
         console.warn(`⚠️ ${target} did not ${ability}: ${problem}`)
+        // The pop-up console is the window the operator is looking at: it gets the
+        // failure as a line of its own, not only the main window's notice centre.
+        const app = target.replace(/^app:/, '').replace(/\.exe$/i, '')
+        const doing = ability === 'show' ? 'go live' : ability === 'findVerse' ? 'find the verse' : ability === 'findSong' ? 'find the song' : ability
+        broadcastToWindows('on-control-note', { text: `${app} did not ${doing}: ${problem}`, holding: null, kind: 'err' })
         publishServiceNotice({
           id: 'app-target', severity: 'warning', target: 'audio',
           title: `${target.replace(/^app:/, '')} did not ${ability === 'show' ? 'go live' : ability}`,
@@ -5257,7 +5278,12 @@ app.whenReady().then(() => {
         return error
       },
       // A selection made directly on the target must win over an older catch.
-      take: (via) => { if (appTargeted() && !targetHost.preview()) stageOwnPreviewThere(); return targetHost.take(via) },
+      take: (via) => {
+        // Who asked, in the log: a verse that went up unasked (31 Dec 2026) could not be traced.
+        if (appTargeted()) console.log(`🎛️ take asked by ${via} for ${targetHost.target?.()}`)
+        if (appTargeted() && !targetHost.preview()) stageOwnPreviewThere()
+        return targetHost.take(via)
+      },
       follow: (on) => { if (on !== undefined) followTarget = on; return followTarget },
     }
     const dispatcher = new ControlDispatcher(commandHost)

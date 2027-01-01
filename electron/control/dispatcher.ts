@@ -50,6 +50,8 @@ export interface ControlHost {
   searchSongs?(words?: string): { heard: string; matches: ControlSongMatch[] }
   /** Stage a song by title on the current target; the error says why not. */
   stageSong?(title: string): { staged: ControlVerse } | { error: string }
+  /** Write a song into the target app's own library (title, one slide per entry) and stage it; the error says why not. */
+  addSong?(title: string, slides: string[]): { ok: true } | { error: string }
   /** Put back what Trilorah's verse replaced. Null when done; otherwise why not. */
   restore?(): string | null
   /** Whether spoken references are typed into the target as heard; with an argument, sets it. */
@@ -181,6 +183,11 @@ export class ControlDispatcher {
         if (!this.host.stageSong) return this.fail(op, 'this Trilorah cannot stage songs by command yet')
         const staged = this.host.stageSong(command.title)
         return 'error' in staged ? this.fail(op, staged.error) : this.done(op, { staged: staged.staged })
+      }
+      case 'song.add': {
+        if (!this.host.addSong) return this.fail(op, 'this screen cannot take a new song by command')
+        const added = this.host.addSong(command.title, command.slides)
+        return 'error' in added ? this.fail(op, added.error) : this.done(op)
       }
     }
   }

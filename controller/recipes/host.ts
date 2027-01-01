@@ -1,6 +1,6 @@
 import type { ControlHost } from '../../electron/control/dispatcher'
 import type { ControlVerse } from '../../shared/control/schema'
-import { perform, type Inspector } from './runner'
+import { perform, type Inspector, type StepVars } from './runner'
 import type { Ability, Recipe } from './schema'
 
 /**
@@ -53,6 +53,8 @@ export interface RecipeHostOptions {
 export function recipeHost(opts: RecipeHostOptions): ControlHost {
   const { recipe, inspector, own } = opts
   let staged: ControlVerse | null = null
+  // Whether what is staged is a song (shown through showSong, where one was taught).
+  let stagedSong = false
   let live: ControlVerse | null = null
   // Trilorah pressed a Clear that stays on (recipe.clearStaysOn): the next show must lift it.
   let cleared = false
@@ -73,7 +75,7 @@ export function recipeHost(opts: RecipeHostOptions): ControlHost {
   }
 
   /** Runs one ability; returns its problem, if any, having told whoever listens. */
-  async function run(ability: Ability, vars: { query?: string } = {}): Promise<string | null> {
+  async function run(ability: Ability, vars: StepVars = {}): Promise<string | null> {
     const started = Date.now()
     const giveUpAt = started + (opts.holdMs ?? 45_000)
     let held: string | null = null
@@ -132,6 +134,7 @@ export function recipeHost(opts: RecipeHostOptions): ControlHost {
         return null
       }
       staged = asVerse(opts.words?.(reference, version) ?? reference)
+      stagedSong = false
       search('findVerse', staged)
       return staged
     },
@@ -139,9 +142,16 @@ export function recipeHost(opts: RecipeHostOptions): ControlHost {
       if (!staged) return null
       const taking = staged
       void after(async () => {
-        // Its search failed meanwhile: nothing of ours is selected to show.
-        if (staged === null) return
-        const problem = await run('show')
+        // Its search failed meanwhile: nothing of ours is selected to show. Said out
+        // loud, because a Go live that does nothing in silence reads as a frozen console
+        // (the 31 Dec 2026 rehearsal pressed it four times before looking at the log).
+        if (staged === null) {
+          opts.onProblem?.('show', `${recipe.app.name} has nothing of ours to show: its search for ${taking.book} did not land`)
+          return
+        }
+        // A staged song is shown from the Songs pane where one was taught (EasyWorship's
+        // verse box, which show presses first, is not there while the Songs tab is up).
+        const problem = await run(stagedSong && recipe.abilities.showSong ? 'showSong' : 'show')
         if (problem) return
         live = taking
         // After the show, not before: lifting Clear first would flash the old slide.
@@ -154,8 +164,30 @@ export function recipeHost(opts: RecipeHostOptions): ControlHost {
       // search is the kind of wrong-screen moment teaching exists to prevent.
       if (!recipe.abilities.findSong) return { error: `${recipe.app.name} was never taught where songs are searched — re-teach it and answer the song question` }
       staged = asVerse(title)
+      stagedSong = true
       search('findSong', staged)
       return { staged }
+    },
+    // A song of Trilorah's written into the app's own library (EasyWorship: its New Song
+    // editor, one slide per section), then staged there so one press takes it live. The
+    // words arrive in the app's words box, not its search box: only addSong may type them.
+    addSong: (title, slides) => {
+      if (!recipe.abilities.addSong) return { error: `${recipe.app.name} was never taught how a song is added — it can only stage songs it already has` }
+      if (!recipe.abilities.findSong) return { error: `${recipe.app.name} was never taught where songs are searched, so a song added there could not be staged` }
+      // Typed by message one character at a time: a line break is a carriage return there.
+      const words = slides.map((s) => s.trim().replace(/\r?\n/g, '\r')).filter(Boolean)
+      if (!title.trim() || words.length === 0) return { error: 'a song needs a title and at least one slide of words' }
+      // And the whole song as one paste, a blank line between slides: the app cuts it up itself.
+      const pasted = slides.map((s) => s.trim().replace(/\r?\n/g, '\r\n')).filter(Boolean).join('\r\n\r\n')
+      void after(async () => {
+        const problem = await run('addSong', { title: title.trim(), slides: words, words: pasted })
+        if (problem) return
+        staged = asVerse(title.trim())
+        stagedSong = true
+        const lost = await run('findSong', { query: title.trim() })
+        if (lost && staged?.book === title.trim()) staged = null
+      })
+      return { ok: true }
     },
     clearLive: () => {
       void after(async () => {
